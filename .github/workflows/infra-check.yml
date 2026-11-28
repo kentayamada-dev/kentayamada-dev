@@ -36,3 +36,10 @@ jobs:
       # https://developer.hashicorp.com/terraform/language/files/dependency-lock#checksum-verification
       - run: docker compose run --rm infra terraform init -backend=false -input=false
       - run: docker compose run --rm infra terraform validate
+      - run: docker compose run --rm portfolio sh -c 'test "$CLOUDFLARE_API_TOKEN" = dummy && test -d /home/dev/.oci && terraform version'
+        env:
+          CLOUDFLARE_API_TOKEN: dummy
+      - run: docker compose run --rm infra sh -c 'test "$CLOUDFLARE_API_TOKEN" = dummy && test -d /home/dev/.oci && terraform version'
+        env:
+          CLOUDFLARE_API_TOKEN: dummy
+      - run: docker compose run --rm portfolio sh -c 'test -z "${CLOUDFLARE_API_TOKEN+x}" && echo unset'
