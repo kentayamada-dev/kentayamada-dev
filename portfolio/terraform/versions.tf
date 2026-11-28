@@ -3,7 +3,8 @@ terraform {
   # https://github.com/hashicorp/terraform/blob/v1.12.0/CHANGELOG.md
   required_version = ">= 1.12"
 
-  # key は、同じバケットに state を置く infra/terraform/versions.tf の key と重ねない。重ねると、互いの state を上書きする
+  # state は infra/terraform/versions.tf と同じバケットに置く。bucket と region を変えるときは infra の backend も合わせ、
+  # key は infra の key と重ねない。重ねると、互いの state を上書きする
   # namespace はテナンシを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
   backend "oci" {
     bucket              = "terraform-state"

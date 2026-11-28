@@ -41,6 +41,8 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 3. `terraform init -backend-config=backend.tfbackend` で初期化し、`terraform apply` で作る
 
 Terraform は Worker の入れ物とドメインだけを管理し、コードはワークフローがデプロイする。
+Worker とドメインは、消したり作り直したりしないよう、[`workers.tf`](../portfolio/terraform/workers.tf) で `prevent_destroy` を付けている。
+`hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。
 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
 
 ## デプロイのシークレットを登録する
