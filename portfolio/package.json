@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "typecheck": "astro check --minimumFailingSeverity hint",
+    "typecheck": "astro check --minimumFailingSeverity hint && tsc -p tsconfig.node.json",
     "lint": "astro sync && oxlint",
     "knip": "knip",
     "test:e2e": "astro build && playwright test --grep-invert @visual",

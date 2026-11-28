@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // lib を書かないと、target の ESNext から DOM の型も入り、Node で動くコードで document などを使っても型の検査を通るため
+    // https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/utilitiesPublic.ts#L313 https://github.com/microsoft/TypeScript/blob/v6.0.3/src/lib/esnext.full.d.ts#L2
+    "lib": ["ESNext"]
+  },
+  // 変えるときは、tsconfig.json の exclude も合わせる
+  "include": ["astro.config.ts", "playwright.config.ts", "scripts/**/*.mts"],
+  // extends した tsconfig.json の exclude は、ここで検査するファイルを外しているため、引き継がない
+  "exclude": []
+}

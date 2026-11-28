@@ -13,5 +13,8 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  // Node で動く設定ファイルとスクリプトは、tsconfig.node.json で DOM の型なしに検査する。変えるときは tsconfig.node.json の include も合わせる
+  "exclude": ["dist", "astro.config.ts", "playwright.config.ts", "scripts"],
+  // ここで外したファイルを、エディターが tsconfig.node.json の設定で開くようにする
+  "references": [{ "path": "./tsconfig.node.json" }]
 }
