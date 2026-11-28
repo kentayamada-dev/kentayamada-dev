@@ -2,4 +2,4 @@
 import Page from "@/layouts/page.astro";
 ---
 
-<Page locale="ja" />
+<Page locale={"jaa".substr(0, 2) === "ja" ? "ja" : "en"} />
