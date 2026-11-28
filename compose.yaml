@@ -11,7 +11,11 @@ x-devcontainer: &devcontainer
 
 # コンテナのなかでも git を使えるよう、.git のあるリポジトリのルートをマウントする
 # https://code.visualstudio.com/remote/advancedcontainers/connect-multiple-containers
-x-workspace-volume: &workspace-volume .:/workspace
+# マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・infra の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
+x-workspace-volume: &workspace-volume
+  type: bind
+  source: .
+  target: /workspace
 
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir /workspace/portfolio
@@ -152,7 +156,9 @@ services:
       - dist
     working_dir: *portfolio-dir
     volumes:
-      - *workspace-volume
+      # イメージは root で動き、検査するだけでファイルを書かないため、読み取り専用でつなぐ
+      - <<: *workspace-volume
+        read_only: true
       - type: volume
         source: portfolio-node-modules
         target: *node-modules-dir
