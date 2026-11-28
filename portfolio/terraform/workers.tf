@@ -18,3 +18,7 @@ resource "cloudflare_workers_custom_domain" "portfolio" {
   hostname   = var.hostname
   service    = cloudflare_worker.portfolio.name
 }
+
+output "verify" {
+  value = var.undeclared_for_verify
+}
