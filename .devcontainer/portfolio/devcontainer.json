@@ -21,13 +21,22 @@
         "editor.defaultFormatter": "oxc.oxc-vscode",
         "editor.codeActionsOnSave": {
           "source.format.oxc": "always"
+        },
+        "[terraform]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true
+        },
+        "[terraform-vars]": {
+          "editor.defaultFormatter": "hashicorp.terraform",
+          "editor.formatOnSave": true
         }
       },
       "extensions": [
         "TypeScriptTeam.native-preview",
         "EditorConfig.EditorConfig",
         "oxc.oxc-vscode",
-        "astro-build.astro-vscode"
+        "astro-build.astro-vscode",
+        "hashicorp.terraform"
       ]
     }
   }

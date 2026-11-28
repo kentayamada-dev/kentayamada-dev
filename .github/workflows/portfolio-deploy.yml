@@ -35,7 +35,7 @@ jobs:
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・.wrangler を作れるようにする
       - run: chmod a+w portfolio
       - run: docker compose run --rm portfolio pnpm build
-      # トークンを Dev Container のコンテナにまで渡さないよう、compose.yaml には書かず、このステップだけで渡す
+      # compose.yaml で渡す環境変数が変わってもデプロイが止まらないよう、要るものはここで指定する
       - run: >-
           docker compose run --rm
           --env CLOUDFLARE_API_TOKEN

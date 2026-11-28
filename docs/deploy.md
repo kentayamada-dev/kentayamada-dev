@@ -23,7 +23,7 @@ Worker とドメインを Terraform で作ってから、ワークフローで�
 
 ## Terraform を実行する
 
-Terraform は、infra の Dev Container のなかで、`portfolio/terraform/` に移ってから実行する。
+Terraform は、portfolio の Dev Container のなかで、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。
 OCI と Cloudflare の認証情報の渡し方は、[インフラ](infra.md) の「Terraform を実行する準備」と同じ。
 
 Cloudflare のトークンには、次の権限が要る。

@@ -1,4 +1,4 @@
-# USER_NAME を変えるときは、すべての devcontainer.json の remoteUser と、infra の .oci のマウント先も合わせる
+# USER_NAME を変えるときは、すべての devcontainer.json の remoteUser と、.oci のマウント先も合わせる
 x-build-args: &build-args
   USER_NAME: dev
   HISTORY_DIR: &history-dir /commandhistory
@@ -15,6 +15,24 @@ x-workspace-volume: &workspace-volume .:/workspace
 
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir /workspace/portfolio
+
+# Terraform を動かすサービスは、environment にこれを <<: で取り込む
+x-terraform-environment: &terraform-environment
+  # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
+  # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
+  CHECKPOINT_DISABLE: 1
+  # Cloudflare の provider が読むトークンを、ホストの環境変数から渡す。ホストで設定していなければ渡さない
+  CLOUDFLARE_API_TOKEN:
+
+# Terraform を動かすサービスは、volumes にこれを足す。
+# OCI の provider と backend は ~/.oci/config の API キーで認証する。CI のようにホストにないときは空のディレクトリを作る
+x-oci-volume: &oci-volume
+  type: bind
+  source: ~/.oci
+  target: /home/dev/.oci
+  read_only: true
+  bind:
+    create_host_path: true
 
 # Playwright のイメージのブラウザで portfolio を検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
@@ -56,7 +74,9 @@ services:
       - type: volume
         source: portfolio-history
         target: *history-dir
+      - *oci-volume
     environment:
+      <<: *terraform-environment
       ASTRO_TELEMETRY_DISABLED: 1
       # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
       # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
@@ -150,19 +170,8 @@ services:
       - type: volume
         source: infra-history
         target: *history-dir
-      # OCI の provider と backend は ~/.oci/config の API キーで認証する。CI のようにホストにないときは空のディレクトリを作る
-      - type: bind
-        source: ~/.oci
-        target: /home/dev/.oci
-        read_only: true
-        bind:
-          create_host_path: true
-    environment:
-      # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
-      # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
-      CHECKPOINT_DISABLE: 1
-      # Cloudflare の provider が読むトークンを、ホストの環境変数から渡す。ホストで設定していなければ渡さない
-      CLOUDFLARE_API_TOKEN:
+      - *oci-volume
+    environment: *terraform-environment
 
 volumes:
   portfolio-node-modules:
