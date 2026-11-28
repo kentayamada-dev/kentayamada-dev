@@ -8,7 +8,7 @@ locals {
 
   # ブロックボリュームは同じ可用性ドメインのインスタンスにしか付けられないため、インスタンスとボリュームで同じ値を使う
   # https://docs.oracle.com/en-us/iaas/Content/Block/Concepts/overview.htm#Regions_and_Availability_Domains
-  availability_domain = "etSH:CA-TORONTO-1-AD-1"
+  availability_domain = data.oci_identity_availability_domain.main.name
 
   # 名前（display_name）は書かず、コンソールで n8n 用のリソースを絞り込めるよう、すべての OCI のリソースにこのタグを付ける
   tags = {
