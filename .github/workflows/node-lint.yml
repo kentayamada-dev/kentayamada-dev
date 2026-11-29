@@ -58,6 +58,8 @@ jobs:
         working-directory: ${{ env.oxfmt_dir }}
       - run: pnpm install --frozen-lockfile
         working-directory: ${{ env.textlint_dir }}
+      # 検証用: 準備のステップが失敗したときに、ジョブも失敗するかを確かめる
+      - run: exit 1
       # jscpd は作業ディレクトリにある設定ファイルしか探さないため、--config で渡す
       # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/cli.rs#L1515-L1520
       - name: jscpd

@@ -55,6 +55,8 @@ jobs:
       - run: gh extension install github/gh-actions-lock --pin "$GH_ACTIONS_LOCK_VERSION"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # 検証用: 準備のステップが失敗したときに、ジョブも失敗するかを確かめる
+      - run: exit 1
       - name: actionlint
         if: ${{ !cancelled() }}
         run: actionlint
