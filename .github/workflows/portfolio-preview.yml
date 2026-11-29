@@ -121,12 +121,16 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # プレビューを消しても、デプロイは success のまま消した URL を持ち続けるため、その PR のブランチのデプロイを inactive にする
+      # プレビューを消しても、デプロイは success のまま消した URL を持ち続けるため、この PR のプレビューの URL を持つデプロイを inactive にする。
+      # ブランチ名だけで絞ると、同じブランチから base の違う PR が開いているとき、まだプレビューがあるその PR のデプロイまで inactive にする
       # https://docs.github.com/en/rest/deployments/statuses#create-a-deployment-status
       - run: |
           ids=$(gh api --method GET "repos/{owner}/{repo}/deployments" -f environment=preview -f ref="${head_ref}" --paginate --jq '.[].id')
           for id in ${ids}; do
-            gh api --method POST "repos/{owner}/{repo}/deployments/${id}/statuses" -f state=inactive --silent
+            urls=$(gh api "repos/{owner}/{repo}/deployments/${id}/statuses" --paginate --jq '.[].environment_url')
+            if grep --quiet "^https://${preview_name}-" <<<"${urls}"; then
+              gh api --method POST "repos/{owner}/{repo}/deployments/${id}/statuses" -f state=inactive --silent
+            fi
           done
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
