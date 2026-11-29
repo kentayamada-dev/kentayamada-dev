@@ -209,8 +209,8 @@ importers:
         specifier: 3.1.0
         version: 3.1.0
       textlint-rule-ja-space-around-link:
-        specifier: 3.0.4
-        version: 3.0.4
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-space-between-half-and-full-width:
         specifier: 3.0.4
         version: 3.0.4
@@ -1360,8 +1360,8 @@ packages:
   textlint-rule-ja-space-around-code@3.1.0:
     resolution: {integrity: sha512-GRYneTtVZC3UbUGShcYbxXSiEW5blhe12bn1prCjUdxgwID/HIp9ThUepKxErz0EJsc+i0P6wKLdZB3NdFb7WQ==}
 
-  textlint-rule-ja-space-around-link@3.0.4:
-    resolution: {integrity: sha512-NsEgUPEEPbHZY5cn6JC3CUmjveJ0NvDcRvc5tIRW3e+nFzcM8w35PqUWiDKDEiPd67hp4u9nmdtYozPMC6PAFw==}
+  textlint-rule-ja-space-around-link@3.1.0:
+    resolution: {integrity: sha512-193PZ7kuWJxBGEPfowMRzs6ItDyz3d5vn+hChN1GsnkdUYfBSP1rAUQLM8lMqtaw1e0453QkagShyW/Bg26FLg==}
 
   textlint-rule-ja-space-between-half-and-full-width@3.0.4:
     resolution: {integrity: sha512-hFQcUdaZhNSNcMosod8JrUQY+sYpoBGx+FvKU7vFG1gyHU1d+nuqQAZpA9mK4UDgDVfkllErKTg3NEO5L+/1Zw==}
@@ -3035,7 +3035,7 @@ snapshots:
     dependencies:
       textlint-rule-helper: 2.6.0
 
-  textlint-rule-ja-space-around-link@3.0.4:
+  textlint-rule-ja-space-around-link@3.1.0:
     dependencies:
       textlint-rule-helper: 2.6.0
 
