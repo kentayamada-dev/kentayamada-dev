@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する
+    # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する。名前を変えるときは、削除のジョブで inactive にするデプロイの environment も合わせる
     environment:
       name: preview
       url: ${{ steps.preview.outputs.url }}
@@ -91,6 +91,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+      deployments: write # 消したプレビューの URL を持つデプロイを、inactive にするため
     steps:
       # 消すのに PR のコードは要らないため、トークンを PR のコードに触れさせないよう、ベースブランチの wrangler で消す
       - uses: actions/checkout@v7.0.1
@@ -120,3 +121,14 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # プレビューを消しても、デプロイは success のまま消した URL を持ち続けるため、その PR のブランチのデプロイを inactive にする
+      # https://docs.github.com/en/rest/deployments/statuses#create-a-deployment-status
+      - run: |
+          ids=$(gh api --method GET "repos/{owner}/{repo}/deployments" -f environment=preview -f ref="${head_ref}" --paginate --jq '.[].id')
+          for id in ${ids}; do
+            gh api --method POST "repos/{owner}/{repo}/deployments/${id}/statuses" -f state=inactive --silent
+          done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          head_ref: ${{ github.event.pull_request.head.ref }}
