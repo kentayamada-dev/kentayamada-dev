@@ -100,11 +100,23 @@ jobs:
           persist-credentials: false
       - run: docker compose build portfolio
       - run: docker compose run --rm portfolio pnpm install --frozen-lockfile
-      - run: >-
-          docker compose run --rm
-          --env CLOUDFLARE_API_TOKEN
-          --env CLOUDFLARE_ACCOUNT_ID
-          portfolio pnpm exec wrangler preview delete --name "${preview_name}" --skip-confirmation
+      # プレビューがないとき（デプロイが wrangler の前で止まった PR など）は、wrangler が API のエラー 10025 で失敗するため、消すものがないとして成功で終える。
+      # 10025 は、wrangler 自身もプレビューがないものとして扱うコード
+      # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/api.ts#L257-L272 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/preview.ts#L1153
+      - run: |
+          set -o pipefail
+          log_file="${RUNNER_TEMP}/preview-delete.log"
+          if docker compose run --rm \
+            --env CLOUDFLARE_API_TOKEN \
+            --env CLOUDFLARE_ACCOUNT_ID \
+            portfolio pnpm exec wrangler preview delete --name "${preview_name}" --skip-confirmation 2>&1 | tee "${log_file}"; then
+            exit 0
+          fi
+          if grep --quiet --fixed-strings '[code: 10025]' "${log_file}"; then
+            echo "::notice::プレビュー ${preview_name} がないため、消すものはありません"
+            exit 0
+          fi
+          exit 1
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
