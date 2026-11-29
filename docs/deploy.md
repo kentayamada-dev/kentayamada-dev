@@ -15,11 +15,13 @@ Actions の画面から、手動でも動かせる。
 
 ## 初めて公開する
 
-Worker とドメインを Terraform で作ってから、ワークフローでデプロイする。
+デプロイしたことのない Worker には、ドメインを付けられない（Cloudflare の API がエラーコード 100124 を返す）。
+そのため、Terraform で Worker だけを作ってワークフローでデプロイし、そのあとドメインを付ける。
 
-1. 「Terraform を実行する」の手順で、Worker とドメインを作る
+1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.portfolio` を実行し、Worker だけを作る
 2. 「デプロイのシークレットを登録する」の手順で、リポジトリにシークレットを登録する
 3. デプロイのワークフローを、Actions の画面から手動で動かす
+4. もう一度 `terraform apply` を実行し、ドメインを付ける
 
 ## Terraform を実行する
 
