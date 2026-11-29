@@ -9,6 +9,10 @@ on:
 # 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
 permissions: {}
 
+# 同時に動くと、どちらも開いている issue がないと判断して issue を 2 件作ることがあるため、実行を重ねない
+concurrency:
+  group: ${{ github.workflow }}
+
 env:
   # 変えるときは、lint.yml の lychee_config_file も合わせる
   config_file: .github/lychee.toml
