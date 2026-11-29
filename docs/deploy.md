@@ -5,7 +5,7 @@
 [`portfolio/`](../portfolio/) のサイトは、Cloudflare Workers で公開する。
 公開する URL は自分のドメインだけにし、workers.dev とプレビューの URL は使わない。
 
-- [`portfolio/terraform/`](../portfolio/terraform/): Worker と、公開するドメインを Terraform で作る
+- [`portfolio/terraform/`](../portfolio/terraform/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
 - [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
 
@@ -31,9 +31,11 @@ OCI と Cloudflare の認証情報の渡し方は、[インフラ](infra.md) の
 Cloudflare のトークンには、次の権限が要る。
 infra と同じトークンを使うときは、この権限を足す。
 
-| 範囲       | 権限              | アクセス |
-| ---------- | ----------------- | -------- |
-| アカウント | `Workers Scripts` | `Write`  |
+| 範囲           | 権限              | アクセス |
+| -------------- | ----------------- | -------- |
+| アカウント     | `Workers Scripts` | `Write`  |
+| 公開するゾーン | `DNS`             | `Write`  |
+| 公開するゾーン | `Single Redirect` | `Write`  |
 
 state は、infra と同じ OCI Object Storage のバケット `terraform-state` に、infra とは別の key で置く。
 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git の管理外のファイルに書く。
@@ -42,7 +44,8 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 2. [`terraform.tfvars.example`](../portfolio/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../portfolio/terraform/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化し、`terraform apply` で作る
 
-Terraform は Worker の入れ物とドメインだけを管理し、コードはワークフローがデプロイする。
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。
+`www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。
 Worker とドメインは、消したり作り直したりしないよう、[`workers.tf`](../portfolio/terraform/workers.tf) で `prevent_destroy` を付けている。
 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。
 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
