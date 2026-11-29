@@ -3,45 +3,22 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/actionlint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/actions-lock.yml':
-        - 'actions/checkout@v7.0.1'
-    '.github/workflows/betterleaks.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/check-jsonschema.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/editorconfig.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/ghalint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/hadolint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
     '.github/workflows/infra-check.yml':
         - 'actions/checkout@v7.0.1'
-    '.github/workflows/jscpd.yml':
+    '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
-        - 'pnpm/action-setup@v6.1.1'
+        - 'davidanson/markdownlint-cli2-action@v25.0.0'
+        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
     '.github/workflows/lychee.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/markdownlint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'davidanson/markdownlint-cli2-action@v25.0.0'
-    '.github/workflows/osv-scanner.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'google/osv-scanner-action@v2.7.1'
-    '.github/workflows/oxfmt.yml':
+    '.github/workflows/node-lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
         - 'pnpm/action-setup@v6.1.1'
+    '.github/workflows/osv-scanner.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'google/osv-scanner-action@v2.7.1'
     '.github/workflows/portfolio-check.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -62,22 +39,6 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
     '.github/workflows/signed-commits.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/test.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/textlint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
-        - 'pnpm/action-setup@v6.1.1'
-    '.github/workflows/typos.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/yamllint.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
-    '.github/workflows/zizmor.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
 dependencies:

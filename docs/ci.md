@@ -8,26 +8,26 @@ CI は GitHub Actions で動かし、PR の検査・定期検査・依存関係�
 
 | 検査 | ツール | PR | 定期 |
 | --- | --- | --- | --- |
-| [文章の表記](../.github/workflows/textlint.yml) | textlint | ✓ | - |
-| [英単語の綴り](../.github/workflows/typos.yml) | typos | ✓ | - |
-| [Markdown の書式](../.github/workflows/markdownlint.yml) | markdownlint-cli2 | ✓ | - |
-| [フォーマット](../.github/workflows/oxfmt.yml) | oxfmt | ✓ | - |
-| [文字コード・改行・インデント](../.github/workflows/editorconfig.yml) | editorconfig-checker | ✓ | - |
-| [YAML の構文と書式](../.github/workflows/yamllint.yml) | yamllint | ✓ | - |
-| [設定ファイルのスキーマ](../.github/workflows/check-jsonschema.yml) | check-jsonschema | ✓ | - |
-| [リンク切れ（リポジトリのなか）](../.github/workflows/lychee.yml) | lychee | ✓ | - |
+| [文章の表記](../.github/workflows/node-lint.yml) | textlint | ✓ | - |
+| [英単語の綴り](../.github/workflows/lint.yml) | typos | ✓ | - |
+| [Markdown の書式](../.github/workflows/lint.yml) | markdownlint-cli2 | ✓ | - |
+| [フォーマット](../.github/workflows/node-lint.yml) | oxfmt | ✓ | - |
+| [文字コード・改行・インデント](../.github/workflows/lint.yml) | editorconfig-checker | ✓ | - |
+| [YAML の構文と書式](../.github/workflows/lint.yml) | yamllint | ✓ | - |
+| [設定ファイルのスキーマ](../.github/workflows/lint.yml) | check-jsonschema | ✓ | - |
+| [リンク切れ（リポジトリのなか）](../.github/workflows/lint.yml) | lychee | ✓ | - |
 | [リンク切れ（外部）](../.github/workflows/lychee.yml) | lychee | - | 毎週 |
-| [コードの重複](../.github/workflows/jscpd.yml) | jscpd | ✓ | - |
+| [コードの重複](../.github/workflows/node-lint.yml) | jscpd | ✓ | - |
 | [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | oxfmt・oxlint・Astro・Knip・Terraform・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
 | [infra の Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
-| [シェルスクリプトの静的解析・テスト](../.github/workflows/test.yml) | ShellCheck・shfmt・Bats | ✓ | - |
-| [Dockerfile の書き方](../.github/workflows/hadolint.yml) | hadolint | ✓ | - |
-| [ワークフローの構文](../.github/workflows/actionlint.yml) | actionlint | ✓ | - |
-| [ワークフローの規約](../.github/workflows/ghalint.yml) | ghalint | ✓ | - |
-| [ワークフローのセキュリティ](../.github/workflows/zizmor.yml) | zizmor | ✓ | - |
-| [ワークフローの依存の固定](../.github/workflows/actions-lock.yml) | gh-actions-lock | ✓ | - |
+| [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
+| [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
+| [ワークフローの構文](../.github/workflows/lint.yml) | actionlint | ✓ | - |
+| [ワークフローの規約](../.github/workflows/lint.yml) | ghalint | ✓ | - |
+| [ワークフローのセキュリティ](../.github/workflows/lint.yml) | zizmor | ✓ | - |
+| [ワークフローの依存の固定](../.github/workflows/lint.yml) | gh-actions-lock | ✓ | - |
 | [Renovate の設定](../.github/workflows/renovate-config-validator.yml) | renovate-config-validator | ✓ | - |
-| [シークレットの混入](../.github/workflows/betterleaks.yml) | betterleaks | ✓ | - |
+| [シークレットの混入](../.github/workflows/lint.yml) | betterleaks | ✓ | - |
 | [依存関係の脆弱性](../.github/workflows/osv-scanner.yml) | OSV-Scanner | ✓ | 毎日 |
 | [依存関係のライセンス](../.github/workflows/osv-scanner.yml) | OSV-Scanner | ✓ | - |
 | コードスキャン | CodeQL | ✓ | 毎週 |
@@ -193,6 +193,11 @@ Renovate の PR に自分でコミットすると、Renovate はそのブラン�
 
 検査を足したり変えたりしたら、「検査の一覧」の表も合わせる。
 
+権限とトリガーがほかの検査と同じなら、新しいワークフローを作らずに、既存のジョブにステップを足す。
+ツールを mise・アクション・gh で入れるなら [lint](../.github/workflows/lint.yml)、pnpm で入れるなら [node-lint](../.github/workflows/node-lint.yml) に足す。
+無料プランでは、同時に動かせるジョブが 20 までになる（[Actions limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)）。
+PR ごとのジョブが増えると、ほかの検査が終わるまで待つことになるため。
+
 ### 書き方
 
 ほかのワークフローと同じ書き方にそろえる。
@@ -238,7 +243,7 @@ gh actions-lock --no-narrow
 
 ### 必須チェック
 
-PR で動く検査を足すときは、ほかの検査と同じく必須チェックにも足す。
+PR で動くジョブを足すときは、ほかのジョブと同じく必須チェックにも足す。
 
 - 必須チェックの名前は、ジョブの `name` になる。ジョブには `name` を付け、その名前を [`.github/settings/rulesets/main.json`](../.github/settings/rulesets/main.json) の必須チェックに足す
 - `integration_id` は、ほかの項目と同じ GitHub Actions の ID にする

@@ -8,5 +8,8 @@
     // コメントに全角文字があると、oxfmt がそろえた表を、そろっていないと指摘する
     // https://github.com/DavidAnson/markdownlint/blob/v0.41.1/lib/markdownlint.mjs https://github.com/DavidAnson/markdownlint/blob/v0.41.1/lib/md060.mjs
     "table-column-style": false
-  }
+  },
+  // CI で uv sync が作る .venv には、依存パッケージの Markdown が入り、グロブの **/*.md に一致するため
+  // https://github.com/DavidAnson/markdownlint-cli2/blob/v0.24.0/README.md#markdownlint-cli2jsonc
+  "ignores": ["**/.venv/**"]
 }
