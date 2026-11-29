@@ -32,3 +32,4 @@ trustPolicyExclude:
 # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/utils.js#L10 https://nodejs.org/docs/v26.13.0/api/modules.html#loading-ecmascript-modules-using-require
 overrides:
   "@lhci/cli>chrome-launcher": ^1.2.3
+# 検証用: キャッシュのキーが変わるかを確かめる
