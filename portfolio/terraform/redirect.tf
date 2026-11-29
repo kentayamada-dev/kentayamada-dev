@@ -5,11 +5,13 @@ locals {
 }
 
 # リダイレクトのルールを当てるためのレコード。プロキシするので、要求はこのアドレス（オリジンがないときに使う予約済みのアドレス）には届かない
+# A にするのは、IPv6 互換（既定でオン）で Cloudflare が AAAA も足すとドキュメントにあり、IPv4 と IPv6 の両方から届くため。AAAA だけのときに IPv4 から届くかは、ドキュメントに見つけられなかった
+# https://github.com/cloudflare/cloudflare-docs/blob/98e2a2e8476c7dab6e790697f1668410e375b41a/src/content/docs/network/ipv6-compatibility.mdx?plain=1#L16
 resource "cloudflare_dns_record" "www" {
   zone_id = var.cloudflare_zone_id
   name    = local.www_hostname
-  type    = "AAAA"
-  content = "100::"
+  type    = "A"
+  content = "192.0.2.0"
   proxied = true
   ttl     = 1 # 1 は自動。proxied のレコードは自動から変えられない https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/#proxied-records
   # 手作業のレコードと見分けるための目印。Free プランでは tags を使えないため comment に書き、100 文字に収める
