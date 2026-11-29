@@ -1,3 +1,10 @@
+# 可用性ドメインの名前には、テナンシごとに違う接頭辞が付くため、書かずに API から取る
+# https://docs.oracle.com/en-us/iaas/Content/General/Concepts/regions.htm
+data "oci_identity_availability_domain" "main" {
+  compartment_id = var.tenancy_ocid
+  ad_number      = 1
+}
+
 data "oci_core_images" "ubuntu" {
   compartment_id           = local.compartment_id
   operating_system         = "Canonical Ubuntu"

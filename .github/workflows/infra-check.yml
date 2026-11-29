@@ -25,7 +25,7 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
-      # Terraform の版を infra の Dockerfile だけで管理するため、Dev Container と同じイメージのなかで検査する。
+      # Terraform の版を Dockerfile で管理するため、Dev Container と同じイメージのなかで検査する。
       # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
       - run: docker compose build infra
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .terraform を作り、ロックファイルを書き換えられるようにする

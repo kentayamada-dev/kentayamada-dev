@@ -5,6 +5,8 @@ terraform {
 
   # backend では変数を使えないため、region と config_file_profile を変えるときは provider "oci" も合わせる
   # https://developer.hashicorp.com/terraform/language/backend#define-a-backend-block
+  # state は portfolio/terraform/versions.tf と同じバケットに置く。bucket と region を変えるときは portfolio の backend も合わせ、
+  # key は portfolio の key と重ねない。重ねると、互いの state を上書きする
   # namespace はテナンシを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
   backend "oci" {
     bucket              = "terraform-state"
