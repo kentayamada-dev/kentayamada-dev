@@ -197,8 +197,8 @@ importers:
         specifier: 2.0.0
         version: 2.0.0
       textlint-rule-ja-no-space-around-parentheses:
-        specifier: 3.0.4
-        version: 3.0.4
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-no-space-around-slash:
         specifier: 3.0.4
         version: 3.0.4
@@ -1342,8 +1342,8 @@ packages:
   textlint-rule-ja-no-redundant-expression@4.0.2:
     resolution: {integrity: sha512-x3F3aBIlUs24mxpWBfgEcMbgOyyeA/lPA2PwAw7b13Ss62Z2aY7T/j45RxCA0jnjRRF8STwB/wkijEZM2uOoPw==}
 
-  textlint-rule-ja-no-space-around-parentheses@3.0.4:
-    resolution: {integrity: sha512-VYE5YXcI/DNvF67INXkJOmGYxqcGHcV9gpW2Fg9iW8cKzsEr36J1noVnjxynvSKMkSYK3m5oNhj2BIjcYNGUcw==}
+  textlint-rule-ja-no-space-around-parentheses@3.1.0:
+    resolution: {integrity: sha512-vQBBDY+Ey79dwpTWq70/RvB4dD2aP82Sn+RtZVM6iIWFzJX3+zDVTgGRc39XSvtUKUYkYEO02k7ODpMe32ijSw==}
 
   textlint-rule-ja-no-space-around-slash@3.0.4:
     resolution: {integrity: sha512-YjaFe0PJk+Hu9RhE1fgfVoQ8QMnRBXdd7pHq7NCv/ZlXojM1QOOTTkBtVUn3YLi9cejC6REwgLESYgY9MALhuQ==}
@@ -3007,7 +3007,7 @@ snapshots:
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
 
-  textlint-rule-ja-no-space-around-parentheses@3.0.4:
+  textlint-rule-ja-no-space-around-parentheses@3.1.0:
     dependencies:
       textlint-rule-helper: 2.6.0
 
