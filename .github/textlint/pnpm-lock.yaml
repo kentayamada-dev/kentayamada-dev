@@ -212,8 +212,8 @@ importers:
         specifier: 3.1.0
         version: 3.1.0
       textlint-rule-ja-space-between-half-and-full-width:
-        specifier: 3.0.4
-        version: 3.0.4
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-no-mixed-zenkaku-and-hankaku-alphabet:
         specifier: 1.0.1
         version: 1.0.1
@@ -1363,8 +1363,8 @@ packages:
   textlint-rule-ja-space-around-link@3.1.0:
     resolution: {integrity: sha512-193PZ7kuWJxBGEPfowMRzs6ItDyz3d5vn+hChN1GsnkdUYfBSP1rAUQLM8lMqtaw1e0453QkagShyW/Bg26FLg==}
 
-  textlint-rule-ja-space-between-half-and-full-width@3.0.4:
-    resolution: {integrity: sha512-hFQcUdaZhNSNcMosod8JrUQY+sYpoBGx+FvKU7vFG1gyHU1d+nuqQAZpA9mK4UDgDVfkllErKTg3NEO5L+/1Zw==}
+  textlint-rule-ja-space-between-half-and-full-width@3.1.0:
+    resolution: {integrity: sha512-fLelFLBe2lKQRxtWLkqdbY/E0iakPMqbPj90wx5/ZECqYTwgzusRDq0VtDXNYqHd0i+7Plj4UKQ0YUpX+Dii5w==}
 
   textlint-rule-ja-unnatural-alphabet@2.0.1:
     resolution: {integrity: sha512-n93V8qh6OKdh8OB6yLT+9Xl8DSoZ7gWi51tWdhlLEPIWgBm18nLMgm6Ck+nVc3eENOdRcQURWUpCGotI8wTemA==}
@@ -3039,7 +3039,7 @@ snapshots:
     dependencies:
       textlint-rule-helper: 2.6.0
 
-  textlint-rule-ja-space-between-half-and-full-width@3.0.4:
+  textlint-rule-ja-space-between-half-and-full-width@3.1.0:
     dependencies:
       '@textlint/regexp-string-matcher': 2.0.4
       textlint-rule-helper: 2.6.0
