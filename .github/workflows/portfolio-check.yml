@@ -37,8 +37,9 @@ jobs:
         uses: actions/cache/restore@v6.1.0
         with:
           path: ${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl
-          # pnpm はポリシーが変わって記録を使えないと照合し直すが、キーが一致すると照合し直した記録を保存しないため、ポリシーを書くファイルもキーに含める
-          key: pnpm-lockfile-verified-${{ hashFiles('portfolio/pnpm-lock.yaml', 'portfolio/pnpm-workspace.yaml') }}
+          # pnpm はポリシーや pnpm の版が変わって記録を使えないと照合し直すが、キーが一致すると照合し直した記録を保存しないため、ポリシーを書くファイルと pnpm の版を書く Dockerfile もキーに含める
+          # https://github.com/pnpm/pnpm/commit/144c52a8db2a068eead950a16bc7b36f66554a2c
+          key: pnpm-lockfile-verified-${{ hashFiles('portfolio/pnpm-lock.yaml', 'portfolio/pnpm-workspace.yaml', '.devcontainer/portfolio/Dockerfile') }}
       # cacheDir の既定の場所はコンテナのなかで、--rm で消えるため、ランナーのディレクトリをつなぐ。
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも記録を書けるようにする
       - run: |
