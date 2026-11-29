@@ -1,0 +1,110 @@
+name: portfolio のプレビュー
+
+# preview のラベルを付けた PR だけをデプロイし、ラベルを外すか PR を閉じたら消すため、ラベルの付け外しと閉じたときにも動かす
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+      - unlabeled
+      - closed
+
+# 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
+permissions: {}
+
+# 同じ PR のデプロイと削除を重ねず、後から来た実行が前の実行を取り消す。ほかのラベルの付け外しや、ラベルのない PR への push のように
+# 何もしない実行は、グループを分けて、実行中のデプロイや削除を取り消さないようにする。条件を変えるときは、各ジョブの if も合わせる
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{
+    (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
+    && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # デプロイと削除で、同じプレビューを指すための名前
+  preview_name: pr-${{ github.event.pull_request.number }}
+
+jobs:
+  portfolio-preview:
+    name: portfolio-preview
+    # フォークからの PR には、シークレットが渡らないためデプロイしない
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.action != 'closed' && github.event.action != 'unlabeled'
+      && (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する
+    environment:
+      name: preview
+      url: ${{ steps.preview.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - uses: $/.github/actions/setup-mise
+        with:
+          install_args: jq
+      # Node.js と pnpm の版を Dockerfile で管理するため、Dev Container と同じイメージのなかでビルドする。
+      # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
+      - run: docker compose build portfolio
+      - run: docker compose run --rm portfolio pnpm install --frozen-lockfile
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・.wrangler を作れるようにする
+      - run: chmod a+w portfolio
+      - run: docker compose run --rm portfolio pnpm build
+      # URL は、標準出力のログからではなく、WRANGLER_OUTPUT_FILE_PATH のファイルに 1 行ずつ書かれる JSON から取る
+      # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/preview/preview.ts#L149-L159 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/workers-utils/src/output.ts#L18-L30
+      - id: preview
+        run: |
+          docker compose run --rm \
+            --env CLOUDFLARE_API_TOKEN \
+            --env CLOUDFLARE_ACCOUNT_ID \
+            --env WRANGLER_OUTPUT_FILE_PATH \
+            portfolio pnpm exec wrangler preview --name "${preview_name}"
+          url=$(jq --raw-output 'select(.type == "preview") | .preview_urls[0] // empty' "portfolio/${WRANGLER_OUTPUT_FILE_PATH}")
+          if [[ -z ${url} ]]; then
+            echo "::error::プレビューに URL がありません。preview_urls を有効にした設定で、本番にデプロイしたかを確認してください"
+            exit 1
+          fi
+          echo "url=${url}" >>"$GITHUB_OUTPUT"
+        env:
+          # コンテナの作業ディレクトリ（portfolio）からの相対パス
+          WRANGLER_OUTPUT_FILE_PATH: .wrangler/preview-output.json
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  portfolio-preview-delete:
+    name: portfolio-preview-delete
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')
+      || github.event.action == 'unlabeled' && github.event.label.name == 'preview')
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # 消すのに PR のコードは要らないため、トークンを PR のコードに触れさせないよう、ベースブランチの wrangler で消す
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - run: docker compose build portfolio
+      - run: docker compose run --rm portfolio pnpm install --frozen-lockfile
+      - run: >-
+          docker compose run --rm
+          --env CLOUDFLARE_API_TOKEN
+          --env CLOUDFLARE_ACCOUNT_ID
+          portfolio pnpm exec wrangler preview delete --name "${preview_name}" --skip-confirmation
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -25,6 +25,11 @@
     "description": "n8n のワークフローの変更"
   },
   {
+    "name": "preview",
+    "color": "bc4c00",
+    "description": "PR の portfolio を Cloudflare にプレビューとしてデプロイする"
+  },
+  {
     "name": "security",
     "color": "8250df",
     "description": "脆弱性などのセキュリティの問題"
