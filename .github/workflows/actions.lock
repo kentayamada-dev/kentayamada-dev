@@ -47,6 +47,9 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/portfolio-deploy.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/portfolio-preview.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a'
     '.github/workflows/pr-title.yml':
         - 'amannn/action-semantic-pull-request@v6.1.2'
     '.github/workflows/renovate-config-validator.yml':

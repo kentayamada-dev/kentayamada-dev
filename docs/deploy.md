@@ -3,10 +3,12 @@
 ## 概要
 
 [`portfolio/`](../portfolio/) のサイトは、Cloudflare Workers で公開する。
-公開する URL は自分のドメインだけにし、workers.dev とプレビューの URL は使わない。
+本番の URL は自分のドメインだけにし、workers.dev の本番の URL は使わない。
+PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 
 - [`portfolio/terraform/`](../portfolio/terraform/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
+- [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
 - [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
 
 main に `portfolio/` の変更が入ると、ワークフローがデプロイする。
@@ -64,3 +66,23 @@ GitHub のリポジトリの設定で、次の 2 つを登録する。
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
 
 トークンは Terraform のものと分け、デプロイに要る権限だけを付ける。
+プレビューのワークフローも、同じ 2 つを使う。
+
+## PR のプレビュー
+
+PR に `preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
+プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。
+wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
+
+- URL は `https://pr-<PR の番号>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる
+- URL は、PR の画面のデプロイ（environment は `preview`）から開ける
+- ラベルを付けたあとは、push するたびにデプロイし直す
+- ラベルを外すか PR を閉じると、プレビューを消す。プレビューのないとき（デプロイが途中で止まった PR など）は、ジョブを失敗させずに終える
+- フォークからの PR には、シークレットが渡らないため、デプロイしない
+- URL を知っていれば、誰でも開ける。workers.dev の URL には、Cloudflare が `X-Robots-Tag: noindex` を付ける
+
+ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じトークンを渡すジョブで動かす。
+このトークンはアカウントの Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
+
+プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。
+`preview_urls` を有効にすると、本番のバージョンごとの URL（Version URLs）も workers.dev で開ける。
