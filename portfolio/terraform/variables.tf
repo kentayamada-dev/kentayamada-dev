@@ -19,11 +19,16 @@ variable "cloudflare_zone_id" {
 }
 
 variable "hostname" {
-  description = "サイトを公開するホスト名（例: example.com・www.example.com）。cloudflare_zone_id のゾーンのなかの名前にする"
+  description = "サイトを公開するホスト名（例: example.com）。cloudflare_zone_id のゾーンのなかの名前にする。www.<このホスト名> から、このホスト名へリダイレクトする"
   type        = string
 
   validation {
     condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.hostname))
     error_message = "https:// や末尾の / を付けず、ホスト名だけ（例: example.com）を指定してください。"
+  }
+
+  validation {
+    condition     = !startswith(var.hostname, "www.")
+    error_message = "www. で始まらないホスト名を指定してください。www.<このホスト名> から、このホスト名へリダイレクトします。"
   }
 }

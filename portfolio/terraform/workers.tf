@@ -1,4 +1,4 @@
-# コードはデプロイのワークフローが wrangler でアップロードするため、Terraform は Worker の入れ物と、公開するドメインだけを作る
+# コードはデプロイのワークフローが wrangler でアップロードするため、Terraform は Worker のコードを持たず、入れ物と公開するドメインを作る
 # https://github.com/cloudflare/cloudflare-docs/blob/6486a835f361cdca5c5a013ee9b9eb92e0ee74a2/src/content/docs/workers/platform/infrastructure-as-code.mdx?plain=1#L76
 # name を変えるときは、portfolio/wrangler.jsonc の name も合わせる
 resource "cloudflare_worker" "portfolio" {
