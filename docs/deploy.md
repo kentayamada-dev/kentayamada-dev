@@ -44,6 +44,11 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 2. [`terraform.tfvars.example`](../portfolio/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../portfolio/terraform/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化し、`terraform apply` で作る
 
+ゾーンにリダイレクトのルールセット（`http_request_dynamic_redirect` の入口のルールセット）がすでにあると、作れずに失敗する。
+そのときは、apply の前に `terraform import cloudflare_ruleset.redirects zones/<ゾーン ID>/<ルールセット ID>` で取り込む。
+ルールセットの ID は、Cloudflare の API の「Get a zone entry point ruleset」で調べる。
+取り込むルールセットの名前は、[`redirect.tf`](../portfolio/terraform/redirect.tf) の `name` と同じにする。違うと作り直しになる。
+
 Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。
 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。
 Worker とドメインは、消したり作り直したりしないよう、[`workers.tf`](../portfolio/terraform/workers.tf) で `prevent_destroy` を付けている。

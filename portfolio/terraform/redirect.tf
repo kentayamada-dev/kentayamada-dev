@@ -22,8 +22,10 @@ resource "cloudflare_dns_record" "www" {
 # ゾーンの http_request_dynamic_redirect のルールセットは 1 つしかないため、このゾーンにリダイレクトを足すときは、ここの rules に足す
 # https://github.com/cloudflare/cloudflare-docs/blob/98e2a2e8476c7dab6e790697f1668410e375b41a/src/content/docs/rules/url-forwarding/single-redirects/create-api.mdx?plain=1#L111
 resource "cloudflare_ruleset" "redirects" {
+  # ゾーンにすでにあったルールセットを terraform import で取り込んで使うため、その名前に合わせる。名前を変えると作り直しになる
+  # https://github.com/cloudflare/terraform-provider-cloudflare/blob/v5.29.0/internal/services/ruleset/schema.go#L84-L90
+  name    = "default"
   zone_id = var.cloudflare_zone_id
-  name    = "redirects"
   kind    = "zone"
   phase   = "http_request_dynamic_redirect"
 
