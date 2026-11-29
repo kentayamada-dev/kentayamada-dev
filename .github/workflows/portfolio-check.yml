@@ -52,8 +52,6 @@ jobs:
         with:
           path: ${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl
           key: ${{ steps.pnpm-verified.outputs.cache-primary-key }}
-      # 検証用: 保存より後のステップが失敗しても記録が残るかを確かめる
-      - run: exit 1
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像・.terraform を作り、
       # Terraform のロックファイルを書き換えられるようにする
       - run: >-
