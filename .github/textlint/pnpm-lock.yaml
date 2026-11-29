@@ -203,8 +203,8 @@ importers:
         specifier: 3.1.0
         version: 3.1.0
       textlint-rule-ja-no-space-between-full-width:
-        specifier: 3.0.4
-        version: 3.0.4
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-space-around-code:
         specifier: 3.1.0
         version: 3.1.0
@@ -1348,8 +1348,8 @@ packages:
   textlint-rule-ja-no-space-around-slash@3.1.0:
     resolution: {integrity: sha512-Y0oHU1FrTaCTUftVbIrlx+dI6smTuqO3PXTnTQRvIMs64FQgOTu4zRGBJD/uGwAfeYAbNntqYGxNeLkVMCxM8Q==}
 
-  textlint-rule-ja-no-space-between-full-width@3.0.4:
-    resolution: {integrity: sha512-kIObqfsOYnaFS22nrLbVDXGl39J4J+GjM/UF4+qhSSlGY9V1wwvTxDe3q/NMFtLvu93kE+pFE2s7Bd8P3rNOgQ==}
+  textlint-rule-ja-no-space-between-full-width@3.1.0:
+    resolution: {integrity: sha512-n3CJuWYuXOW9P40RbeFj8TGyKxzLZqItyfcSJ7tbrtVN0Kz7bncmsfq+1dxWdjghvJoQ4kyJEd+qKFKWWH+3tA==}
 
   textlint-rule-ja-no-successive-word@2.1.0:
     resolution: {integrity: sha512-c9DVpR6kk9DuVi8yysR/lay4wEwHisBoyR648fTbePb/NDpKjJo/XpltcjD73KgpJysZNt0SKBd6PZT12tB09Q==}
@@ -3015,7 +3015,7 @@ snapshots:
     dependencies:
       textlint-rule-helper: 2.6.0
 
-  textlint-rule-ja-no-space-between-full-width@3.0.4:
+  textlint-rule-ja-no-space-between-full-width@3.1.0:
     dependencies:
       regx: 1.0.4
       textlint-rule-helper: 2.6.0
