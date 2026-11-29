@@ -78,6 +78,7 @@ wrangler では open beta の機能で、本番とは別の環境として PR �
 - URL は、PR の画面のデプロイ（environment は `preview`）から開ける
 - ラベルを付けたあとは、push するたびにデプロイし直す
 - ラベルを外すか PR を閉じると、プレビューを消す。プレビューのないとき（デプロイが途中で止まった PR など）は、ジョブを失敗させずに終える
+- プレビューを消すと、その PR のデプロイを inactive にする
 - フォークからの PR には、シークレットが渡らないため、デプロイしない
 - URL を知っていれば、誰でも開ける。workers.dev の URL には、Cloudflare が `X-Robots-Tag: noindex` を付ける
 
