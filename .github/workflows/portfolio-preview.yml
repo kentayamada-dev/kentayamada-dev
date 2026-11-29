@@ -109,7 +109,7 @@ jobs:
           if docker compose run --rm \
             --env CLOUDFLARE_API_TOKEN \
             --env CLOUDFLARE_ACCOUNT_ID \
-            portfolio pnpm exec wrangler preview delete --name "${preview_name}" --skip-confirmation 2>&1 | tee "${log_file}"; then
+            portfolio pnpm exec wrangler preview delete --name "${preview_name}" --worker-name portfolio-nonexistent-for-test --skip-confirmation 2>&1 | tee "${log_file}"; then
             exit 0
           fi
           if grep --quiet --fixed-strings '[code: 10025]' "${log_file}"; then
