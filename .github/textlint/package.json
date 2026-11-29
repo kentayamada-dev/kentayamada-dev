@@ -11,7 +11,7 @@
     "textlint-rule-ja-no-space-around-parentheses": "3.1.0",
     "textlint-rule-ja-no-space-around-slash": "3.1.0",
     "textlint-rule-ja-no-space-between-full-width": "3.0.4",
-    "textlint-rule-ja-space-around-code": "3.0.4",
+    "textlint-rule-ja-space-around-code": "3.1.0",
     "textlint-rule-ja-space-around-link": "3.0.4",
     "textlint-rule-ja-space-between-half-and-full-width": "3.0.4",
     "textlint-rule-no-mixed-zenkaku-and-hankaku-alphabet": "1.0.1",

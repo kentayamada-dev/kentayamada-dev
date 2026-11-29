@@ -206,8 +206,8 @@ importers:
         specifier: 3.0.4
         version: 3.0.4
       textlint-rule-ja-space-around-code:
-        specifier: 3.0.4
-        version: 3.0.4
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-space-around-link:
         specifier: 3.0.4
         version: 3.0.4
@@ -1357,8 +1357,8 @@ packages:
   textlint-rule-ja-no-weak-phrase@2.0.1:
     resolution: {integrity: sha512-PzyudFjnYQKTxzvMBJXqPPrqwoe5zt05pJ9emOg++WiYYu6ZsIPflq6lQH1nd896DcOjFdknQsPbOH7kdDYyoA==}
 
-  textlint-rule-ja-space-around-code@3.0.4:
-    resolution: {integrity: sha512-HlNSX72QX3fM+xr5InIn9BjagZ4k35dixs950ynbQ4ulSIZeph2PNncVvhiE0KlCEzmlqCfwqQedVETfjyyvmw==}
+  textlint-rule-ja-space-around-code@3.1.0:
+    resolution: {integrity: sha512-GRYneTtVZC3UbUGShcYbxXSiEW5blhe12bn1prCjUdxgwID/HIp9ThUepKxErz0EJsc+i0P6wKLdZB3NdFb7WQ==}
 
   textlint-rule-ja-space-around-link@3.0.4:
     resolution: {integrity: sha512-NsEgUPEEPbHZY5cn6JC3CUmjveJ0NvDcRvc5tIRW3e+nFzcM8w35PqUWiDKDEiPd67hp4u9nmdtYozPMC6PAFw==}
@@ -3031,7 +3031,7 @@ snapshots:
       morpheme-match: 2.0.4
       morpheme-match-all: 2.0.5
 
-  textlint-rule-ja-space-around-code@3.0.4:
+  textlint-rule-ja-space-around-code@3.1.0:
     dependencies:
       textlint-rule-helper: 2.6.0
 
