@@ -84,5 +84,5 @@ wrangler では open beta の機能で、本番とは別の環境として PR �
 ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じトークンを渡すジョブで動かす。
 このトークンはアカウントの Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
-プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番にデプロイしたあとにできる。
+プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。
 `preview_urls` を有効にすると、本番のバージョンごとの URL（Version URLs）も workers.dev で開ける。
