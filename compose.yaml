@@ -157,6 +157,10 @@ services:
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--also-check-css https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L432-L460
       - --also-check-css
       - --also-check-svg
+      # Tailwind が出す CSS の @property と margin-trim は CSS の仕様にあるが、vnu の CSS の検査が知らずに誤りとするため、この 2 つのメッセージだけを除く
+      # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
+      - --filterpattern
+      - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
       - dist
     working_dir: *portfolio-dir
     volumes:
