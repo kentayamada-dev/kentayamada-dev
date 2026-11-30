@@ -72,7 +72,7 @@ Renovate が作った依存更新の PR を、リリースノートと影響を�
 1. `gh pr merge <番号> --auto --squash` を実行する。main のルールセットは squash マージだけを許可している
    - すでにマージできる状態（`CLEAN` など）なら、gh は予約せずにその場でマージする（[gh v2.102.0 の merge.go](https://github.com/cli/cli/blob/v2.102.0/pkg/cmd/pr/merge/merge.go#L593)）
 2. `gh pr view <番号> --json state,autoMergeRequest,mergeStateStatus` で、予約されたかマージされたかを確認する
-3. `BEHIND` のときは、手順 2 の報告にある PR 本文で「Rebasing」の行を確認する。`Whenever PR is behind base branch` なら、Renovate が次の実行で main に追いつかせ、CI が通ればマージされる
+3. `BEHIND` のときは、手順 2 の報告で、PR 本文にある「Rebasing」の行を確認する。`Whenever PR is behind base branch` なら、Renovate が次の実行で main に追いつかせ、CI が通ればマージされる
 
 ### 修正
 

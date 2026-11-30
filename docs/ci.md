@@ -71,7 +71,7 @@ JSON にはコメントを書けないため、設定の理由をここに書く
 
 - 重複が見つかると失敗する。jscpd は、終了コードを指定しないと、重複があっても 0 で終わる（[Exit codes](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#exit-codes)）
 - 検査するファイルが 1 つもないときにも失敗する。除外を誤ってすべてのファイルを除いても、0 で終わらないようにする
-- 名前・文字列や数値・アノテーションだけが違うコードも、重複として見つける。名前は対応が 1 対 1 でなくても同じとみなす（[Type-2 clones](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#type-2-clones-renamed-identifiers-literals-and-annotations)）
+- 名前・文字列や数値・アノテーションだけが違うコードも、重複として見つける。名前や値を変えて写したコードも、1 か所にまとめさせるため。名前は対応が 1 対 1 でなくても同じとみなす（[Type-2 clones](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#type-2-clones-renamed-identifiers-literals-and-annotations)）
 - 次のファイルは検査しない
   - `pnpm-lock.yaml`・`.terraform.lock.hcl`: pnpm や Terraform が生成し、重複を手で直せない
   - `node_modules`: `.gitignore` に一致せず、CI で入れたパッケージまで検査される
@@ -215,7 +215,7 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 
 リポジトリの設定で、使えるアクションを絞っている。
 
-- 使えるのは、GitHub 製のもの・Marketplace で作者が検証済みのもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
+- 使えるのは、GitHub 製のもの・Marketplace で検証された作者（verified creator）が作ったもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
 - アクションは、コミットの SHA かロックファイルで固定しないと使えない
 - ワークフローのアクションは、`v1.2.3` など、完全な版のタグを指定し、ロックファイルで固定する。版とロックファイルは Renovate が更新する
 - [composite アクションの定義](../.github/actions/) と再利用ワークフローの呼び出し（ジョブにある `uses:`）は、ロックファイルで固定できないため、コミットの SHA で指定する。SHA に続けて、その版をコメントで書く。SHA と版は Renovate が更新する
@@ -234,7 +234,7 @@ gh actions-lock --no-narrow
 
 - コマンドは GitHub CLI の拡張機能 [gh-actions-lock](https://github.com/github/gh-actions-lock) で、入れ方はリンク先にある
 - `--no-narrow` を付けないと、SHA で指定している composite アクションの定義まで、版のタグに書き換わる
-- ロックファイルが古いと、ワークフローで依存を固定しているかを確認する PR の検査が失敗する
+- ロックファイルが古いと、PR で gh-actions-lock の検査が失敗する
 
 ### 使えるイベント
 
