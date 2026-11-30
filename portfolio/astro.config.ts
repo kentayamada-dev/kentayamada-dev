@@ -5,8 +5,8 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
-import type { Locale } from "./src/i18n.ts";
-import { defaultLocale, locales } from "./src/i18n.ts";
+import type { Locale } from "./src/locales.ts";
+import { defaultLocale, locales } from "./src/locales.ts";
 
 type Config = AstroUserConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>;
 
@@ -76,7 +76,4 @@ const bodyFontWeight = 400,
     },
   });
 
-// Astro が読む export だが、knip.jsonc で本番の入口にしたため、Knip が入口の export として使われていないと報告する
-// https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/jsdoc-tsdoc-tags.md?plain=1#L60-L76
-// @public
 export default config;

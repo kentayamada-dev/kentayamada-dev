@@ -11,21 +11,9 @@ importers:
 
   .:
     dependencies:
-      '@astrojs/cloudflare':
-        specifier: 14.4.9
-        version: 14.4.9(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(workerd@1.20261123.1)(wrangler@4.168.0(@types/node@26.6.6))(yaml@2.9.1)
-      '@fontsource/noto-sans-jp':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@tailwindcss/vite':
-        specifier: 4.3.5
-        version: 4.3.5(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       astro:
         specifier: 7.4.13
         version: 7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-      browserslist:
-        specifier: 4.29.6
-        version: 4.29.6
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -33,21 +21,33 @@ importers:
       '@astrojs/check':
         specifier: 0.9.12
         version: 0.9.12(prettier@3.10.1)(typescript@6.0.3)
+      '@astrojs/cloudflare':
+        specifier: 14.4.9
+        version: 14.4.9(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(workerd@1.20261123.1)(wrangler@4.168.0(@types/node@26.6.6))(yaml@2.9.1)
       '@astrojs/compiler-rs':
         specifier: 0.5.3
         version: 0.5.3
       '@axe-core/playwright':
         specifier: 4.14.0
         version: 4.14.0(playwright-core@1.65.1)
+      '@fontsource/noto-sans-jp':
+        specifier: 5.3.1
+        version: 5.3.1
       '@lhci/cli':
         specifier: 0.16.1
         version: 0.16.1(@types/node@26.6.6)(supports-color@10.2.2)
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+      '@tailwindcss/vite':
+        specifier: 4.3.5
+        version: 4.3.5(vite@8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
+      browserslist:
+        specifier: 4.29.6
+        version: 4.29.6
       eslint-plugin-baseline-js:
         specifier: 0.7.7
         version: 0.7.7(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
