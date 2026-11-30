@@ -178,6 +178,9 @@ importers:
       jscpd:
         specifier: 5.4.3
         version: 5.4.3
+      node-domexception:
+        specifier: 1.0.0
+        version: 1.0.0
 
 packages:
 
@@ -230,6 +233,11 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  node-domexception@1.0.0:
+    resolution: {integrity: sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ==}
+    engines: {node: '>=10.5.0'}
+    deprecated: Use your platform's native DOMException instead
+
 snapshots:
 
   jscpd-darwin-arm64@5.4.3:
@@ -266,3 +274,5 @@ snapshots:
       jscpd-linux-x64-musl: 5.4.3
       jscpd-windows-arm64-msvc: 5.4.3
       jscpd-windows-x64-msvc: 5.4.3
+
+  node-domexception@1.0.0: {}
