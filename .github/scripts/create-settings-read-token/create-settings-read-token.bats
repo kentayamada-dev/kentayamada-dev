@@ -50,6 +50,21 @@ case "$*" in
   "api repos/{owner}/{repo}")
     cat "$github/repository.json"
     ;;
+  "api repos/{owner}/{repo}/environments/"*" --silent")
+    if [ ! -d "$github/environments/${2##*/}" ]; then
+      echo "gh: Not Found (HTTP 404)" >&2
+      exit 1
+    fi
+    ;;
+  "secret set "*" --env "*)
+    # gh と同じく、environment がなければ公開鍵を取得できずに失敗する
+    if [ ! -d "$github/environments/$5" ]; then
+      echo "gh: Not Found (HTTP 404)" >&2
+      exit 1
+    fi
+    mkdir -p "$github/environments/$5/secrets"
+    cat > "$github/environments/$5/secrets/$3"
+    ;;
   "secret set "*)
     mkdir -p "$github/secrets"
     cat > "$github/secrets/$3"
@@ -68,6 +83,7 @@ echo "$1" >> "$STUB_DIR/opened"
 EOF
   chmod +x "${STUB_DIR}/bin/open"
   echo '{"name": "kentayamada-dev", "full_name": "kentayamada-dev/kentayamada-dev", "owner": {"login": "kentayamada-dev"}}' >"${STUB_DIR}/repository.json"
+  mkdir -p "${STUB_DIR}/environments/settings-drift"
   echo github_pat_valid >"${STUB_DIR}/valid-token"
 }
 
@@ -95,6 +111,7 @@ opened_params() {
 name=SETTINGS_READ_TOKEN(kentayamada-dev)
 target_name=kentayamada-dev
 expires_in=none
+actions=read
 administration=write
 contents=write
 issues=read
@@ -103,12 +120,23 @@ EOF
   diff "${BATS_TEST_TMPDIR}/expected" "${BATS_TEST_TMPDIR}/actual"
 }
 
-@test "貼り付けたトークンを、シークレット SETTINGS_READ_TOKEN にそのまま登録し、トークンを表示しない" {
+@test "貼り付けたトークンを、リポジトリではなく environment settings-drift のシークレット SETTINGS_READ_TOKEN にそのまま登録し、トークンを表示しない" {
   run -0 "${script}" <<<"github_pat_valid"
 
-  printf 'github_pat_valid' | cmp - "${STUB_DIR}/secrets/SETTINGS_READ_TOKEN"
-  [[ ${output} == *"シークレット SETTINGS_READ_TOKEN を登録しました"* ]]
+  printf 'github_pat_valid' | cmp - "${STUB_DIR}/environments/settings-drift/secrets/SETTINGS_READ_TOKEN"
+  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ${output} == *"environment settings-drift のシークレット SETTINGS_READ_TOKEN を登録しました"* ]]
   [[ ${output} != *github_pat_valid* ]]
+}
+
+@test "environment settings-drift がなければ、ブラウザを開かずに、設定の反映を促して失敗する" {
+  rm -r "${STUB_DIR}/environments/settings-drift"
+
+  run -1 "${script}" <<<"github_pat_valid"
+
+  [[ ${output} == *"エラー: environment settings-drift を取得できませんでした。sync-github-settings.sh で GitHub に定義を反映してから"* ]]
+  [[ ! -e "${STUB_DIR}/opened" ]]
+  [[ ! -e "${STUB_DIR}/secrets" ]]
 }
 
 @test "このリポジトリの設定を読めないトークンは、登録せずに、削除して作り直すよう示して失敗する" {
@@ -116,21 +144,21 @@ EOF
 
   [[ ${output} == *"エラー: 貼り付けたトークンで kentayamada-dev/kentayamada-dev の Actions のポリシーを読めませんでした"* ]]
   [[ ${output} == *"https://github.com/settings/personal-access-tokens でそのトークンを削除し"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/settings-drift/secrets" ]]
 }
 
 @test "何も貼り付けなければ、登録せずに失敗する" {
   run -1 "${script}" <<<""
 
   [[ ${output} == *"エラー: トークンが貼り付けられていません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/settings-drift/secrets" ]]
 }
 
 @test "入力が閉じていても、登録せずに失敗する" {
   run -1 "${script}" </dev/null
 
   [[ ${output} == *"エラー: トークンが貼り付けられていません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/settings-drift/secrets" ]]
 }
 
 @test "シークレットを登録できなければ、登録するコマンドを示して失敗する" {
@@ -138,7 +166,7 @@ EOF
 
   run -1 "${script}" <<<"github_pat_valid"
 
-  [[ ${output} == *"gh secret set SETTINGS_READ_TOKEN を実行し、同じトークンを貼り付けて登録してください"* ]]
+  [[ ${output} == *"gh secret set SETTINGS_READ_TOKEN --env settings-drift を実行し、同じトークンを貼り付けて登録してください"* ]]
 }
 
 @test "リポジトリの情報を取得できなければ、ブラウザを開かずに失敗する" {
@@ -147,19 +175,19 @@ EOF
   run -1 "${script}" <<<"github_pat_valid"
 
   [[ ! -e "${STUB_DIR}/opened" ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/settings-drift/secrets" ]]
 }
 
 @test "GH_REPO が設定されていても、ほかのリポジトリには登録せず、このリポジトリに登録する" {
-  mkdir -p "${STUB_DIR}/other-repo"
+  mkdir -p "${STUB_DIR}/other-repo/environments/settings-drift"
   echo '{"name": "other", "full_name": "someone/other", "owner": {"login": "someone"}}' >"${STUB_DIR}/other-repo/repository.json"
   echo github_pat_valid >"${STUB_DIR}/other-repo/valid-token"
   export GH_REPO=someone/other
 
   run -0 "${script}" <<<"github_pat_valid"
 
-  [[ -e "${STUB_DIR}/secrets/SETTINGS_READ_TOKEN" ]]
-  [[ ! -e "${STUB_DIR}/other-repo/secrets" ]]
+  [[ -e "${STUB_DIR}/environments/settings-drift/secrets/SETTINGS_READ_TOKEN" ]]
+  [[ ! -e "${STUB_DIR}/other-repo/environments/settings-drift/secrets" ]]
 }
 
 @test "リポジトリの外のディレクトリから実行しても、このリポジトリに登録する" {
@@ -167,7 +195,7 @@ EOF
 
   run -0 "${script}" <<<"github_pat_valid"
 
-  printf 'github_pat_valid' | cmp - "${STUB_DIR}/secrets/SETTINGS_READ_TOKEN"
+  printf 'github_pat_valid' | cmp - "${STUB_DIR}/environments/settings-drift/secrets/SETTINGS_READ_TOKEN"
 }
 
 @test "open がなければ、作成画面の URL を示し、貼り付けたトークンを登録する" {
@@ -182,7 +210,7 @@ EOF
   run -0 env PATH="${path}" "${script}" <<<"github_pat_valid"
 
   [[ ${output} == *"https://github.com/settings/personal-access-tokens/new?"* ]]
-  printf 'github_pat_valid' | cmp - "${STUB_DIR}/secrets/SETTINGS_READ_TOKEN"
+  printf 'github_pat_valid' | cmp - "${STUB_DIR}/environments/settings-drift/secrets/SETTINGS_READ_TOKEN"
 }
 
 @test "引数を渡すと、使い方を示し、ブラウザを開かずに失敗する" {

@@ -39,6 +39,12 @@ case "$*" in
   "api repos/{owner}/{repo}")
     cat "$github/repository.json"
     ;;
+  "api repos/{owner}/{repo}/environments/"*" --silent")
+    if [ ! -d "$github/environments/${2##*/}" ]; then
+      echo "gh: Not Found (HTTP 404)" >&2
+      exit 1
+    fi
+    ;;
   "api --method POST app-manifests/"*"/conversions")
     # GitHub と同じく、ブラウザで App を作ったときの code でなければ 404 を返す
     if [ "$4" != "app-manifests/$(cat "$STUB_DIR/code")/conversions" ]; then
@@ -46,6 +52,15 @@ case "$*" in
       exit 1
     fi
     cat "$STUB_DIR/app.json"
+    ;;
+  "secret set "*" --env "*)
+    # gh と同じく、environment がなければ公開鍵を取得できずに失敗する
+    if [ ! -d "$github/environments/$5" ]; then
+      echo "gh: Not Found (HTTP 404)" >&2
+      exit 1
+    fi
+    mkdir -p "$github/environments/$5/secrets"
+    cat > "$github/environments/$5/secrets/$3"
     ;;
   "secret set "*)
     mkdir -p "$github/secrets"
@@ -73,6 +88,7 @@ EOF
   chmod +x "${STUB_DIR}/bin/open"
   touch "${STUB_DIR}/opened"
   echo '{"full_name": "kentayamada-dev", "html_url": "https://github.com/kentayamada-dev", "owner": {"login": "kentayamada-dev", "type": "User"}}' >"${STUB_DIR}/repository.json"
+  mkdir -p "${STUB_DIR}/environments/renovate"
   echo abc123 >"${STUB_DIR}/code"
   # pem の \n は JSON のエスケープのまま書き込む
   printf '%s\n' '{"id": 1, "slug": "kentayamada-dev-renovate", "client_id": "Iv23liAbc", "html_url": "https://github.com/apps/kentayamada-dev-renovate", "pem": "line1\nline2\n"}' >"${STUB_DIR}/app.json"
@@ -104,11 +120,23 @@ given_private_key() {
   printf '%s\n' '-----BEGIN RSA PRIVATE KEY-----' 'abc' '-----END RSA PRIVATE KEY-----' >"$1"
 }
 
-@test "貼り付けた URL の code から App を作り、秘密鍵をシークレットに、Client ID を変数にそのまま登録する" {
+@test "貼り付けた URL の code から App を作り、秘密鍵をリポジトリではなく environment renovate のシークレットに、Client ID を変数にそのまま登録する" {
   run -0 "${script}" <<<"https://github.com/kentayamada-dev?code=abc123"
 
-  printf 'line1\nline2\n' | cmp - "${STUB_DIR}/secrets/RENOVATE_APP_PRIVATE_KEY"
+  printf 'line1\nline2\n' | cmp - "${STUB_DIR}/environments/renovate/secrets/RENOVATE_APP_PRIVATE_KEY"
+  [[ ! -e "${STUB_DIR}/secrets" ]]
   printf 'Iv23liAbc' | cmp - "${STUB_DIR}/variables/RENOVATE_APP_CLIENT_ID"
+}
+
+@test "environment renovate がなければ、App を作らず、ブラウザを開かずに、設定の反映を促して失敗する" {
+  rm -r "${STUB_DIR}/environments/renovate"
+
+  run -1 "${script}" <<<"https://github.com/kentayamada-dev?code=abc123"
+
+  [[ ${output} == *"エラー: environment renovate を取得できませんでした。sync-github-settings.sh で GitHub に定義を反映してから"* ]]
+  [[ ! -s "${STUB_DIR}/opened" ]]
+  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
 @test "登録したあと、App のインストール画面を開き、選ぶリポジトリを示す" {
@@ -170,7 +198,7 @@ EOF
   run -1 "${script}" <<<"https://github.com/kentayamada-dev"
 
   [[ ${output} == *"エラー: 貼り付けた値に code がありません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -178,14 +206,14 @@ EOF
   run -1 "${script}" <<<""
 
   [[ ${output} == *"エラー: 貼り付けた値に code がありません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
 }
 
 @test "code から App の設定を取得できなければ、何も登録せずに失敗する" {
   run -1 "${script}" <<<"https://github.com/kentayamada-dev?code=expired"
 
   [[ ${output} == *"エラー: code から App の設定を取得できませんでした"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -195,6 +223,7 @@ EOF
   run -1 "${script}" <<<"https://github.com/kentayamada-dev?code=abc123"
 
   [[ ${output} == *"https://github.com/settings/apps/kentayamada-dev-renovate で秘密鍵を作り直し"* ]]
+  [[ ${output} == *"gh secret set RENOVATE_APP_PRIVATE_KEY --env renovate で登録して"* ]]
   run ! grep -q 'installations/new' "${STUB_DIR}/opened"
 }
 
@@ -208,14 +237,14 @@ EOF
 }
 
 @test "GH_REPO が設定されていても、ほかのリポジトリには登録せず、このリポジトリに登録する" {
-  mkdir -p "${STUB_DIR}/other-repo"
+  mkdir -p "${STUB_DIR}/other-repo/environments/renovate"
   echo '{"full_name": "someone/other", "html_url": "https://github.com/someone/other", "owner": {"login": "someone", "type": "User"}}' >"${STUB_DIR}/other-repo/repository.json"
   export GH_REPO=someone/other
 
   run -0 "${script}" <<<"https://github.com/kentayamada-dev?code=abc123"
 
-  [[ -e "${STUB_DIR}/secrets/RENOVATE_APP_PRIVATE_KEY" ]]
-  [[ ! -e "${STUB_DIR}/other-repo/secrets" ]]
+  [[ -e "${STUB_DIR}/environments/renovate/secrets/RENOVATE_APP_PRIVATE_KEY" ]]
+  [[ ! -e "${STUB_DIR}/other-repo/environments/renovate/secrets" ]]
 }
 
 @test "リポジトリの外のディレクトリから実行しても、リポジトリのルートで gh を実行する" {
@@ -265,8 +294,24 @@ Iv23liAbc
 ${key}
 EOF
 
-  cmp "${key}" "${STUB_DIR}/secrets/RENOVATE_APP_PRIVATE_KEY"
+  cmp "${key}" "${STUB_DIR}/environments/renovate/secrets/RENOVATE_APP_PRIVATE_KEY"
+  [[ ! -e "${STUB_DIR}/secrets" ]]
   printf 'Iv23liAbc' | cmp - "${STUB_DIR}/variables/RENOVATE_APP_CLIENT_ID"
+}
+
+@test "--existing で、environment renovate がなければ、ブラウザを開かずに、設定の反映を促して失敗する" {
+  rm -r "${STUB_DIR}/environments/renovate"
+  key="${BATS_TEST_TMPDIR}/key.pem"
+  given_private_key "${key}"
+
+  run -1 "${script}" --existing <<EOF
+Iv23liAbc
+${key}
+EOF
+
+  [[ ${output} == *"エラー: environment renovate を取得できませんでした。sync-github-settings.sh で GitHub に定義を反映してから"* ]]
+  [[ ! -s "${STUB_DIR}/opened" ]]
+  [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
 @test "--existing なら、App の作成画面ではなく、App の一覧を開く" {
@@ -305,7 +350,7 @@ Iv23liAbc
 ~/Downloads/key.pem
 EOF
 
-  cmp "${HOME}/Downloads/key.pem" "${STUB_DIR}/secrets/RENOVATE_APP_PRIVATE_KEY"
+  cmp "${HOME}/Downloads/key.pem" "${STUB_DIR}/environments/renovate/secrets/RENOVATE_APP_PRIVATE_KEY"
 }
 
 @test "--existing で、相対パスは、リポジトリのルートではなく実行したディレクトリからのパスとして読む" {
@@ -317,7 +362,7 @@ Iv23liAbc
 key.pem
 EOF
 
-  cmp "${BATS_TEST_TMPDIR}/work/key.pem" "${STUB_DIR}/secrets/RENOVATE_APP_PRIVATE_KEY"
+  cmp "${BATS_TEST_TMPDIR}/work/key.pem" "${STUB_DIR}/environments/renovate/secrets/RENOVATE_APP_PRIVATE_KEY"
 }
 
 @test "--existing で、Client ID が空なら、何も登録せずに失敗する" {
@@ -330,7 +375,7 @@ ${key}
 EOF
 
   [[ ${output} == *"エラー: Client ID の形式ではありません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -344,7 +389,7 @@ ${key}
 EOF
 
   [[ ${output} == *"エラー: Client ID の形式ではありません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -352,7 +397,7 @@ EOF
   run -1 "${script}" --existing <<<"Iv23liAbc"
 
   [[ ${output} == *"を読めませんでした"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -363,7 +408,7 @@ ${BATS_TEST_TMPDIR}/missing.pem
 EOF
 
   [[ ${output} == *"エラー: 秘密鍵のファイル ${BATS_TEST_TMPDIR}/missing.pem を読めませんでした"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -377,7 +422,7 @@ ${certificate}
 EOF
 
   [[ ${output} == *"エラー: ${certificate} は秘密鍵のファイルではありません"* ]]
-  [[ ! -e "${STUB_DIR}/secrets" ]]
+  [[ ! -e "${STUB_DIR}/environments/renovate/secrets" ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 
@@ -391,7 +436,7 @@ Iv23liAbc
 ${key}
 EOF
 
-  [[ ${output} == *"エラー: シークレット RENOVATE_APP_PRIVATE_KEY を登録できませんでした"* ]]
+  [[ ${output} == *"エラー: environment renovate のシークレット RENOVATE_APP_PRIVATE_KEY を登録できませんでした"* ]]
   [[ ! -e "${STUB_DIR}/variables" ]]
 }
 

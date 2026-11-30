@@ -19,6 +19,7 @@ setup() {
   echo '{}' >"${settings}/security.json"
   echo '{}' >"${settings}/actions.json"
   echo '[]' >"${settings}/labels.json"
+  echo '[]' >"${settings}/environments.json"
 
   # gh api の偽物。GitHub 上の状態を $STUB_DIR 配下の JSON として読み書きする
   export STUB_DIR="${BATS_TEST_TMPDIR}/stub"
@@ -43,6 +44,7 @@ labels="${github}labels.json"
 fork_pr_approval="${github}fork-pr-approval.json"
 workflow_permissions="${github}workflow-permissions.json"
 actions_policies="${github}actions-policies.json"
+environments="${github}environments.json"
 
 [ "$1" = api ] && shift
 method=GET endpoint='' input='' slurp=false headers=''
@@ -139,6 +141,69 @@ case "$method $endpoint" in
       exit 1
     fi
     jq -c --argjson id "$id" '.[] | select(.id == $id)' "$(fresh_or_stale "$actions_policies")"
+    ;;
+  "GET repos/{owner}/{repo}/environments?"*)
+    # GitHub と同じく、一覧にはデプロイできるブランチとタグを含めない
+    filter='map(del(.branch_policies)) | {total_count: length, environments: .}'
+    if $slurp; then filter="[$filter]"; fi
+    jq -c "$filter" "$(fresh_or_stale "$environments")"
+    ;;
+  "GET repos/{owner}/{repo}/environments/"*"/deployment-branch-policies?"* | "POST repos/{owner}/{repo}/environments/"*"/deployment-branch-policies" | "DELETE repos/{owner}/{repo}/environments/"*"/deployment-branch-policies/"*)
+    # パスの environment の名前は URL エンコードされている
+    encoded=${endpoint#repos/\{owner\}/\{repo\}/environments/}
+    encoded=${encoded%%/*}
+    # GitHub と同じく、custom_branch_policies が true でなければ 404 を返す
+    if ! jq -e --arg encoded "$encoded" 'any((.name | @uri) == $encoded and .deployment_branch_policy.custom_branch_policies == true)' "$environments" >/dev/null; then
+      echo "gh: Not Found (HTTP 404)" >&2
+      exit 1
+    fi
+    case "$method" in
+      GET)
+        filter='first(.[] | select((.name | @uri) == $encoded)) | .branch_policies // [] | {total_count: length, branch_policies: .}'
+        if $slurp; then filter="[$filter]"; fi
+        jq -c --arg encoded "$encoded" "$filter" "$(fresh_or_stale "$environments")"
+        ;;
+      POST)
+        id=$(cat "$STUB_DIR/next_id")
+        echo $((id + 1)) > "$STUB_DIR/next_id"
+        jq --slurpfile body "$input" --arg encoded "$encoded" --argjson id "$id" \
+          'map(if (.name | @uri) == $encoded then .branch_policies = (.branch_policies // []) + [{id: $id} + $body[0]] else . end)' \
+          "$environments" > "$environments.new"
+        mv "$environments.new" "$environments"
+        ;;
+      DELETE)
+        id=${endpoint##*/}
+        if ! jq -e --arg encoded "$encoded" --argjson id "$id" 'any((.name | @uri) == $encoded and any(.branch_policies[]?; .id == $id))' "$environments" >/dev/null; then
+          echo "gh: Not Found (HTTP 404)" >&2
+          exit 1
+        fi
+        jq --arg encoded "$encoded" --argjson id "$id" \
+          'map(if (.name | @uri) == $encoded then .branch_policies |= map(select(.id != $id)) else . end)' \
+          "$environments" > "$environments.new"
+        mv "$environments.new" "$environments"
+        ;;
+    esac
+    ;;
+  "PUT repos/{owner}/{repo}/environments/"*)
+    encoded=${endpoint##*/}
+    # GitHub と同じく、protected_branches と custom_branch_policies が同じ値なら 422 を返す
+    if jq -e '.deployment_branch_policy != null and .deployment_branch_policy.protected_branches == .deployment_branch_policy.custom_branch_policies' "$input" >/dev/null; then
+      echo "gh: Validation Failed (HTTP 422)" >&2
+      exit 1
+    fi
+    if jq -e --arg encoded "$encoded" 'any((.name | @uri) == $encoded)' "$environments" >/dev/null; then
+      jq --slurpfile body "$input" --arg encoded "$encoded" \
+        'map(if (.name | @uri) == $encoded then . + $body[0] else . end)' \
+        "$environments" > "$environments.new"
+    else
+      name=$(printf '%b' "${encoded//%/\\x}")
+      id=$(cat "$STUB_DIR/next_id")
+      echo $((id + 1)) > "$STUB_DIR/next_id"
+      jq --slurpfile body "$input" --arg name "$name" --argjson id "$id" \
+        '. + [{id: $id, name: $name} + $body[0]]' \
+        "$environments" > "$environments.new"
+    fi
+    mv "$environments.new" "$environments"
     ;;
   "POST repos/{owner}/{repo}/rulesets")
     # 作成と削除の順序で ID が変わらないよう、削除した ID を使い回さず連番で振る
@@ -247,6 +312,7 @@ EOF
   echo '{"approval_policy": "first_time_contributors"}' >"${STUB_DIR}/fork-pr-approval.json"
   echo '{"default_workflow_permissions": "write", "can_approve_pull_request_reviews": true}' >"${STUB_DIR}/workflow-permissions.json"
   echo '[]' >"${STUB_DIR}/actions-policies.json"
+  echo '[]' >"${STUB_DIR}/environments.json"
   echo 100 >"${STUB_DIR}/next_id"
 }
 
@@ -371,6 +437,24 @@ assert_github_rulesets() {
   fi
 }
 
+# GitHub 上の environment。デプロイできるブランチとタグは、environment ごとの branch_policies に入れる
+given_github_environments() {
+  echo "$1" >"${STUB_DIR}/environments.json"
+}
+
+define_environments() {
+  echo "$1" >"${settings}/environments.json"
+}
+
+assert_github_environments() {
+  if ! jq -e --argjson expected "$1" '. == $expected' "${STUB_DIR}/environments.json" >/dev/null; then
+    local actual
+    actual=$(jq -c . "${STUB_DIR}/environments.json")
+    echo "GitHub 上の environment: ${actual}"
+    return 1
+  fi
+}
+
 # 指定したコマンドがない PATH を作る。システムの PATH を引き継がないため、リンクしたもののほかは使えない
 path_without() {
   local dir="${BATS_TEST_TMPDIR}/path-without-$1" command target
@@ -413,21 +497,32 @@ path_without() {
   define_ruleset release.json '{"name": "release", "enforcement": "evaluate"}'
   define_repository '{"has_wiki": false, "allow_merge_commit": false}'
   define_labels '[{"name": "bug", "color": "d73a4a", "description": "不具合"}, {"name": "maintenance", "color": "fbca04", "description": "保守作業"}]'
+  given_github_environments '[{"id": 2, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 3, "name": "develop", "type": "branch"}]}]'
+  define_environments '[
+    {"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]},
+    {"name": "preview", "deployment_branch_policy": null}
+  ]'
   expected_labels='[{"name": "bug", "color": "d73a4a", "description": "不具合"}, {"name": "maintenance", "color": "fbca04", "description": "保守作業"}]'
   expected='[
     {"id": 1, "source_type": "Repository", "name": "main", "enforcement": "active"},
     {"id": 100, "source_type": "Repository", "name": "release", "enforcement": "evaluate"}
+  ]'
+  expected_environments='[
+    {"id": 2, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 101, "name": "main", "type": "branch"}]},
+    {"id": 102, "name": "preview", "deployment_branch_policy": null}
   ]'
 
   run -0 "${script}"
   assert_github_rulesets "${expected}"
   assert_github_repository '{"has_wiki": false, "allow_merge_commit": false}'
   assert_github_labels "${expected_labels}"
+  assert_github_environments "${expected_environments}"
 
   run -0 "${script}"
   assert_github_rulesets "${expected}"
   assert_github_repository '{"has_wiki": false, "allow_merge_commit": false}'
   assert_github_labels "${expected_labels}"
+  assert_github_environments "${expected_environments}"
 }
 
 @test "Organization のルールセットと名前が同じでも、それを更新せずリポジトリに作成する" {
@@ -811,6 +906,138 @@ path_without() {
   [[ ${output} == *"maintenance"* ]]
 }
 
+@test "定義の environment を作成し、名前に / があってもエンコードして、デプロイできるブランチとタグを定義のものにする" {
+  define_environments '[
+    {"name": "preview", "deployment_branch_policy": null},
+    {"name": "review/app", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}, {"name": "v*", "type": "tag"}]}
+  ]'
+
+  run -0 "${script}"
+
+  assert_github_environments '[
+    {"id": 100, "name": "preview", "deployment_branch_policy": null},
+    {"id": 101, "name": "review/app", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 102, "name": "main", "type": "branch"}, {"id": 103, "name": "v*", "type": "tag"}]}
+  ]'
+  [[ ${output} == *"作成: environment preview"* ]]
+  [[ ${output} == *"作成: environment review/app"* ]]
+  [[ ${output} == *"作成: environment review/app のデプロイできるブランチ main"* ]]
+  [[ ${output} == *"作成: environment review/app のデプロイできるタグ v*"* ]]
+}
+
+@test "デプロイできるブランチとタグは、定義と名前と種類が同じものを残し、ないものを作成し、定義にないものを削除する" {
+  given_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [
+    {"id": 10, "name": "develop", "type": "branch"},
+    {"id": 11, "name": "main", "type": "branch"},
+    {"id": 12, "name": "main", "type": "tag"}
+  ]}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}, {"name": "release/*", "type": "branch"}]}]'
+
+  run -0 "${script}"
+
+  assert_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [
+    {"id": 11, "name": "main", "type": "branch"},
+    {"id": 100, "name": "release/*", "type": "branch"}
+  ]}]'
+  [[ ${output} == *"削除: environment production のデプロイできるブランチ develop"* ]]
+  [[ ${output} == *"削除: environment production のデプロイできるタグ main"* ]]
+}
+
+@test "デプロイできるブランチを限らない定義なら、GitHub の environment の制限をなくす" {
+  given_github_environments '[{"id": 1, "name": "preview", "deployment_branch_policy": {"protected_branches": true, "custom_branch_policies": false}}]'
+  define_environments '[{"name": "preview", "deployment_branch_policy": null}]'
+
+  run -0 "${script}"
+
+  assert_github_environments '[{"id": 1, "name": "preview", "deployment_branch_policy": null}]'
+}
+
+@test "定義にない environment は、シークレットごと消さないよう削除せず、ずれとして示して失敗する" {
+  given_github_environments '[{"id": 1, "name": "copilot", "deployment_branch_policy": null}]'
+  define_environments '[{"name": "preview", "deployment_branch_policy": null}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[{"id": 1, "name": "copilot", "deployment_branch_policy": null}, {"id": 100, "name": "preview", "deployment_branch_policy": null}]'
+  [[ ${output} == *"ずれ: 定義にない environment copilot が GitHub にあります"* ]]
+  [[ ${output} == *"定義と違う箇所が 1 件あります。GitHub の画面で定義に合わせてください"* ]]
+}
+
+@test "environment の定義がなければ、ルールセットも含めて何も変更せずに失敗する" {
+  given_github_rulesets '[{"id": 1, "source_type": "Repository", "name": "legacy", "enforcement": "active"}]'
+  rm "${settings}/environments.json"
+
+  run -1 "${script}"
+
+  assert_github_rulesets '[{"id": 1, "source_type": "Repository", "name": "legacy", "enforcement": "active"}]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "environment の定義に知らない項目があれば、書き間違いとみなして何も変更せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": null, "branch_policy": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "deployment_branch_policy のない environment の定義があれば、何も変更せずに失敗する" {
+  define_environments '[{"name": "production"}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "protected_branches と custom_branch_policies が同じ値なら、GitHub に拒否される前に、ルールセットも含めて何も変更せずに失敗する" {
+  given_github_rulesets '[{"id": 1, "source_type": "Repository", "name": "legacy", "enforcement": "active"}]'
+  define_ruleset main.json '{"name": "main", "enforcement": "active"}'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": false}}]'
+
+  run -1 "${script}"
+
+  assert_github_rulesets '[{"id": 1, "source_type": "Repository", "name": "legacy", "enforcement": "active"}]'
+  assert_github_environments '[]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "custom_branch_policies が true でないのにデプロイできるブランチを書いた定義があれば、何も変更せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": true, "custom_branch_policies": false}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "デプロイできるブランチの type が branch か tag でなければ、何も変更せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "ref"}]}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *".github/settings/environments.json"* ]]
+}
+
+@test "同じ名前の environment が複数定義されていれば、何も変更せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": null}, {"name": "production", "deployment_branch_policy": {"protected_branches": true, "custom_branch_policies": false}}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *"エラー: 同じ名前の environment が .github/settings/environments.json に複数あります: production"* ]]
+}
+
+@test "1 つの environment に同じデプロイできるブランチが複数定義されていれば、何も変更せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}, {"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}"
+
+  assert_github_environments '[]'
+  [[ ${output} == *"エラー: 同じデプロイできるブランチやタグが、.github/settings/environments.json の environment に複数あります: production"* ]]
+}
+
 @test "Actions のポリシーが定義と違えば、ポリシーは書き込まずにほかの設定を反映し、画面で直すよう示して失敗する" {
   given_github_actions_policies '[{"id": 1, "source_type": "Repository", "name": "require-lockfile", "enforcement": "disabled", "rules": [{"type": "require_lockfile"}]}]'
   define_actions_policy require-lockfile.json '{"name": "require-lockfile", "enforcement": "active", "rules": [{"type": "require_lockfile"}]}'
@@ -967,6 +1194,27 @@ path_without() {
   [[ ${output} == *"エラー: リポジトリの設定の反映で失敗しました"* ]]
 }
 
+@test "environment の作成に失敗したら、作成したと示さずに失敗する" {
+  export STUB_FAIL="PUT repos/{owner}/{repo}/environments/*"
+  define_environments '[{"name": "preview", "deployment_branch_policy": null}]'
+
+  run -1 "${script}"
+
+  [[ ${output} != *"作成: environment preview"* ]]
+  [[ ${output} == *"エラー: environment preview の反映で失敗しました。それより前の設定は反映済みです"* ]]
+}
+
+@test "デプロイできるブランチの作成に失敗したら、作成したと示さずに失敗する" {
+  export STUB_FAIL="POST repos/{owner}/{repo}/environments/*/deployment-branch-policies"
+  given_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}"
+
+  [[ ${output} != *"作成: environment production のデプロイできるブランチ main"* ]]
+  [[ ${output} == *"エラー: environment production のデプロイできるブランチ main の作成で失敗しました"* ]]
+}
+
 @test "jq がなければ、定義の不備とは示さず、jq が見つからないと示して失敗する" {
   define_ruleset main.json '{"name": "main", "enforcement": "active"}'
 
@@ -1023,6 +1271,8 @@ path_without() {
   define_security '{"vulnerability_alerts": true, "automated_security_fixes": false, "code_scanning_default_setup": {"state": "configured"}}'
   define_actions '{"workflow_permissions": {"default_workflow_permissions": "read"}}'
   define_labels '[{"name": "bug", "color": "d73a4a", "description": "不具合"}]'
+  given_github_environments '[{"id": 2, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 3, "name": "main", "type": "branch"}]}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
 
   run -0 "${script}"
 
@@ -1039,11 +1289,14 @@ GitHub に定義を適用しました' ]]
   define_security '{"vulnerability_alerts": true, "automated_security_fixes": false, "code_scanning_default_setup": {"state": "configured"}}'
   define_actions '{"workflow_permissions": {"default_workflow_permissions": "read"}}'
   define_labels '[{"name": "bug", "color": "d73a4a", "description": "不具合"}, {"name": "good first issue", "color": "7057ff", "description": "初めての人向け"}]'
+  given_github_environments '[{"id": 3, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 4, "name": "develop", "type": "branch"}]}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
 
   run -0 "${script}"
 
   writes=$(grep -v '^GET ' "${STUB_DIR}/gh.stdout")
   [[ ${writes} == *POST* && ${writes} == *PUT* && ${writes} == *PATCH* && ${writes} == *DELETE* ]]
+  [[ ${writes} == *"PUT repos/{owner}/{repo}/environments/"* && ${writes} == *"POST repos/{owner}/{repo}/environments/"* && ${writes} == *"DELETE repos/{owner}/{repo}/environments/"* ]]
   not_discarded=$(grep -v ' /dev/null$' <<<"${writes}" || true)
   [[ -z ${not_discarded} ]]
 }
@@ -1100,9 +1353,20 @@ GitHub に定義を適用しました' ]]
   assert_github_labels "${expected}"
 }
 
+@test "リポジトリにある environment の定義を、そのまま GitHub に反映できる" {
+  cp "${real_settings}/environments.json" "${settings}/environments.json"
+
+  run -0 "${script}"
+
+  jq -e --slurpfile defined "${settings}/environments.json" '
+    map({name, deployment_branch_policy} + if has("branch_policies") then {branch_policies: (.branch_policies | map({name, type}))} else {} end)
+    == $defined[0]
+  ' "${STUB_DIR}/environments.json"
+}
+
 @test "--check は、リポジトリにある定義を同期した直後なら、ずれとせず何も変えずに成功する" {
   cp "${real_settings}"/rulesets/*.json "${settings}/rulesets/"
-  cp "${real_settings}"/{repository,security,actions,labels}.json "${settings}/"
+  cp "${real_settings}"/{repository,security,actions,labels,environments}.json "${settings}/"
   mkdir -p "${settings}/actions-policies"
   cp "${real_settings}"/actions-policies/*.json "${settings}/actions-policies/"
   # Actions のポリシーは反映できないため、定義と同じものが GitHub にある状態にしておく
@@ -1289,6 +1553,48 @@ GitHub の設定は定義と一致しています' ]]
   [[ ${output} == *"ずれ: 定義にないラベル wontfix が GitHub にあります"* ]]
 }
 
+@test "--check は、environment のデプロイできるブランチの制限が定義と違えば、差分を示し、更新せずに失敗する" {
+  given_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": null}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}" --check
+
+  assert_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": null}]'
+  [[ ${output} == *"ずれ: environment production"* ]]
+  [[ ${output} == *'+  "deployment_branch_policy": null'* ]]
+  [[ ${output} != *"で失敗しました"* ]]
+  [[ ${output} == *"GitHub の設定に、定義と違う箇所が 1 件あります"* ]]
+}
+
+@test "--check は、デプロイできるブランチとタグが定義と違えば、差分を示し、更新せずに失敗する" {
+  given_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 2, "name": "develop", "type": "branch"}]}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}" --check
+
+  assert_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 2, "name": "develop", "type": "branch"}]}]'
+  [[ ${output} == *"ずれ: environment production のデプロイできるブランチとタグ"* ]]
+  [[ ${output} == *'-    "name": "main",'* ]]
+  [[ ${output} == *'+    "name": "develop",'* ]]
+  [[ ${output} == *"GitHub の設定に、定義と違う箇所が 1 件あります"* ]]
+}
+
+@test "--check は、定義にある environment が GitHub になければ、作成せずに失敗する" {
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -1 "${script}" --check
+
+  assert_github_environments '[]'
+  [[ ${output} == *"ずれ: environment production が GitHub にありません"* ]]
+}
+
+@test "--check は、GitHub が付ける ID や保護ルールなどの項目を、environment のずれとしない" {
+  given_github_environments '[{"id": 28901586329, "node_id": "EN_1", "name": "production", "url": "https://example.com/environments/production", "html_url": "https://example.com/deployments/activity_log?environments_filter=production", "created_at": "2026-11-29T06:09:18Z", "updated_at": "2026-11-29T06:09:18Z", "can_admins_bypass": true, "protection_rules": [{"id": 3, "node_id": "GA_1", "type": "branch_policy"}], "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 4, "node_id": "MDE2OkdhdGVCcmFuY2hQb2xpY3k0", "name": "main", "type": "branch"}]}]'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
+
+  run -0 "${script}" --check
+}
+
 @test "--check は、ずれを見つけても途中で止まらず、ほかの設定も比べてすべて示す" {
   given_github_rulesets '[{"id": 1, "source_type": "Repository", "name": "main", "enforcement": "disabled"}]'
   define_ruleset main.json '{"name": "main", "enforcement": "active"}'
@@ -1310,10 +1616,13 @@ GitHub の設定は定義と一致しています' ]]
   echo '{"state": "not-configured", "query_suite": "default", "languages": ["actions"]}' >"${STUB_DIR}/code-scanning.stale.json"
   given_github_actions_policies '[{"id": 1, "source_type": "Repository", "name": "require-lockfile", "enforcement": "active"}]'
   echo '[{"id": 1, "source_type": "Repository", "name": "require-lockfile", "enforcement": "disabled"}, {"id": 2, "source_type": "Repository", "name": "legacy", "enforcement": "active"}]' >"${STUB_DIR}/actions-policies.stale.json"
+  given_github_environments '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 2, "name": "main", "type": "branch"}]}]'
+  echo '[{"id": 1, "name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"id": 3, "name": "develop", "type": "branch"}]}, {"id": 4, "name": "legacy", "deployment_branch_policy": null}]' >"${STUB_DIR}/environments.stale.json"
   define_ruleset main.json '{"name": "main", "enforcement": "active"}'
   define_repository '{"has_wiki": false}'
   define_security '{"code_scanning_default_setup": {"state": "configured"}}'
   define_actions_policy require-lockfile.json '{"name": "require-lockfile", "enforcement": "active"}'
+  define_environments '[{"name": "production", "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}, "branch_policies": [{"name": "main", "type": "branch"}]}]'
 
   run -0 "${script}" --check
 }
