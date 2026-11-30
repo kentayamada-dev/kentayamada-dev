@@ -14,9 +14,7 @@ terraform {
     config_file_profile = "DEFAULT"
   }
 
-  # Renovate のロックファイルの更新は、公開からの日数を待たずに .terraform.lock.hcl の constraints の範囲で最新版を選ぶため、版を固定して日数を待つ通常の更新でだけ上げる。
-  # 版を手で変えるときは、.terraform.lock.hcl の constraints も同じ版に直す。terraform init は constraints だけの違いではロックファイルを書き直さない
-  # https://github.com/renovatebot/renovate/blob/44.239.1/lib/modules/manager/terraform/lockfile/index.ts#L48-L51 https://github.com/hashicorp/terraform/blob/v1.17.2/internal/depsfile/locks.go#L233-L239
+  # プロバイダの版を固定する理由と、版を手で変えるときにすることは、infra/terraform/versions.tf のコメントにある
   required_providers {
     cloudflare = {
       source  = "cloudflare/cloudflare"
