@@ -44,6 +44,14 @@
   // GitHub の依存グラフに textlint の依存が出ず、Dependabot alerts からは脆弱性修正 PR が作られないため、OSV のデータベースでも照会させる
   // https://docs.renovatebot.com/configuration-options/#osvvulnerabilityalerts
   osvVulnerabilityAlerts: true,
+  // 既定では、新しい版が求める Python や Node.js の版がこのリポジトリの範囲に合わなくても PR にするため、合う版だけにする
+  // https://github.com/renovatebot/renovate/blob/44.239.1/docs/usage/configuration-options.md?plain=1#L985-L1022
+  constraintsFiltering: "strict",
+  // ロックファイルの更新は minimumReleaseAge で待たず、間接の依存も pnpm の設定の待ちだけで選ばれるため、pnpm にも待ちを渡す。packageRules の minimumReleaseAge は pnpm に渡らない
+  // https://github.com/renovatebot/renovate/blob/44.239.1/docs/usage/key-concepts/minimum-release-age.md?plain=1#L686-L696 https://github.com/renovatebot/renovate/blob/44.239.1/lib/util/minimum-release-age.ts#L130-L157
+  // 14 日を変えるときは、packageRules の minimumReleaseAge と、check-jsonschema と yamllint の pyproject.toml の exclude-newer も合わせる
+  minimumReleaseAgePackageManagerSync: true,
+  minimumReleaseAgePackageManager: "14 days",
   packageRules: [
     {
       matchUpdateTypes: ["minor", "patch", "pin", "pinDigest", "digest"],
@@ -51,6 +59,7 @@
     },
     // 悪意のあるバージョンがレジストリから取り下げられる時間を取ってから PR を作る。手でマージする major も、中身を見て見抜けるとは限らないため含める https://docs.renovatebot.com/upgrade-best-practices/#wait-two-weeks-before-automerging-third-party-dependencies
     // pin は待ち日数に対応しておらず、付けると更新が出なくなるため外す https://github.com/renovatebot/renovate/issues/40288
+    // 14 日を変えるときは、minimumReleaseAgePackageManager と、check-jsonschema と yamllint の pyproject.toml の exclude-newer も合わせる
     {
       matchUpdateTypes: ["major", "minor", "patch", "digest"],
       minimumReleaseAge: "14 days",
@@ -106,6 +115,12 @@
       matchFileNames: ["portfolio/package.json"],
       matchPackageNames: ["typescript"],
       allowedVersions: "<7",
+    },
+    // versions.tf の required_version は Dev Container のイメージの Terraform と同じ版に固定していて、片方だけ上がると terraform init が失敗するため、同じ PR で上げる。
+    // Renovate は required_version を github-releases、イメージを docker の別の依存として扱う https://github.com/renovatebot/renovate/blob/44.239.1/lib/modules/manager/terraform/extractors/terraform-block/terraform-version.ts#L35-L42
+    {
+      matchDepNames: ["hashicorp/terraform"],
+      groupName: "Terraform",
     },
     // タイトルを日本語にする。語順が「action topic extra」で固定なので、action を空にして動詞を extra に入れる https://github.com/renovatebot/renovate/blob/44.151.1/lib/config/options/index.ts#L2502-L2506
     // datasource（Docker など）のデフォルトのメッセージより後に適用させるため packageRules に置く https://github.com/renovatebot/renovate/blob/44.151.1/lib/workers/repository/updates/flatten.ts#L143-L147

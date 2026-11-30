@@ -3,7 +3,7 @@
 
 provider "registry.terraform.io/cloudflare/cloudflare" {
   version     = "5.29.0"
-  constraints = "~> 5.28"
+  constraints = "5.29.0"
   hashes = [
     "h1:1fDzIJCxqkosa3+q7RJA3e4CBxFoCHHtQDz0ZkHGUWg=",
     "h1:7snwBVH/8lU0VGPFJJbhY5gJaR7lr7QaHcMbaLUIfIE=",
@@ -27,7 +27,7 @@ provider "registry.terraform.io/cloudflare/cloudflare" {
 
 provider "registry.terraform.io/oracle/oci" {
   version     = "9.15.0"
-  constraints = "~> 9.12"
+  constraints = "9.15.0"
   hashes = [
     "h1:166pI+B6VHvtEJ4a+LhciSEn1FaBqkFz4n3Rbw39XLc=",
     "h1:1S6jgTpMX9tQS571JQUHKV3FUdQeBh+4dVpzhXe1auc=",

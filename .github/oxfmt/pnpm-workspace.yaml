@@ -4,6 +4,8 @@ saveExact: true
 minimumReleaseAge: 1440
 minimumReleaseAgeIgnoreMissingTime: false
 trustPolicy: no-downgrade
+strictPeerDependencies: true
+verifyDepsBeforeRun: error
 registries:
   https://npm.flatt.tech/:
     scopes: ["@", "@jsr"]

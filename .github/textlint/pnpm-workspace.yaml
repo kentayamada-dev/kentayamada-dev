@@ -7,6 +7,10 @@ minimumReleaseAge: 1440
 # https://pnpm.io/settings/dependency-resolution#minimumreleaseageignoremissingtime
 minimumReleaseAgeIgnoreMissingTime: false
 trustPolicy: no-downgrade
+strictPeerDependencies: true
+# 既定の install では、node_modules が古いと pnpm run・pnpm exec の前に黙って install するため、失敗させて入れ直しを明示させる
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/build.md?plain=1#L298-L309
+verifyDepsBeforeRun: error
 # 組み込みの npmjs:・gh: と @jsr スコープは別のレジストリへ直接向かい、依存先の package.json に書かれると Takumi Guard を通らないため上書きする
 # https://pnpm.io/registries
 registries:

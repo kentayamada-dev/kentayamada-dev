@@ -30,6 +30,8 @@
 
 - `allowed_merge_methods` など: マージを squash だけにし、コミットのタイトルを PR のタイトル、本文を空にする。main の 1 コミットを 1 つの PR にし、形式を検査した PR のタイトルをコミットメッセージにするため。PR のなかの途中のコミットとメッセージは、main に残さない
 - `required_review_thread_resolution`: レビューのスレッドをすべて解決するまで、マージさせない。承認は求めていないので、レビューの指摘への対応漏れをこの条件で防ぐ
+- `code_scanning` の `alerts_threshold`・`security_alerts_threshold`: CodeQL のアラートがあれば、重大度によらずマージを止める。重大度の低いアラートも見過ごさず、直すか誤検知として閉じるかをマージの前に決めるため
+- `web_commit_signoff_required`: GitHub の画面で作るコミットに、sign-off を求める。画面から作るコミットにも、作成者が変更を出すことに同意した記録を残すため
 - `can_approve_pull_request_reviews`: ワークフローのトークンに、PR の作成と承認を許可しない。人が見ないままマージできる経路を作らないため。Renovate は App のトークンで PR を作るので、許可しなくても困らない
 - `immutable_releases`: 公開したリリースのタグとアセットを、あとから変えられないようにする。有効にする前のリリースには効かないため、リリースを作る前から有効にしておく
 - `require-lockfile` の `exclude`: OSV-Scanner のワークフローを、ロックファイルを求める対象から外す。呼び出している再利用ワークフローの側にロックファイルがなく、対象にすると実行が止まるため。根拠は [GitHub のドキュメント](https://docs.github.com/en/actions/how-tos/administer/enforce-workflow-lockfiles) にある
