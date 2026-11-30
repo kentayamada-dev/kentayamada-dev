@@ -30,6 +30,12 @@ environment のシークレットは、その environment を付けたジョブ�
 リポジトリのシークレットに残すと、environment を付けていないジョブからも使えるため、environment に移したら消す。
 根拠は [zizmor のドキュメント](https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md?plain=1#L1624-L1631) にある。
 
+無料プランで environment を使えるのは、公開リポジトリだけになる。
+非公開に変えた場合、environment の保護ルールとシークレットは無視される。
+その結果、ワークフローは environment のシークレットを受け取れなくなる。
+非公開にするなら、プランかシークレットの置き場所を見直す。
+根拠は [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments#prerequisites) にある。
+
 environment は、このスクリプトで作る。
 定義は [`.github/settings/environments.json`](../.github/settings/environments.json) にある。
 environment がないとシークレットを登録できないため、ほかの作業より先に実行する。
