@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する。名前を変えるときは、削除のジョブで inactive にするデプロイの environment も合わせる
+    # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する。名前を変えるときは、削除のジョブの environment と inactive にするデプロイの environment、environments.json も合わせる
     environment:
       name: preview
       url: ${{ steps.preview.outputs.url }}
@@ -92,6 +92,11 @@ jobs:
     permissions:
       contents: read
       deployments: write # 消したプレビューの URL を持つデプロイを、inactive にするため
+    # Cloudflare のトークンは environment のシークレットにあるため、デプロイのジョブと同じ environment を使う。
+    # デプロイを作ると、URL のないこの実行のデプロイが inactive にならずに PR に残る（推測）ため、作らない https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
+    environment:
+      name: preview
+      deployment: false
     steps:
       # 消すのに PR のコードは要らないため、トークンを PR のコードに触れさせないよう、ベースブランチの wrangler で消す
       - uses: actions/checkout@v7.0.1

@@ -178,6 +178,8 @@ jobs:
         run: >-
           "${yamllint_dir}/.venv/bin/yamllint" --strict --format github --config-file "${yamllint_dir}/.yamllint.yaml" .
       # 注釈は 1 ステップで最初の 10 件しか表示されず、残りはログにだけ出る https://docs.zizmor.sh/usage/#output-formats
+      # environment のないジョブでのシークレットの使用（secrets-outside-env）は、auditor でしか報告されないため、auditor にする
+      # https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md?plain=1#L1610-L1617
       - name: zizmor
         if: ${{ !cancelled() }}
         run: zizmor --strict-collection --persona=auditor --format=github .

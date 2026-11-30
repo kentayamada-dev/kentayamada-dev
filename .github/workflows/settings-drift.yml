@@ -18,6 +18,12 @@ jobs:
     name: settings-drift
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
+    # PAT は environment のシークレットに置き、デプロイできるブランチの制限を通ったジョブだけに渡す。毎日動き、デプロイの履歴を埋めるため、デプロイは作らない
+    # https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
+    environment:
+      # 名前を変えるときは、environments.json と create-settings-read-token.sh も合わせる
+      name: settings-drift
+      deployment: false
     permissions:
       contents: read
       issues: write # report-scheduled-check.sh が、ずれを見つけたら issue を作るか書き換え、なくなったら閉じるため
