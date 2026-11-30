@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "rules": {
-    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
+    "typescript/ban-ts-comment": ["error", { "ts-check": true, "ts-expect-error": true }],
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "typescript/explicit-function-return-type": [
       "error",
@@ -66,6 +66,10 @@
     "typescript/strict-boolean-expressions": [
       "error",
       { "allowNullableObject": false, "allowString": false, "allowNumber": false }
+    ],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "allowDefaultCaseForExhaustiveSwitch": false, "requireDefaultForNonUnion": true }
     ],
     "typescript/triple-slash-reference": ["error", { "lib": "never", "types": "never" }]
   }

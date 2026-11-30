@@ -4,6 +4,9 @@
     // import/no-default-export と合わせて有効にすると、default でも名前付きでも export できなくなるため
     "import/no-named-export": "off",
     "import/prefer-default-export": "off",
+    // パッケージの import は、拡張子を付けると書けないものがあり、直せない指摘になるため、拡張子を求めない
+    // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/extensions.rs#L195-L198
+    "import/extensions": ["error", "always", { "ignorePackages": true, "checkTypeImports": true }],
     "import/first": ["error", "absolute-first"],
     // exactCount だけでは間のコメント行も空行の数に入り、import・空行・コメント・文の並びが報告されるため、コメントを次の文として数えさせる
     // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/newline_after_import.rs#L457-L475

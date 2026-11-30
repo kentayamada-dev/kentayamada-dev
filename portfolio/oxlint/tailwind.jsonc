@@ -7,7 +7,7 @@
   "rules": {
     // 行の折り返しの enforce-consistent-line-wrapping は、直したクラスを oxfmt が整形し直して指摘が戻るため、有効にしない
     "better-tailwindcss/enforce-canonical-classes": "error",
-    "better-tailwindcss/enforce-consistent-class-order": "error",
+    "better-tailwindcss/enforce-consistent-class-order": ["error", { "order": "strict" }],
     "better-tailwindcss/enforce-consistent-important-position": "error",
     "better-tailwindcss/enforce-consistent-variable-syntax": "error",
     "better-tailwindcss/enforce-consistent-variant-order": "error",
@@ -18,6 +18,8 @@
     "better-tailwindcss/no-deprecated-classes": "error",
     "better-tailwindcss/no-duplicate-classes": "error",
     "better-tailwindcss/no-unknown-classes": "error",
-    "better-tailwindcss/no-unnecessary-whitespace": "error"
+    // enforce-consistent-line-wrapping を有効にするときは、true にする
+    // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/no-unnecessary-whitespace.md?plain=1#L12
+    "better-tailwindcss/no-unnecessary-whitespace": ["error", { "allowMultiline": false }]
   }
 }

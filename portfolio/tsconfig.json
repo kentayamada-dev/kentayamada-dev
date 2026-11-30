@@ -8,6 +8,9 @@
     "isolatedDeclarations": true,
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true,
+    // strictest の継承元の astro/tsconfigs/base が true にし、依存の型定義の誤りや、型定義どうしの食い違いを報告させないため
+    // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/tsconfigs/base.json#L24-L25
+    "skipLibCheck": false,
     "paths": {
       "@/*": ["./src/*"]
     }

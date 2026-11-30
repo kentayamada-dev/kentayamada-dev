@@ -2,7 +2,36 @@
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   // compose.yaml のサービスが node_modules から直接動かし、Knip が読むスクリプトやコードからは使わないため
   "ignoreDependencies": ["@lhci/cli", "vnu-jar"],
+  // 既定では nsExports・nsTypes・cycles を報告せず、1 つでも並べると並べた種類だけを報告するため、すべての種類を並べる。Knip を上げて種類が増えたら、ここにも足す
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/get-included-issue-types.ts#L14 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/get-included-issue-types.ts#L55-L61
+  "include": [
+    "files",
+    "subpaths",
+    "dependencies",
+    "devDependencies",
+    "optionalPeerDependencies",
+    "unlisted",
+    "binaries",
+    "unresolved",
+    "exports",
+    "nsExports",
+    "types",
+    "nsTypes",
+    "enumMembers",
+    "namespaceMembers",
+    "duplicates",
+    "catalog",
+    "catalogReferences",
+    "cycles"
+  ],
+  "includeEntryExports": true,
+  // 既定では cycles だけが warn で、循環を見つけても終了コードが 0 のため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/issue-initializers.ts#L13-L15 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/run-cli.ts#L49-L50
+  "rules": { "cycles": "error" },
   // 既定では、使われなくなった除外などの設定のヒントを出しても終了コードが 0 で、CI が通って設定が残るため
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L216
-  "treatConfigHintsAsErrors": true
+  "treatConfigHintsAsErrors": true,
+  // 既定では、タグのヒントを出しても終了コードが 0 のため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L217 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/run-cli.ts#L72-L77
+  "treatTagHintsAsErrors": true
 }

@@ -3,7 +3,12 @@
   // 既定では .astro を整形しない。整形に使う @astrojs/compiler-rs は oxfmt に含まれないため、devDependencies に入れている
   // https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L96-L108
   "astro": true,
+  "jsdoc": true,
   "sortImports": true,
+  // 指定しないと、インストールした Tailwind の theme.css だけで順を決め、このプロジェクトの CSS で足したテーマや variant を並べる順に反映しないため。
+  // 変えるときは、.oxlintrc.jsonc の better-tailwindcss の entryPoint も合わせる
+  // https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L941-L947
+  "sortTailwindcss": { "stylesheet": "src/styles/global.css" },
   // trailingComma の既定の all は JSONC にも末尾カンマを付け、VS Code がそれを警告するため、付けさせない。変えるときはルートの .oxfmtrc.jsonc も合わせる
   // https://code.visualstudio.com/docs/languages/json#_json-with-comments
   "overrides": [

@@ -65,6 +65,9 @@ jobs:
       # https://docs.astro.build/en/guides/typescript/#type-checking
       - run: docker compose run --rm portfolio pnpm typecheck
       - run: docker compose run --rm portfolio pnpm knip
+      # --strict は本番のコードと依存だけを見る production のモードも兼ね、設定のヒントを出さないため、既定のモードとは別に動かす
+      # https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L113-L114 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L172
+      - run: docker compose run --rm portfolio pnpm knip:strict
       - run: docker compose run --rm portfolio terraform -chdir=terraform fmt -check -diff -recursive
       # CI には backend の設定と認証情報がないため、backend を使わずにプロバイダーだけを取得する
       # ロックファイルにランナーのプラットフォームのハッシュがないと validate が失敗するため、readonly にせず足させる。取得したパッケージは記録済みのハッシュと照合される

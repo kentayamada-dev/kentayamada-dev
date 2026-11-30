@@ -16,9 +16,26 @@
     "./oxlint/playwright.jsonc",
     "./oxlint/overrides.jsonc"
   ],
-  // plugins を書くと既定のプラグインが外れるため、既定の eslint・typescript・unicorn・oxc も並べる
+  // plugins を書くと既定のプラグインが外れるため、既定の eslint・typescript・unicorn・oxc も並べる。
+  // JSX・Vue のファイルや Jest・Vitest のテストはまだないが、足したときに検査が漏れないよう、それらのプラグインも並べる
   // https://oxc.rs/docs/guide/usage/linter/plugins.html
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "promise",
+    "node",
+    "jsdoc",
+    "jest",
+    "vitest",
+    "react",
+    "react-perf",
+    "jsx-a11y",
+    "nextjs",
+    "vue"
+  ],
   "categories": {
     "nursery": "error",
     "correctness": "error",
@@ -30,6 +47,7 @@
   },
   "settings": {
     "better-tailwindcss": {
+      // 変えるときは、.oxfmtrc.jsonc の sortTailwindcss の stylesheet も合わせる
       "entryPoint": "src/styles/global.css",
       // 指定しないと、h-[14px] を h-3.5 のように px から目盛りの値へ置き換えないため、ブラウザの既定の 16px を指定する
       // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/enforce-canonical-classes.md?plain=1#L33
@@ -45,7 +63,10 @@
   },
   "options": {
     "typeAware": true,
+    "typeCheck": true,
     "denyWarnings": true,
-    "reportUnusedDisableDirectives": "error"
+    "reportUnusedDisableDirectives": "error",
+    // ESLint は使わないため、eslint-disable のコメントでは検査を止めさせず、止めるときは oxlint-disable に限る
+    "respectEslintDisableDirectives": false
   }
 }

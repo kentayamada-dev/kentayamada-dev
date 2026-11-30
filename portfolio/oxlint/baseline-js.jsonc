@@ -12,6 +12,13 @@
         "includeWebApis": { "preset": "auto" },
         "includeJsBuiltins": { "preset": "auto" }
       }
-    ]
+    ],
+    // use-baseline の年によらず、使うと報告させる。年を上げてこれらの機能を使うときは、ここから外す
+    // https://github.com/3ru/eslint-plugin-baseline-js/blob/v0.7.7/docs/website/content/docs/config.mdx?plain=1#L320-L332
+    "baseline-js/no-atomics-pause": "error",
+    "baseline-js/no-bigint64array": "error",
+    "baseline-js/no-function-caller-arguments": "error",
+    "baseline-js/no-math-sum-precise": "error",
+    "baseline-js/no-temporal": "error"
   }
 }

@@ -11,6 +11,10 @@
     ],
     "eslint/accessor-pairs": ["error", { "getWithoutSet": true, "enforceForTSTypes": true }],
     "eslint/array-callback-return": ["error", { "checkForEach": true }],
+    "eslint/func-name-matching": [
+      "error",
+      { "considerPropertyDescriptor": true, "includeCommonJSModuleExports": true }
+    ],
     "eslint/grouped-accessor-pairs": ["error", "getBeforeSet", { "enforceForTSTypes": true }],
     "eslint/logical-assignment-operators": ["error", "always", { "enforceForIfStatements": true }],
     "eslint/max-lines-per-function": ["error", { "IIFEs": true }],
@@ -26,6 +30,7 @@
     "eslint/no-extra-boolean-cast": ["error", { "enforceForInnerExpressions": true }],
     "eslint/no-fallthrough": ["error", { "reportUnusedFallthroughComment": true }],
     "eslint/no-implicit-coercion": ["error", { "disallowTemplateShorthand": true }],
+    "eslint/no-implicit-globals": ["error", { "lexicalBindings": true }],
     "eslint/no-inner-declarations": ["error", "both", { "blockScopedFunctions": "disallow" }],
     "eslint/no-irregular-whitespace": [
       "error",
@@ -60,6 +65,7 @@
     "eslint/no-unneeded-ternary": ["error", { "defaultAssignment": false }],
     "eslint/no-unsafe-negation": ["error", { "enforceForOrderingRelations": true }],
     "eslint/no-unsafe-optional-chaining": ["error", { "disallowArithmeticOperators": true }],
+    "eslint/no-unused-expressions": ["error", { "enforceForJSX": true }],
     "eslint/no-use-before-define": ["error", { "ignoreTypeReferences": false }],
     "eslint/no-warning-comments": ["error", { "location": "anywhere" }],
     "eslint/object-shorthand": ["error", "always", { "avoidExplicitReturnArrows": true }],

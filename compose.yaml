@@ -140,7 +140,7 @@ services:
         target: *node-modules-dir
         read_only: true
 
-  # portfolio のビルドしたページを、Nu Html Checker で検査する。vnu.jar は portfolio の node_modules から読み、Java はイメージのものを使う
+  # portfolio のビルドしたページと CSS・SVG を、Nu Html Checker で検査する。vnu.jar は portfolio の node_modules から読み、Java はイメージのものを使う
   html-checker:
     # Renovate の既定の javaLTSVersions は 25.0.4.1_1 のように 4 つに区切られた版を読めず、更新を出さないため、Java 25 の最新を指すタグをダイジェストで固定し、ダイジェストを上げさせる
     # https://github.com/renovatebot/renovate/blob/44.226.3/lib/config/presets/internal/workarounds.preset.ts#L229-L289
@@ -153,6 +153,10 @@ services:
       - node_modules/vnu-jar/build/dist/vnu.jar
       - --Werror
       - --skip-non-html
+      # 既定では HTML だけを検査し、CSS と SVG のファイルは --skip-non-html で飛ばすため。拡張子が .css と .svg のファイルは、それぞれ CSS と SVG として検査させる
+      # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--also-check-css https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L432-L460
+      - --also-check-css
+      - --also-check-svg
       - dist
     working_dir: *portfolio-dir
     volumes:
