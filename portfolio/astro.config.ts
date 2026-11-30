@@ -76,4 +76,7 @@ const bodyFontWeight = 400,
     },
   });
 
+// Astro が読む export だが、knip.jsonc で本番の入口にしたため、Knip が入口の export として使われていないと報告する
+// https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/jsdoc-tsdoc-tags.md?plain=1#L60-L76
+// @public
 export default config;
