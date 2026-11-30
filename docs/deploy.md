@@ -70,7 +70,7 @@ workers.dev・プレビューの URL と observability は、デプロイのた�
 
 トークンは Terraform のものと分け、デプロイに要る権限だけを付ける。
 
-environment は、[GitHub のリポジトリの準備](github-setup.md) の「GitHub の設定を定義に合わせる」の手順で作っておく。
+environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。
 environment がないと、シークレットを登録できない。
 次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
 

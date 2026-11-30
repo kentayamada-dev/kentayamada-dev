@@ -209,13 +209,13 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 - PR で動くワークフローは、同じ PR に push し直したら、古い実行を取り消す
 
 ワークフローとアクションの定義は、actionlint・ghalint・zizmor が PR で検査する。
-zizmor は、environment のないジョブで `GITHUB_TOKEN` のほかのシークレットを使うと指摘する。
+zizmor は、environment のないジョブで `GITHUB_TOKEN` 以外のシークレットを使うと指摘する。
 
 ### シークレット
 
-`GITHUB_TOKEN` のほかのシークレットは、environment のシークレットとして登録し、使うジョブに `environment` を付ける。
+`GITHUB_TOKEN` 以外のシークレットは、environment のシークレットとして登録し、使うジョブに `environment` を付ける。
 リポジトリのシークレットには置かない。
-理由は [GitHub のリポジトリの準備](github-setup.md) にある。
+理由は [`github-setup.md`](github-setup.md) にある。
 
 - environment を足すときは、[`.github/settings/environments.json`](../.github/settings/environments.json) に定義し、管理者が GitHub に反映する
 - main でしか動かないジョブの environment は、デプロイできるブランチを main だけにする
