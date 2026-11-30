@@ -1,0 +1,7 @@
+[[PackageOverrides]]
+name = "node-domexception"
+version = "1.0.0"
+ecosystem = "npm"
+ignore = true
+effectiveUntil = 2027-02-01
+reason = "非推奨（deprecated）で、wrangler 4.168.0 → cloudflare 5.2.0 → formdata-node 4.4.1 の間接依存のため、こちらでは外せない。非推奨の扱いだけを外す設定はなく、パッケージごと検査から外すので、脆弱性も見なくなる。期限が来たら、依存の側で外れたかを確かめる https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27"
