@@ -33,10 +33,12 @@
   // ロックファイル更新と Renovate 関連の PR は 0〜3 時に集中し、時間あたりの上限（デフォルト 2）だと並び順が最後のロックファイル更新が後回しになる。同時に開く数は prConcurrentLimit（デフォルト 10）で抑える
   // https://docs.renovatebot.com/configuration-options/#prhourlylimit https://docs.renovatebot.com/configuration-options/#prconcurrentlimit
   prHourlyLimit: 0,
-  // CONTRIBUTING.md の issue タイトルの規約に合わせる
-  dependencyDashboardTitle: "chore(deps): 依存関係の更新状況",
-  // labels はダッシュボードの issue には付かないため、PR と同じラベルを別に指定する https://github.com/renovatebot/renovate/blob/44.151.1/lib/workers/repository/dependency-dashboard.ts#L686
-  dependencyDashboardLabels: ["dependencies"],
+  dependencyDashboard: {
+    // CONTRIBUTING.md の issue タイトルの規約に合わせる
+    title: "chore(deps): 依存関係の更新状況",
+    // トップレベルの labels はダッシュボードの issue には付かないため、PR と同じラベルを別に指定する https://github.com/renovatebot/renovate/blob/44.239.1/lib/workers/repository/dependency-dashboard.ts#L698
+    labels: ["dependencies"],
+  },
   // デフォルトでは PR にラベルを付けないため、.github/settings/labels.json の dependencies を付ける https://docs.renovatebot.com/configuration-options/#labels
   labels: ["dependencies"],
   // GitHub の依存グラフに textlint の依存が出ず、Dependabot alerts からは脆弱性修正 PR が作られないため、OSV のデータベースでも照会させる
