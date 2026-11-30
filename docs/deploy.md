@@ -65,10 +65,25 @@ workers.dev・プレビューの URL と observability は、デプロイのた�
 本番のデプロイは environment `production` の、プレビューは environment `preview` のシークレットを使う。
 どちらの environment にも、次の 2 つを登録する。
 
-- `CLOUDFLARE_API_TOKEN`: アカウントの `Workers Scripts` に `Write` の権限があるトークン
+- `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
 
 トークンは Terraform のものと分け、デプロイに要る権限だけを付ける。
+作る場所は、Cloudflare の「Manage Account」→「Account API Tokens」になる。
+アカウントが持つトークンのため、CI/CD に向く。
+権限ポリシーは、次の 1 つだけにする。
+
+- 範囲:「Specified Workers」
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
+- 役割: `Editor`
+
+`Editor` は、選んだ Worker の更新とデプロイに限られる。
+Worker は作れず、消せず、選んでいない Worker にも触れられない。
+選べるのは、今ある Worker だけになる。
+そのため、Worker は Terraform で作ってから、トークンを作る。
+ルートやカスタムドメインを変えるデプロイだと、`Editor` だけでは足りない。
+ドメインは Terraform が管理する。
+根拠は Cloudflare の [Account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) と [Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) にある。
 
 environment は、[GitHub のリポジトリの準備](github-setup.md) の「GitHub の設定を定義に合わせる」の手順で作っておく。
 environment がないと、シークレットを登録できない。
@@ -96,7 +111,7 @@ wrangler では open beta の機能で、本番とは別の環境として PR �
 - URL を知っていれば、誰でも開ける。workers.dev の URL には、Cloudflare が `X-Robots-Tag: noindex` を付ける
 
 ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じ権限のトークンを渡すジョブで動かす。
-このトークンはアカウントの Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
+このトークンは本番の Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。
 `preview_urls` を有効にすると、本番のバージョンごとの URL（Version URLs）も workers.dev で開ける。
