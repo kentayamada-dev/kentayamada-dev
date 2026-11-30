@@ -73,7 +73,7 @@ workers.dev・プレビューの URL と observability は、デプロイのた�
 アカウントが持つトークンのため、CI/CD に向く。
 権限ポリシーは、次の 1 つだけにする。
 
-- 範囲: 「Specified Workers」
+- 範囲:「Specified Workers」
 - Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
 - 役割: `Editor`
 
