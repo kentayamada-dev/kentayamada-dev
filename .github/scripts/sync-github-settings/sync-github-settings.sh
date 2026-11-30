@@ -397,6 +397,134 @@ sync_labels() {
   done <<<"${stale}"
 }
 
+environments_definition="${settings_dir}/environments.json"
+
+validate_environments() {
+  if ! jq -e '
+    type == "array"
+    and all(.[];
+      type == "object"
+      and (keys - ["name", "deployment_branch_policy", "branch_policies"] | length == 0)
+      and (.name | type == "string" and length > 0)
+      and has("deployment_branch_policy")
+      and (.deployment_branch_policy == null
+        or (.deployment_branch_policy
+          | type == "object"
+          and keys == ["custom_branch_policies", "protected_branches"]
+          and ([.[]] | all(type == "boolean"))
+          and .protected_branches != .custom_branch_policies))
+      and if .deployment_branch_policy.custom_branch_policies == true then
+        .branch_policies
+        | type == "array"
+        and all(.[];
+          type == "object"
+          and keys == ["name", "type"]
+          and (.name | type == "string" and length > 0)
+          and (.type == "branch" or .type == "tag"))
+      else
+        has("branch_policies") | not
+      end)
+  ' "${environments_definition}" >/dev/null; then
+    echo "エラー: ${environments_definition} は、name（空でない文字列）・deployment_branch_policy（null か、protected_branches と custom_branch_policies の一方だけが true のオブジェクト）・branch_policies（custom_branch_policies が true のときだけ書く、name と type（branch か tag）を持つオブジェクトの配列）だけを持つオブジェクトの配列ではありません" >&2
+    return 1
+  fi
+  local duplicates
+  duplicates=$(jq -r 'map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' "${environments_definition}")
+  if [[ -n ${duplicates} ]]; then
+    echo "エラー: 同じ名前の environment が ${environments_definition} に複数あります: ${duplicates}" >&2
+    return 1
+  fi
+  duplicates=$(jq -r '.[] | select(.branch_policies // [] | length != (unique | length)) | .name' "${environments_definition}")
+  if [[ -n ${duplicates} ]]; then
+    echo "エラー: 同じデプロイできるブランチやタグが、${environments_definition} の environment に複数あります: ${duplicates}" >&2
+    return 1
+  fi
+}
+
+branch_policy_label() {
+  jq -r '"\(if .type == "tag" then "タグ" else "ブランチ" end) \(.name)"' <<<"$1"
+}
+
+# デプロイできるブランチとタグは、environment の custom_branch_policies が true のときだけ API で読み書きできる
+# https://docs.github.com/en/rest/deployments/branch-policies
+sync_branch_policies() {
+  local name=$1 encoded=$2 desired=$3 existing
+  existing=$(gh_get "environment ${name} のデプロイできるブランチとタグの取得" --paginate --slurp "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies?per_page=100")
+  existing=$(jq -c '[.[].branch_policies[]]' <<<"${existing}")
+  if ${check_only}; then
+    local actual
+    actual=$(jq -c 'map({name, type})' <<<"${existing}")
+    report_drift "environment ${name} のデプロイできるブランチとタグ" "${desired}" "${actual}"
+    return 0
+  fi
+
+  local missing count i policy label
+  missing=$(jq -c --argjson existing "${existing}" 'map(select(. as $policy | $existing | any(.name == $policy.name and .type == $policy.type) | not))' <<<"${desired}")
+  count=$(jq length <<<"${missing}")
+  for ((i = 0; i < count; i++)); do
+    policy=$(jq -c ".[${i}]" <<<"${missing}")
+    label=$(branch_policy_label "${policy}")
+    gh_write "environment ${name} のデプロイできる${label} の作成" --method POST "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies" --input - <<<"${policy}"
+    echo "作成: environment ${name} のデプロイできる${label}"
+  done
+
+  local stale id
+  stale=$(jq -c --argjson desired "${desired}" 'map(select(. as $policy | $desired | any(.name == $policy.name and .type == $policy.type) | not))' <<<"${existing}")
+  count=$(jq length <<<"${stale}")
+  for ((i = 0; i < count; i++)); do
+    policy=$(jq -c ".[${i}]" <<<"${stale}")
+    id=$(jq -r .id <<<"${policy}")
+    label=$(branch_policy_label "${policy}")
+    gh_write "environment ${name} のデプロイできる${label} の削除" --method DELETE "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies/${id}"
+    echo "削除: environment ${name} のデプロイできる${label}"
+  done
+}
+
+sync_environments() {
+  local existing
+  existing=$(gh_get 'environment の一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/environments?per_page=100')
+
+  local count i environment name encoded body actual policies
+  count=$(jq length "${environments_definition}")
+  for ((i = 0; i < count; i++)); do
+    environment=$(jq -c ".[${i}]" "${environments_definition}")
+    name=$(jq -r '.name' <<<"${environment}")
+    encoded=$(uri_encode "${name}")
+    body=$(jq -c '{deployment_branch_policy}' <<<"${environment}")
+    actual=$(jq -c --arg name "${name}" 'first(.[].environments[] | select(.name == $name))' <<<"${existing}")
+    if ${check_only}; then
+      if [[ -z ${actual} ]]; then
+        drift "environment ${name} が GitHub にありません"
+        continue
+      fi
+      report_defined_drift "environment ${name}" "${body}" "${actual}"
+      # GitHub の custom_branch_policies が true でなければ、デプロイできるブランチとタグを読めないため比べない。定義と違うことは、deployment_branch_policy のずれとして示す
+      if ! jq -e '.deployment_branch_policy.custom_branch_policies == true' <<<"${actual}" >/dev/null; then
+        continue
+      fi
+    else
+      gh_write "environment ${name} の反映" --method PUT "repos/{owner}/{repo}/environments/${encoded}" --input - <<<"${body}"
+      if [[ -z ${actual} ]]; then
+        echo "作成: environment ${name}"
+      fi
+    fi
+    if jq -e '.deployment_branch_policy.custom_branch_policies == true' <<<"${environment}" >/dev/null; then
+      policies=$(jq -c '.branch_policies' <<<"${environment}")
+      sync_branch_policies "${name}" "${encoded}" "${policies}"
+    fi
+  done
+
+  # 定義にない environment は、ワークフローが参照すると保護ルールなしで作られるため、ずれとして示す。削除するとシークレットも消えて戻せないため、削除はしない
+  # https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  local stale
+  stale=$(jq -r --slurpfile defined "${environments_definition}" '.[].environments[] | .name | select(IN($defined[0][].name) | not)' <<<"${existing}")
+  while IFS= read -r name; do
+    if [[ -n ${name} ]]; then
+      drift "定義にない environment ${name} が GitHub にあります"
+    fi
+  done <<<"${stale}"
+}
+
 # --check では GitHub を変えず、反映すると変わる箇所をずれとして示す
 check_only=false
 if [[ $# -eq 1 ]] && [[ $1 == --check ]]; then
@@ -424,6 +552,7 @@ validate_security
 validate_actions
 validate_actions_policies
 validate_labels
+validate_environments
 if ${check_only}; then
   echo "GitHub の設定を定義と比べています..."
 else
@@ -435,10 +564,11 @@ sync_security
 sync_actions
 sync_actions_policies
 sync_labels
+sync_environments
 if ! ${check_only} && [[ ${drift_count} -eq 0 ]]; then
   echo "GitHub に定義を適用しました"
 elif ! ${check_only}; then
-  echo "GitHub に定義を適用しましたが、API で反映できない設定に、定義と違う箇所が ${drift_count} 件あります。GitHub の画面で定義に合わせてください"
+  echo "GitHub に定義を適用しましたが、このスクリプトが反映しない設定に、定義と違う箇所が ${drift_count} 件あります。GitHub の画面で定義に合わせてください"
   exit 1
 elif [[ ${drift_count} -eq 0 ]]; then
   echo "GitHub の設定は定義と一致しています"

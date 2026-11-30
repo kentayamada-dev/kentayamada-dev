@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# settings-drift.yml が読む名前のため、変えるときは settings-drift.yml も合わせる
+# settings-drift.yml が読む名前のため、変えるときは settings-drift.yml も合わせる。environment の名前は environments.json も合わせる
 secret=SETTINGS_READ_TOKEN
+environment=settings-drift
 
 if [[ $# -ne 0 ]]; then
   echo "使い方: $0" >&2
@@ -19,12 +20,22 @@ tokens_url=https://github.com/settings/personal-access-tokens
 repository=$(gh api 'repos/{owner}/{repo}')
 repository_name=$(jq -r .full_name <<<"${repository}")
 
+# gh secret set --env は environment の公開鍵で暗号化し、environment がないと公開鍵を取得できずに失敗する。PAT を作る前に確かめる
+# https://github.com/cli/cli/blob/v2.102.0/pkg/cmd/secret/set/http.go#L67-L73
+if ! gh api "repos/{owner}/{repo}/environments/${environment}" --silent; then
+  echo "エラー: environment ${environment} を取得できませんでした。sync-github-settings.sh で GitHub に定義を反映してから、もう一度実行してください" >&2
+  exit 1
+fi
+
 # 作成画面に事前入力する値。対象のリポジトリを選ぶパラメーターはドキュメントにないため、リポジトリは画面で選ばせる
 # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#pre-filling-fine-grained-personal-access-token-details-using-url-parameters
 # sync-github-settings.sh が読む設定を増やすときは、要る権限もここに足す
 params=(
   # 期限が切れると毎日の検査が失敗するため、無期限にする
   expires_in=none
+  # environment とデプロイできるブランチを読む
+  # https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-actions
+  actions=read
   # セキュリティの機能・Actions の権限・Actions のポリシーを読む。Actions のポリシーは、読むだけでも write が要る
   # https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens#repository-permissions-for-administration
   administration=write
@@ -69,8 +80,8 @@ if ! GH_TOKEN=${token} gh api 'repos/{owner}/{repo}/actions/policies' --silent; 
   exit 1
 fi
 
-if ! printf '%s' "${token}" | gh secret set "${secret}"; then
-  echo "エラー: シークレット ${secret} を登録できませんでした。gh secret set ${secret} を実行し、同じトークンを貼り付けて登録してください" >&2
+if ! printf '%s' "${token}" | gh secret set "${secret}" --env "${environment}"; then
+  echo "エラー: environment ${environment} のシークレット ${secret} を登録できませんでした。gh secret set ${secret} --env ${environment} を実行し、同じトークンを貼り付けて登録してください" >&2
   exit 1
 fi
-echo "シークレット ${secret} を登録しました"
+echo "environment ${environment} のシークレット ${secret} を登録しました"

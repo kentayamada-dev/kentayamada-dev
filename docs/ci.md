@@ -187,7 +187,7 @@ Renovate の PR に自分でコミットすると、Renovate はそのブラン�
 
 ## ワークフローを足すとき
 
-アクションの許可と必須チェックは、[`.github/settings/`](../.github/settings/) の定義で管理している。
+アクションの許可・必須チェック・environment は、[`.github/settings/`](../.github/settings/) の定義で管理している。
 定義を変えても、管理者が GitHub に反映するまで効かない。
 反映の手順は [GitHub のリポジトリの準備](github-setup.md) にあり、反映し忘れは定期検査が知らせる。
 
@@ -209,6 +209,18 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 - PR で動くワークフローは、同じ PR に push し直したら、古い実行を取り消す
 
 ワークフローとアクションの定義は、actionlint・ghalint・zizmor が PR で検査する。
+zizmor は、environment のないジョブで `GITHUB_TOKEN` のほかのシークレットを使うと指摘する。
+
+### シークレット
+
+`GITHUB_TOKEN` のほかのシークレットは、environment のシークレットとして登録し、使うジョブに `environment` を付ける。
+リポジトリのシークレットには置かない。
+理由は [GitHub のリポジトリの準備](github-setup.md) にある。
+
+- environment を足すときは、[`.github/settings/environments.json`](../.github/settings/environments.json) に定義し、管理者が GitHub に反映する
+- main でしか動かないジョブの environment は、デプロイできるブランチを main だけにする
+- デプロイを記録しないジョブは、`environment` に `deployment: false` を付ける。付けないと、ジョブが動くたびにデプロイが作られる
+- シークレットは、`gh secret set <名前> --env <environment>` で登録する。environment がないと登録できない
 
 ### 使えるアクション
 

@@ -24,6 +24,9 @@ jobs:
     name: portfolio-deploy
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
+    # Cloudflare のトークンは environment のシークレットに置き、デプロイできるブランチの制限を通ったジョブだけに渡す。名前を変えるときは、environments.json も合わせる
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
+    environment: production
     steps:
       - uses: actions/checkout@v7.0.1
         with:
