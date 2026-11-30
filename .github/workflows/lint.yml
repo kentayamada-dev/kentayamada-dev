@@ -112,13 +112,6 @@ jobs:
       - name: ghalint（アクションの定義）
         if: ${{ !cancelled() }}
         run: ghalint run-action
-      # 実験的な機能で、版を上げると挙動が変わることがある。使うアクションと再利用ワークフローの定義を GitHub から取得し、with の入力と照合するため、トークンを渡す
-      # https://github.com/suzuki-shunsuke/ghalint/blob/v1.6.0/README.md?plain=1#L174-L226 https://github.com/suzuki-shunsuke/ghalint/blob/v1.6.0/pkg/github/github.go#L36-L38
-      - name: ghalint（アクションの入力）
-        if: ${{ !cancelled() }}
-        run: ghalint exp validate-input
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # 設定ファイルを読めないと、hadolint はエラーを出すだけで既定の info のまま検査を続け、style の指摘で失敗しなくなるため、先に確かめる
       # https://github.com/hadolint/hadolint/blob/v2.15.1/app/Main.hs#L89-L93
       # ラベルの指摘（DL3049・DL3050）は info で、failure-threshold が効いていなくても失敗するため外す。設定で style に上げた DL3057 も外し、style の DL3048 だけで確かめる

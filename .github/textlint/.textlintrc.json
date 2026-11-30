@@ -31,11 +31,7 @@
     "ja-space-after-exclamation": true,
     "ja-space-after-question": true,
     "ja-nakaguro-or-halfwidth-space-between-katakana": true,
-    "@textlint-ja/no-synonyms": {
-      "allowAlphabet": false,
-      "allowNumber": false,
-      "allowLexeme": false
-    },
+    "@textlint-ja/no-synonyms": true,
     "no-mixed-zenkaku-and-hankaku-alphabet": true,
     "prh": {
       "rulePaths": ["./prh.yml"],

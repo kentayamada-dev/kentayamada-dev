@@ -45,7 +45,7 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - PR で動く検査は、どれも main のルールセットで必須チェックにしている。1 つでも失敗すると、マージできない
 - 必須チェックは、PR のブランチが main の最新を含むことも求める。main に遅れた PR は、main を取り込んでから検査し直す
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。重大度が一定以上のアラートが出ると、ルールセットがマージを止める
-- 外部のコントリビューターが作った PR では、管理者が承認するまでワークフローが動かない
+- 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
 検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。
 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。
@@ -71,7 +71,6 @@ JSON にはコメントを書けないため、設定の理由をここに書く
 
 - 重複が見つかると失敗する。jscpd は、終了コードを指定しないと、重複があっても 0 で終わる（[Exit codes](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#exit-codes)）
 - 検査するファイルが 1 つもないときにも失敗する。除外を誤ってすべてのファイルを除いても、0 で終わらないようにする
-- 名前・文字列や数値・アノテーションだけが違うコードも、重複として見つける。名前や値を変えて写したコードも、1 か所にまとめさせるため。名前は対応が 1 対 1 でなくても同じとみなす（[Type-2 clones](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#type-2-clones-renamed-identifiers-literals-and-annotations)）
 - 次のファイルは検査しない
   - `pnpm-lock.yaml`・`.terraform.lock.hcl`: pnpm や Terraform が生成し、重複を手で直せない
   - `node_modules`: `.gitignore` に一致せず、CI で入れたパッケージまで検査される
@@ -215,7 +214,7 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 
 リポジトリの設定で、使えるアクションを絞っている。
 
-- 使えるのは、GitHub 製のもの・Marketplace で検証された作者（verified creator）が作ったもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
+- 使えるのは、GitHub 製のもの・Marketplace で検証された作者が作ったもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
 - アクションは、コミットの SHA かロックファイルで固定しないと使えない
 - ワークフローのアクションは、`v1.2.3` など、完全な版のタグを指定し、ロックファイルで固定する。版とロックファイルは Renovate が更新する
 - [composite アクションの定義](../.github/actions/) と再利用ワークフローの呼び出し（ジョブにある `uses:`）は、ロックファイルで固定できないため、コミットの SHA で指定する。SHA に続けて、その版をコメントで書く。SHA と版は Renovate が更新する
@@ -224,7 +223,7 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 
 ### ワークフローのロックファイル
 
-ワークフローのアクションは、間接の依存まで含めて [`.github/workflows/actions.lock`](../.github/workflows/actions.lock) で固定している。
+ワークフローのアクションは、間接の依存も [`.github/workflows/actions.lock`](../.github/workflows/actions.lock) で固定している。
 ロックファイルにないワークフローは、GitHub の設定（Require lockfile というポリシー）で実行が止まる。
 `uses:` を足したときや変えたときは、次のコマンドでロックファイルを更新し、ワークフローと一緒にコミットする。
 

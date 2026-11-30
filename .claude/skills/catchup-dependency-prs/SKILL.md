@@ -36,7 +36,7 @@ gh pr list --state open --limit 100 --json number,title,headRefName,createdAt,au
 上から順に当てはめて、最初に当てはまったものをする。終えたら手順 1 に戻る。
 
 1. `failed` が 1 以上の PR がある: 止めて、手順 5 で報告する
-2. `pending` が 1 以上か、`checks` が 0 の PR がある: 手順 3 の 2 で、そのうちいちばん古い PR のチェックが終わるのを待つ
+2. `pending` が 1 以上か、`checks` が 0 の PR がある: 手順 3 の 2 で、そのうちいちばん古い PR でチェックが終わるまで待つ
    - Renovate の実行などで、このスキルが追いつかせていない PR のチェックが動いていることがある
    - 待たずにほかの PR を追いつかせても、マージされるのはチェックが早く通った 1 件だけで、もう一方は追いつかせ直しとなる
 3. `mergeStateStatus` が `UNKNOWN` の PR がある: 状態を GitHub が計算している。取り直す
@@ -78,7 +78,7 @@ gh pr list --state open --limit 100 --json number,title,headRefName,createdAt,au
 Renovate は、競合した PR を main から作り直す。ただし、ほかの人がコミットしたブランチは作り直さない。
 手順 3 で追いつかせたブランチも、main を取り込んだマージコミットの作者が自分になるため、作り直されない。
 
-1. Renovate のワークフローを手動で実行する。出力される run の URL で、末尾の数字が run の ID になる
+1. Renovate のワークフローを手動で実行する。出力される run の URL で、末尾にある数字が run ID になる
 
    ```bash
    gh workflow run renovate.yml
