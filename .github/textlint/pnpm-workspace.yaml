@@ -1,8 +1,10 @@
 engineStrict: true
 saveExact: true
-# デフォルト値と同じだが、明示したときだけ minimumReleaseAgeStrict がデフォルトで true になり、待機期間に満たないバージョンへフォールバックして minimumReleaseAgeExclude に自動で追記することがなくなる
-# https://pnpm.io/settings/dependency-resolution#minimumreleaseagestrict
-minimumReleaseAge: 1440
+# Renovate がロックファイルを作るときに pnpm に渡す日数と同じにする。短いと、この日数で入った依存を pnpm がロックファイルの検査で拒み、Renovate がロックファイルを作れない。
+# 明示すると minimumReleaseAgeStrict もデフォルトで true になり、待機期間に満たないバージョンへフォールバックして minimumReleaseAgeExclude に自動で追記することがなくなる
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/crates/lockfile-verification/src/lib.rs https://pnpm.io/settings/dependency-resolution#minimumreleaseagestrict
+# 変えるときは、.github/renovate.json5 の minimumReleaseAgePackageManager と、ほかの pnpm-workspace.yaml も合わせる
+minimumReleaseAge: 4320
 # デフォルトの true だと、レジストリが公開日時を返さないときに待機期間と trustPolicy の確認を飛ばしてインストールする
 # https://pnpm.io/settings/dependency-resolution#minimumreleaseageignoremissingtime
 minimumReleaseAgeIgnoreMissingTime: false

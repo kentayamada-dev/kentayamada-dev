@@ -52,7 +52,7 @@
   // 間接の依存の脆弱性の直しもロックファイルの更新でこの日数を待つため、PR を作るまでの packageRules の minimumReleaseAge より短くする。
   // npm には config:best-practices の security:minimumReleaseAgeNpm がマネージャーの設定で 3 日を渡し、それがこの値より優先されるため、変えるときは npm: { minimumReleaseAgePackageManager } にも書く
   // https://github.com/renovatebot/renovate/blob/44.239.1/lib/config/presets/internal/security.preset.ts#L143-L147 https://github.com/renovatebot/renovate/blob/44.239.1/lib/config/index.ts#L15-L35
-  // 日数を変えるときは、check-jsonschema と yamllint の pyproject.toml の exclude-newer も合わせる
+  // 日数を変えるときは、各 pnpm-workspace.yaml の minimumReleaseAge と、check-jsonschema と yamllint の pyproject.toml の exclude-newer も合わせる
   minimumReleaseAgePackageManagerSync: true,
   minimumReleaseAgePackageManager: "3 days",
   packageRules: [
