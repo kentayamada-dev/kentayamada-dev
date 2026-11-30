@@ -28,7 +28,7 @@
 リポジトリのシークレットは、どのジョブからも使える。
 environment のシークレットは、その environment を付けたジョブが、デプロイできるブランチの制限などの保護ルールを通ったときだけ使える。
 リポジトリのシークレットに残すと、environment を付けていないジョブからも使えるため、environment に移したら消す。
-根拠は [zizmor のドキュメント](https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md#L1624-L1631) にある。
+根拠は [zizmor のドキュメント](https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md?plain=1#L1624-L1631) にある。
 
 environment は、このスクリプトで作る。
 定義は [`.github/settings/environments.json`](../.github/settings/environments.json) にある。
