@@ -1,5 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Astro のプラグインは astro.config.ts を設定ファイルとして読むだけで、--strict（production のモード）では入口から外れ、ビルドに使う依存や scripts/ を使われていないと報告するため、本番の入口にする
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49
+  "entry": ["astro.config.ts!"],
   // compose.yaml のサービスが node_modules から直接動かし、Knip が読むスクリプトやコードからは使わないため
   "ignoreDependencies": ["@lhci/cli", "vnu-jar"],
   // 既定では nsExports・nsTypes・cycles を報告せず、1 つでも並べると並べた種類だけを報告するため、すべての種類を並べる。Knip を上げて種類が増えたら、ここにも足す

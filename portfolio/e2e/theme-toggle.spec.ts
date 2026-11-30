@@ -103,9 +103,9 @@ test.describe("配色の切り替え（OS はダーク）", { tag: "@theme" }, (
   test("選んでいなければ OS の設定に従い、ボタンで選んだライトを次に開いたときも使う", async ({
     page,
   }): Promise<void> => {
-    await page.goto("/ja/");
     const main = page.getByRole("main"),
       toggle = page.getByRole("button", { name: "ダークモード" });
+    await page.goto("/ja/");
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
     await expect.soft(main).toHaveCSS("background-color", black);
 
