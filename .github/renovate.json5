@@ -45,16 +45,10 @@
   // https://docs.renovatebot.com/configuration-options/#osvvulnerabilityalerts
   osvVulnerabilityAlerts: true,
   packageRules: [
-    {
-      matchUpdateTypes: ["minor", "patch", "pin", "pinDigest", "digest"],
-      automerge: true,
-    },
+    { matchUpdateTypes: ["minor", "patch", "pin", "pinDigest", "digest"], automerge: true },
     // 悪意のあるバージョンがレジストリから取り下げられる時間を取ってから PR を作る。手でマージする major も、中身を見て見抜けるとは限らないため含める https://docs.renovatebot.com/upgrade-best-practices/#wait-two-weeks-before-automerging-third-party-dependencies
     // pin は待ち日数に対応しておらず、付けると更新が出なくなるため外す https://github.com/renovatebot/renovate/issues/40288
-    {
-      matchUpdateTypes: ["major", "minor", "patch", "digest"],
-      minimumReleaseAge: "14 days",
-    },
+    { matchUpdateTypes: ["major", "minor", "patch", "digest"], minimumReleaseAge: "14 days" },
     // buildpack-deps は Debian の名前のタグ（trixie-scm）しかなく、ダイジェストの更新に比べる公開日時がないため、待ちが明けずに上がらなくなる。Docker の公式イメージなので、待たずに上げる
     // https://github.com/renovatebot/renovate/blob/44.226.3/lib/workers/repository/process/lookup/digest.ts#L85-L120
     {
@@ -73,11 +67,7 @@
     },
     // renovate-version には置き換えテンプレートがなく、ダイジェストを書き込めずに固定のグループごと失敗するため
     // https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/manager/github-actions/known-actions/docker-dynamic.ts
-    {
-      matchDepTypes: ["uses-with"],
-      matchPackageNames: ["renovate/renovate"],
-      pinDigests: false,
-    },
+    { matchDepTypes: ["uses-with"], matchPackageNames: ["renovate/renovate"], pinDigests: false },
     // ワークフローのアクションはロックファイルで固定するため、config:best-practices の helpers:pinGitHubActionDigests で SHA に固定し直させず、タグのまま更新させる。
     // ロックファイルで固定できない composite アクションの定義と再利用ワークフローの呼び出し（depType が workflow）は、SHA のまま更新させる
     // https://github.com/renovatebot/renovate/blob/44.151.1/lib/config/presets/internal/helpers.preset.ts https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
@@ -129,29 +119,13 @@
       // replacement では newVersion が空になるため newValue を使う https://github.com/renovatebot/renovate/blob/44.151.1/lib/workers/repository/process/lookup/utils.ts#L24-L28
       commitMessageExtra: "を {{{newName}}} {{{newValue}}} に置き換え",
     },
-    {
-      matchUpdateTypes: ["rollback"],
-      commitMessageExtra: "を {{{newValue}}} にロールバック",
-    },
+    { matchUpdateTypes: ["rollback"], commitMessageExtra: "を {{{newValue}}} にロールバック" },
   ],
   // グループの topic はブランチ生成時に packageRules より後で上書きされるため、別途日本語にする https://github.com/renovatebot/renovate/blob/44.151.1/lib/workers/repository/updates/generate.ts#L316-L318
-  group: {
-    commitMessageTopic: "{{{groupName}}}{{#unless commitMessageExtra}} を更新{{/unless}}",
-  },
-  pin: {
-    group: {
-      commitMessageTopic: "依存関係を固定",
-    },
-  },
-  pinDigest: {
-    group: {
-      commitMessageTopic: "依存関係を固定",
-    },
-  },
+  group: { commitMessageTopic: "{{{groupName}}}{{#unless commitMessageExtra}} を更新{{/unless}}" },
+  pin: { group: { commitMessageTopic: "依存関係を固定" } },
+  pinDigest: { group: { commitMessageTopic: "依存関係を固定" } },
   // 時間帯は config:best-practices の毎週月曜 0〜3 時のまま使う。Renovate は n8n からしか起動しないため、時間帯を変えるときは、n8n から起動する時刻もこの時間帯に当たるように合わせる
   // https://github.com/renovatebot/renovate/blob/44.181.6/lib/config/presets/internal/default.preset.ts#L359-L365 https://github.com/renovatebot/renovate/blob/44.181.6/lib/config/presets/internal/schedule.preset.ts#L4
-  lockFileMaintenance: {
-    commitMessageAction: "ロックファイルを更新",
-    automerge: true,
-  },
+  lockFileMaintenance: { commitMessageAction: "ロックファイルを更新", automerge: true },
 }

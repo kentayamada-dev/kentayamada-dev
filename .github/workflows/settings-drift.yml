@@ -34,7 +34,7 @@ jobs:
           install_args: jq
       # gh のエラーは標準エラー出力に出るため、issue の本文にも残す
       - id: check
-        run: .github/scripts/sync-github-settings/sync-github-settings.sh --check 2>&1 | tee "$RUNNER_TEMP/$report_name"
+        run: .github/scripts/sync-github-settings/sync-github-settings.sh --check 2>&1 | tee "${RUNNER_TEMP}/${report_name}"
         # 未指定時の bash -e {0} は pipefail がなく、tee の前の失敗を見逃す https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#defaultsrunshell
         shell: bash
         env:
@@ -43,12 +43,12 @@ jobs:
           GH_TOKEN: ${{ secrets.SETTINGS_READ_TOKEN }}
       - if: failure() && steps.check.outcome == 'failure'
         run: >-
-          "$report_script" settings-drift "$RUNNER_TEMP/$report_name"
+          "${report_script}" settings-drift "${RUNNER_TEMP}/${report_name}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
       - run: >-
-          "$report_script" settings-drift --resolved
+          "${report_script}" settings-drift --resolved
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

@@ -74,7 +74,7 @@ jobs:
             echo "::error::プレビューに URL がありません。preview_urls を有効にした設定で、本番にデプロイしたかを確認してください"
             exit 1
           fi
-          echo "url=${url}" >>"$GITHUB_OUTPUT"
+          echo "url=${url}" >>"${GITHUB_OUTPUT}"
         env:
           # コンテナの作業ディレクトリ（portfolio）からの相対パス
           WRANGLER_OUTPUT_FILE_PATH: .wrangler/preview-output.json

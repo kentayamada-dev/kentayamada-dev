@@ -1,32 +1,49 @@
 {
-  "filters": {
-    "comments": true,
-    "allowlist": {
-      "allow": []
-    }
-  },
+  "filters": { "comments": true, "allowlist": { "allow": [] } },
   "rules": {
-    "preset-ja-technical-writing": true,
-    "ja-space-between-half-and-full-width": {
-      "space": "always"
+    "preset-ja-technical-writing": {
+      "sentence-length": { "max": 100, "skipUrlStringLink": false },
+      "max-ten": { "max": 3, "strict": true },
+      "no-mix-dearu-desumasu": {
+        "preferInHeader": "",
+        "preferInBody": "ですます",
+        "preferInList": "である",
+        "strict": true
+      },
+      "ja-no-mixed-period": { "periodMark": "。", "checkFootnote": true },
+      "no-doubled-joshi": { "min_interval": 1, "strict": true },
+      "no-invalid-control-character": { "checkCode": true },
+      "ja-no-successive-word": { "allowOnomatopee": false },
+      "ja-no-redundant-expression": {
+        "allowNodeTypes": [],
+        "dictOptions": { "dict5": { "allows": [] }, "dict6": { "allows": [] } }
+      },
+      "ja-unnatural-alphabet": { "allow": [], "allowCommonCase": false }
     },
+    "ja-space-between-half-and-full-width": { "space": "always", "lintStyledNode": true },
     "ja-no-space-between-full-width": true,
     "ja-no-space-around-parentheses": true,
     "ja-no-space-around-slash": true,
-    "ja-space-around-code": {
-      "before": true,
-      "after": true
+    "ja-space-around-code": { "before": true, "after": true },
+    "ja-space-around-link": { "before": true, "after": true },
+    "ja-space-around-emphasis": { "before": true, "after": true },
+    "ja-space-around-strong": { "before": true, "after": true },
+    "ja-space-after-exclamation": true,
+    "ja-space-after-question": true,
+    "ja-nakaguro-or-halfwidth-space-between-katakana": true,
+    "@textlint-ja/no-synonyms": {
+      "allowAlphabet": false,
+      "allowNumber": false,
+      "allowLexeme": false
     },
-    "ja-space-around-link": {
-      "before": true,
-      "after": true
-    },
-    "@textlint-ja/no-synonyms": true,
     "no-mixed-zenkaku-and-hankaku-alphabet": true,
     "prh": {
-      "rulePaths": ["./prh.yml"]
+      "rulePaths": ["./prh.yml"],
+      "checkLink": true,
+      "checkBlockQuote": true,
+      "checkEmphasis": true
     },
-    "ja-hiraku": true,
+    "ja-hiraku": { "hojodoushi": { "致し": true } },
     "ja-no-orthographic-variants": true,
     "period-in-list-item": true
   }

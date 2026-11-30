@@ -1,4 +1,7 @@
-include_fragments = "anchor-only"
+include_fragments = "full"
+include_mail = true
+include_verbatim = true
+min_tls = "TLSv1_3"
 no_progress = true
 require_https = true
 

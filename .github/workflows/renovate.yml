@@ -22,7 +22,7 @@ jobs:
       - id: app-token
         uses: actions/create-github-app-token@v3.3.0
         with:
-          # 変数とシークレットの名前を変えるときは、create-renovate-app.sh も合わせる
+          # 変数とシークレットの名前を変えるときは、create-renovate-app.sh も合わせる。変数の名前は actionlint.yaml の config-variables にも合わせる
           client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
           # App にない権限を求めるとトークンを作れないため、権限を足すときは renovate-app.json の default_permissions にも足す

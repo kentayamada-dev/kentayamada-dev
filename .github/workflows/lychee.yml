@@ -43,8 +43,8 @@ jobs:
       # --output に書くと標準出力に何も出ずログで結果を追えないため、tee で issue の本文用にも残す
       - id: lychee
         run: >-
-          lychee --config "$config_file" --accept '100..=103,200..=299,429,502..=504' --format markdown '**/*'
-          | tee "$RUNNER_TEMP/$report_name"
+          lychee --config "${config_file}" --accept '100..=103,200..=299,429,502..=504' --format markdown '**/*'
+          | tee "${RUNNER_TEMP}/${report_name}"
         # 未指定時の bash -e {0} は pipefail がなく、lychee が失敗しても tee の成功で素通りするため https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#defaultsrunshell
         shell: bash
         env:
@@ -52,12 +52,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: failure() && steps.lychee.outcome == 'failure'
         run: >-
-          "$report_script" broken-links "$RUNNER_TEMP/$report_name"
+          "${report_script}" broken-links "${RUNNER_TEMP}/${report_name}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
       - run: >-
-          "$report_script" broken-links --resolved
+          "${report_script}" broken-links --resolved
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

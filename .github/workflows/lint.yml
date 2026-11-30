@@ -52,12 +52,16 @@ jobs:
         working-directory: ${{ env.check_jsonschema_dir }}
       - run: uv sync --locked
         working-directory: ${{ env.yamllint_dir }}
-      - run: gh extension install github/gh-actions-lock --pin "$GH_ACTIONS_LOCK_VERSION"
+      - run: gh extension install github/gh-actions-lock --pin "${GH_ACTIONS_LOCK_VERSION}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # actionlint は shellcheck を --norc で動かし、.shellcheckrc を読ませないため、任意のチェックは環境変数で有効にする
+      # https://github.com/rhysd/actionlint/blob/v1.7.12/rule_shellcheck.go#L193 https://github.com/rhysd/actionlint/blob/v1.7.12/docs/checks.md?plain=1#L944-L962
       - name: actionlint
         if: ${{ !cancelled() }}
         run: actionlint
+        env:
+          SHELLCHECK_OPTS: --enable=all
       # Require lockfile のポリシーは、ロックファイルにないワークフローを実行のときに止めるだけのため、PR の時点でロックファイルの古さを知らせる
       # https://docs.github.com/en/actions/how-tos/administer/enforce-workflow-lockfiles
       - name: actions-lock
@@ -66,12 +70,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # 既定の git log は --all でほかのブランチも読み、別の PR の検出でこの PR まで落ちるため、HEAD からたどれる履歴に絞る（--all 以外は既定と同じ）
-      # https://github.com/betterleaks/betterleaks/blob/v1.9.0/sources/git.go#L121-L122
+      # https://github.com/betterleaks/betterleaks/blob/v1.10.1/sources/git_history.go#L109-L111
       # 公開リポジトリの実行ログは GitHub にログインすれば誰でも読めるため、--redact で値を伏せる https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs
       - name: betterleaks
         if: ${{ !cancelled() }}
         run: >-
-          betterleaks git --no-banner --redact --verbose
+          betterleaks git --no-banner --redact --verbose --ignore-gitleaks-allow
           --log-opts="--full-history --diff-filter=tuxdb HEAD" .
       # devcontainer.json はコメントを含むため、JSON5 として読ませる。
       # devContainer.schema.json は VS Code のスキーマをブランチの最新で参照し、版を固定できないため、ベースのスキーマで検査する
@@ -79,7 +83,7 @@ jobs:
       - name: check-jsonschema（devcontainer.json）
         if: ${{ !cancelled() }}
         run: >-
-          "$check_jsonschema_dir/.venv/bin/check-jsonschema"
+          "${check_jsonschema_dir}/.venv/bin/check-jsonschema"
           --force-filetype json5
           --schemafile https://raw.githubusercontent.com/devcontainers/spec/c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421/schemas/devContainer.base.schema.json
           .devcontainer/*/devcontainer.json
@@ -88,35 +92,42 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           shopt -s extglob
-          "$check_jsonschema_dir/.venv/bin/check-jsonschema" --builtin-schema vendor.github-issue-forms .github/ISSUE_TEMPLATE/!(config).yml
+          "${check_jsonschema_dir}/.venv/bin/check-jsonschema" --builtin-schema vendor.github-issue-forms .github/ISSUE_TEMPLATE/!(config).yml
       - name: check-jsonschema（issue テンプレートの設定）
         if: ${{ !cancelled() }}
         run: >-
-          "$check_jsonschema_dir/.venv/bin/check-jsonschema" --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml
+          "${check_jsonschema_dir}/.venv/bin/check-jsonschema" --builtin-schema vendor.github-issue-config .github/ISSUE_TEMPLATE/config.yml
       - name: check-jsonschema（アクションの定義）
         if: ${{ !cancelled() }}
         run: >-
-          "$check_jsonschema_dir/.venv/bin/check-jsonschema" --builtin-schema vendor.github-actions .github/actions/*/action.yml
+          "${check_jsonschema_dir}/.venv/bin/check-jsonschema" --builtin-schema vendor.github-actions .github/actions/*/action.yml
       - name: editorconfig-checker
         if: ${{ !cancelled() }}
-        run: editorconfig-checker -format github-actions
+        run: editorconfig-checker -format github-actions -ignore-defaults
       - name: ghalint（ワークフロー）
         if: ${{ !cancelled() }}
         run: ghalint run
       # ghalint run はワークフローしか検査しないため、アクションの定義（action.yml）は run-action で検査する
-      # https://github.com/suzuki-shunsuke/ghalint/blob/v1.5.6/README.md#2-validate-actionyaml
+      # https://github.com/suzuki-shunsuke/ghalint/blob/v1.6.0/README.md#2-validate-actionyaml
       - name: ghalint（アクションの定義）
         if: ${{ !cancelled() }}
         run: ghalint run-action
+      # 実験的な機能で、版を上げると挙動が変わることがある。使うアクションと再利用ワークフローの定義を GitHub から取得し、with の入力と照合するため、トークンを渡す
+      # https://github.com/suzuki-shunsuke/ghalint/blob/v1.6.0/README.md?plain=1#L174-L226 https://github.com/suzuki-shunsuke/ghalint/blob/v1.6.0/pkg/github/github.go#L36-L38
+      - name: ghalint（アクションの入力）
+        if: ${{ !cancelled() }}
+        run: ghalint exp validate-input
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # 設定ファイルを読めないと、hadolint はエラーを出すだけで既定の info のまま検査を続け、style の指摘で失敗しなくなるため、先に確かめる
       # https://github.com/hadolint/hadolint/blob/v2.15.1/app/Main.hs#L89-L93
-      # ラベルの指摘（DL3049・DL3050）は info で、failure-threshold が効いていなくても失敗するため、外して style の DL3048 だけで確かめる
+      # ラベルの指摘（DL3049・DL3050）は info で、failure-threshold が効いていなくても失敗するため外す。設定で style に上げた DL3057 も外し、style の DL3048 だけで確かめる
       # https://github.com/hadolint/hadolint/blob/v2.15.1/src/Hadolint/Rule/DL3049.hs#L32-L33 https://github.com/hadolint/hadolint/blob/v2.15.1/src/Hadolint/Rule/DL3050.hs#L11-L13
       - name: hadolint（設定の読み込み）
         if: ${{ !cancelled() }}
         run: |
-          if printf 'FROM debian:13\nLABEL Foo=bar\n' | hadolint --config "$hadolint_config_file" --ignore DL3049 --ignore DL3050 -; then
-            echo "エラー: style の指摘（DL3048）で失敗しなかった。$hadolint_config_file の failure-threshold が効いていない" >&2
+          if printf 'FROM debian:13\nLABEL Foo=bar\n' | hadolint --config "${hadolint_config_file}" --ignore DL3049 --ignore DL3050 --ignore DL3057 -; then
+            echo "エラー: style の指摘（DL3048）で失敗しなかった。${hadolint_config_file} の failure-threshold が効いていない" >&2
             exit 1
           fi
       # hadolint はファイルを渡さないと「Please provide a Dockerfile」で失敗するが、-exec の + の形は一致するファイルがなければ実行しない
@@ -128,38 +139,41 @@ jobs:
           find . -path ./.git -prune -o -type f
           \( -name Dockerfile -o -name 'Dockerfile.*' -o -name '*.Dockerfile'
           -o -name Containerfile -o -name 'Containerfile.*' -o -name '*.Containerfile' \)
-          -exec hadolint --config "$hadolint_config_file" {} +
+          -exec hadolint --config "${hadolint_config_file}" {} +
       # 外部のサイトの障害やレート制限で PR の検査が落ちないよう、ネットワークを使わずリポジトリ内のリンクだけを検査する。外部のリンクは lychee.yml で定期的に検査する
       # ディレクトリを渡すと .md・.html などの拡張子のファイルしか読まず、ワークフローや設定のコメントにある URL を見落とすため、拡張子で絞らないグロブで渡す
       # https://github.com/lycheeverse/lychee/blob/lychee-v0.24.2/README.md?plain=1#L456-L467
       # https://github.com/lycheeverse/lychee/blob/lychee-v0.24.2/lychee-lib/src/types/input/resolver.rs#L140-L144
       - name: lychee
         if: ${{ !cancelled() }}
-        run: lychee --config "$lychee_config_file" --offline '**/*'
+        run: lychee --config "${lychee_config_file}" --offline '**/*'
       - name: markdownlint
         if: ${{ !cancelled() }}
         uses: DavidAnson/markdownlint-cli2-action@v25.0.0
         with:
           config: .github/markdownlint-cli2.jsonc
-          # 未指定時の *.{md,markdown} はリポジトリ直下しか検査しないため https://github.com/DavidAnson/markdownlint-cli2-action/blob/v24.2.0/action.yml
+          # 未指定時の *.{md,markdown} はリポジトリ直下しか検査しないため https://github.com/DavidAnson/markdownlint-cli2-action/blob/v25.0.0/action.yml
           globs: "**/*.md"
       # shellcheck は渡したファイルしか検査せず、shfmt はディレクトリを渡すと拡張子のない shebang のファイルまで対象にするため、find で同じファイルを渡す
       # https://github.com/koalaman/shellcheck/blob/v0.11.0/shellcheck.1.md https://github.com/mvdan/sh/blob/v3.14.1/fileutil/file.go#L67-L84
       # 検査の失敗が find の終了コードに伝わるのは -exec の + の形だけのため、; の形にしない
+      # .shellcheckrc やスクリプトの指示で検査を緩められないよう、rc ファイルを読ませず、データフロー解析を指示で切らせない
+      # https://github.com/koalaman/shellcheck/blob/v0.11.0/shellcheck.1.md?plain=1#L59-L79
       - name: shellcheck
         if: ${{ !cancelled() }}
         run: >-
           find . -path ./.git -prune -o -type f \( -name '*.sh' -o -name '*.bats' \)
-          -exec shellcheck --enable=all {} +
+          -exec shellcheck --enable=all --norc --extended-analysis=true {} +
       - name: shfmt
         if: ${{ !cancelled() }}
         run: >-
           find . -path ./.git -prune -o -type f \( -name '*.sh' -o -name '*.bats' \)
           -exec shfmt --diff {} +
       # -r は . で始まるディレクトリも含めて、サブディレクトリの .bats を集める https://github.com/bats-core/bats-core/blob/v1.14.0/libexec/bats-core/bats#L501-L504
+      # --errexit は run で動かすテストの関数も set -e で動かし、途中のコマンドの失敗を見逃さない https://github.com/bats-core/bats-core/blob/v1.14.0/man/bats.1.ronn?plain=1#L97-L98
       - name: bats
         if: ${{ !cancelled() }}
-        run: bats -r .
+        run: bats -r --errexit .
         env:
           # v1.14.0 は UTF-8 ロケールだと日本語のテスト名の一部を実行しない https://github.com/bats-core/bats-core/issues/1233
           LC_ALL: C
@@ -169,11 +183,11 @@ jobs:
       - name: yamllint
         if: ${{ !cancelled() }}
         run: >-
-          "$yamllint_dir/.venv/bin/yamllint" --strict --format github --config-file "$yamllint_dir/.yamllint.yaml" .
+          "${yamllint_dir}/.venv/bin/yamllint" --strict --format github --config-file "${yamllint_dir}/.yamllint.yaml" .
       # 注釈は 1 ステップで最初の 10 件しか表示されず、残りはログにだけ出る https://docs.zizmor.sh/usage/#output-formats
       - name: zizmor
         if: ${{ !cancelled() }}
-        run: zizmor --strict-collection --persona=pedantic --format=github .
+        run: zizmor --strict-collection --persona=auditor --format=github .
         env:
           # トークンがないとオフラインで動き、impostor-commit などの GitHub API を使う監査が飛ばされる https://docs.zizmor.sh/usage/#operating-modes
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -15,7 +15,7 @@ Claude への指示は、[`CLAUDE.md`](../CLAUDE.md) と [`.claude/rules/`](../.
 | [`/prune-leftovers`](../.claude/skills/prune-leftovers/SKILL.md) | PR のないリモートのブランチと、マージしなかったブランチなどの実行を片付ける | リモートのブランチと実行の削除 |
 | [`/review-comments`](../.claude/skills/review-comments/SKILL.md) | 古くなったコメントを探す | なし |
 
-どのスキルも、マージ・push・PR のクローズ・ファイルの修正は、選択肢を示して選ばれたものだけをする。
+どのスキルも、マージ・push・PR のクローズ・ファイル修正は、選択肢を示して選ばれたものだけをする。
 ほかのスキルは、場面に合わせて Claude が使う。
 
 Claude に自分の判断で使わせないスキルは、`SKILL.md` のフロントマターに `disable-model-invocation: true` を書く。
@@ -34,13 +34,13 @@ Claude Code が Bash で実行するコマンドは、サンドボックスの�
   - サンドボックスの外で動くコマンドは、`autoAllowBashIfSandboxed` では許可されないため、`allow` に書く
   - `gh api` は書き込みもできるので、`allow` に足さない
 - Claude に読ませないファイルは、`permissions.deny` の `Read(...)` と `sandbox.credentials.files` の両方に書く
-  - `Read(...)` は、Read などのツールと、サンドボックスのなかのコマンドの両方を止める
-  - `sandbox.credentials.files` は、管理者の設定で `permissions.deny` が無視されたときも、サンドボックスのなかのコマンドを止める
-  - パスの書き方は 2 つで違う。[権限のルール](https://code.claude.com/docs/en/permissions#read-and-edit) と [サンドボックスのパス](https://code.claude.com/docs/en/settings-reference#sandbox-path-prefixes) の書き方に従う
+  - `Read(...)` は、Read などのツールと、サンドボックスで動くコマンドの両方を止める
+  - `sandbox.credentials.files` は、管理者の設定で `permissions.deny` が無視されたときも、サンドボックスで動くコマンドを止める
+  - パスの書き方は 2 つで違う。[権限のルール](https://code.claude.com/docs/en/permissions#read-and-edit) と [サンドボックスのパス](https://code.claude.com/docs/en/settings-reference#sandbox-path-prefixes) で説明している書き方に従う
 
 ## デスクトップアプリのプレビュー
 
 Claude Code のデスクトップアプリは、[`.claude/launch.json`](../.claude/launch.json) の設定で portfolio の開発サーバーを起動する。
-開発サーバーは、Dev Container と同じ Compose のサービスのコンテナで動く。
-[`astro.config.ts`](../portfolio/astro.config.ts) の設定のままでは、コンテナのなかからしか届かないアドレスで待ち受ける。
-そのため `--host` を付けてコンテナのすべてのアドレスで待ち受け、ホストではほかの端末に開かないよう 127.0.0.1 だけに公開する。
+開発サーバーは、Dev Container と同じ Compose サービスのコンテナで動く。
+[`astro.config.ts`](../portfolio/astro.config.ts) にある設定のままでは、コンテナのなかからしか届かないアドレスで待ち受ける。
+そのため `--host` を付けてコンテナにあるすべてのアドレスで待ち受け、ホストではほかの端末に開かないよう 127.0.0.1 だけに公開する。

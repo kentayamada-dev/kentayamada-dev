@@ -68,10 +68,10 @@ jobs:
         run: |
           head_sha=$(gh api "repos/{owner}/{repo}/git/ref/${GITHUB_REF#refs/}" --jq .object.sha)
           if [[ ${head_sha} == "${GITHUB_SHA}" ]]; then
-            echo latest=true >>"$GITHUB_OUTPUT"
+            echo latest=true >>"${GITHUB_OUTPUT}"
           else
             echo "::notice::${GITHUB_REF_NAME} の先頭が ${head_sha} に進んでいるため、報告はそのコミットの実行に任せる"
-            echo latest=false >>"$GITHUB_OUTPUT"
+            echo latest=false >>"${GITHUB_OUTPUT}"
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -84,14 +84,14 @@ jobs:
       - if: needs.osv-scanner-full.result == 'failure' && steps.head.outputs.latest == 'true'
         run: |
           gh api --paginate "repos/{owner}/{repo}/code-scanning/alerts?tool_name=osv-scanner&ref=${GITHUB_REF}&state=open&per_page=100" \
-            --jq '.[]' >"$RUNNER_TEMP/$report_name"
-          "$report_script" osv-scanner "$RUNNER_TEMP/$report_name"
+            --jq '.[]' >"${RUNNER_TEMP}/${report_name}"
+          "${report_script}" osv-scanner "${RUNNER_TEMP}/${report_name}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
       - if: needs.osv-scanner-full.result == 'success' && steps.head.outputs.latest == 'true'
         run: >-
-          "$report_script" osv-scanner --resolved
+          "${report_script}" osv-scanner --resolved
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

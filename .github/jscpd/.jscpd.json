@@ -1,6 +1,9 @@
 {
   "exitCode": 1,
   "failOnEmpty": true,
+  "ignoreIdentifiers": "blind",
+  "ignoreLiterals": true,
+  "ignoreAnnotations": true,
   "ignore": [
     "**/pnpm-lock.yaml",
     "**/.terraform.lock.hcl",
