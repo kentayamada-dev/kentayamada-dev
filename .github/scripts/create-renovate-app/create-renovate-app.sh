@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# renovate.yml が読む名前のため、変えるときは renovate.yml も合わせる
+# renovate.yml が読む名前のため、変えるときは renovate.yml も合わせる。environment の名前は environments.json も合わせる
 client_id_variable=RENOVATE_APP_CLIENT_ID
 private_key_secret=RENOVATE_APP_PRIVATE_KEY
+environment=renovate
 
 if [[ $# -eq 0 ]]; then
   use_existing_app=false
@@ -32,9 +33,19 @@ cd "$(dirname "$0")/../../.."
 manifest_file=.github/settings/renovate-app.json
 settings_url=https://github.com/settings
 
+# gh secret set --env は environment の公開鍵で暗号化し、environment がないと公開鍵を取得できずに失敗する。App や秘密鍵を作る前に確かめる
+# https://github.com/cli/cli/blob/v2.102.0/pkg/cmd/secret/set/http.go#L67-L73
+require_environment() {
+  if ! gh api "repos/{owner}/{repo}/environments/${environment}" --silent; then
+    echo "エラー: environment ${environment} を取得できませんでした。sync-github-settings.sh で GitHub に定義を反映してから、もう一度実行してください" >&2
+    exit 1
+  fi
+}
+
 if [[ ${use_existing_app} == true ]]; then
   repository=$(gh api 'repos/{owner}/{repo}')
   repository_name=$(jq -r .full_name <<<"${repository}")
+  require_environment
 
   open "${settings_url}/apps"
   echo "ブラウザで GitHub App の一覧を開きました。使う App の「Edit」を押し、次の 2 つをしてください"
@@ -67,15 +78,15 @@ if [[ ${use_existing_app} == true ]]; then
     exit 1
   fi
 
-  if ! gh secret set "${private_key_secret}" <"${key_path}"; then
-    echo "エラー: シークレット ${private_key_secret} を登録できませんでした。もう一度実行してください" >&2
+  if ! gh secret set "${private_key_secret}" --env "${environment}" <"${key_path}"; then
+    echo "エラー: environment ${environment} のシークレット ${private_key_secret} を登録できませんでした。もう一度実行してください" >&2
     exit 1
   fi
   if ! gh variable set "${client_id_variable}" --body "${client_id}"; then
     echo "エラー: 変数 ${client_id_variable} を登録できませんでした。gh variable set ${client_id_variable} --body ${client_id} で登録してください" >&2
     exit 1
   fi
-  echo "シークレット ${private_key_secret} と変数 ${client_id_variable} を登録しました"
+  echo "environment ${environment} のシークレット ${private_key_secret} と、変数 ${client_id_variable} を登録しました"
   echo "秘密鍵はシークレットに登録したので、${key_path} は削除してください"
   echo "App のインストール先に ${repository_name} が含まれていなければ、App の設定画面から追加してください"
   exit 0
@@ -88,6 +99,7 @@ fi
 
 repository=$(gh api 'repos/{owner}/{repo}')
 repository_name=$(jq -r .full_name <<<"${repository}")
+require_environment
 
 form_dir=$(mktemp -d)
 trap 'rm -rf "${form_dir}"' EXIT
@@ -122,9 +134,9 @@ slug=$(jq -r .slug <<<"${app}")
 app_url=$(jq -r .html_url <<<"${app}")
 client_id=$(jq -r .client_id <<<"${app}")
 
-if ! jq -j .pem <<<"${app}" | gh secret set "${private_key_secret}"; then
-  echo "エラー: シークレット ${private_key_secret} を登録できませんでした" >&2
-  echo "App ${slug} は作成済みです。${settings_url}/apps/${slug} で秘密鍵を作り直し、gh secret set ${private_key_secret} で登録してください" >&2
+if ! jq -j .pem <<<"${app}" | gh secret set "${private_key_secret}" --env "${environment}"; then
+  echo "エラー: environment ${environment} のシークレット ${private_key_secret} を登録できませんでした" >&2
+  echo "App ${slug} は作成済みです。${settings_url}/apps/${slug} で秘密鍵を作り直し、gh secret set ${private_key_secret} --env ${environment} で登録してください" >&2
   exit 1
 fi
 if ! gh variable set "${client_id_variable}" --body "${client_id}"; then
@@ -132,7 +144,7 @@ if ! gh variable set "${client_id_variable}" --body "${client_id}"; then
   echo "App ${slug} は作成済みです。gh variable set ${client_id_variable} --body ${client_id} で登録してください" >&2
   exit 1
 fi
-echo "App ${slug} を作成し、シークレット ${private_key_secret} と変数 ${client_id_variable} を登録しました"
+echo "App ${slug} を作成し、environment ${environment} のシークレット ${private_key_secret} と、変数 ${client_id_variable} を登録しました"
 
 open "${app_url}/installations/new"
 echo "ブラウザで App のインストール画面を開きました。Only select repositories で ${repository_name} を選んでインストールしてください"

@@ -17,11 +17,28 @@
 .github/scripts/sync-github-settings/sync-github-settings.sh
 ```
 
-- 反映するのは、ルールセット・リポジトリの設定・セキュリティの機能・Actions の権限・ラベル
+- 反映するのは、ルールセット・リポジトリの設定・セキュリティの機能・Actions の権限・ラベル・environment とデプロイできるブランチ
 - 定義にないルールセットとラベルは、GitHub から削除する
 - Actions のポリシーは、API で反映できないものがあるため、どれも定義と比べるだけにする。違う箇所があると失敗するので、GitHub の画面で定義に合わせる
+- 定義にない environment は、削除せずに、定義と違う箇所として示して失敗する。要るなら定義に足し、要らないなら GitHub の画面で削除する
 - `--check` を付けると、GitHub を変えずに、定義と違う箇所だけを表示する
 - 定義を変えたら、もう一度実行して反映する
+
+ワークフローが使うシークレットは、リポジトリのシークレットではなく、environment のシークレットに登録する。
+リポジトリのシークレットは、どのジョブからも使える。
+environment のシークレットは、その environment を付けたジョブが、デプロイできるブランチの制限などの保護ルールを通ったときだけ使える。
+リポジトリのシークレットに残すと、environment を付けていないジョブからも使えるため、environment に移したら消す。
+根拠は [zizmor のドキュメント](https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md?plain=1#L1624-L1631) にある。
+
+無料プランで environment を使えるのは、公開リポジトリだけになる。
+非公開に変えた場合、environment の保護ルールとシークレットは無視される。
+その結果、ワークフローは environment のシークレットを受け取れなくなる。
+非公開にするなら、プランかシークレットの置き場所を見直す。
+根拠は [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments#prerequisites) にある。
+
+environment は、このスクリプトで作る。
+定義は [`.github/settings/environments.json`](../.github/settings/environments.json) にある。
+environment がないとシークレットを登録できないため、ほかの作業より先に実行する。
 
 ### 設定の理由
 
@@ -34,6 +51,8 @@
 - `immutable_releases`: 公開したリリースのタグとアセットを、あとから変えられないようにする。有効にする前のリリースには効かないため、リリースを作る前から有効にしておく
 - `require-lockfile` の `exclude`: OSV-Scanner のワークフローを、ロックファイルを求める対象から外す。呼び出している再利用ワークフローの側にロックファイルがなく、対象にすると実行が止まるため。根拠は [GitHub のドキュメント](https://docs.github.com/en/actions/how-tos/administer/enforce-workflow-lockfiles) にある
 - `restrict-events` の `allowed_events`: ワークフローを動かせるイベントを、使っているものだけに絞る。ベースブランチの権限やシークレットで動く `pull_request_target` などが、誤って足されても動かないようにするため
+- `production`・`renovate`・`settings-drift` の `branch_policies`: デプロイできるブランチを main だけにする。これらを使うジョブは main でしか動かさないため、ほかのブランチで動いたワークフローからは、シークレットを使えないようにする
+- `preview` の `deployment_branch_policy`: ブランチを限らない。プレビューのジョブは、PR のブランチで動くため
 
 ## Renovate の GitHub App を作る
 
@@ -45,8 +64,11 @@ Renovate は、このリポジトリ用に作った GitHub App のトークン�
 ```
 
 1. ブラウザで App の作成画面が開くので、「Create GitHub App」を押す
-2. 移った先のページの URL をアドレスバーからコピーし、ターミナルに貼り付ける。スクリプトが、App の秘密鍵とクライアント ID をリポジトリに登録する
+2. 移った先のページの URL をアドレスバーからコピーし、ターミナルに貼り付ける。スクリプトが、App の秘密鍵を environment `renovate` のシークレットに、クライアント ID をリポジトリの変数に登録する
 3. App のインストール画面が開くので、「Only select repositories」でこのリポジトリを選んでインストールする
+
+environment `renovate` がなければ、App を作らずに失敗する。
+先に「GitHub の設定を定義に合わせる」の手順で、environment を作っておく。
 
 App の名前は GitHub 全体で一意である必要がある。
 ほかのアカウントで作るときは、[`.github/settings/renovate-app.json`](../.github/settings/renovate-app.json) の `name` を変えてから実行する。
@@ -54,7 +76,7 @@ App の名前は GitHub 全体で一意である必要がある。
 ### 作成済みの App を使うとき
 
 App がすでにあるときは、[スクリプト](../.github/scripts/create-renovate-app/create-renovate-app.sh) に `--existing` を付けて実行する。
-App を作らずに、作成済みの App の秘密鍵とクライアント ID をリポジトリに登録する。
+App を作らずに、作成済みの App の秘密鍵を environment `renovate` のシークレットに、クライアント ID をリポジトリの変数に登録する。
 
 ```bash
 .github/scripts/create-renovate-app/create-renovate-app.sh --existing
@@ -63,7 +85,7 @@ App を作らずに、作成済みの App の秘密鍵とクライアント ID �
 1. ブラウザで GitHub App の一覧が開くので、使う App の「Edit」を押す
 2. 「Credentials」の「Key pairs」で「New key」を押し、秘密鍵をダウンロードする
 3. クライアント ID をコピーし、ターミナルに貼り付ける
-4. ダウンロードした秘密鍵のファイルのパスを、ターミナルに入力する。スクリプトが、秘密鍵とクライアント ID をリポジトリに登録する
+4. ダウンロードした秘密鍵のファイルのパスを、ターミナルに入力する。スクリプトが、秘密鍵とクライアント ID を登録する
 5. 登録が済んだら、ダウンロードした秘密鍵のファイルを削除する
 6. App のインストール先にこのリポジトリが含まれていなければ、追加する
 
@@ -83,7 +105,9 @@ App を作らずに、作成済みの App の秘密鍵とクライアント ID �
 
 1. ブラウザで PAT の作成画面が、名前・期限・権限を入れた状態で開く
 2. 「Repository access」の「Only select repositories」でこのリポジトリだけを選び、「Generate token」を押す。はじめは「All repositories」が選ばれていることがあり、そのまま作ると、すべてのリポジトリの設定を変えられるトークンになる
-3. 表示されたトークンをコピーし、ターミナルに貼り付ける。スクリプトが、このリポジトリの設定を読めることを確認してから、シークレット `SETTINGS_READ_TOKEN` に登録する
+3. 表示されたトークンをコピーし、ターミナルに貼り付ける。スクリプトが、このリポジトリの設定を読めることを確認してから、environment `settings-drift` のシークレット `SETTINGS_READ_TOKEN` に登録する
 
 PAT は無期限で作る。
 要る権限と、その理由は、スクリプトのコメントにある。
+environment `settings-drift` がなければ、PAT の作成画面を開かずに失敗する。
+先に「GitHub の設定を定義に合わせる」の手順で、environment を作っておく。

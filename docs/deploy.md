@@ -14,6 +14,8 @@ PR の変更は、ラベルを付けると、PR ごとのプレビューとし�
 main に `portfolio/` の変更が入ると、ワークフローがデプロイする。
 `portfolio/terraform/` だけの変更では、デプロイしない。
 Actions の画面から、手動でも動かせる。
+手動で動かすときは、main を選ぶ。
+デプロイに使う environment `production` は、main からしかデプロイできない。
 
 ## 初めて公開する
 
@@ -21,7 +23,7 @@ Actions の画面から、手動でも動かせる。
 そのため、Terraform で Worker だけを作ってワークフローでデプロイし、そのあとドメインを付ける。
 
 1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.portfolio` を実行し、Worker だけを作る
-2. 「デプロイのシークレットを登録する」の手順で、リポジトリにシークレットを登録する
+2. 「デプロイのシークレットを登録する」の手順で、environment にシークレットを登録する
 3. デプロイのワークフローを、Actions の画面から手動で動かす
 4. もう一度 `terraform apply` を実行し、ドメインを付ける
 
@@ -59,14 +61,25 @@ workers.dev・プレビューの URL と observability は、デプロイのた�
 
 ## デプロイのシークレットを登録する
 
-ワークフローは、リポジトリのシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
-GitHub のリポジトリの設定で、次の 2 つを登録する。
+ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
+本番のデプロイは environment `production` の、プレビューは environment `preview` のシークレットを使う。
+どちらの environment にも、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: アカウントの `Workers Scripts` に `Write` の権限があるトークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
 
 トークンは Terraform のものと分け、デプロイに要る権限だけを付ける。
-プレビューのワークフローも、同じ 2 つを使う。
+
+environment は、[GitHub のリポジトリの準備](github-setup.md) の「GitHub の設定を定義に合わせる」の手順で作っておく。
+environment がないと、シークレットを登録できない。
+次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --env production
+gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env preview
+gh secret set CLOUDFLARE_ACCOUNT_ID --env preview
+```
 
 ## PR のプレビュー
 
@@ -82,7 +95,7 @@ wrangler では open beta の機能で、本番とは別の環境として PR �
 - フォークからの PR には、シークレットが渡らないため、デプロイしない
 - URL を知っていれば、誰でも開ける。workers.dev の URL には、Cloudflare が `X-Robots-Tag: noindex` を付ける
 
-ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じトークンを渡すジョブで動かす。
+ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じ権限のトークンを渡すジョブで動かす。
 このトークンはアカウントの Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。
