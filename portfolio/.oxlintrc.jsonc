@@ -11,7 +11,6 @@
     "./oxlint/promise.jsonc",
     "./oxlint/node.jsonc",
     "./oxlint/jsdoc.jsonc",
-    "./oxlint/react.jsonc",
     "./oxlint/security.jsonc",
     "./oxlint/baseline-js.jsonc",
     "./oxlint/tailwind.jsonc",
@@ -19,24 +18,9 @@
     "./oxlint/overrides.jsonc"
   ],
   // plugins を書くと既定のプラグインが外れるため、既定の eslint・typescript・unicorn・oxc も並べる。
-  // JSX・Vue のファイルや Jest・Vitest のテストはまだないが、足したときに検査が漏れないよう、それらのプラグインも並べる
-  // https://oxc.rs/docs/guide/usage/linter/plugins.html
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "promise",
-    "node",
-    "jest",
-    "vitest",
-    "react",
-    "react-perf",
-    "jsx-a11y",
-    "nextjs",
-    "vue"
-  ],
+  // vitest は、Vitest のテストがなくても、e2e の .spec.ts に効く規則があるため並べる。JSX・Vue のファイルや Jest のテストを足すときは、それを検査するプラグインも足す
+  // https://oxc.rs/docs/guide/usage/linter/plugins.html https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/frameworks.rs#L79-L92
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node", "vitest"],
   "categories": {
     "nursery": "error",
     "correctness": "error",
