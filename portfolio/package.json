@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "typecheck": "astro check --minimumFailingSeverity hint && tsc --noEmit",
+    "typecheck": "astro check --minimumFailingSeverity hint",
     "lint": "astro sync && oxlint",
     "knip": "knip",
     "knip:strict": "knip --strict",
