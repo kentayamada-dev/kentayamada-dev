@@ -53,6 +53,9 @@ jobs:
         with:
           path: ${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl
           key: ${{ steps.pnpm-verified.outputs.cache-primary-key }}
+      # 範囲を 1 つの版で満たせるのに、ロックファイルに同じパッケージの複数の版が残っていたら止める
+      # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/dedupe.md?plain=1#L14-L16
+      - run: docker compose run --rm portfolio pnpm dedupe --check
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像・.terraform を作り、
       # Terraform のロックファイルを書き換えられるようにする
       - run: >-
