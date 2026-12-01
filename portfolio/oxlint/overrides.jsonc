@@ -11,9 +11,10 @@
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/env.rs#L65-L68
       "files": ["**/*.astro"],
       "env": { "astro": true, "browser": true },
-      // oxlint は frontmatter を切り出して単独で検査し、import のない frontmatter をスクリプトと見分けられないと報告する。
-      // .astro は Astro がコンパイルするファイルで、単独のスクリプトとして読まれることはない
-      // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L34-L60
+      // oxlint は frontmatter と <script> を切り出して別々に検査し、import・export のないものをスクリプトと見分けられないと報告する。
+      // Astro は処理する <script> をモジュールにし、is:inline の <script> は処理されず、import・export を書けないクラシックスクリプトのまま配信されるため
+      // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/unambiguous.rs#L54-L58
+      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L58-L67
       "rules": { "import/unambiguous": "off" }
     },
     {

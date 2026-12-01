@@ -8,8 +8,10 @@
     "isolatedDeclarations": true,
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true,
-    // strictest の継承元の astro/tsconfigs/base が true にし、依存の型定義の誤りや、型定義どうしの食い違いを報告させないため
+    // strictest の継承元の astro/tsconfigs/base が true にし、依存の型定義の誤りや、型定義どうしの食い違いを報告させないため。
+    // astro check と oxlint は include に入るファイルの診断しか集めず、node_modules の型定義は tsc だけが検査するので、tsc を外すときはこの設定の効き目も見直す
     // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/tsconfigs/base.json#L24-L25
+    // https://github.com/withastro/astro/blob/34c9535/packages/language-tools/language-server/src/check.ts#L77-L104 https://github.com/oxc-project/tsgolint/blob/v7.0.2007/internal/linter/linter.go#L309-L348
     "skipLibCheck": false,
     "paths": {
       "@/*": ["./src/*"]

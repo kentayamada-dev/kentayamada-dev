@@ -152,13 +152,17 @@ services:
       - -jar
       - node_modules/vnu-jar/build/dist/vnu.jar
       - --Werror
+      # 既定では、検査するパスがないと何も言わずに飛ばし、成功で終わるため、警告にして --Werror で失敗させる。検査しなかったファイルの通知は、警告に数えられない
+      # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--verbose https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L522-L531
+      # https://github.com/validator/validator/blob/26.11.20/src/nu/validator/messages/MessageEmitterAdapter.java#L589-L591
+      - --verbose
       - --skip-non-html
       # 既定では HTML だけを検査し、CSS と SVG のファイルは --skip-non-html で飛ばすため。拡張子が .css と .svg のファイルは、それぞれ CSS と SVG として検査させる
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--also-check-css https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L432-L460
       - --also-check-css
       - --also-check-svg
       # Tailwind が出す CSS の @property と margin-trim は CSS の仕様にあるが、vnu の CSS の検査が知らずに誤りとするため、この 2 つのメッセージだけを除く
-      # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
+      # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern-regexp https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
       - --filterpattern
       - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
       - dist

@@ -1,0 +1,30 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  // JSDoc はまだ書いていないが、書いたときに既定の例外で検査が漏れないよう、例外を外して報告する範囲を広げる
+  "rules": {
+    "jsdoc/check-tag-names": ["error", { "typed": true }],
+    "jsdoc/no-defaults": ["error", { "noOptionalParamNames": true }],
+    "jsdoc/require-param": [
+      "error",
+      {
+        "exemptedBy": [],
+        "checkConstructors": true,
+        "checkRestProperty": true,
+        "useDefaultObjectProperties": true
+      }
+    ],
+    "jsdoc/require-returns": [
+      "error",
+      {
+        "exemptedBy": [],
+        "checkConstructors": true,
+        "forceRequireReturn": true,
+        "forceReturnsWithAsync": true
+      }
+    ],
+    "jsdoc/require-yields": [
+      "error",
+      { "exemptedBy": [], "forceRequireYields": true, "withGeneratorTag": true }
+    ]
+  }
+}

@@ -20,6 +20,7 @@ interface Inspection extends Target {
 }
 
 interface Report extends Target {
+  readonly incomplete: Inspection["result"]["incomplete"];
   readonly violations: Inspection["result"]["violations"];
 }
 
@@ -33,7 +34,7 @@ type Link = readonly [href: string | null, base: string];
 
 // 既定では動かない WCAG 2.2・AAA・試験中の規則も動かす。deprecated の規則は、axe-core の次の major で消えるため入れない。
 // 依存の axe-core を上げたら、既定で動かない規則が増えていないか確かめる
-// https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md?plain=1#L88-L164
+// https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md?plain=1#L88-L163
 const axeRules = {
     "color-contrast-enhanced": { enabled: true },
     "css-orientation-lock": { enabled: true },
@@ -168,15 +169,24 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
           };
         }),
       ),
-      reports = inspections.map(({ colorScheme, path, result: { violations } }): Report => ({
+      // 要確認（incomplete）も違反と同じく失敗にする。違反を出さずに要確認だけを出す規則や、失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
+      // https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/API.md?plain=1#L671 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L272-L280
+      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/visibility/hidden-content-evaluate.js#L12-L31 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
+      reports = inspections.map(({ colorScheme, path, result }): Report => ({
         colorScheme,
+        incomplete: result.incomplete,
         path,
-        violations,
+        violations: result.violations,
       }));
     expect
       .soft(reports)
       .toStrictEqual(
-        targets.map(({ colorScheme, path }): Report => ({ colorScheme, path, violations: [] })),
+        targets.map(({ colorScheme, path }): Report => ({
+          colorScheme,
+          incomplete: [],
+          path,
+          violations: [],
+        })),
       );
   });
 });

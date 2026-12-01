@@ -1,7 +1,7 @@
 lockfileVersion: '9.0'
 
 settings:
-  autoInstallPeers: true
+  autoInstallPeers: false
   excludeLinksFromLockfile: false
 
 overrides:
@@ -48,6 +48,9 @@ importers:
       browserslist:
         specifier: 4.29.6
         version: 4.29.6
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-baseline-js:
         specifier: 0.7.7
         version: 0.7.7(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -72,9 +75,15 @@ importers:
       oxlint-tsgolint:
         specifier: 7.0.2007
         version: 7.0.2007
+      playwright-core:
+        specifier: 1.65.1
+        version: 1.65.1
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+      vite:
+        specifier: 8.4.0
+        version: 8.4.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vnu-jar:
         specifier: 26.11.20
         version: 26.11.20

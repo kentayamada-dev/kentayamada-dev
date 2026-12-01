@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // printWidth と tabWidth を指定するときは、oxlint/tailwind.jsonc の enforce-consistent-line-wrapping の printWidth と indent も合わせる
   // 既定では .astro を整形しない。整形に使う @astrojs/compiler-rs は oxfmt に含まれないため、devDependencies に入れている
   // https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L96-L108
   "astro": true,

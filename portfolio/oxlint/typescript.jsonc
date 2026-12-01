@@ -24,6 +24,7 @@
     // explicit-function-return-type が async 関数にも戻り値の型を求め、Promise<void> と書くことになるため、型引数の void は Promise にだけ許す
     "typescript/no-invalid-void-type": ["error", { "allowInGenericTypeArguments": ["Promise"] }],
     "typescript/no-meaningless-void-operator": ["error", { "checkNever": true }],
+    "typescript/no-misused-promises": ["error", { "checksConditionals": { "flagUnions": "all" } }],
     "typescript/no-namespace": ["error", { "allowDefinitionFiles": false }],
     "typescript/no-this-alias": ["error", { "allowDestructuring": false }],
     "typescript/no-unnecessary-boolean-literal-compare": [
