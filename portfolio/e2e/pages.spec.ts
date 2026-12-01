@@ -178,16 +178,14 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
         path,
         violations: result.violations,
       }));
-    expect
-      .soft(reports)
-      .toStrictEqual(
-        targets.map(({ colorScheme, path }): Report => ({
-          colorScheme,
-          incomplete: [],
-          path,
-          violations: [],
-        })),
-      );
+    expect.soft(reports).toStrictEqual(
+      targets.map(({ colorScheme, path }): Report => ({
+        colorScheme,
+        incomplete: [],
+        path,
+        violations: [],
+      })),
+    );
   });
 });
 
