@@ -9,7 +9,6 @@ interface Preference {
 // Accept-Language の優先度の高い順に、地域を除いた言語（en-US なら en）で locales に合うものを選び、どれも合わなければ既定の言語にする。
 // Astro.preferredLocale は地域つきのタグを言語だけのタグに合わせないため、自分で選ぶ
 // https://www.rfc-editor.org/rfc/rfc9110#section-12.5.4 https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/i18n/utils.ts#L65-L69
-/** JSDoc を禁じる規則が報告するかを確かめるための一時的な JSDoc */
 export const matchLocale = (acceptLanguage: string): Locale => {
   const none = 0,
     [matched = defaultLocale] = acceptLanguage
