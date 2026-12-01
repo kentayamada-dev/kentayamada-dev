@@ -4,11 +4,17 @@
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
   // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/src/options/default-options.ts
   "jsPlugins": ["eslint-plugin-better-tailwindcss"],
+  // プラグインの規則は、禁止するクラスを決めていない no-restricted-classes を除いて、すべて並べる
+  // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/src/configs/config.ts#L38-L54
   "rules": {
-    // 行の折り返しの enforce-consistent-line-wrapping は、直したクラスを oxfmt が整形し直して指摘が戻るため、有効にしない
     "better-tailwindcss/enforce-canonical-classes": "error",
-    "better-tailwindcss/enforce-consistent-class-order": "error",
+    "better-tailwindcss/enforce-consistent-class-order": ["error", { "order": "strict" }],
     "better-tailwindcss/enforce-consistent-important-position": "error",
+    // 折り返す幅と字下げを oxfmt にそろえる。指定しない printWidth の既定は 80 で、oxfmt の既定と違う。
+    // .oxfmtrc.jsonc で printWidth か tabWidth を変えるときは、ここの printWidth か indent も合わせる
+    // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/enforce-consistent-line-wrapping.md?plain=1#L9-L15
+    // https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L225-L228 https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L323-L326
+    "better-tailwindcss/enforce-consistent-line-wrapping": ["error", { "printWidth": 100 }],
     "better-tailwindcss/enforce-consistent-variable-syntax": "error",
     "better-tailwindcss/enforce-consistent-variant-order": "error",
     "better-tailwindcss/enforce-logical-properties": "error",
@@ -18,6 +24,8 @@
     "better-tailwindcss/no-deprecated-classes": "error",
     "better-tailwindcss/no-duplicate-classes": "error",
     "better-tailwindcss/no-unknown-classes": "error",
-    "better-tailwindcss/no-unnecessary-whitespace": "error"
+    // enforce-consistent-line-wrapping が折り返したクラスの改行を、不要な空白と報告させないため
+    // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/no-unnecessary-whitespace.md?plain=1#L12
+    "better-tailwindcss/no-unnecessary-whitespace": ["error", { "allowMultiline": true }]
   }
 }

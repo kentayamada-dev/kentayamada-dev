@@ -18,7 +18,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [リンク切れ（リポジトリのなか）](../.github/workflows/lint.yml) | lychee | ✓ | - |
 | [リンク切れ（外部）](../.github/workflows/lychee.yml) | lychee | - | 毎週 |
 | [コードの重複](../.github/workflows/node-lint.yml) | jscpd | ✓ | - |
-| [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | oxfmt・oxlint・Astro・Knip・Terraform・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
+| [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | pnpm・oxfmt・oxlint・Astro・Knip・Terraform・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
 | [infra の Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
 | [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
 | [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
@@ -116,7 +116,7 @@ docker compose run --rm lighthouse
 docker compose run --rm lighthouse --collect.settings.preset=desktop
 ```
 
-- `html-checker`: Nu Html Checker で、HTML の誤りと警告がないことを確認する
+- `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
 - `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
 
 基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。

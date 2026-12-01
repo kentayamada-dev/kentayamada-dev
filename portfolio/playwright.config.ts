@@ -3,6 +3,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:4321",
   config: PlaywrightTestConfig = defineConfig({
+    // 再試行を設定しても、再試行で通ったテスト（flaky）を成功として扱わせないため
+    // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L113-L117 https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-retries-js.md?plain=1#L83
+    failOnFlakyTests: true,
+    // テストに test.only が残ると、ほかのテストを動かさないまま通るため
+    // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L131-L135
+    forbidOnly: true,
     projects: [
       { name: "chromium", use: devices["Desktop Chrome"] },
       { name: "firefox", use: devices["Desktop Firefox"] },
