@@ -29,7 +29,6 @@
     "import",
     "promise",
     "node",
-    "jsdoc",
     "jest",
     "vitest",
     "react",
@@ -61,10 +60,7 @@
           { "kind": "variable", "name": "^styles?$", "match": [{ "type": "objectValues" }] }
         ]
       }
-    },
-    // 既定では、@ignore や @override を付けた関数を、JSDoc を求める require-* の規則の対象から外すため
-    // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/settings/jsdoc.rs#L20-L26
-    "jsdoc": { "ignoreReplacesDocs": false, "overrideReplacesDocs": false }
+    }
   },
   "options": {
     "typeAware": true,

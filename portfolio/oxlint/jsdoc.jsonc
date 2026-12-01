@@ -1,30 +1,13 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
-  // JSDoc はまだ書いていないが、書いたときに既定の例外で検査が漏れないよう、例外を外して報告する範囲を広げる
+  // CONTRIBUTING.md の方針で JSDoc は書かないため、どこに書いた JSDoc も報告させる。組み込みの jsdoc プラグインは、書いた JSDoc の中身しか検査しない。
+  // 組み込みのプラグインの名前の jsdoc は JS プラグインに使えないため、別名で読み込む
+  // https://github.com/gajus/eslint-plugin-jsdoc/blob/v65.6.1/docs/rules/no-restricted-syntax.md?plain=1#L50-L53 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/external_plugins.rs#L127-L147
+  "jsPlugins": [{ "name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc" }],
   "rules": {
-    "jsdoc/check-tag-names": ["error", { "typed": true }],
-    "jsdoc/no-defaults": ["error", { "noOptionalParamNames": true }],
-    "jsdoc/require-param": [
+    "jsdoc-js/no-restricted-syntax": [
       "error",
-      {
-        "exemptedBy": [],
-        "checkConstructors": true,
-        "checkRestProperty": true,
-        "useDefaultObjectProperties": true
-      }
-    ],
-    "jsdoc/require-returns": [
-      "error",
-      {
-        "exemptedBy": [],
-        "checkConstructors": true,
-        "forceRequireReturn": true,
-        "forceReturnsWithAsync": true
-      }
-    ],
-    "jsdoc/require-yields": [
-      "error",
-      { "exemptedBy": [], "forceRequireYields": true, "withGeneratorTag": true }
+      { "contexts": [{ "comment": "JsdocBlock", "context": "any", "message": "JSDoc は書かない" }] }
     ]
   }
 }
