@@ -8,6 +8,11 @@
     "isolatedDeclarations": true,
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true,
+    // strictest の継承元の astro/tsconfigs/base が true にし、include に入る .astro/types.d.ts も検査させないため。
+    // 依存の型定義は、astro check と oxlint が include に入るファイルの診断しか集めないので、この設定でも検査されない
+    // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/tsconfigs/base.json#L24-L25
+    // https://github.com/withastro/astro/blob/34c9535/packages/language-tools/language-server/src/check.ts#L77-L104 https://github.com/oxc-project/tsgolint/blob/v7.0.2007/internal/linter/linter.go#L309-L348
+    "skipLibCheck": false,
     "paths": {
       "@/*": ["./src/*"]
     }

@@ -5,8 +5,8 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
-import type { Locale } from "./src/i18n.ts";
-import { defaultLocale, locales } from "./src/i18n.ts";
+import type { Locale } from "./src/locales.ts";
+import { defaultLocale, locales } from "./src/locales.ts";
 
 type Config = AstroUserConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>;
 

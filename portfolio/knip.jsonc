@@ -1,8 +1,50 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // 既定と同じパターン（Astro と Tailwind のプラグインが .astro と .css を足す）に、production のモードでだけ scripts/ を外すパターンを足す。
+  // scripts/ は astro.config.ts からだけ使い、production のモードは設定ファイルを検査から外すため、使われていないファイルと報告する
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/ConfigurationChief.ts#L43-L48
+  "project": ["**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,astro,css}!", "!scripts/**!"],
   // compose.yaml のサービスが node_modules から直接動かし、Knip が読むスクリプトやコードからは使わないため
   "ignoreDependencies": ["@lhci/cli", "vnu-jar"],
+  // 既定では nsExports・nsTypes・cycles を報告しない。nsExports・nsTypes 以外の種類を並べると、並べた種類だけを報告するため、すべての種類を並べる。Knip を上げて種類が増えたら、ここにも足す
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/get-included-issue-types.ts#L14-L15 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/get-included-issue-types.ts#L55-L61
+  "include": [
+    "files",
+    "subpaths",
+    "dependencies",
+    "devDependencies",
+    "optionalPeerDependencies",
+    "unlisted",
+    "binaries",
+    "unresolved",
+    "exports",
+    "nsExports",
+    "types",
+    "nsTypes",
+    "enumMembers",
+    "namespaceMembers",
+    "duplicates",
+    "catalog",
+    "catalogReferences",
+    "cycles"
+  ],
+  "includeEntryExports": true,
+  // 既定では、package.json の exports に書いた subpath を、使われていなくても報告しないため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/configuration.md?plain=1#L509-L537
+  "includeSubpathExports": true,
+  // 既定では、git などのグローバルなコマンドを、依存に入れていなくても報告しないため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/configuration.md?plain=1#L326-L342
+  "ignoreGlobalBinaries": false,
+  // 既定では、動的な import() でできた循環を報告しないため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/configuration.md?plain=1#L433-L452
+  "cycles": { "dynamicImports": true },
+  // 既定では cycles だけが warn で、循環を見つけても終了コードが 0 のため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/issue-initializers.ts#L13-L15 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/run-cli.ts#L49-L50
+  "rules": { "cycles": "error" },
   // 既定では、使われなくなった除外などの設定のヒントを出しても終了コードが 0 で、CI が通って設定が残るため
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L216
-  "treatConfigHintsAsErrors": true
+  "treatConfigHintsAsErrors": true,
+  // 既定では、タグのヒントを出しても終了コードが 0 のため
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L217 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/run-cli.ts#L72-L77
+  "treatTagHintsAsErrors": true
 }
