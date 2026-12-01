@@ -19,3 +19,17 @@ registries:
   # GitHub Packages は使わないため、名前解決されない .invalid に向けて gh: を失敗させる https://www.rfc-editor.org/rfc/rfc6761#section-6.4
   https://gh.invalid/:
     prefix: gh
+# 既定では、宣言していない peer 依存を自動で入れ、strictPeerDependencies でも足りない peer 依存として止まらないため。peer 依存は package.json に宣言する
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/peer-dependencies.md?plain=1#L7-L12
+autoInstallPeers: false
+# 既定では、足りない peer 依存や版の合わない peer 依存があっても、インストールが通るため
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/peer-dependencies.md?plain=1#L152-L158
+strictPeerDependencies: true
+# 既定では、1 つの依存だけを上げたとき、ほかの依存が同じパッケージの古い版を使ったまま残り、2 つの版が入るため
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/dependency-resolution.md?plain=1#L645-L654
+autoDedupe: true
+# autoDedupe で解決したことをロックファイルに記録させる。記録しないと、ロックファイルが設定と食い違っても --frozen-lockfile のインストールが止まらないため。
+# pnpm 12.10.0 より古い版はこの書き方を読めないため、pnpm をそれより古い版に下げるときは外す
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/store.md?plain=1#L196-L222
+lockfile:
+  includeResolutionSettings: true
