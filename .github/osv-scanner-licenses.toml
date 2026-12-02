@@ -25,6 +25,12 @@ license.override = ["Apache-2.0"]
 reason = "pyproject.toml に license の欄がなく、classifiers の Apache Software License だけで判定できない（non-standard）。LICENSE も Apache License 2.0 の告知文。Renovate が版を上げるたびに止まらないよう、版は限らない https://github.com/python-jsonschema/check-jsonschema/blob/0.38.2/pyproject.toml https://github.com/python-jsonschema/check-jsonschema/blob/0.38.2/LICENSE"
 
 [[PackageOverrides]]
+name = "arrow"
+ecosystem = "PyPI"
+license.override = ["Apache-2.0"]
+reason = "pyproject.toml の license が LICENSE のファイルを指すだけで、classifiers の Apache Software License でも判定できない（non-standard）。LICENSE は Apache License 2.0。check-jsonschema の format の検証に使う isoduration の間接依存で、ロックファイルの更新でも版が変わるため、Renovate の更新で止まらないよう版は限らない https://github.com/arrow-py/arrow/blob/1.4.0/pyproject.toml https://github.com/arrow-py/arrow/blob/1.4.0/LICENSE"
+
+[[PackageOverrides]]
 name = "sentry"
 ecosystem = "npm"
 license.ignore = true

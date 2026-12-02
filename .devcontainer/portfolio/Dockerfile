@@ -5,7 +5,7 @@ LABEL org.opencontainers.image.title="portfolio" \
   org.opencontainers.image.source="https://github.com/kentayamada-dev/kentayamada-dev" \
   org.opencontainers.image.licenses="MIT"
 
-# Terraform の版を変えるときは、infra の Dockerfile も合わせる。Renovate がタグとダイジェストを更新できるよう、公式イメージから取り出す
+# Terraform の版を変えるときは、infra の Dockerfile と、infra と portfolio の versions.tf の required_version も合わせる。Renovate がタグとダイジェストを更新できるよう、公式イメージから取り出す
 # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/manager/dockerfile/readme.md
 COPY --from=hashicorp/terraform:1.17.2@sha256:6e9c1e647c31a960dc9b59e13272f9111d90010c10b717f77ffb324767660475 /bin/terraform /usr/local/bin/terraform
 
@@ -15,8 +15,9 @@ COPY --from=hashicorp/terraform:1.17.2@sha256:6e9c1e647c31a960dc9b59e13272f9111d
 # Renovate の customManagers:dockerfileVersions は、renovate: のコメントのすぐ次の行の ARG しか読まないため、間に行を入れない
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.21.0
-# Takumi Guard のレジストリから取得する
-RUN npm install --global --registry=https://npm.flatt.tech/ "pnpm@${PNPM_VERSION}"
+# Takumi Guard のレジストリから取得する。入れるときにパッケージのコードを動かさないため、install スクリプトを止める。止めても、bin が Node.js を通して同じネイティブのバイナリを起動する
+# 端末で実行すると、Node.js を通して動いている旨の警告が出る https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/npm/pnpm/install.js#L1-L8 https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/npm/pnpm/pnpm#L23-L26
+RUN npm install --global --ignore-scripts --registry=https://npm.flatt.tech/ "pnpm@${PNPM_VERSION}"
 
 # 次の ARG を足すときは、compose.yaml の portfolio の build.args にも値を足す
 ARG USER_NAME
