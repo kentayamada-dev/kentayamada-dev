@@ -14,7 +14,7 @@ COPY --from=hashicorp/terraform:1.17.2@sha256:6e9c1e647c31a960dc9b59e13272f9111d
 # https://github.com/renovatebot/renovate/blob/44.246.3/lib/workers/repository/updates/branchify.ts#L45-L50 https://github.com/renovatebot/renovate/blob/44.246.3/lib/modules/manager/npm/post-update/utils.ts#L15-L31
 # Renovate の customManagers:dockerfileVersions は、renovate: のコメントのすぐ次の行の ARG しか読まないため、間に行を入れない
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.21.0
+ARG PNPM_VERSION=12.22.0
 # Takumi Guard のレジストリから取得する
 RUN npm install --global --registry=https://npm.flatt.tech/ "pnpm@${PNPM_VERSION}"
 
