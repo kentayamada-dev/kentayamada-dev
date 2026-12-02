@@ -13,3 +13,8 @@ registries:
     prefix: npmjs
   https://gh.invalid/:
     prefix: gh
+autoInstallPeers: false
+strictPeerDependencies: true
+autoDedupe: true
+lockfile:
+  includeResolutionSettings: true

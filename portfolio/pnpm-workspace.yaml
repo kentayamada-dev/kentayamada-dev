@@ -1,4 +1,4 @@
-# storeDir・allowBuilds・trustPolicyExclude・overrides のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
+# storeDir・allowBuilds・trustPolicyExclude・overrides・verifyDepsBeforeRun のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
 engineStrict: true
 saveExact: true
 minimumReleaseAge: 4320
@@ -11,6 +11,11 @@ registries:
     prefix: npmjs
   https://gh.invalid/:
     prefix: gh
+autoInstallPeers: false
+strictPeerDependencies: true
+autoDedupe: true
+lockfile:
+  includeResolutionSettings: true
 # コンテナでは node_modules と同じボリュームに置き、ハードリンクできるようにする。指定しないと、/workspace のバインドマウントの直下（リポジトリのルート）に作るため
 # https://pnpm.io/settings/store
 storeDir: node_modules/.pnpm-store
@@ -32,3 +37,6 @@ trustPolicyExclude:
 # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/utils.js#L10 https://nodejs.org/docs/v26.13.0/api/modules.html#loading-ecmascript-modules-using-require
 overrides:
   "@lhci/cli>chrome-launcher": ^1.2.3
+# 既定の install では、node_modules が古いと pnpm run と pnpm exec が install を動かし、失敗しても警告だけで続けるため
+# https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/settings/build.md?plain=1#L298-L308
+verifyDepsBeforeRun: error

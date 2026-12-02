@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "rules": {
-    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
+    "typescript/ban-ts-comment": ["error", { "ts-check": true, "ts-expect-error": true }],
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "typescript/explicit-function-return-type": [
       "error",
@@ -24,6 +24,7 @@
     // explicit-function-return-type が async 関数にも戻り値の型を求め、Promise<void> と書くことになるため、型引数の void は Promise にだけ許す
     "typescript/no-invalid-void-type": ["error", { "allowInGenericTypeArguments": ["Promise"] }],
     "typescript/no-meaningless-void-operator": ["error", { "checkNever": true }],
+    "typescript/no-misused-promises": ["error", { "checksConditionals": { "flagUnions": "all" } }],
     "typescript/no-namespace": ["error", { "allowDefinitionFiles": false }],
     "typescript/no-this-alias": ["error", { "allowDestructuring": false }],
     "typescript/no-unnecessary-boolean-literal-compare": [
@@ -66,6 +67,10 @@
     "typescript/strict-boolean-expressions": [
       "error",
       { "allowNullableObject": false, "allowString": false, "allowNumber": false }
+    ],
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "allowDefaultCaseForExhaustiveSwitch": false, "requireDefaultForNonUnion": true }
     ],
     "typescript/triple-slash-reference": ["error", { "lib": "never", "types": "never" }]
   }

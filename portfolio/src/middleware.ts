@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from "astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { defineMiddleware } from "astro:middleware";
 
-import { matchLocale } from "@/i18n";
+import { matchLocale } from "@/i18n.ts";
 
 // / はブラウザの言語（Accept-Language）で、言語ごとのページへ移す
 export const onRequest: MiddlewareHandler = defineMiddleware(

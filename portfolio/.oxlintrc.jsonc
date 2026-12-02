@@ -10,15 +10,17 @@
     "./oxlint/import.jsonc",
     "./oxlint/promise.jsonc",
     "./oxlint/node.jsonc",
+    "./oxlint/jsdoc.jsonc",
     "./oxlint/security.jsonc",
     "./oxlint/baseline-js.jsonc",
     "./oxlint/tailwind.jsonc",
     "./oxlint/playwright.jsonc",
     "./oxlint/overrides.jsonc"
   ],
-  // plugins を書くと既定のプラグインが外れるため、既定の eslint・typescript・unicorn・oxc も並べる
-  // https://oxc.rs/docs/guide/usage/linter/plugins.html
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
+  // plugins を書くと既定のプラグインが外れるため、既定の eslint・typescript・unicorn・oxc も並べる。
+  // vitest は、Vitest のテストがなくても、e2e の .spec.ts に効く規則があるため並べる。JSX・Vue のファイルや Jest のテストを足すときは、それを検査するプラグインも足す
+  // https://oxc.rs/docs/guide/usage/linter/plugins.html https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/frameworks.rs#L79-L92
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node", "vitest"],
   "categories": {
     "nursery": "error",
     "correctness": "error",
@@ -30,6 +32,7 @@
   },
   "settings": {
     "better-tailwindcss": {
+      // 変えるときは、.oxfmtrc.jsonc の sortTailwindcss の stylesheet も合わせる
       "entryPoint": "src/styles/global.css",
       // 指定しないと、h-[14px] を h-3.5 のように px から目盛りの値へ置き換えないため、ブラウザの既定の 16px を指定する
       // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/enforce-canonical-classes.md?plain=1#L33
@@ -45,7 +48,10 @@
   },
   "options": {
     "typeAware": true,
+    "typeCheck": true,
     "denyWarnings": true,
-    "reportUnusedDisableDirectives": "error"
+    "reportUnusedDisableDirectives": "error",
+    // ESLint は使わないため、eslint-disable のコメントでは検査を止めさせず、止めるときは oxlint-disable に限る
+    "respectEslintDisableDirectives": false
   }
 }
