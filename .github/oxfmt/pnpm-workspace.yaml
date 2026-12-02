@@ -4,7 +4,6 @@ saveExact: true
 minimumReleaseAge: 4320
 minimumReleaseAgeIgnoreMissingTime: false
 trustPolicy: no-downgrade
-strictPeerDependencies: true
 verifyDepsBeforeRun: error
 registries:
   https://npm.flatt.tech/:
