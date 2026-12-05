@@ -197,6 +197,9 @@ importers:
       textlint-rule-ja-hiraku:
         specifier: 1.4.0
         version: 1.4.0(textlint@15.8.0)
+      textlint-rule-ja-nakaguro-or-halfwidth-space-between-katakana:
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-no-orthographic-variants:
         specifier: 2.0.0
         version: 2.0.0
@@ -209,10 +212,22 @@ importers:
       textlint-rule-ja-no-space-between-full-width:
         specifier: 3.1.0
         version: 3.1.0
+      textlint-rule-ja-space-after-exclamation:
+        specifier: 3.1.0
+        version: 3.1.0
+      textlint-rule-ja-space-after-question:
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-space-around-code:
         specifier: 3.1.0
         version: 3.1.0
+      textlint-rule-ja-space-around-emphasis:
+        specifier: 3.1.0
+        version: 3.1.0
       textlint-rule-ja-space-around-link:
+        specifier: 3.1.0
+        version: 3.1.0
+      textlint-rule-ja-space-around-strong:
         specifier: 3.1.0
         version: 3.1.0
       textlint-rule-ja-space-between-half-and-full-width:
@@ -1334,6 +1349,9 @@ packages:
     peerDependencies:
       textlint: '>= 5.5.0'
 
+  textlint-rule-ja-nakaguro-or-halfwidth-space-between-katakana@3.1.0:
+    resolution: {integrity: sha512-yHI/jAp31yTLqdQWRoC49zjFK8x0LmW88s2NKcjWppuRuw2pHSDF0oI09g5hjwkqgeui127ykDcdXtVSTDBf1g==}
+
   textlint-rule-ja-no-abusage@3.0.1:
     resolution: {integrity: sha512-fcKUbRGOm5gNUUIJQjAQ+sNxSVA9na9RCTjPqEnhRIUl14WIuZTAkZnN+AaWlXZnjjvTVvZaduUuAPAR/rajug==}
 
@@ -1361,11 +1379,23 @@ packages:
   textlint-rule-ja-no-weak-phrase@2.0.1:
     resolution: {integrity: sha512-PzyudFjnYQKTxzvMBJXqPPrqwoe5zt05pJ9emOg++WiYYu6ZsIPflq6lQH1nd896DcOjFdknQsPbOH7kdDYyoA==}
 
+  textlint-rule-ja-space-after-exclamation@3.1.0:
+    resolution: {integrity: sha512-Zp8/9FkwXnbcWcT7y8NLb6AkTO8x/GEXGml1woThBKyBkLGR9Rqo3y/7gG6lWbrp0xGJsa53jxvpilndANcDfQ==}
+
+  textlint-rule-ja-space-after-question@3.1.0:
+    resolution: {integrity: sha512-2R66AbOE7OwCgsZOhXUF9gepLzPTvrENNNXL6PZgkRSBhZFzpCTb2r9C94HgW67VodJCcuKourt5zqrcJh81GQ==}
+
   textlint-rule-ja-space-around-code@3.1.0:
     resolution: {integrity: sha512-GRYneTtVZC3UbUGShcYbxXSiEW5blhe12bn1prCjUdxgwID/HIp9ThUepKxErz0EJsc+i0P6wKLdZB3NdFb7WQ==}
 
+  textlint-rule-ja-space-around-emphasis@3.1.0:
+    resolution: {integrity: sha512-GpIDB8yvy2Dsj3N9ZMFf133KDoZTjjpDwVPL+crq/y/26RVUHzhfWtVw3MlwUoqe19Aqe3pn2WyRsnEX/lnG4g==}
+
   textlint-rule-ja-space-around-link@3.1.0:
     resolution: {integrity: sha512-193PZ7kuWJxBGEPfowMRzs6ItDyz3d5vn+hChN1GsnkdUYfBSP1rAUQLM8lMqtaw1e0453QkagShyW/Bg26FLg==}
+
+  textlint-rule-ja-space-around-strong@3.1.0:
+    resolution: {integrity: sha512-zbSGiIeKxVd2HNKYeKpQdQe/EhEIdSK/GFGENXIcLApNTTGfgfC0JLhK2vhQuT6SaUb634oHj5Xjg42x39orKw==}
 
   textlint-rule-ja-space-between-half-and-full-width@3.1.0:
     resolution: {integrity: sha512-fLelFLBe2lKQRxtWLkqdbY/E0iakPMqbPj90wx5/ZECqYTwgzusRDq0VtDXNYqHd0i+7Plj4UKQ0YUpX+Dii5w==}
@@ -2987,6 +3017,10 @@ snapshots:
       morpheme-match-textlint: 2.0.6
       textlint: 15.8.0
 
+  textlint-rule-ja-nakaguro-or-halfwidth-space-between-katakana@3.1.0:
+    dependencies:
+      textlint-rule-helper: 2.6.0
+
   textlint-rule-ja-no-abusage@3.0.1:
     dependencies:
       kuromojin: 3.1.0
@@ -3035,11 +3069,27 @@ snapshots:
       morpheme-match: 2.0.4
       morpheme-match-all: 2.0.5
 
+  textlint-rule-ja-space-after-exclamation@3.1.0:
+    dependencies:
+      textlint-rule-helper: 2.6.0
+
+  textlint-rule-ja-space-after-question@3.1.0:
+    dependencies:
+      textlint-rule-helper: 2.6.0
+
   textlint-rule-ja-space-around-code@3.1.0:
     dependencies:
       textlint-rule-helper: 2.6.0
 
+  textlint-rule-ja-space-around-emphasis@3.1.0:
+    dependencies:
+      textlint-rule-helper: 2.6.0
+
   textlint-rule-ja-space-around-link@3.1.0:
+    dependencies:
+      textlint-rule-helper: 2.6.0
+
+  textlint-rule-ja-space-around-strong@3.1.0:
     dependencies:
       textlint-rule-helper: 2.6.0
 

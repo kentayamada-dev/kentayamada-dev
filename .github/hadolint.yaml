@@ -9,3 +9,14 @@ label-schema:
   org.opencontainers.image.source: url
   org.opencontainers.image.licenses: spdx
 strict-labels: true
+# デフォルトの重大度が ignore の規則は報告から除かれるため、style に上げて検査する
+# https://github.com/hadolint/hadolint/blob/v2.15.1/src/Hadolint/Lint.hs#L85-L87
+override:
+  style:
+    - DL1001
+    - DL3057
+disable-ignore-pragma: true
+# Renovate の minimumReleaseAge は公開時刻を返すレジストリでしか効かないため、Docker Hub のイメージだけを使わせる
+# https://docs.renovatebot.com/key-concepts/minimum-release-age/#which-registries-support-release-timestamps
+trustedRegistries:
+  - docker.io

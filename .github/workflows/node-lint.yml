@@ -63,20 +63,20 @@ jobs:
       - name: jscpd
         if: ${{ !cancelled() }}
         run: >-
-          "$jscpd_dir/node_modules/.bin/jscpd"
-          --config "$jscpd_dir/.jscpd.json"
+          "${jscpd_dir}/node_modules/.bin/jscpd"
+          --config "${jscpd_dir}/.jscpd.json"
           .
       # -c で設定を渡し、ネストした設定の探索を止める。
       # https://oxc.rs/docs/guide/usage/formatter/config.html https://oxc.rs/docs/guide/usage/formatter/ignore-files.html
       - name: oxfmt
         if: ${{ !cancelled() }}
-        run: '"$oxfmt_dir/node_modules/.bin/oxfmt" --check -c .oxfmtrc.jsonc'
+        run: '"${oxfmt_dir}/node_modules/.bin/oxfmt" --check -c .oxfmtrc.jsonc'
       # 相対パスだとルールの解決に失敗するため絶対パスで渡す（textlint は path.join した値をそのまま require.resolve する）
       # https://github.com/textlint/textlint/blob/v15.8.0/packages/@textlint/config-loader/src/textlint-module-resolver.ts#L66-L78 https://github.com/textlint/textlint/blob/v15.8.0/packages/@textlint/resolver/src/index.ts#L51-L66
       - name: textlint
         if: ${{ !cancelled() }}
         run: >-
-          "$textlint_dir/node_modules/.bin/textlint"
-          --config "$GITHUB_WORKSPACE/$textlint_dir/.textlintrc.json"
-          --rules-base-directory "$GITHUB_WORKSPACE/$textlint_dir/node_modules"
+          "${textlint_dir}/node_modules/.bin/textlint"
+          --config "${GITHUB_WORKSPACE}/${textlint_dir}/.textlintrc.json"
+          --rules-base-directory "${GITHUB_WORKSPACE}/${textlint_dir}/node_modules"
           "**/*.md"
