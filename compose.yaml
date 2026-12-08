@@ -89,7 +89,8 @@ services:
     command:
       - "sh"
       - "-c"
-      - "exec node_modules/.bin/playwright run-server --port \"$$SERVER_PORT\" --host 0.0.0.0"
+      - >-
+        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0
     environment:
       # 変えるときは、portfolio/playwright.config.ts の connectOptions も合わせる
       SERVER_PORT: 3000
@@ -104,7 +105,8 @@ services:
     healthcheck:
       test:
         - "CMD-SHELL"
-        - "curl --fail --silent --output /dev/null \"http://127.0.0.1:$$SERVER_PORT/\""
+        - >-
+          curl --fail --silent --output /dev/null "http://127.0.0.1:$$SERVER_PORT/"
       start_period: "30s"
       start_interval: "1s"
   # portfolio のビルドしたページを、Lighthouse CI で検査する。docker compose run の引数は、lhci autorun に渡る
