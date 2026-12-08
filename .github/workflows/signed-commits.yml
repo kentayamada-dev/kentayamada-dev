@@ -27,7 +27,7 @@ jobs:
       - uses: $/.github/actions/setup-mise
         with:
           install_args: jq
-      - run: .github/scripts/check-signed-commits/check-signed-commits.sh "$PR_NUMBER"
+      - run: .github/scripts/check-signed-commits/check-signed-commits.sh "${PR_NUMBER}"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

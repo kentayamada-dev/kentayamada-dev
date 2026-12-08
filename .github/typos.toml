@@ -1,6 +1,6 @@
 [files]
 # デフォルトでは、ディレクトリを走査するときに .github・.devcontainer など . で始まるファイルとディレクトリを読まないため
-# https://github.com/crate-ci/typos/blob/v1.51.1/docs/reference.md#filesignore-hidden
+# https://github.com/crate-ci/typos/blob/v1.52.2/docs/reference.md#filesignore-hidden
 ignore-hidden = false
 extend-exclude = [
   # 隠しファイルを読むと、.git のなかまで読むため
@@ -10,15 +10,38 @@ extend-exclude = [
 ]
 
 [default]
+binary = true
+locale = "en-us"
 extend-ignore-re = [
   # prh.yml の正規表現の [Rr]equest のような文字クラスは、閉じ括弧で識別子が区切られて equest が残り、誤綴りと判定されるため
-  # https://github.com/crate-ci/typos/blob/v1.51.1/docs/design.md#identifiers-and-words
+  # https://github.com/crate-ci/typos/blob/v1.52.2/docs/design.md#identifiers-and-words
   "\\[[A-Z][a-z]\\][a-z]+",
   # --check の打ち間違いを拒むかを試すテストの入力のため
   "--chek\\b",
+  # 依存のパッケージ名（sharp が使う @img/colour）で、綴りを変えられないため
+  "@img/colour\\b",
+  # ラベルの定義の書き間違いを試すテストの入力で、color を英国式に綴ったキーを渡すため
+  "define_labels .*colour",
+  # osv-scanner-licenses.toml で、依存のパッケージのコードの冒頭にある英国式の綴りを引いているため
+  "new BSD licence",
 ]
 
 [default.extend-identifiers]
 # oxlint の eslint/max-lines-per-function のオプション名で、IIF の誤綴りと判定されるため
 # https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/eslint/max_lines_per_function.rs#L41-L45
 IIFEs = "IIFEs"
+# Renovate の設定の名前で、英国式の綴りのため https://docs.renovatebot.com/configuration-options/#minimumreleaseagebehaviour
+minimumReleaseAgeBehaviour = "minimumReleaseAgeBehaviour"
+# 依存のパッケージの名前（Python の certifi と npm の devlop）とファイル名（LICENCE.txt）で、綴りを変えられないため
+certifi = "certifi"
+devlop = "devlop"
+LICENCE = "LICENCE"
+
+[default.extend-words]
+# 依存のパッケージの名前（axe-core）と、そのクラスの名前（AxeBuilder）で、綴りを変えられないため
+axe = "axe"
+
+# ロックファイルは既定では検査しないため、依存の名前の綴りも検査させる
+# https://github.com/crate-ci/typos/blob/v1.52.2/crates/typos-cli/src/file_type_specifics.rs#L6-L7
+[type.lock]
+check-file = true

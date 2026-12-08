@@ -3,25 +3,12 @@
   "target": "branch",
   "enforcement": "active",
   "bypass_actors": [],
-  "conditions": {
-    "ref_name": {
-      "include": ["refs/heads/main"],
-      "exclude": []
-    }
-  },
+  "conditions": { "ref_name": { "include": ["refs/heads/main"], "exclude": [] } },
   "rules": [
-    {
-      "type": "deletion"
-    },
-    {
-      "type": "non_fast_forward"
-    },
-    {
-      "type": "required_linear_history"
-    },
-    {
-      "type": "required_signatures"
-    },
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "required_linear_history" },
+    { "type": "required_signatures" },
     {
       "type": "pull_request",
       "parameters": {
@@ -41,42 +28,15 @@
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
-          {
-            "context": "osv-scanner / osv-scan",
-            "integration_id": 15368
-          },
-          {
-            "context": "osv-scanner-licenses",
-            "integration_id": 15368
-          },
-          {
-            "context": "pr-title",
-            "integration_id": 15368
-          },
-          {
-            "context": "renovate-config-validator",
-            "integration_id": 15368
-          },
-          {
-            "context": "portfolio-check",
-            "integration_id": 15368
-          },
-          {
-            "context": "infra-check",
-            "integration_id": 15368
-          },
-          {
-            "context": "signed-commits",
-            "integration_id": 15368
-          },
-          {
-            "context": "lint",
-            "integration_id": 15368
-          },
-          {
-            "context": "node-lint",
-            "integration_id": 15368
-          }
+          { "context": "osv-scanner / osv-scan", "integration_id": 15368 },
+          { "context": "osv-scanner-licenses", "integration_id": 15368 },
+          { "context": "pr-title", "integration_id": 15368 },
+          { "context": "renovate-config-validator", "integration_id": 15368 },
+          { "context": "portfolio-check", "integration_id": 15368 },
+          { "context": "infra-check", "integration_id": 15368 },
+          { "context": "signed-commits", "integration_id": 15368 },
+          { "context": "lint", "integration_id": 15368 },
+          { "context": "node-lint", "integration_id": 15368 }
         ]
       }
     },
@@ -84,11 +44,7 @@
       "type": "code_scanning",
       "parameters": {
         "code_scanning_tools": [
-          {
-            "tool": "CodeQL",
-            "alerts_threshold": "all",
-            "security_alerts_threshold": "all"
-          }
+          { "tool": "CodeQL", "alerts_threshold": "all", "security_alerts_threshold": "all" }
         ]
       }
     }

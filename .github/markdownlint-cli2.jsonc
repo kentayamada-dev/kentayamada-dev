@@ -6,9 +6,38 @@
     "first-line-heading": false,
     // 表の列は oxfmt がそろえる。markdownlint は HTML コメントの中の文字を「.」に置き換えてから表の幅を測るため、
     // コメントに全角文字があると、oxfmt がそろえた表を、そろっていないと指摘する
-    // https://github.com/DavidAnson/markdownlint/blob/v0.41.1/lib/markdownlint.mjs https://github.com/DavidAnson/markdownlint/blob/v0.41.1/lib/md060.mjs
-    "table-column-style": false
+    // https://github.com/DavidAnson/markdownlint/blob/v0.42.0/lib/markdownlint.mjs https://github.com/DavidAnson/markdownlint/blob/v0.42.0/lib/md060.mjs
+    "table-column-style": false,
+    "heading-style": { "style": "atx" },
+    "ul-style": { "style": "dash" },
+    "no-trailing-spaces": {
+      "br_spaces": 0,
+      "code_blocks": true,
+      "list_item_empty_lines": false,
+      "strict": true
+    },
+    "no-trailing-punctuation": { "punctuation": ".,;:!?。，；：！？" },
+    "ol-prefix": { "style": "ordered" },
+    "hr-style": { "style": "---" },
+    "no-emphasis-as-heading": { "punctuation": "" },
+    "fenced-code-language": { "allowed_languages": [], "language_only": true },
+    "code-block-style": { "style": "fenced" },
+    "code-fence-style": { "style": "backtick" },
+    "emphasis-style": { "style": "asterisk" },
+    "strong-style": { "style": "asterisk" },
+    "reference-links-images": { "ignored_labels": [], "shortcut_syntax": true },
+    "link-image-reference-definitions": { "ignored_definitions": [] },
+    "link-image-style": {
+      "autolink": false,
+      "inline": true,
+      "full": false,
+      "collapsed": false,
+      "shortcut": false,
+      "url_inline": false
+    },
+    "table-pipe-style": { "style": "leading_and_trailing" }
   },
+  "noInlineConfig": true,
   // CI で uv sync が作る .venv には、依存パッケージの Markdown が入り、グロブの **/*.md に一致するため
   // https://github.com/DavidAnson/markdownlint-cli2/blob/v0.24.0/README.md#markdownlint-cli2jsonc
   "ignores": ["**/.venv/**"]

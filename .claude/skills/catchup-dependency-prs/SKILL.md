@@ -4,14 +4,14 @@ description: 自動マージを予約済みの Renovate の PR を、1 件ずつ
 disable-model-invocation: true
 ---
 
-自動マージを予約済みの Renovate の PR を 1 件ずつ main に追いつかせ、マージされるのを待ってから次の PR に移る。
+自動マージを予約した Renovate の PR を 1 件ずつ main に追いつかせ、マージされるのを待ってから次の PR に移る。
 
-main のルールセットは、PR のブランチが main の最新を含むことを求める。
-1 件マージされるたびに残りの PR は main に遅れ、Renovate の次の実行で追いつくまでマージされない。
+main のルールセットは、PR のブランチが main の最新を含むよう求める。
+1 件マージされるたびに残りの PR は main に遅れ、Renovate が次に実行されて追いつくまでマージされない。
 
-起動後は、確認を挟まずに最後まで進めてよい。スキルの起動を、次の操作の指示とみなす。
+起動後は、確認を挟まずに最後まで進めてよい。スキルを起動したら、次の操作も指示されたとみなす。
 
-- 対象の PR のブランチを、main に追いつかせる
+- 対象 PR のブランチを、main に追いつかせる
 - 競合した PR を作り直させるために、Renovate のワークフローを手動で実行する
 
 自動マージの予約と取り消し、PR へのコミット・コメント・クローズはしない。
@@ -33,18 +33,18 @@ gh pr list --state open --limit 100 --json number,title,headRefName,createdAt,au
 
 ## 2. 次にすることを決める
 
-上から順に当てはめ、最初に当てはまったものをする。終えたら手順 1 に戻る。
+上から順に当てはめて、最初に当てはまったものをする。終えたら手順 1 に戻る。
 
 1. `failed` が 1 以上の PR がある: 止めて、手順 5 で報告する
-2. `pending` が 1 以上か、`checks` が 0 の PR がある: 手順 3 の 2 で、そのうちいちばん古い PR のチェックが終わるのを待つ
+2. `pending` が 1 以上か、`checks` が 0 の PR がある: 手順 3 の 2 で、そのうちいちばん古い PR でチェックが終わるまで待つ
    - Renovate の実行などで、このスキルが追いつかせていない PR のチェックが動いていることがある
    - 待たずにほかの PR を追いつかせても、マージされるのはチェックが早く通った 1 件だけで、もう一方は追いつかせ直しとなる
-3. `mergeStateStatus` が `UNKNOWN` の PR がある: GitHub が状態を計算している。取り直す
+3. `mergeStateStatus` が `UNKNOWN` の PR がある: 状態を GitHub が計算している。取り直す
    - `UNKNOWN` が 5 分続いたら、止めて手順 5 で報告する
 4. `BEHIND` の PR がある: いちばん古い PR を、手順 3 で追いつかせる
 5. `DIRTY` の PR だけが残っている: 手順 4 で、Renovate に作り直させる
 6. どれにも当てはまらない: 取り直しても変わらなければ、止めて手順 5 で報告する
-   - チェックはすべて通っているのに、ほかの理由（未解決のレビューのスレッドなど）でマージできない状態
+   - チェックはすべて通っているのに、レビューのスレッドが未解決であるなど、ほかの理由でマージできない状態
 
 ## 3. main に追いつかせて、マージを待つ
 
@@ -76,9 +76,9 @@ gh pr list --state open --limit 100 --json number,title,headRefName,createdAt,au
 ## 4. Renovate に作り直させる
 
 Renovate は、競合した PR を main から作り直す。ただし、ほかの人がコミットしたブランチは作り直さない。
-手順 3 で追いつかせたブランチも、main を取り込んだマージコミットの作者が自分になるため、これに当たる。
+手順 3 で追いつかせたブランチも、main を取り込んだマージコミットの作者が自分になるため、作り直されない。
 
-1. Renovate のワークフローを手動で実行する。出力される run の URL の末尾の数字が、run の ID になる
+1. Renovate のワークフローを手動で実行する。出力される run の URL で、末尾にある数字が run ID になる
 
    ```bash
    gh workflow run renovate.yml
@@ -86,13 +86,13 @@ Renovate は、競合した PR を main から作り直す。ただし、ほか�
 
 2. `gh run watch <run_id> --exit-status` で終了を待つ。このコマンドはバックグラウンドで実行する
 3. 手順 1 に戻る。作り直された PR ではチェックが動いているので、手順 2 の 2 で待つことになる
-4. Renovate の実行のあとも同じ PR が `DIRTY` のままなら、止めて手順 5 で報告する
+4. Renovate を実行したあとも同じ PR が `DIRTY` のままなら、止めて手順 5 で報告する
 
 ## 5. 報告する
 
 次のことをユーザーに伝える。
 
 - マージした PR
-- 残った PR と、残った理由（チェックの失敗・競合・そのほかの理由）。根拠として、失敗したチェックや run の URL を添える
-- 残った PR のうち、このスキルが追いつかせたもの。PR 本文の rebase/retry のチェックボックスを選ぶと、Renovate が作り直す（[Updating and rebasing branches](https://docs.renovatebot.com/updating-rebasing/)）
+- 残った PR と、残った理由（チェックの失敗や競合、そのほかの理由）。根拠として、失敗したチェックや run の URL を添える
+- 残った PR のうち、このスキルが追いつかせたもの。PR 本文にある rebase/retry のチェックボックスを選ぶと、Renovate が作り直す（[Updating and rebasing branches](https://docs.renovatebot.com/updating-rebasing/)）
 - Renovate のワークフローを実行したなら、その run の URL

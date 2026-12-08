@@ -4,6 +4,11 @@ self-hosted-runner:
   labels:
     - ubuntu-26.04-arm
 
+# 一覧にない vars の参照をエラーにさせる。ワークフローで変数を足すときや名前を変えるときは、ここも合わせる
+# https://github.com/rhysd/actionlint/blob/v1.7.12/docs/config.md?plain=1#L50-L51
+config-variables:
+  - RENOVATE_APP_CLIENT_ID
+
 paths:
   .github/workflows/**/*.{yml,yaml}:
     ignore:

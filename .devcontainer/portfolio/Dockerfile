@@ -32,3 +32,6 @@ RUN useradd --create-home --user-group --shell /bin/bash "$USER_NAME" \
   && chown "$USER_NAME:$USER_NAME" "$HISTORY_DIR" "$NODE_MODULES_DIR" \
   && echo "export PROMPT_COMMAND='history -a' HISTFILE=$HISTORY_DIR/.bash_history" >>"/home/$USER_NAME/.bashrc"
 USER $USER_NAME
+
+# hadolint（DL3057）はヘルスチェックを求めるが、開発の作業に使うコンテナで、正常かを確かめるサービスがないため、しないことを明示する
+HEALTHCHECK NONE

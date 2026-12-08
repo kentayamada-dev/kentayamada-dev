@@ -11,7 +11,7 @@ n8n を動かすインフラは、[`infra/`](../infra/) で Terraform を使っ�
 開発は Dev Container のなかで進める。
 Node.js・pnpm・Terraform はコンテナで使うため、ホストには要らない。
 pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。
-Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [infra の Dockerfile](../.devcontainer/infra/Dockerfile) の両方に書き、Renovate が同じ PR で両方を更新する。
+Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [infra の Dockerfile](../.devcontainer/infra/Dockerfile) に書き、Renovate が同じ PR で両方を更新する。
 
 ## 開発環境の始め方
 
@@ -27,8 +27,8 @@ Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Docker
 
 ## ドキュメントの一覧
 
-- [CI](ci.md): 検査の一覧、PR の検査・定期検査・依存の更新の動き方と、ワークフローを足すときの決まり
-- [インフラ](infra.md): n8n を動かす OCI と Cloudflare の構成、Terraform の実行、サーバーの準備と運用
-- [サイトの公開](deploy.md): Cloudflare Workers の Worker とドメインの作り方、デプロイのワークフロー、PR のプレビュー
-- [GitHub のリポジトリの準備](github-setup.md): 新しく作ったリポジトリで、管理者がする作業と、GitHub の設定の理由
-- [Claude Code での開発](claude-code.md): 手動で起動するスキル、サンドボックスの決まり、デスクトップアプリのプレビュー
+- [CI](ci.md): 検査の一覧、PR での検査・定期検査・依存の更新が動くしくみと、ワークフローを足すときの決まり
+- [インフラ](infra.md): n8n を動かす OCI と Cloudflare の構成、Terraform を実行する方法、サーバーの準備と運用
+- [サイトの公開](deploy.md): Cloudflare Workers で Worker とドメインを作る方法、デプロイするワークフロー、PR ごとのプレビュー
+- [GitHub リポジトリの準備](github-setup.md): 新しく作ったリポジトリで、管理者がする作業と、GitHub での設定の理由
+- [Claude Code での開発](claude-code.md): 手動で起動するスキル、サンドボックスの決まり、デスクトップアプリでのプレビュー

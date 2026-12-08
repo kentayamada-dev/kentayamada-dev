@@ -1,6 +1,6 @@
 # CI
 
-CI は GitHub Actions で動かし、PR の検査・定期検査・依存関係の更新・サイトのデプロイと PR のプレビューをする。
+CI は GitHub Actions で動かし、PR での検査・定期検査・依存関係の更新・サイトへのデプロイと PR ごとのプレビューをする。
 デプロイとプレビューは [サイトの公開](deploy.md) にある。
 ワークフローは [`.github/workflows/`](../.github/workflows/) にあり、検査の内容はそれぞれの `name` に書いている。
 
@@ -42,14 +42,14 @@ CI は GitHub Actions で動かし、PR の検査・定期検査・依存関係�
 
 PR を作るか、PR に push すると、検査のワークフローが動く。
 
-- PR で動く検査は、どれも main のルールセットの必須チェックにしている。1 つでも失敗すると、マージできない
+- PR で動く検査は、どれも main のルールセットで必須チェックにしている。1 つでも失敗すると、マージできない
 - 必須チェックは、PR のブランチが main の最新を含むことも求める。main に遅れた PR は、main を取り込んでから検査し直す
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
-- リポジトリの外のコントリビューターの PR では、管理者が承認するまでワークフローが動かない
+- 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
 検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。
 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。
-portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) の Terraform のコマンドを実行する。
+portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。
 infra は Terraform のコマンドを実行する。
 実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。
 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
@@ -58,7 +58,7 @@ Dev Container のなかで同じものを実行すれば、push する前に結�
 
 PR では、OSV-Scanner で依存関係の脆弱性とライセンスを検査する。
 
-- PR で新しく入る脆弱性と、非推奨（deprecated）の版の依存があると失敗する。main にすでにあるものでは失敗しない
+- PR で新しく入る脆弱性と、非推奨（deprecated）になった版の依存があると失敗する。main にすでにあるものでは失敗しない
 - これまでにない種類のライセンスが依存関係に入ると失敗する。許可するライセンスの一覧は [ワークフロー](../.github/workflows/osv-scanner.yml) にある
 - OSV-Scanner がライセンスを判定できないパッケージは、[`.github/osv-scanner-licenses.toml`](../.github/osv-scanner-licenses.toml) でライセンスを指定する
 - 脆弱性や非推奨の依存をすぐに直せないときは、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外する
@@ -70,13 +70,13 @@ PR では、jscpd でコードの重複を検査する。
 JSON にはコメントを書けないため、設定の理由をここに書く。
 
 - 重複が見つかると失敗する。jscpd は、終了コードを指定しないと、重複があっても 0 で終わる（[Exit codes](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#exit-codes)）
-- 検査するファイルが 1 つもないときも失敗する。除外を誤ってすべてのファイルを除いても、0 で終わらないようにする
+- 検査するファイルが 1 つもないときにも失敗する。除外を誤ってすべてのファイルを除いても、0 で終わらないようにする
 - 次のファイルは検査しない
   - `pnpm-lock.yaml`・`.terraform.lock.hcl`: pnpm や Terraform が生成し、重複を手で直せない
   - `node_modules`: `.gitignore` に一致せず、CI で入れたパッケージまで検査される
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
-  - [`infra/workflows/`](../infra/workflows/): n8n のワークフローのバックアップが書き出す JSON で、手で直しても次のバックアップで戻る
+  - [`infra/workflows/`](../infra/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
 
 ### portfolio のページの検査
 
@@ -90,13 +90,13 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 - 開いたときに、エラーが出ず、読み込めないファイルもない
 - アクセシビリティの違反がない
 - どのブラウザでも見た目が同じ
-- サイト内のリンクの先を開ける。リンクは配色によらないため、ページごとに 1 回だけ確認する
+- サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
 
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
 
-ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) の `playwright` のサービスで動かす。
-このサービスは Playwright の公式のイメージを使い、ブラウザと OS の依存はイメージに入っている。
+ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
+このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
 イメージの版は、Renovate が `@playwright/test` と同じ PR で上げる。
 手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
 
@@ -104,7 +104,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 docker compose up --detach --wait playwright
 ```
 
-エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見られるレポートを成果物（artifact）の `playwright-report` に上げる。
+エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
 
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
 どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
@@ -125,10 +125,10 @@ Lighthouse のレポートは、成否によらず、成果物の `lighthouse-re
 見た目は、どのブラウザでも同じかを確認する。
 比べる画像はリポジトリに置かず、検査のたびに撮る。
 
-- すべてのページを、ライトとダークの配色で、デスクトップとスマートフォンの 2 とおりの大きさの画面にして撮る。画面の大きさは、どのブラウザでも同じにする
+- すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
 - Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
 - 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
-- 違うと PR の検査が失敗し、差分の画像を見られるレポートを成果物の `playwright-visual-report` に上げる
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
 
 手元で確認するときも、先にブラウザのサービスを起動しておく。
 
@@ -141,12 +141,12 @@ docker compose run --rm portfolio pnpm test:visual
 PR の検査では見つからない問題を、main で定期的に検査する。
 どの検査も、Actions の画面か `gh workflow run` から手動で実行できる。
 
-- [リンク切れ](../.github/workflows/lychee.yml): 外部のリンクを検査する。応答が `429`・`502`・`503`・`504` のリンクは、切れていないものとして扱う。PR の検査は、ネットワークを使わずに、リポジトリのなかのリンクだけを検査する
+- [リンク切れ](../.github/workflows/lychee.yml): 外部のリンクを検査する。応答が `429`・`502`・`503`・`504` のリンクは、切れていないものとして扱う。PR の検査は、ネットワークを使わずに、リポジトリ内のリンクだけを検査する
 - [依存関係の脆弱性とライセンス](../.github/workflows/osv-scanner.yml): main の依存関係に、あとから公開された脆弱性と、あとから非推奨になった版を見つける。main への push でも動き、見つけた脆弱性は Code scanning のアラートにも出る
-- [GitHub の設定と定義のずれ](../.github/workflows/settings-drift.yml): GitHub の画面で変えた設定や、定義の反映し忘れを見つける。定義は [`.github/settings/`](../.github/settings/) にある
+- [GitHub の設定と定義のずれ](../.github/workflows/settings-drift.yml): GitHub 上で変えた設定や、定義の反映し忘れを見つける。定義は [`.github/settings/`](../.github/settings/) にある
 
-GitHub の設定と定義のずれの検査は、管理者が登録したトークンで GitHub の設定を読む。
-登録の手順は [GitHub のリポジトリの準備](github-setup.md) にある。
+GitHub の設定と定義のずれを見つける検査は、管理者が登録したトークンで GitHub の設定を読む。
+登録の手順は [GitHub リポジトリの準備](github-setup.md) にある。
 トークンの期限切れなどで設定を読めないときも検査は失敗し、issue の本文にエラーが載る。
 
 ### 結果の知らせ方
@@ -158,14 +158,14 @@ GitHub の設定と定義のずれの検査は、管理者が登録したトー�
 - 検査が失敗すると、issue を作る。同じ検査の issue が開いていれば、新しく作らずに本文を最新の結果に書き換える
 - 検査が通ると、同じ検査の開いている issue を閉じる。直したら、次の検査を待つか手動で実行すると、issue が閉じる
 - 同じ検査の issue かどうかは、タイトルで判定する。タイトルを変えると、次の失敗で別の issue ができる
-- 依存関係の脆弱性の issue を書き換えるのは、main で動いた検査だけ。ほかのブランチを指定して手動で実行しても、issue は変わらない
+- 依存関係の脆弱性についての issue を書き換えるのは、main で動いた検査だけ。ほかのブランチを指定して手動で実行しても、issue は変わらない
 
 ## 依存関係の更新
 
 依存関係は、Renovate が PR を作って更新する。
-Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用の GitHub App のトークンで操作する。
+Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
 起動のしかたは [インフラ](infra.md) にある。
-App の作り方は [GitHub のリポジトリの準備](github-setup.md) にある。
+App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。
 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
 
 - 新しい版は、公開から決まった日数がたつまで PR にしない
@@ -175,7 +175,7 @@ App のトークンで作ったコミットには GitHub が署名するため�
 - Terraform のプロバイダは版を固定し、ロックファイルの更新では上げない。新しい版は、ほかの依存と同じ日数を待ってから PR にする
 - minor・patch などの小さな更新と、ロックファイルの更新は、必須チェックが通ると自動マージされる。どの更新を自動マージするかは [Renovate の設定](../.github/renovate.json5) にある
 - major の更新は自動マージしない。リリースノートと影響を確認してから、手でマージする
-- 脆弱性を直す PR も Renovate が作る。Dependabot の security updates（修正の PR を自動で作る機能）は無効にしている
+- 脆弱性を直す PR も Renovate が作る。Dependabot の security updates（修正 PR を自動で作る機能）は無効にしている
 - 更新の状況は、Renovate が開いておく issue（Dependency Dashboard）にまとまる
 
 ### 自動マージの進み方
@@ -193,19 +193,19 @@ Renovate の PR に自分でコミットすると、Renovate はそのブラン�
 
 アクションの許可・必須チェック・environment は、[`.github/settings/`](../.github/settings/) の定義で管理している。
 定義を変えても、管理者が GitHub に反映するまで効かない。
-反映の手順は [GitHub のリポジトリの準備](github-setup.md) にあり、反映し忘れは定期検査が知らせる。
+反映の手順は [GitHub リポジトリの準備](github-setup.md) にあり、反映し忘れは定期検査が知らせる。
 
-検査を足したり変えたりしたら、「検査の一覧」の表も合わせる。
+検査を足すときや変えるときは、「検査の一覧」にある表も合わせる。
 
 権限とトリガーがほかの検査と同じなら、新しいワークフローを作らずに、既存のジョブにステップを足す。
-ツールを mise・アクション・gh で入れるなら [lint](../.github/workflows/lint.yml)、pnpm で入れるなら [node-lint](../.github/workflows/node-lint.yml) に足す。
+ツールを mise・アクション・gh で入れるなら [lint](../.github/workflows/lint.yml) に、pnpm で入れるなら [node-lint](../.github/workflows/node-lint.yml) に足す。
 無料プランでは、同時に動かせるジョブが 20 までになる（[Actions limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)）。
 PR ごとのジョブが増えると、ほかの検査が終わるまで待つことになるため。
 
 ### 書き方
 
 ほかのワークフローと同じ書き方にそろえる。
-次の点は、どのワークフローでもそろえていて、理由はワークフローのコメントにある。
+次の点は、どのワークフローでもそろえている。理由はワークフローのコメントにある。
 
 - 権限は要るものだけを与え、書き込みの権限はジョブごとに与える
 - ランナーで動くジョブには、`timeout-minutes` を付ける
@@ -213,13 +213,13 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 - PR で動くワークフローは、同じ PR に push し直したら、古い実行を取り消す
 
 ワークフローとアクションの定義は、actionlint・ghalint・zizmor が PR で検査する。
-zizmor は、environment のないジョブで `GITHUB_TOKEN` のほかのシークレットを使うと指摘する。
+zizmor は、environment のないジョブで `GITHUB_TOKEN` 以外のシークレットを使うと指摘する。
 
 ### シークレット
 
-`GITHUB_TOKEN` のほかのシークレットは、environment のシークレットとして登録し、使うジョブに `environment` を付ける。
+`GITHUB_TOKEN` 以外のシークレットは、environment のシークレットとして登録し、使うジョブに `environment` を付ける。
 リポジトリのシークレットには置かない。
-理由は [GitHub のリポジトリの準備](github-setup.md) にある。
+理由は [`github-setup.md`](github-setup.md) にある。
 
 - environment を足すときは、[`.github/settings/environments.json`](../.github/settings/environments.json) に定義し、管理者が GitHub に反映する
 - main でしか動かないジョブの environment は、デプロイできるブランチを main だけにする
@@ -230,30 +230,30 @@ zizmor は、environment のないジョブで `GITHUB_TOKEN` のほかのシー
 
 リポジトリの設定で、使えるアクションを絞っている。
 
-- 使えるのは、GitHub 製のもの・Marketplace の検証済みの作者のもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
+- 使えるのは、GitHub 製のもの・Marketplace で検証された作者が作ったもの・[`.github/settings/actions.json`](../.github/settings/actions.json) に足したものだけ
 - アクションは、コミットの SHA かロックファイルで固定しないと使えない
-- ワークフローのアクションは、`v1.2.3` のような完全な版のタグで指定し、ロックファイルで固定する。版とロックファイルは Renovate が更新する
-- [composite アクションの定義](../.github/actions/) と再利用ワークフローの呼び出し（ジョブの `uses:`）は、ロックファイルで固定できないため、コミットの SHA で指定する。SHA に続けて、その版をコメントで書く。SHA と版は Renovate が更新する
+- ワークフローのアクションは、`v1.2.3` など、完全な版のタグを指定し、ロックファイルで固定する。版とロックファイルは Renovate が更新する
+- [composite アクションの定義](../.github/actions/) と再利用ワークフローの呼び出し（ジョブにある `uses:`）は、ロックファイルで固定できないため、コミットの SHA で指定する。SHA に続けて、その版をコメントで書く。SHA と版は Renovate が更新する
 
 ほかのアクションを使うときは、`actions.json` の `patterns_allowed` に足す。
 
 ### ワークフローのロックファイル
 
-ワークフローのアクションは、間接の依存まで含めて [`.github/workflows/actions.lock`](../.github/workflows/actions.lock) で固定している。
-ロックファイルにないワークフローは、GitHub の設定（Require lockfile のポリシー）で実行が止まる。
-`uses:` を足したり変えたりしたら、次のコマンドでロックファイルを更新し、ワークフローと一緒にコミットする。
+ワークフローのアクションは、間接の依存も [`.github/workflows/actions.lock`](../.github/workflows/actions.lock) で固定している。
+ロックファイルにないワークフローは、GitHub の設定（Require lockfile というポリシー）で実行が止まる。
+`uses:` を足したときや変えたときは、次のコマンドでロックファイルを更新し、ワークフローと一緒にコミットする。
 
 ```bash
 gh actions-lock --no-narrow
 ```
 
-- コマンドは GitHub CLI の拡張の [gh-actions-lock](https://github.com/github/gh-actions-lock) で、入れ方はリンク先にある
+- コマンドは GitHub CLI の拡張機能 [gh-actions-lock](https://github.com/github/gh-actions-lock) で、入れ方はリンク先にある
 - `--no-narrow` を付けないと、SHA で指定している composite アクションの定義まで、版のタグに書き換わる
-- ロックファイルが古いと、PR の検査（ワークフローの依存の固定）が失敗する
+- ロックファイルが古いと、PR で gh-actions-lock の検査が失敗する
 
 ### 使えるイベント
 
-ワークフローを動かせるイベントは、GitHub の設定（Restrict events のポリシー）で絞っている。
+ワークフローを動かせるイベントは、GitHub の設定（Restrict events というポリシー）で絞っている。
 使えるのは、[`.github/settings/actions-policies/restrict-events.json`](../.github/settings/actions-policies/restrict-events.json) の `allowed_events` にあるイベントだけ。
 ほかのイベントを使うときは、GitHub の画面でポリシーに足し、定義も合わせる。
 
@@ -261,7 +261,7 @@ gh actions-lock --no-narrow
 
 PR で動くジョブを足すときは、ほかのジョブと同じく必須チェックにも足す。
 
-- 必須チェックの名前は、ジョブの `name` になる。ジョブには `name` を付け、その名前を [`.github/settings/rulesets/main.json`](../.github/settings/rulesets/main.json) の必須チェックに足す
+- 必須チェックの名前は、ジョブの `name` になる。ジョブには `name` を付け、その名前は [`.github/settings/rulesets/main.json`](../.github/settings/rulesets/main.json) の必須チェックに足す
 - `integration_id` は、ほかの項目と同じ GitHub Actions の ID にする
 - ジョブの名前を変えるときは、ルールセットの名前も合わせる
 
@@ -273,8 +273,8 @@ PR で動くジョブを足すときは、ほかのジョブと同じく必須�
 ツールの版は [`.github`](../.github) で固定し、Renovate が更新する。
 
 - CLI のツールは、[`.github/mise.toml`](../.github/mise.toml) に足し、[`.github/actions/setup-mise`](../.github/actions/setup-mise) のアクションで入れる。足すときの手順は、`mise.toml` のコメントにある
-- npm のパッケージのツールは、[`.github`](../.github) にツールごとのディレクトリを作り、pnpm で入れる。`pnpm-workspace.yaml` は、ほかのディレクトリと同じ設定にする
-- Python のパッケージのツールは、[`.github`](../.github) にツールごとのディレクトリを作り、uv で入れる
+- npm パッケージのツールは、[`.github`](../.github) にツールごとのディレクトリを作り、pnpm で入れる。`pnpm-workspace.yaml` は、ほかのディレクトリと同じ設定にする
+- Python パッケージのツールは、[`.github`](../.github) にツールごとのディレクトリを作り、uv で入れる
 
 npm のパッケージは、pnpm 本体も含めて、[Takumi Guard](https://shisho.dev/docs/t/guard/) のレジストリから取得する。
 
@@ -283,4 +283,4 @@ npm のパッケージは、pnpm 本体も含めて、[Takumi Guard](https://shi
 - `schedule` と `workflow_dispatch` は、ワークフローが main にないと動かない。動作は、main にマージしてから確認する
 - 結果を issue で知らせるときは、[報告のスクリプト](../.github/scripts/report-scheduled-check/report-scheduled-check.sh) に検査の種類を足す
 
-根拠は GitHub のドキュメントの [schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) と [workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) の説明にある。
+根拠は、GitHub のドキュメントにある [schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) と [workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) の説明。
