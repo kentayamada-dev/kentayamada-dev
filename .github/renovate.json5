@@ -19,7 +19,7 @@
       customType: "regex",
       managerFilePatterns: ["compose.yaml"],
       matchStrings: [
-        "image: mcr\\.microsoft\\.com/playwright:v(?<currentValue>\\d+\\.\\d+\\.\\d+)-noble",
+        "image: \"mcr\\.microsoft\\.com/playwright:v(?<currentValue>\\d+\\.\\d+\\.\\d+)-noble\"",
       ],
       datasourceTemplate: "npm",
       depNameTemplate: "@playwright/test",

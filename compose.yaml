@@ -1,82 +1,76 @@
+---
 # USER_NAME を変えるときは、すべての devcontainer.json の remoteUser と、.oci のマウント先も合わせる
 x-build-args: &build-args
-  USER_NAME: dev
-  HISTORY_DIR: &history-dir /commandhistory
-
+  USER_NAME: "dev"
+  HISTORY_DIR: &history-dir "/commandhistory"
 # Dev Container のサービスは、これを <<: で取り込む
 x-devcontainer: &devcontainer
   # Compose では overrideCommand が既定で false で、イメージの CMD は端末がないとすぐ終了するため
   # https://containers.dev/implementors/json_reference/
-  command: sleep infinity
-
+  command: "sleep infinity"
 # コンテナのなかでも git を使えるよう、.git のあるリポジトリのルートをマウントする
 # https://code.visualstudio.com/remote/advancedcontainers/connect-multiple-containers
 # マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・infra の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
 x-workspace-volume: &workspace-volume
-  type: bind
-  source: .
-  target: /workspace
-
+  type: "bind"
+  source: "."
+  target: "/workspace"
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
-x-portfolio-dir: &portfolio-dir /workspace/portfolio
-
+x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
 # Terraform を動かすサービスは、environment にこれを <<: で取り込む
 x-terraform-environment: &terraform-environment
   # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
   # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
   CHECKPOINT_DISABLE: 1
   # Cloudflare の provider が読むトークンを、ホストの環境変数から渡す。ホストで設定していなければ渡さない
-  CLOUDFLARE_API_TOKEN:
-
+  CLOUDFLARE_API_TOKEN: null
 # Terraform を動かすサービスは、volumes にこれを足す。
 # OCI の provider と backend は ~/.oci/config の API キーで認証する。CI のようにホストにないときは空のディレクトリを作る
 x-oci-volume: &oci-volume
-  type: bind
-  source: ~/.oci
-  target: /home/dev/.oci
+  type: "bind"
+  source: "~/.oci"
+  target: "/home/dev/.oci"
   read_only: true
   bind:
     create_host_path: true
-
 # Playwright のイメージのブラウザで portfolio を検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
 x-playwright: &playwright
   working_dir: *portfolio-dir
   # タグの書き方を変えるときは、.github/renovate.json5 の customManagers の matchStrings も合わせる
-  image: mcr.microsoft.com/playwright:v1.65.1-noble
+  image: "mcr.microsoft.com/playwright:v1.65.1-noble"
   # イメージの既定の root でブラウザを動かさないよう、イメージにある一般ユーザーで動かす
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L38
-  user: pwuser
+  user: "pwuser"
   # PID 1 で動かすと、終わったブラウザのプロセスが回収されずに残ることがあるため
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L101
   init: true
   # Chromium は、Docker の既定の共有メモリでは足りずに落ちることがあるため
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L103
-  ipc: host
-
+  ipc: "host"
 services:
   portfolio:
     <<: *devcontainer
     build:
-      context: .devcontainer/portfolio
+      context: ".devcontainer/portfolio"
       args:
         <<: *build-args
-        NODE_MODULES_DIR: &node-modules-dir /workspace/portfolio/node_modules
+        NODE_MODULES_DIR: &node-modules-dir "/workspace/portfolio/node_modules"
     # 既定のホスト名はコンテナ ID で、端末のプロンプトからどちらのコンテナかわからないため
-    hostname: portfolio
+    hostname: "portfolio"
     # docker compose run を、--workdir を付けなくてもプロジェクトのディレクトリで動かすため
     working_dir: *portfolio-dir
     volumes:
       - *workspace-volume
       # macOS のバインドマウントは、インストールのように書き込みの多い処理が遅いため
       # https://code.visualstudio.com/remote/advancedcontainers/improve-performance
-      - type: volume
-        source: portfolio-node-modules
+      - type: "volume"
+        source: "portfolio-node-modules"
         target: *node-modules-dir
       # コンテナを作り直しても bash の履歴を残すため
       # https://code.visualstudio.com/remote/advancedcontainers/persist-bash-history
-      - type: volume
-        source: portfolio-history
+      - type: "volume"
+        source: "portfolio-history"
         target: *history-dir
       - *oci-volume
     environment:
@@ -85,7 +79,6 @@ services:
       # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
       # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
       WRANGLER_SEND_METRICS: "false"
-
   # portfolio のテストからつなぐ、Playwright のブラウザのサーバー
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   playwright:
@@ -94,15 +87,15 @@ services:
     # ほかのコンテナからつなぐため、すべてのアドレスで待ち受ける。ports で公開しないので、届くのは Compose のネットワークのなかだけ
     # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L189-L191
     command:
-      - sh
-      - -c
-      - exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0
+      - "sh"
+      - "-c"
+      - "exec node_modules/.bin/playwright run-server --port \"$$SERVER_PORT\" --host 0.0.0.0"
     environment:
       # 変えるときは、portfolio/playwright.config.ts の connectOptions も合わせる
       SERVER_PORT: 3000
     volumes:
-      - type: volume
-        source: portfolio-node-modules
+      - type: "volume"
+        source: "portfolio-node-modules"
         target: *node-modules-dir
         read_only: true
     # docker compose up --wait は、ヘルスチェックがないとコンテナが動き出した時点で戻り、サーバーが待ち受ける前にテストがつなぎに行くため。
@@ -110,11 +103,10 @@ services:
     # https://github.com/docker/docs/blob/4089da36f9f99a51a8afd6c69b211fdd7db18b5f/content/reference/compose-file/workload-spec.md?plain=1#L134-L150
     healthcheck:
       test:
-        - CMD-SHELL
-        - curl --fail --silent --output /dev/null "http://127.0.0.1:$$SERVER_PORT/"
-      start_period: 30s
-      start_interval: 1s
-
+        - "CMD-SHELL"
+        - "curl --fail --silent --output /dev/null \"http://127.0.0.1:$$SERVER_PORT/\""
+      start_period: "30s"
+      start_interval: "1s"
   # portfolio のビルドしたページを、Lighthouse CI で検査する。docker compose run の引数は、lhci autorun に渡る
   lighthouse:
     <<: *playwright
@@ -124,74 +116,71 @@ services:
     # entrypoint にすると、イメージの既定のコマンドは無視され、docker compose run の引数だけが "$@" に入る
     # https://github.com/docker/docs/blob/cde01bf9f2b55a072de1a295e5d35078b13c9684/content/reference/compose-file/container-spec.md?plain=1#L419-L420
     entrypoint:
-      - sh
-      - -c
+      - "sh"
+      - "-c"
       - |
         set -eu
         CHROME_PATH="$$(node --print 'require("@playwright/test").chromium.executablePath()')"
         export CHROME_PATH
         exec node_modules/.bin/lhci autorun "$$@"
       # sh -c はスクリプトの次の引数を $0 にするので、ここに名前を置かないと、最初の引数が "$@" から落ちる
-      - lighthouse
+      - "lighthouse"
     volumes:
       - *workspace-volume
-      - type: volume
-        source: portfolio-node-modules
+      - type: "volume"
+        source: "portfolio-node-modules"
         target: *node-modules-dir
         read_only: true
-
   # portfolio のビルドしたページと CSS・SVG を、Nu Html Checker で検査する。vnu.jar は portfolio の node_modules から読み、Java はイメージのものを使う
   html-checker:
     # Renovate の既定の javaLTSVersions は 25.0.4.1_1 のように 4 つに区切られた版を読めず、更新を出さないため、Java 25 の最新を指すタグをダイジェストで固定し、ダイジェストを上げさせる
     # https://github.com/renovatebot/renovate/blob/44.226.3/lib/config/presets/internal/workarounds.preset.ts#L229-L289
-    image: eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99
+    image: "eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99"
     # vnu は警告だけなら成功で終わるため、警告でも失敗させる
     # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--werror
     command:
-      - java
-      - -jar
-      - node_modules/vnu-jar/build/dist/vnu.jar
-      - --Werror
+      - "java"
+      - "-jar"
+      - "node_modules/vnu-jar/build/dist/vnu.jar"
+      - "--Werror"
       # 既定では、検査するパスがないと何も言わずに飛ばし、成功で終わるため、警告にして --Werror で失敗させる。検査しなかったファイルの通知は、警告に数えられない
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--verbose https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L522-L531
       # https://github.com/validator/validator/blob/26.11.20/src/nu/validator/messages/MessageEmitterAdapter.java#L589-L591
-      - --verbose
-      - --skip-non-html
+      - "--verbose"
+      - "--skip-non-html"
       # 既定では HTML だけを検査し、CSS と SVG のファイルは --skip-non-html で飛ばすため。拡張子が .css と .svg のファイルは、それぞれ CSS と SVG として検査させる
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--also-check-css https://github.com/validator/validator/blob/26.11.20/src/nu/validator/client/SimpleCommandLineValidator.java#L432-L460
-      - --also-check-css
-      - --also-check-svg
+      - "--also-check-css"
+      - "--also-check-svg"
       # Tailwind が出す CSS の @property と margin-trim は CSS の仕様にあるが、vnu の CSS の検査が知らずに誤りとするため、この 2 つのメッセージだけを除く
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern-regexp https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
-      - --filterpattern
+      - "--filterpattern"
       - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
-      - dist
+      - "dist"
     working_dir: *portfolio-dir
     volumes:
       # イメージは root で動き、検査するだけでファイルを書かないため、読み取り専用でつなぐ
       - <<: *workspace-volume
         read_only: true
-      - type: volume
-        source: portfolio-node-modules
+      - type: "volume"
+        source: "portfolio-node-modules"
         target: *node-modules-dir
         read_only: true
-
   infra:
     <<: *devcontainer
     build:
-      context: .devcontainer/infra
+      context: ".devcontainer/infra"
       args: *build-args
-    hostname: infra
-    working_dir: /workspace/infra/terraform
+    hostname: "infra"
+    working_dir: "/workspace/infra/terraform"
     volumes:
       - *workspace-volume
-      - type: volume
-        source: infra-history
+      - type: "volume"
+        source: "infra-history"
         target: *history-dir
       - *oci-volume
     environment: *terraform-environment
-
 volumes:
-  portfolio-node-modules:
-  portfolio-history:
-  infra-history:
+  portfolio-node-modules: {}
+  portfolio-history: {}
+  infra-history: {}
