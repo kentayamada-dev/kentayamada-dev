@@ -1,4 +1,4 @@
-FROM node:26.13.0-trixie@sha256:438603bbb5cda404b9416f0b5c8026f61501ab911760d861ec28c36b5d675725
+FROM node:26.13.1-trixie@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996
 
 LABEL org.opencontainers.image.title="portfolio" \
   org.opencontainers.image.description="portfolio の Dev Container" \
