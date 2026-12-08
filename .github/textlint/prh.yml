@@ -58,7 +58,7 @@ rules:
       - from: "他人"
         to: "他人"
   # インラインコードの間の「/」は、それだけで 1 つの Str ノードになる。半角スペースはリンクや強調との間でも同じになり誤検出するため対象にしない
-  # https://github.com/textlint/textlint/blob/v15.8.0/packages/@textlint/markdown-to-ast/src/mapping/markdown-syntax-map.ts#L17-L24
+  # https://github.com/textlint/textlint/blob/v16.1.3/docs/products/textlint/features/markdown-parsing/requirements.md#L44-L48
   - expected: "・"
     pattern: "/^\\/$/"
     specs:
