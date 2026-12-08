@@ -10,7 +10,7 @@ jobs:
     steps:
       - env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        uses: "amannn/action-semantic-pull-request@v6.1.3"
+        uses: "amannn/action-semantic-pull-request@v6.1.4"
         # types は渡さず、アクションの既定（依存する conventional-commit-types の type）を使う。アクションを更新すると、許可する type が変わることがある
         # https://github.com/amannn/action-semantic-pull-request/blob/48f256284bd46cdaab1048c3721360e808335d50/src/validatePrTitle.js#L9-L24
         with:
