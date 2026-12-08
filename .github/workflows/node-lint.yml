@@ -59,14 +59,12 @@ jobs:
         name: "oxfmt"
         run: >-
           "${oxfmt_dir}/node_modules/.bin/oxfmt" --check -c .oxfmtrc.jsonc
-      # 相対パスだとルールの解決に失敗するため絶対パスで渡す（textlint は path.join した値をそのまま require.resolve する）
-      # https://github.com/textlint/textlint/blob/v15.8.0/packages/@textlint/config-loader/src/textlint-module-resolver.ts#L66-L78 https://github.com/textlint/textlint/blob/v15.8.0/packages/@textlint/resolver/src/index.ts#L51-L66
       - if: "${{ !cancelled() }}"
         name: "textlint"
         run: >-
           "${textlint_dir}/node_modules/.bin/textlint"
           --config "${GITHUB_WORKSPACE}/${textlint_dir}/.textlintrc.json"
-          --rules-base-directory "${GITHUB_WORKSPACE}/${textlint_dir}/node_modules"
+          --rules-base-directory "${textlint_dir}/node_modules"
           "**/*.md"
     # npm.flatt.tech に接続できないと pnpm install が止まり続け、デフォルトの 360 分までジョブが続くため
     timeout-minutes: 10
