@@ -7,7 +7,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
       # mise は mise.lock に provenance が記録されていると、入れるときに検証し直さず、mise-versions の「attestation がない」という答えも GitHub に確かめないため、どちらもさせる
       # https://github.com/jdx/mise/blob/v2026.11.8/settings.toml#L2218-L2229 https://github.com/jdx/mise/blob/v2026.11.8/docs/paranoid.md?plain=1#L174-L204
       env:
@@ -15,6 +15,6 @@ runs:
       with:
         # sha256 を渡すと、署名付きの SHASUMS256.txt での mise 本体の照合を飛ばすため、version だけを渡す
         # https://github.com/jdx/mise-action/blob/v5.1.2/src/index.ts#L882-L903
-        version: 2026.11.9
+        version: 2026.11.13
         working_directory: .github
         install_args: ${{ inputs.install_args }}
