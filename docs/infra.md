@@ -2,20 +2,20 @@
 
 ## 概要
 
-[`infra/`](../infra/) では、n8n を Oracle Cloud Infrastructure（OCI）の Ampere A1 のインスタンスで動かすためのインフラを管理する。
+[`infra/`](../infra/) では、n8n を Oracle Cloud Infrastructure（OCI）の Ampere A1 インスタンスで動かすためのインフラを管理する。
 
 - [`infra/terraform/`](../infra/terraform/): OCI のネットワーク・インスタンス・ブロックボリュームと、Cloudflare Tunnel・Access を Terraform で管理する
 - [`infra/compose.yml`](../infra/compose.yml): サーバーで n8n と cloudflared を動かす
 - [`infra/scripts/`](../infra/scripts/): サーバーを準備するスクリプト
-- [`infra/workflows/`](../infra/workflows/): n8n のワークフローのバックアップ
+- [`infra/workflows/`](../infra/workflows/): n8n のワークフローを書き出したバックアップ
 
-n8n は Cloudflare Tunnel で公開し、Cloudflare Access で許可したメールアドレスの人だけを通す。
+n8n は Cloudflare Tunnel で公開し、許可したメールアドレスの人だけを Cloudflare Access で通す。
 インスタンスは受信のポートを開けず、OCI コンソールのシリアル・コンソールだけで接続する。
 n8n のデータはブロックボリュームに置くため、インスタンスを作り直しても残る。
 
 ## Terraform を実行する準備
 
-Terraform は、infra の Dev Container のなかで実行する。
+Terraform は、infra の Dev Container 内で実行する。
 Dev Container の開き方は [`Makefile`](../Makefile) にある。
 
 ### 認証情報
@@ -40,15 +40,15 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 ### backend と変数
 
 state は、OCI Object Storage のバケット `terraform-state` に置く。
-バケットは Terraform の管理外のため、バージョニングを有効にした非公開のバケットを、先に作る。
+バケットは Terraform で管理しないため、バージョニングを有効にした非公開のバケットを、先に作る。
 
-backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git の管理外のファイルに書く。
+backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
 1. [`backend.tfbackend.example`](../infra/terraform/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
 2. [`terraform.tfvars.example`](../infra/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/terraform/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化する
 
-シリアル・コンソールのパスワードのハッシュ（`console_password_hash`）は、infra のコンテナで作る。
+シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、infra のコンテナで作る。
 macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
 パスワードを入れると表示される、`$6$` で始まる文字列を書く。
 
@@ -63,32 +63,32 @@ Dev Container で初めて実行して差分が出たら、コミットする。
 
 `terraform apply` でインスタンスを作ったら、次の手順で n8n を起動する。
 
-1. OCI コンソールのシリアル・コンソールで、`ubuntu` ユーザーでログインする
-2. `~/kentayamada-dev/infra/scripts/setup-server.sh` を、`sudo` を付けずに実行する
-3. n8n の画面で、オーナーと認証情報を作る。認証情報は、前と同じ名前と種類にする
+1. OCI コンソールのシリアル・コンソールから、`ubuntu` ユーザーでログインする
+2. `sudo` を付けずに `~/kentayamada-dev/infra/scripts/setup-server.sh` を実行する
+3. n8n の画面で、オーナーと認証情報を作る。認証情報は、名前と種類を前と同じにする
 4. `~/kentayamada-dev/infra/scripts/import-workflows.sh` でワークフローを取り込み、画面で認証情報のつながりを確認してから有効にする
 
 [`setup-server.sh`](../infra/scripts/setup-server.sh) は、次の順に進める。途中で止まったら、原因を直してもう一度実行する。
 
-1. 初回起動の設定（[`setup-instance.sh`](../infra/terraform/setup-instance.sh)）が終わるのを待つ。この設定は、Docker を入れ、このリポジトリを `~/kentayamada-dev` に取得する。最後まで進んだが問題があったときは、続けるかを聞く
+1. 初回起動の設定（[`setup-instance.sh`](../infra/terraform/setup-instance.sh)）が終わるのを待つ。この設定は、Docker を入れて、このリポジトリを `~/kentayamada-dev` に取得する。最後まで進んだが問題があったときは、続けるかを聞く
 2. ブロックボリュームを `/srv/n8n` にマウントする。ボリュームが空のときだけフォーマットし、データがあればそのまま使う
 3. `.env` がなければ、値を聞いて作る。`CF_TUNNEL_TOKEN` の値は、Dev Container で `terraform output -raw cloudflare_tunnel_token` を実行して取り出す
 4. n8n と cloudflared を起動する
 
 `.env` を作り直すときは、`~/kentayamada-dev/infra/scripts/create-env.sh` を実行する。
-`import-workflows.sh` は、同じ ID のワークフローを上書きし、取り込んだワークフローをすべて無効にする。
+`import-workflows.sh` は、同じ ID のワークフローを上書きして、取り込んだワークフローをすべて無効にする。
 
 ## インスタンスを作り直す
 
 インスタンスとブロックボリュームは、`prevent_destroy` で削除を禁止している。
 OS のイメージを変えるときなど、インスタンスを作り直すときは、次の手順にする。
 
-1. [`compute.tf`](../infra/terraform/compute.tf) のインスタンスの `prevent_destroy` を、一時的に `false` にする（コミットしない）
+1. [`compute.tf`](../infra/terraform/compute.tf) にあるインスタンスの `prevent_destroy` を、いったん `false` にする（コミットしない）
 2. `terraform apply -replace=oci_core_instance.n8n` を実行する。ブロックボリュームは残り、新しいインスタンスに付け直される
 3. `prevent_destroy` を `true` に戻す
 4. 「サーバーを準備する」の手順で n8n を起動する。データはブロックボリュームに残っているため、ワークフローの取り込みは要らない
 
-手順 2 で A1 の空きがない（Out of host capacity）・ボリュームの上限（LimitExceeded）のエラーになったら、時間をおいてやり直す。
+手順 2 で A1 の空きがない（Out of host capacity）か、ボリュームが上限に達した（LimitExceeded）というエラーになったら、時間をおいてやり直す。
 
 ## n8n と cloudflared を更新する
 
@@ -107,8 +107,8 @@ OS のパッケージは自動では更新しない。サーバーで `sudo apt 
 
 ## 暗号化キーを控える
 
-n8n は、認証情報を暗号化するキーを初回起動で作り、ブロックボリュームに保存する。
-ボリュームを失うと認証情報を復号できなくなるため、キーを控える。
+n8n は、認証情報の暗号化に使うキーを初回起動で作り、ブロックボリュームに保存する。
+ボリュームを失うと認証情報を復号できなくなるため、キーは控えておく。
 キーは、サーバーの `infra/` で `sudo docker compose exec n8n cat /home/node/.n8n/config` を実行すると表示される。
 
 ## ワークフローのバックアップ
@@ -119,20 +119,20 @@ n8n の「ワークフローバックアップ」が、毎日 n8n のワーク�
 - PR を開いているあいだは、同じブランチにコミットを足す。マージすると、次の変更で新しい PR を作る
 - PR を作ったら、「PR にラベルを付ける」ノードが `n8n` のラベルを付ける。ラベルの名前を変えるときは、[`.github/settings/labels.json`](../.github/settings/labels.json) とそのノードの両方を直す
 - 認証情報「GitHub account」のトークンには、このリポジトリの内容と PR を書き込む権限が要る
-- ファイルは n8n が書き出す形のまま置く。そのため、整形・コードの重複・リンク切れの検査の対象から外している
+- ファイルは n8n が書き出す形のまま置く。そのため、整形・コードの重複・リンク切れを検査する対象から外している
 
 ワークフローを取り込む前に、開いているバックアップの PR をマージし、サーバーで `git pull` する。
 マージしていない変更は main にないため、古いワークフローで上書きしてしまう。
 
 ## Renovate を起動する
 
-n8n の「依存関係の更新」が、[Renovate のワークフロー](../.github/workflows/renovate.yml) を手動実行（`workflow_dispatch`）で起動する。
+n8n にある「依存関係の更新」が、[Renovate のワークフロー](../.github/workflows/renovate.yml) を手動実行（`workflow_dispatch`）で起動する。
 GitHub Actions の定期実行は使わないため、n8n が止まっているあいだは、脆弱性を直す PR も含めて Renovate の更新が止まる。
 
 起動する時刻は、次を満たすようにする。
 
 - 1 日に何度も起動する。自動マージは Renovate の実行ごとに 1 件ずつ進むため。進み方は [CI](ci.md) にある
-- [Renovate の設定](../.github/renovate.json5) で PR を作る時間帯を絞った更新は、その時間帯に起動したときだけ PR ができる。1 回の失敗で取りこぼさないよう、時間帯ごとに何回か起動する
+- [Renovate の設定](../.github/renovate.json5) で時間帯を絞って PR を作る更新は、その時間帯に起動したときだけ PR ができる。1 回の失敗で取りこぼさないよう、時間帯ごとに何回か起動する
 
 起動の設定は、次のようにする。
 
@@ -146,4 +146,4 @@ Slack のように Cloudflare にログインできないサービスからの W
 
 - パスは `/webhook/<webhookId>/webhook` の形で、`webhookId` はワークフローの JSON にある
 - ワークフローを作り直して `webhookId` が変わったら、`public_webhook_paths` も直す
-- n8n の Slack の認証情報に、Slack アプリの Signing Secret を入れる。入れないと、誰の POST でも通る
+- n8n にある Slack の認証情報に、Slack アプリの Signing Secret を入れる。入れないと、誰の POST でも通る
