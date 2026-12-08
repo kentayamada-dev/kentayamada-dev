@@ -58,7 +58,7 @@ Dev Container のなかで同じものを実行すれば、push する前に結�
 
 PR では、OSV-Scanner で依存関係の脆弱性とライセンスを検査する。
 
-- PR で新しく入る脆弱性と、非推奨（deprecated）の版の依存があると失敗する。main にすでにあるものでは失敗しない
+- PR で新しく入る脆弱性と、非推奨（deprecated）になった版の依存があると失敗する。main にすでにあるものでは失敗しない
 - これまでにない種類のライセンスが依存関係に入ると失敗する。許可するライセンスの一覧は [ワークフロー](../.github/workflows/osv-scanner.yml) にある
 - OSV-Scanner がライセンスを判定できないパッケージは、[`.github/osv-scanner-licenses.toml`](../.github/osv-scanner-licenses.toml) でライセンスを指定する
 - 脆弱性や非推奨の依存をすぐに直せないときは、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外する

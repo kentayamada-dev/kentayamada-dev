@@ -44,11 +44,7 @@
       "type": "code_scanning",
       "parameters": {
         "code_scanning_tools": [
-          {
-            "tool": "CodeQL",
-            "alerts_threshold": "all",
-            "security_alerts_threshold": "all"
-          }
+          { "tool": "CodeQL", "alerts_threshold": "all", "security_alerts_threshold": "all" }
         ]
       }
     }
