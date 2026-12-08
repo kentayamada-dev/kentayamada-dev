@@ -5,5 +5,17 @@ requires-python = ">=3.13"
 # 書き換えたら、このディレクトリで uv lock を実行して uv.lock も更新する。CI は uv sync --locked で入れ、uv.lock が古いと失敗するため
 # https://docs.astral.sh/uv/reference/cli/#uv-sync
 # json5 は import しないが、コメントを含む devcontainer.json を check-jsonschema が JSON5 として読むのに要る
-# https://github.com/python-jsonschema/check-jsonschema/blob/0.38.2/src/check_jsonschema/parsers/json5.py
-dependencies = ["check-jsonschema==0.39.0", "json5==0.17.3"]
+# https://github.com/python-jsonschema/check-jsonschema/blob/0.39.0/src/check_jsonschema/parsers/json5.py
+# jsonschema は、format の検証に使うモジュールがないと uri などの format を検証せずに通すため、GPL のモジュールを含まない extras で入れる
+# https://github.com/python-jsonschema/jsonschema/blob/v4.26.0/jsonschema/_format.py#L265-L393 https://github.com/python-jsonschema/jsonschema/blob/v4.26.0/pyproject.toml#L58-L68
+dependencies = ["check-jsonschema==0.39.0", "json5==0.17.3", "jsonschema[format-nongpl]==4.26.0"]
+
+[tool.uv]
+# sdist のビルドでは、依存のビルドバックエンドの任意のコードが動くため、wheel だけを入れる。CI のランナー向けの wheel がない版に上げると、uv sync が失敗する
+# https://github.com/astral-sh/uv/blob/0.13.8/crates/uv-settings/src/settings.rs#L1276-L1289
+no-build = true
+# Renovate のロックファイルの更新は公開からの日数を待たないため、uv の解決でも公開から日の浅い版を選ばせない。
+# 脆弱性を直す更新もこの日数を待つため、Renovate が PR を作るまでの日数より短くする。
+# 日数を変えるときは、renovate.json5 の minimumReleaseAgePackageManager と、yamllint の pyproject.toml も合わせる
+# https://github.com/astral-sh/uv/blob/0.13.8/docs/concepts/resolution.md?plain=1#L895-L905
+exclude-newer = "3 days"

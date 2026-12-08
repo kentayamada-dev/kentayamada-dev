@@ -13,6 +13,7 @@
   "squash_merge_commit_message": "BLANK",
   "allow_merge_commit": false,
   "allow_rebase_merge": false,
+  "web_commit_signoff_required": true,
   "security_and_analysis": {
     "secret_scanning": { "status": "enabled" },
     "secret_scanning_push_protection": { "status": "enabled" }
