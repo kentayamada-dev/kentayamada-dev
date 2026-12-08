@@ -1,47 +1,35 @@
-name: portfolio の型・静的解析・ビルド・ページの検査
-
-on:
-  pull_request:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: read
-
+---
 # 同じ PR に push し直したら古い実行を取り消す。PR 以外は実行ごとにグループを分け、待っている実行も後から来た実行に取り消されないようにする
 # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
-
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
 jobs:
   portfolio-check:
-    name: portfolio-check
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 15
     env:
-      pnpm_cache_dir: pnpm-cache
+      pnpm_cache_dir: "pnpm-cache"
+    name: "portfolio-check"
+    runs-on: "ubuntu-26.04-arm"
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: "actions/checkout@v7.0.1"
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       # Node.js・pnpm・Terraform の版を Dockerfile で管理するため、Dev Container と同じイメージのなかで検査する。
       # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
-      - run: docker compose build portfolio
+      - run: "docker compose build portfolio"
       # pnpm はロックファイルをサプライチェーンのポリシーと照らし合わせ、通った記録を cacheDir に残して、同じ内容のロックファイルの照合を省く。
       # 照合が install の時間のほとんどを占めるため、記録のファイルを実行をまたいで残す
       # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/cache-path.md
-      - id: pnpm-verified
-        uses: actions/cache/restore@v6.1.0
+      - id: "pnpm-verified"
+        uses: "actions/cache/restore@v6.1.0"
         with:
-          path: ${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl
           # pnpm は、ロックファイルの中身が同じで、ポリシーが記録したときより緩くないときだけ記録を使う。
           # キーが一致すると照合し直した記録を保存しないため、ポリシーを書くファイルもキーに含める。
           # 記録には pnpm の版が入らないため、版を書く Dockerfile もキーに含め、pnpm を上げたら照合し直させる
           # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/crates/lockfile-verification/src/verify_lockfile_resolutions.rs#L47-L53 https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/crates/lockfile-verification/src/cache.rs#L61-L93
-          key: pnpm-lockfile-verified-${{ hashFiles('portfolio/pnpm-lock.yaml', 'portfolio/pnpm-workspace.yaml', '.devcontainer/portfolio/Dockerfile') }}
+          key: "pnpm-lockfile-verified-${{ hashFiles('portfolio/pnpm-lock.yaml', 'portfolio/pnpm-workspace.yaml', '.devcontainer/portfolio/Dockerfile') }}"
+          path: "${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl"
       # cacheDir の既定の場所はコンテナのなかで、--rm で消えるため、ランナーのディレクトリをつなぐ。
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも記録を書けるようにする
       - run: |
@@ -50,11 +38,11 @@ jobs:
           chmod a+w "${cache_dir}"
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm install --frozen-lockfile
       # 後のステップが失敗しても、照合が通った記録は残す
-      - if: steps.pnpm-verified.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
+      - if: "steps.pnpm-verified.outputs.cache-hit != 'true'"
+        uses: "actions/cache/save@v6.1.0"
         with:
-          path: ${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl
-          key: ${{ steps.pnpm-verified.outputs.cache-primary-key }}
+          key: "${{ steps.pnpm-verified.outputs.cache-primary-key }}"
+          path: "${{ runner.temp }}/${{ env.pnpm_cache_dir }}/lockfile-verified.jsonl"
       # 範囲を 1 つの版で満たせるのに、ロックファイルに同じパッケージの複数の版が残っていたら止める。
       # 照合が通った記録を cacheDir から読ませ、ロックファイルの照合のやり直しを省く
       # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/dedupe.md?plain=1#L14-L16
@@ -67,50 +55,59 @@ jobs:
           chmod a+w
           portfolio portfolio/e2e
           portfolio/terraform portfolio/terraform/.terraform.lock.hcl
-      - run: docker compose run --rm portfolio pnpm fmt:check
-      - run: docker compose run --rm portfolio pnpm lint
+      - run: "docker compose run --rm portfolio pnpm fmt:check"
+      - run: "docker compose run --rm portfolio pnpm lint"
       # astro build は型を検査せず、型の誤りがあってもビルドが通るため、別のステップで検査する
       # https://docs.astro.build/en/guides/typescript/#type-checking
-      - run: docker compose run --rm portfolio pnpm typecheck
-      - run: docker compose run --rm portfolio pnpm knip
+      - run: "docker compose run --rm portfolio pnpm typecheck"
+      - run: "docker compose run --rm portfolio pnpm knip"
       # --strict は本番のコードと依存だけを見る production のモードも兼ね、設定のヒントを出さないため、既定のモードとは別に動かす
       # https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L113-L114 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L172
-      - run: docker compose run --rm portfolio pnpm knip:strict
-      - run: docker compose run --rm portfolio terraform -chdir=terraform fmt -check -diff -recursive
+      - run: "docker compose run --rm portfolio pnpm knip:strict"
+      - run: "docker compose run --rm portfolio terraform -chdir=terraform fmt -check -diff -recursive"
       # CI には backend の設定と認証情報がないため、backend を使わずにプロバイダーだけを取得する
       # ロックファイルにランナーのプラットフォームのハッシュがないと validate が失敗するため、readonly にせず足させる。取得したパッケージは記録済みのハッシュと照合される
       # https://developer.hashicorp.com/terraform/language/files/dependency-lock#checksum-verification
-      - run: docker compose run --rm portfolio terraform -chdir=terraform init -backend=false -input=false
-      - run: docker compose run --rm portfolio terraform -chdir=terraform validate
+      - run: "docker compose run --rm portfolio terraform -chdir=terraform init -backend=false -input=false"
+      - run: "docker compose run --rm portfolio terraform -chdir=terraform validate"
       # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
-      - run: docker compose up --detach --wait playwright
+      - run: "docker compose up --detach --wait playwright"
       # テストはビルドし直したページを開くので、ビルドも兼ねる。整形・lint・型の検査が通っても、ビルドでページを事前にレンダリングするときに初めて失敗することもある
-      - id: e2e
-        run: docker compose run --rm portfolio pnpm test:e2e
+      - id: "e2e"
+        run: "docker compose run --rm portfolio pnpm test:e2e"
       # 失敗したときは、原因を見られるレポートを上げる
-      - if: failure() && steps.e2e.outcome == 'failure'
-        uses: actions/upload-artifact@v7.0.2
+      - if: "failure() && steps.e2e.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
         with:
-          name: playwright-report
-          path: portfolio/playwright-report/
+          name: "playwright-report"
+          path: "portfolio/playwright-report/"
       # HTML の検査と Lighthouse は、ビルドし直さずに、テストのステップでビルドした dist を検査する
-      - run: docker compose run --rm html-checker
-      - id: lighthouse-mobile
-        run: docker compose run --rm lighthouse --upload.outputDir=lighthouse-report/mobile
+      - run: "docker compose run --rm html-checker"
+      - id: "lighthouse-mobile"
+        run: "docker compose run --rm lighthouse --upload.outputDir=lighthouse-report/mobile"
       # モバイルで失敗しても、デスクトップの結果も見られるよう計測する
-      - if: ${{ !cancelled() && steps.lighthouse-mobile.outcome != 'skipped' }}
-        run: docker compose run --rm lighthouse --collect.settings.preset=desktop --upload.outputDir=lighthouse-report/desktop
+      - if: "${{ !cancelled() && steps.lighthouse-mobile.outcome != 'skipped' }}"
+        run: "docker compose run --rm lighthouse --collect.settings.preset=desktop --upload.outputDir=lighthouse-report/desktop"
       # 通ったときも点数と配信サイズを見られるよう、成否によらずレポートを上げる
-      - if: ${{ !cancelled() && steps.lighthouse-mobile.outcome != 'skipped' }}
-        uses: actions/upload-artifact@v7.0.2
+      - if: "${{ !cancelled() && steps.lighthouse-mobile.outcome != 'skipped' }}"
+        uses: "actions/upload-artifact@v7.0.2"
         with:
-          name: lighthouse-report
-          path: portfolio/lighthouse-report/
-      - id: visual
-        run: docker compose run --rm portfolio pnpm test:visual
+          name: "lighthouse-report"
+          path: "portfolio/lighthouse-report/"
+      - id: "visual"
+        run: "docker compose run --rm portfolio pnpm test:visual"
       # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
-      - if: failure() && steps.visual.outcome == 'failure'
-        uses: actions/upload-artifact@v7.0.2
+      - if: "failure() && steps.visual.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
         with:
-          name: playwright-visual-report
-          path: portfolio/playwright-report/
+          name: "playwright-visual-report"
+          path: "portfolio/playwright-report/"
+    timeout-minutes: 15
+name: "portfolio の型・静的解析・ビルド・ページの検査"
+on:
+  pull_request: {}
+  push:
+    branches:
+      - "main"
+permissions:
+  contents: "read"

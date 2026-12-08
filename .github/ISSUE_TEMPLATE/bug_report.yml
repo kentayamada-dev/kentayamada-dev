@@ -1,63 +1,65 @@
-name: バグ報告
-description: 期待どおりに動かない不具合を報告する
-title: "fix: "
-labels: ["bug"]
+---
 body:
-  - type: markdown
-    attributes:
+  - attributes:
       value: |
         脆弱性は issue にせず、[SECURITY.md](https://github.com/kentayamada-dev/kentayamada-dev/blob/main/SECURITY.md) の手順で報告してください。
         タイトルの付け方などの規約は [CONTRIBUTING.md](https://github.com/kentayamada-dev/kentayamada-dev/blob/main/CONTRIBUTING.md) を参照してください。
-  - type: textarea
-    id: summary
-    attributes:
-      label: 概要
-      description: 何が起きているかを 1〜2 文で書いてください。
+    type: "markdown"
+  - attributes:
+      description: "何が起きているかを 1〜2 文で書いてください。"
+      label: "概要"
+    id: "summary"
+    type: "textarea"
     validations:
       required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: 再現手順
-      description: 実際に再現を確認した手順だけを書いてください。
+  - attributes:
+      description: "実際に再現を確認した手順だけを書いてください。"
+      label: "再現手順"
       placeholder: |
         1.
         2.
         3.
+    id: "steps"
+    type: "textarea"
     validations:
       required: true
-  - type: textarea
-    id: expected
-    attributes:
-      label: 期待する動作
+  - attributes:
+      label: "期待する動作"
+    id: "expected"
+    type: "textarea"
     validations:
       required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: 実際の動作
+  - attributes:
+      label: "実際の動作"
+    id: "actual"
+    type: "textarea"
     validations:
       required: true
-  - type: textarea
-    id: logs
-    attributes:
-      label: ログ・エラーメッセージ
-      description: 出力をそのまま貼り付けてください。自動でコードブロックになります。
-      render: shell
-  - type: textarea
-    id: environment
-    attributes:
-      label: 環境
-      description: OS・ブラウザ・バージョンなど、実際に確認した値だけを書いてください。
-  - type: textarea
-    id: hypothesis
-    attributes:
-      label: 推測
-      description: 原因の見当があれば書いてください。ログやエラーメッセージとは分けて書きます。
-  - type: textarea
-    id: done
-    attributes:
-      label: 完了条件
-      description: 何ができたらこの issue を閉じてよいかを書いてください。
+  - attributes:
+      description: "出力をそのまま貼り付けてください。自動でコードブロックになります。"
+      label: "ログ・エラーメッセージ"
+      render: "shell"
+    id: "logs"
+    type: "textarea"
+  - attributes:
+      description: "OS・ブラウザ・バージョンなど、実際に確認した値だけを書いてください。"
+      label: "環境"
+    id: "environment"
+    type: "textarea"
+  - attributes:
+      description: "原因の見当があれば書いてください。ログやエラーメッセージとは分けて書きます。"
+      label: "推測"
+    id: "hypothesis"
+    type: "textarea"
+  - attributes:
+      description: "何ができたらこの issue を閉じてよいかを書いてください。"
+      label: "完了条件"
+    id: "done"
+    type: "textarea"
     validations:
       required: true
+description: "期待どおりに動かない不具合を報告する"
+labels:
+  - "bug"
+name: "バグ報告"
+title: "fix: "

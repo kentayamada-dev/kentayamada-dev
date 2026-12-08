@@ -1,25 +1,5 @@
+---
 # storeDir・allowBuilds・trustPolicyExclude・overrides のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
-engineStrict: true
-saveExact: true
-minimumReleaseAge: 4320
-minimumReleaseAgeIgnoreMissingTime: false
-trustPolicy: no-downgrade
-verifyDepsBeforeRun: error
-registries:
-  https://npm.flatt.tech/:
-    scopes: ["@", "@jsr"]
-  https://npmjs.invalid/:
-    prefix: npmjs
-  https://gh.invalid/:
-    prefix: gh
-autoInstallPeers: false
-strictPeerDependencies: true
-autoDedupe: true
-lockfile:
-  includeResolutionSettings: true
-# コンテナでは node_modules と同じボリュームに置き、ハードリンクできるようにする。指定しないと、/workspace のバインドマウントの直下（リポジトリのルート）に作るため
-# https://pnpm.io/settings/store
-storeDir: node_modules/.pnpm-store
 # vnu-jar のインストールスクリプトは、Java がないと Java を取得する。Java は compose.yaml の html-checker のイメージのものを使うため、動かさない
 # https://github.com/validator/validator/blob/14c5cc7f0d6f8cc140d31c73a0b3ee4e80408d2d/vnu-java-downloader.js#L268-L287 https://pnpm.io/settings/build#allowbuilds
 allowBuilds:
@@ -28,13 +8,36 @@ allowBuilds:
   esbuild: false
   vnu-jar: false
   workerd: false
-# @lhci/cli が使う lighthouse の依存の puppeteer-core が入れる chromium-bidi は、17.0.2 よりあとの版が provenance なしで公開され、trustPolicy に拒否されるため。公開のしかたが変わった理由は未確認。
-# 版は puppeteer-core が決め、ロックファイルの更新でも変わるので、版ではなく名前で除外する。provenance つきの公開に戻ったら、この除外を外す
-# https://registry.npmjs.org/chromium-bidi https://pnpm.io/settings/dependency-resolution#trustpolicy
-trustPolicyExclude:
-  - chromium-bidi
+autoDedupe: true
+autoInstallPeers: false
+engineStrict: true
+lockfile:
+  includeResolutionSettings: true
+minimumReleaseAge: 4320
+minimumReleaseAgeIgnoreMissingTime: false
 # @lhci/cli は chrome-launcher を ^0.13.4 で指定し、その依存の rimraf 3・glob 7・inflight が非推奨の警告を出すため、rimraf に依存しない 1.x にする。
 # @lhci/cli が使うのは Launcher.getInstallations だけで、1.x にもある。1.x は ESM だが、トップレベルの await がないので、Node は require で読める。@lhci/cli を上げたら、この上書きが要るか確かめる
 # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/utils.js#L10 https://nodejs.org/docs/v26.13.0/api/modules.html#loading-ecmascript-modules-using-require
 overrides:
-  "@lhci/cli>chrome-launcher": ^1.2.3
+  "@lhci/cli>chrome-launcher": "^1.2.3"
+registries:
+  https://gh.invalid/:
+    prefix: "gh"
+  https://npm.flatt.tech/:
+    scopes:
+      - "@"
+      - "@jsr"
+  https://npmjs.invalid/:
+    prefix: "npmjs"
+saveExact: true
+# コンテナでは node_modules と同じボリュームに置き、ハードリンクできるようにする。指定しないと、/workspace のバインドマウントの直下（リポジトリのルート）に作るため
+# https://pnpm.io/settings/store
+storeDir: "node_modules/.pnpm-store"
+strictPeerDependencies: true
+trustPolicy: "no-downgrade"
+# @lhci/cli が使う lighthouse の依存の puppeteer-core が入れる chromium-bidi は、17.0.2 よりあとの版が provenance なしで公開され、trustPolicy に拒否されるため。公開のしかたが変わった理由は未確認。
+# 版は puppeteer-core が決め、ロックファイルの更新でも変わるので、版ではなく名前で除外する。provenance つきの公開に戻ったら、この除外を外す
+# https://registry.npmjs.org/chromium-bidi https://pnpm.io/settings/dependency-resolution#trustpolicy
+trustPolicyExclude:
+  - "chromium-bidi"
+verifyDepsBeforeRun: "error"

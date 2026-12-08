@@ -10,7 +10,8 @@ label=n8n-data
 # mount_point を変えるときは、compose.yml の n8n の volumes の source も合わせる
 mount_point=/srv/n8n
 data_dir="${mount_point}/data"
-n8n_repository=n8nio/n8n
+# n8n_service を変えるときは、compose.yml のサービス名も合わせる
+n8n_service=n8n
 
 if [[ ${EUID} -ne 0 ]]; then
   echo "Run as root: sudo ${0}" >&2
@@ -19,11 +20,9 @@ fi
 
 # n8n のイメージは USER node で動き、UID と GID はベースのイメージで決まるため、compose.yml の版のイメージから読む
 # https://github.com/n8n-io/n8n/blob/n8n@2.47.3/docker/images/n8n/Dockerfile#L93-L97
-n8n_image=$(sed -n "s|^[[:space:]]*image:[[:space:]]*\(${n8n_repository}[^[:space:]]*\).*|\1|p" "${compose_file}")
-if [[ -z ${n8n_image} ]]; then
-  echo "No ${n8n_repository} image found in ${compose_file}" >&2
-  exit 1
-fi
+# .env がまだないときも読めるよう、値を補間させない。補間すると、compose.yml が必須にしている .env の値がなくて失敗する
+# https://github.com/docker/compose/blob/v5.8.1/cmd/compose/config.go#L689-L693 https://github.com/docker/compose/blob/v5.8.1/cmd/compose/config.go#L91-L100
+n8n_image=$(docker compose --file "${compose_file}" config --images --no-interpolate "${n8n_service}")
 n8n_owner=$(docker run --rm --entrypoint node "${n8n_image}" -e 'console.log(process.getuid() + ":" + process.getgid())')
 if [[ ! ${n8n_owner} =~ ^[0-9]+:[0-9]+$ ]]; then
   echo "Could not read the user of ${n8n_image}: ${n8n_owner}" >&2

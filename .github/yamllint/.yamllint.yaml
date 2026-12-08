@@ -1,26 +1,63 @@
-extends: default
-
+---
+extends: "default"
 ignore:
   # pnpm が書き出すファイルで、手で書式を直さないため
-  - pnpm-lock.yaml
+  - "pnpm-lock.yaml"
   # ディレクトリを渡すと、uv sync や pnpm install が作る、git で管理していないファイルまで読むため
   # https://github.com/adrienverge/yamllint/blob/v1.38.0/yamllint/cli.py#L27-L37
-  - .venv/
-  - node_modules/
-
+  - ".venv/"
+  - "node_modules/"
 rules:
-  # コメントに理由と根拠の URL を書くと、80 文字の上限を超えることが多いため
-  line-length: disable
-  # どのファイルも `---` を書かずに始めているため
-  document-start: disable
-  truthy:
-    # ワークフローの `on:` は YAML 1.1 では真偽値になる綴りだが、GitHub Actions はキーとして読むため、キーは検査しない
-    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
-    check-keys: false
+  anchors:
+    forbid-duplicated-anchors: true
+    forbid-unused-anchors: true
+  braces:
+    # 空のマッピングはブロック形式では書けないため、空の {} だけを許す
+    forbid: "non-empty"
+  brackets:
+    forbid: true
   comments:
-    # Renovate はアクションの SHA の後ろに `# v7` のようなコメントを空白 1 つで書くため
-    min-spaces-from-content: 1
     # cloud-init は 1 行目の見出し `#cloud-config` で設定の形式を見分け、# の後に空白を入れられないため
     # https://docs.cloud-init.io/en/latest/explanation/format/index.html
     ignore: |
       infra/terraform/cloud-init.yaml
+    ignore-shebangs: false
+    # Renovate はアクションの SHA の後ろに `# v7` のようなコメントを空白 1 つで書くため
+    min-spaces-from-content: 1
+  document-end:
+    present: false
+  empty-lines:
+    max: 0
+  empty-values: "enable"
+  float-values:
+    # portfolio/lighthouserc.yaml で、フォルダの深さの上限を外すのに .inf を使うため。使わなくなったら true にする
+    forbid-inf: false
+    forbid-nan: true
+    forbid-scientific-notation: true
+    require-numeral-before-decimal: true
+  indentation:
+    # true にすると、run: | のシェルスクリプトの if や for の中身のように、ブロックスカラーのなかで深くした行も指摘するため
+    # https://github.com/adrienverge/yamllint/blob/v1.38.0/yamllint/rules/indentation.py#L303-L306
+    check-multi-line-strings: false
+    spaces: 2
+  key-duplicates:
+    forbid-duplicated-merge-keys: true
+  key-ordering:
+    # compose のファイルは、キーを並べると services が x- の断片より前に来て、断片のアンカーより前にエイリアスが出る。エイリアスは前に出たアンカーしか参照できない
+    # https://yaml.org/spec/1.2.2/#71-alias-nodes
+    ignore: |
+      compose.yaml
+      infra/compose.yml
+  # コメントに理由と根拠の URL を書くと、80 文字の上限を超えることが多いため
+  line-length: "disable"
+  octal-values: "enable"
+  quoted-strings:
+    # キーも囲むと、Renovate の github-actions マネージャーが uses: の行を見つけられず、アクションを更新しなくなるため
+    # https://github.com/renovatebot/renovate/blob/44.258.1/lib/modules/manager/github-actions/parse.ts#L165-L167
+    check-keys: false
+    quote-type: "double"
+    required: true
+  truthy:
+    # ワークフローの `on:` は YAML 1.1 では真偽値になる綴りだが、GitHub Actions はキーとして読むため、キーは検査しない
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#on
+    check-keys: false

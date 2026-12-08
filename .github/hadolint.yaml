@@ -1,22 +1,23 @@
+---
+disable-ignore-pragma: true
 # デフォルトの failure-threshold は info で、style の指摘では失敗しないため
 # https://github.com/hadolint/hadolint/blob/v2.15.1/README.md#cli
-failure-threshold: style
+failure-threshold: "style"
 # 値を変数で渡すと型を text にするしかなく、url・spdx の形式を検査できないため、各 Dockerfile に値を直接書く
 # https://github.com/hadolint/hadolint/blob/v2.15.1/README.md#note-on-dealing-with-variables-in-labels
 label-schema:
-  org.opencontainers.image.title: text
-  org.opencontainers.image.description: text
-  org.opencontainers.image.source: url
-  org.opencontainers.image.licenses: spdx
-strict-labels: true
+  org.opencontainers.image.description: "text"
+  org.opencontainers.image.licenses: "spdx"
+  org.opencontainers.image.source: "url"
+  org.opencontainers.image.title: "text"
 # デフォルトの重大度が ignore の規則は報告から除かれるため、style に上げて検査する
 # https://github.com/hadolint/hadolint/blob/v2.15.1/src/Hadolint/Lint.hs#L85-L87
 override:
   style:
-    - DL1001
-    - DL3057
-disable-ignore-pragma: true
+    - "DL1001"
+    - "DL3057"
+strict-labels: true
 # Renovate の minimumReleaseAge は公開時刻を返すレジストリでしか効かないため、Docker Hub のイメージだけを使わせる
 # https://docs.renovatebot.com/key-concepts/minimum-release-age/#which-registries-support-release-timestamps
 trustedRegistries:
-  - docker.io
+  - "docker.io"

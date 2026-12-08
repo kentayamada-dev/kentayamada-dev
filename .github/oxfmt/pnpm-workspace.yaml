@@ -1,19 +1,22 @@
+---
 # .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
-engineStrict: true
-saveExact: true
-minimumReleaseAge: 4320
-minimumReleaseAgeIgnoreMissingTime: false
-trustPolicy: no-downgrade
-verifyDepsBeforeRun: error
-registries:
-  https://npm.flatt.tech/:
-    scopes: ["@", "@jsr"]
-  https://npmjs.invalid/:
-    prefix: npmjs
-  https://gh.invalid/:
-    prefix: gh
-autoInstallPeers: false
-strictPeerDependencies: true
 autoDedupe: true
+autoInstallPeers: false
+engineStrict: true
 lockfile:
   includeResolutionSettings: true
+minimumReleaseAge: 4320
+minimumReleaseAgeIgnoreMissingTime: false
+registries:
+  https://gh.invalid/:
+    prefix: "gh"
+  https://npm.flatt.tech/:
+    scopes:
+      - "@"
+      - "@jsr"
+  https://npmjs.invalid/:
+    prefix: "npmjs"
+saveExact: true
+strictPeerDependencies: true
+trustPolicy: "no-downgrade"
+verifyDepsBeforeRun: "error"
