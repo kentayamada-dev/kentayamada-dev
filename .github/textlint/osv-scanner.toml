@@ -7,3 +7,13 @@ reason = "glob の修正版 14.0.6 は、textlint 15.8.0 の依存の範囲 ^13.
 id = "GHSA-g3hv-75wg-m249"
 effectiveUntil = 2027-02-01
 reason = "minimatch の修正版 11.0.1 は、glob 13.0.7 の依存の範囲 ^10.2.2 から外れる。細工したパターンで CPU とメモリを使い果たす問題で、textlint が glob に渡すパターンは textlint を起動するときの引数と .textlintignore だけで、リポジトリの外から入らない https://github.com/textlint/textlint/blob/v15.8.0/packages/textlint/src/util/find-util.ts#L64-L85"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+effectiveUntil = 2027-02-01
+reason = "glob の修正版 14.0.6 は、textlint 15.8.0 の依存の範囲 ^13.0.6 から外れ、13 系には修正版がない。root に { } を含むパスを渡すと、root を埋め込んだ ignore のパターンが brace 展開されて効かなくなる問題で、glob 13.0.7 の ignore は root を埋め込まず、textlint も glob に root を渡さない https://github.com/isaacs/node-glob/blob/v13.0.7/src/ignore.ts#L37-L105 https://github.com/textlint/textlint/blob/v15.8.0/packages/textlint/src/util/find-util.ts#L79-L85"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-02-01
+reason = "minimatch の修正版 11.0.8 は、glob 13.0.7 の依存の範囲 ^10.2.2 から外れ、10 系には修正版がない。minimatch.escape() の結果が、もとの文字列以外にも一致したり、もとの文字列に一致しなかったりする問題で、glob 13.0.7 は escape を再エクスポートするだけで呼ばず、textlint 15.8.0 も glob から glob 関数しか読み込まない https://github.com/isaacs/node-glob/blob/v13.0.7/src/index.ts#L1-L13 https://github.com/textlint/textlint/blob/v15.8.0/packages/textlint/src/util/find-util.ts#L4"
