@@ -35,7 +35,7 @@ jobs:
           # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/datasource/docker/index.ts#L1157-L1175
           RENOVATE_DOCKER_MAX_PAGES: 10
           RENOVATE_REPOSITORIES: "${{ github.repository }}"
-        uses: "renovatebot/github-action@v46.3.14"
+        uses: "renovatebot/github-action@v46.3.15"
         with:
           # デフォルトの GHCR からは公開時刻が取れず、renovate.json5 の minimumReleaseAge が効かないため、Docker Hub の公式イメージを使う
           # https://docs.renovatebot.com/key-concepts/minimum-release-age/#which-registries-support-release-timestamps
