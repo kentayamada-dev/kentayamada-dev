@@ -1,12 +1,9 @@
 include_fragments = "full"
 include_mail = true
 include_verbatim = true
+min_tls = "TLSv1_3"
 no_progress = true
 require_https = true
-
-# TLSv1_3 にすると、TLS 1.3 でつながらないサイトへのリンクが、切れていなくても失敗するため。TLSv1_2 でも、TLS 1.0 と 1.1 は拒む
-# https://github.com/kentayamada-dev/kentayamada-dev/issues/244
-min_tls = "TLSv1_2"
 
 # テストのサーバーの URL（127.0.0.1 など）は、設定やコードに書くもので、リンクではないため
 # https://github.com/lycheeverse/lychee/blob/lychee-v0.24.2/lychee.example.toml?plain=1#L182-L183
@@ -40,4 +37,8 @@ exclude = [
   '^https:\/\/github\.com\/someone\/other$',
   # Cloudflare Tunnel の転送先の n8n は、Compose のネットワークのなかのホスト名で、外からは開けないため
   '^http:\/\/n8n:5678\/?$',
+  # 次の 2 つは、TLS 1.2 ではつながるが、min_tls の TLSv1_3 では接続エラーになり、切れていなくても失敗するため
+  # https://github.com/kentayamada-dev/kentayamada-dev/issues/244
+  '^https:\/\/html\.spec\.whatwg\.org\/multipage\/scripting\.html#attr-script-async$',
+  '^https:\/\/tiswww\.case\.edu\/php\/chet\/bash\/CHANGES$',
 ]
