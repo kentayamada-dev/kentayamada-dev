@@ -1,17 +1,15 @@
-[[IgnoredVulns]]
-id = "GHSA-qxr8-q827-836c"
+[[PackageOverrides]]
+name = "glob"
+version = "13.0.7"
+ecosystem = "npm"
+ignore = true
 effectiveUntil = 2027-02-01
-reason = "glob の修正版 14.0.6 は、textlint 16.1.3 の依存の範囲 ^13.0.7 から外れ、13 系には修正版がない。ignore のパターンにだけ brace 展開の上限がなく CPU を使い果たす問題で、textlint が ignore に渡すのは固定の **/.git/**・**/node_modules/** と .textlintignore の各行だけで、リポジトリの外から入らない https://github.com/textlint/textlint/blob/v16.1.3/packages/textlint/src/util/find-util.ts#L8 https://github.com/textlint/textlint/blob/v16.1.3/packages/textlint/src/util/find-util.ts#L64-L85"
+reason = "非推奨（deprecated）で、textlint 16.1.3 の依存の範囲が ^13.0.7 のため、非推奨でない 14 系に上げられず、13 系はすべて非推奨になっている。非推奨の扱いだけを外す設定はなく、パッケージごと検査から外すので、glob の脆弱性も見なくなる。期限が来たら、textlint が glob を使わなくなったか（https://github.com/textlint/textlint/pull/2252）を確かめる https://github.com/textlint/textlint/blob/v16.1.3/pnpm-workspace.yaml#L50 https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27"
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 effectiveUntil = 2027-02-01
 reason = "minimatch の修正版 11.0.1 は、glob 13.0.7 の依存の範囲 ^10.2.2 から外れる。細工したパターンで CPU とメモリを使い果たす問題で、textlint が glob に渡すパターンは textlint を起動するときの引数と .textlintignore だけで、リポジトリの外から入らない https://github.com/textlint/textlint/blob/v16.1.3/packages/textlint/src/util/find-util.ts#L64-L85"
-
-[[IgnoredVulns]]
-id = "GHSA-c6wh-w8c3-cv3g"
-effectiveUntil = 2027-02-01
-reason = "glob の修正版 14.0.6 は、textlint 16.1.3 の依存の範囲 ^13.0.7 から外れ、13 系には修正版がない。root に { } を含むパスを渡すと、root を埋め込んだ ignore のパターンが brace 展開されて効かなくなる問題で、glob 13.0.7 の ignore は root を埋め込まず、textlint も glob に root を渡さない https://github.com/isaacs/node-glob/blob/v13.0.7/src/ignore.ts#L37-L105 https://github.com/textlint/textlint/blob/v16.1.3/packages/textlint/src/util/find-util.ts#L79-L85"
 
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
