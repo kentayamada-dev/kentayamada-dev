@@ -3,17 +3,14 @@
 ## 概要
 
 [`portfolio/`](../portfolio/) のサイトは、Cloudflare Workers で公開する。
-本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。
-PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
+本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 
 - [`portfolio/terraform/`](../portfolio/terraform/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
 - [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
 - [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
 
-main に `portfolio/` の変更が入ると、ワークフローがデプロイする。
-`portfolio/terraform/` だけの変更では、デプロイしない。
-Actions の画面から、手動でも動かせる。
+main に `portfolio/` の変更が入ると、ワークフローがデプロイする。 `portfolio/terraform/` だけの変更では、デプロイしない。 Actions の画面から、手動でも動かせる。
 手動で動かすときは、main を選ぶ。
 デプロイに使う environment `production` は、main からしかデプロイできない。
 
@@ -29,11 +26,9 @@ Actions の画面から、手動でも動かせる。
 
 ## Terraform を実行する
 
-Terraform は、portfolio の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。
-OCI と Cloudflare の認証情報を渡す方法は、[インフラ](infra.md) の「Terraform を実行する準備」と同じ。
+Terraform は、portfolio の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 OCI と Cloudflare の認証情報を渡す方法は、[インフラ](infra.md) の「Terraform を実行する準備」と同じ。
 
-Cloudflare のトークンには、次の権限が要る。
-infra と同じトークンを使うときは、この権限を足す。
+Cloudflare のトークンには、次の権限が要る。 infra と同じトークンを使うときは、この権限を足す。
 
 | 範囲           | 権限              | アクセス |
 | -------------- | ----------------- | -------- |
@@ -41,8 +36,7 @@ infra と同じトークンを使うときは、この権限を足す。
 | 公開するゾーン | `DNS`             | `Write`  |
 | 公開するゾーン | `Single Redirect` | `Write`  |
 
-state は、infra と同じ OCI Object Storage のバケット `terraform-state` に、infra とは別の key で置く。
-backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+state は、infra と同じ OCI Object Storage のバケット `terraform-state` に、infra とは別の key で置く。 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
 1. [`backend.tfbackend.example`](../portfolio/terraform/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
 2. [`terraform.tfvars.example`](../portfolio/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../portfolio/terraform/variables.tf) にある
@@ -53,11 +47,7 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 ルールセットの ID は、Cloudflare API の「Get a zone entry point ruleset」で調べる。
 取り込むルールセットの名前は、[`redirect.tf`](../portfolio/terraform/redirect.tf) の `name` と同じにする。違うと作り直しになる。
 
-Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。
-`www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。
-Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../portfolio/terraform/workers.tf) で `prevent_destroy` を付けている。
-`hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。
-workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../portfolio/terraform/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
 
 ## デプロイのシークレットを登録する
 
@@ -77,16 +67,14 @@ workers.dev・プレビューの URL と observability は、デプロイのた�
 - Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
 - 役割: `Editor`
 
-`Editor` は、選んだ Worker の更新とデプロイに限られる。
-Worker は作れず、消せず、選んでいない Worker にも触れられない。
+`Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。
 選べるのは、今ある Worker だけになる。
 そのため、Worker は Terraform で作ってから、トークンを作る。
 ルートやカスタムドメインを変えるデプロイだと、`Editor` だけでは足りない。
 ドメインは Terraform が管理する。
 根拠は Cloudflare の [Account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) と [Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) にある。
 
-environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。
-environment がないと、シークレットを登録できない。
+environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。 environment がないと、シークレットを登録できない。
 次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
 
 ```bash
@@ -99,8 +87,7 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --env preview
 ## PR のプレビュー
 
 PR に `preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
-プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。
-wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
+プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。 wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
 
 - URL は `https://<プレビューの名前>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
 - URL は、PR の画面にあるデプロイ（environment は `preview`）から開ける
@@ -113,5 +100,4 @@ wrangler では open beta の機能で、本番とは別の環境として PR �
 ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じ権限のトークンを渡すジョブで動かす。
 このトークンは本番の Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
-プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。
-`preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
+プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。

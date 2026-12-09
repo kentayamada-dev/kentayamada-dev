@@ -7,8 +7,7 @@
 ## タイトルとコミットメッセージ
 
 コミットメッセージと、PR・issue のタイトルは [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 形式で、内容は日本語で書いてください。
-一覧で見て中身がわかるように書き、`修正`・`改善`・`update`・`WIP` など、中身がわからないタイトルにしないでください。
-type は内容に合わせて選びます（`fix` は不具合の修正、`feat` は機能の追加、`chore` や `refactor` は保守作業など）。
+一覧で見て中身がわかるように書き、`修正`・`改善`・`update`・`WIP` など、中身がわからないタイトルにしないでください。 type は内容に合わせて選びます（`fix` は不具合の修正、`feat` は機能の追加、`chore` や `refactor` は保守作業など）。
 
 ```text
 feat(auth): Google OAuth ログインを追加

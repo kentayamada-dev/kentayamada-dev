@@ -95,8 +95,7 @@ https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-f
 ルートの [`README.md`](../../README.md) は GitHub のプロフィールに表示される自己紹介なので、開発の内容を書かない。
 開発文書の入口は [`docs/README.md`](../../docs/README.md) にし、概要と開発環境の始め方だけを書く。
 テーマごとの詳しい内容は、[`docs/`](../../docs/) にあるほかの文書に書く。
-この節の「README」は [`docs/README.md`](../../docs/README.md) を指し、[`docs/`](../../docs/) にあるほかの文書も含む。
-[`docs/`](../../docs/) に文書を足したら、[`docs/README.md`](../../docs/README.md) にあるドキュメントの一覧にも足す。
+この節の「README」は [`docs/README.md`](../../docs/README.md) を指し、[`docs/`](../../docs/) にあるほかの文書も含む。 [`docs/`](../../docs/) に文書を足したら、[`docs/README.md`](../../docs/README.md) にあるドキュメントの一覧にも足す。
 
 内容ごとに、書く場所を次の表で決める。
 
