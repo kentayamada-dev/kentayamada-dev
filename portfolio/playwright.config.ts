@@ -18,7 +18,10 @@ const baseURL = "https://127.0.0.1:4321",
     projects: [
       {
         name: "chromium",
-        use: { ...devices["Desktop Chrome"], launchOptions: chromiumLaunchOptions },
+        // Playwright の devices の定義を書き換えないよう、複製してから足す
+        use: Object.assign(structuredClone(devices["Desktop Chrome"]), {
+          launchOptions: chromiumLaunchOptions,
+        }),
       },
       { name: "firefox", use: devices["Desktop Firefox"] },
       { name: "webkit", use: devices["Desktop Safari"] },
@@ -26,7 +29,9 @@ const baseURL = "https://127.0.0.1:4321",
       // https://github.com/microsoft/playwright/blob/v1.65.1/packages/isomorphic/deviceDescriptorsSource.json
       {
         name: "mobile-chrome",
-        use: { ...devices["Pixel 10"], launchOptions: chromiumLaunchOptions },
+        use: Object.assign(structuredClone(devices["Pixel 10"]), {
+          launchOptions: chromiumLaunchOptions,
+        }),
       },
       { name: "mobile-safari", use: devices["iPhone 17"] },
     ],
