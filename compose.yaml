@@ -86,11 +86,13 @@ services:
     # テストとサーバーの Playwright の版をそろえるため、npx で取得せず、portfolio の node_modules にある Playwright で動かす。
     # ほかのコンテナからつなぐため、すべてのアドレスで待ち受ける。ports で公開しないので、届くのは Compose のネットワークのなかだけ
     # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L189-L191
+    # portfolio/playwright.config.ts の launchOptions の args をブラウザに渡させるため、--unsafe を付ける。付けないと、サーバーが args を捨てる
+    # https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/remote/playwrightServer.ts#L368-L385
     command:
       - "sh"
       - "-c"
       - >-
-        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0
+        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
     environment:
       # 変えるときは、portfolio/playwright.config.ts の connectOptions も合わせる
       SERVER_PORT: 3000

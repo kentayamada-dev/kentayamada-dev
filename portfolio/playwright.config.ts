@@ -4,6 +4,10 @@ import { defineConfig, devices } from "@playwright/test";
 // Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く。package.json の preview の待ち受ける場所を変えるときは、ここも合わせる
 // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634
 const baseURL = "https://127.0.0.1:4321",
+  // Chromium は ignoreHTTPSErrors でも自己署名の証明書をいったん拒んで接続を切り、preview のログにエラーを残すため、検証で拒ませない。
+  // ブラウザに args を渡させる compose.yaml の playwright のサービスの --unsafe を外すときは、ここも外す
+  // https://github.com/chromium/chromium/blob/159.0.8154.6/net/socket/ssl_client_socket_impl.cc#L1236-L1254 https://github.com/chromium/chromium/blob/159.0.8154.6/components/network_session_configurator/browser/network_session_configurator.cc#L827-L828
+  chromiumLaunchOptions = { args: ["--ignore-certificate-errors"] },
   config: PlaywrightTestConfig = defineConfig({
     // 再試行を設定しても、再試行で通ったテスト（flaky）を成功として扱わせないため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L113-L117 https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-retries-js.md?plain=1#L83
@@ -12,12 +16,18 @@ const baseURL = "https://127.0.0.1:4321",
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L131-L135
     forbidOnly: true,
     projects: [
-      { name: "chromium", use: devices["Desktop Chrome"] },
+      {
+        name: "chromium",
+        use: { ...devices["Desktop Chrome"], launchOptions: chromiumLaunchOptions },
+      },
       { name: "firefox", use: devices["Desktop Firefox"] },
       { name: "webkit", use: devices["Desktop Safari"] },
       // Playwright の端末の定義に Firefox のスマートフォンはないため、Android の Chrome と iOS の Safari だけをまねる
       // https://github.com/microsoft/playwright/blob/v1.65.1/packages/isomorphic/deviceDescriptorsSource.json
-      { name: "mobile-chrome", use: devices["Pixel 10"] },
+      {
+        name: "mobile-chrome",
+        use: { ...devices["Pixel 10"], launchOptions: chromiumLaunchOptions },
+      },
       { name: "mobile-safari", use: devices["iPhone 17"] },
     ],
     // CI で失敗したときに差分の画像を見られるよう、HTML のレポートも書き出す。
