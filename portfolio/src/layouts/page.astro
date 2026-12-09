@@ -126,9 +126,6 @@ const styles = {
             // Strict にすると、ほかのサイトのリンクから / を開いたときに送られず、選んだ言語で開かないため
             // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1562-L1575
             "SameSite=Lax",
-            // Secure のない同じ名前の Cookie を、http のページから書いて上書きさせないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1763-L1776
-            "Secure",
           ].join("; ");
         });
       }
