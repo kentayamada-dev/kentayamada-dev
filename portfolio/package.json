@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "wrangler dev --local-protocol https --ip 127.0.0.1 --port 4321",
     "astro": "astro",
     "typecheck": "astro check --minimumFailingSeverity hint",
     "lint": "astro sync && oxlint",
