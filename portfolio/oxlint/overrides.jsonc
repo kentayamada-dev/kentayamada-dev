@@ -25,6 +25,12 @@
       "rules": { "import/no-default-export": "off" }
     },
     {
+      // Node で動く Playwright の設定ファイルで使う structuredClone などを、eslint/no-undef に未定義と判定させないため
+      // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/apps/oxlint/src-js/generated/envs.ts#L2237-L2320
+      "files": ["playwright.config.ts"],
+      "env": { "node": true }
+    },
+    {
       // ブラウザで動く src/ の TypeScript で使う document などを、eslint/no-undef に未定義と判定させないため
       "files": ["src/**/*.ts"],
       "env": { "browser": true }
