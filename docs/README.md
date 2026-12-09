@@ -3,7 +3,8 @@
 ## 概要
 
 このリポジトリでは、[`portfolio/`](../portfolio/) にある Astro のサイトを開発している。
-サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くと、言語を切り替えて選んだ言語があればその言語、なければブラウザの言語で振り分ける。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
+サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
+言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 サイトは Cloudflare Workers で公開し、main に変更が入るとデプロイする。
 ラベルを付けた PR は、PR ごとのプレビューとしてデプロイする。 n8n を動かすインフラは、[`infra/`](../infra/) で Terraform を使って管理する。
 開発は Dev Container のなかで進める。 Node.js・pnpm・Terraform はコンテナで使うため、ホストには要らない。 pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。 Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [infra の Dockerfile](../.devcontainer/infra/Dockerfile) に書き、Renovate が同じ PR で両方を更新する。
