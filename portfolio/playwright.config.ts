@@ -47,7 +47,7 @@ const address = "127.0.0.1",
     },
     webServer: {
       // Linux の WebKit は https でないページで Secure の Cookie を捨て、Cloudflare のアダプターの astro preview は Vite に https の設定を渡さないため、wrangler dev で開く
-      // https://gitlab.gnome.org/GNOME/libsoup/-/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634 https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55
+      // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634 https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55
       // ビルドした dist はテストを集めるときに要るため、ここではビルドしない。wrangler dev は、astro build が書く .wrangler/deploy/config.json から、ビルドしたものの設定を読む
       // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/wrangler/src/api/startDevWorker/ConfigController.ts#L832-L834
       command: `pnpm exec wrangler dev --local-protocol https --ip ${address} --port ${appPort}`,
