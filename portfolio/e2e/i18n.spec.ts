@@ -72,11 +72,11 @@ test.describe("リクエストの Accept-Language", { tag: "@i18n" }, (): void =
 
 // 選んだ言語の Cookie は Accept-Language より優先し、locales にない言語の値は使わない
 test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
-  test("locale=ja なら、Accept-Language が en でも /ja/ へ移す", async ({
+  test("__Host-locale=ja なら、Accept-Language が en でも /ja/ へ移す", async ({
     request,
   }): Promise<void> => {
     const response = await request.get("/", {
-      headers: { "Accept-Language": "en", Cookie: "locale=ja" },
+      headers: { "Accept-Language": "en", Cookie: "__Host-locale=ja" },
       maxRedirects: noRedirects,
     });
     expect.soft(response.headers()).toMatchObject({
@@ -85,11 +85,11 @@ test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
     });
   });
 
-  test("locale=fr は使わず、Accept-Language の en で /en/ へ移す", async ({
+  test("__Host-locale=fr は使わず、Accept-Language の en で /en/ へ移す", async ({
     request,
   }): Promise<void> => {
     const response = await request.get("/", {
-      headers: { "Accept-Language": "en", Cookie: "locale=fr" },
+      headers: { "Accept-Language": "en", Cookie: "__Host-locale=fr" },
       maxRedirects: noRedirects,
     });
     expect.soft(response.headers()).toMatchObject({
@@ -130,7 +130,9 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
     await expect.soft(page).toHaveURL("/en/");
 
     const cookies = await context.cookies();
-    expect.soft(cookies).toStrictEqual([expect.objectContaining({ name: "locale", value: "en" })]);
+    expect.soft(cookies).toStrictEqual([
+      expect.objectContaining({ name: "__Host-locale", value: "en" }),
+    ]);
     expect.soft(cookies.map(({ expires }): number => expires)).not.toContain(sessionExpires);
   });
 });

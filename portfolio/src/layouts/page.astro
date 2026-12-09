@@ -120,6 +120,9 @@ const styles = {
             // 省くと、/ja/ で書いた Cookie のパスが /ja になり、/ のリクエストに送られないため
             // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1093-L1106
             "Path=/",
+            // 名前に __Host- の接頭辞があると、ブラウザは Secure のない Cookie を保存しないため
+            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1821-L1830
+            "Secure",
             // 7 日。Safari は document.cookie で書いた Cookie の期限を 7 日に縮めるため、ブラウザによって覚える期間が変わらないよう、ほかのブラウザもそろえる
             // https://webkit.org/blog/8613/intelligent-tracking-prevention-2-1/
             "Max-Age=604800",
