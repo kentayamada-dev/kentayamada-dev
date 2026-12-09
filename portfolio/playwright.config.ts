@@ -38,7 +38,7 @@ const address = "127.0.0.1",
         // つなぐ先の compose.yaml の playwright のサービス名か SERVER_PORT を変えるときは、ここも合わせる
         wsEndpoint: "ws://playwright:3000/",
       },
-      // wrangler dev は、Miniflare に組み込まれた自己署名の証明書で https を受けるため。request のフィクスチャにも効く
+      // Miniflare に組み込まれた自己署名の証明書で、wrangler dev が https を受けるため。request のフィクスチャにも効く
       // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/miniflare/src/http/server.ts#L11-L17 https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/index.ts#L145-L150
       ignoreHTTPSErrors: true,
       // CI で落ちたテストを、上げたレポートのトレースで追えるようにする。既定の off では、エラーと差分の画像しか残らない
