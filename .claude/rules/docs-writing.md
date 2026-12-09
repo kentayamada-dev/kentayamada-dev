@@ -137,4 +137,4 @@ https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-f
 
 - `.md` はすべて CI で文章と書式を検査される
 - 1 文を 100 文字以内にし、表記は [`.github/textlint/prh.yml`](../../.github/textlint/prh.yml) に合わせる
-- 段落の途中の改行は、両側が日本語の文字のときだけ残る。英数字・コード・リンクで始まる文は、前の文と同じ行につながる
+- 段落中の改行は、両側が日本語の文字であるときだけ残る。英数字・コード・リンクで始まる文は、前の文と同じ行につながる
