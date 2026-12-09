@@ -42,8 +42,7 @@ https://docs.github.com/en/get-started/writing-on-github/getting-started-with-wr
 [`docs/`](../../docs/) にある文書なら、次のように書く。
 
 ```markdown
-CLI のツールは、[`.github/mise.toml`](../.github/mise.toml) に足す。足すときの手順は、`mise.toml` のコメントにある。
-pnpm を入れる版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) に書く。
+CLI のツールは、[`.github/mise.toml`](../.github/mise.toml) に足す。足すときの手順は、`mise.toml` のコメントにある。 pnpm を入れる版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) に書く。
 ```
 
 次のように分ける。
