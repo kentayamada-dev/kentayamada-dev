@@ -1,9 +1,9 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 import { defineConfig, devices } from "@playwright/test";
 
-const address = "127.0.0.1",
-  appPort = "4321",
-  baseURL = `https://${address}:${appPort}`,
+// Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く。package.json の preview の待ち受ける場所を変えるときは、ここも合わせる
+// https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634
+const baseURL = "https://127.0.0.1:4321",
   config: PlaywrightTestConfig = defineConfig({
     // 再試行を設定しても、再試行で通ったテスト（flaky）を成功として扱わせないため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L113-L117 https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-retries-js.md?plain=1#L83
@@ -31,14 +31,14 @@ const address = "127.0.0.1",
     use: {
       baseURL,
       // ブラウザは compose.yaml の playwright のサービスで動かすため、そこにつなぐ。
-      // テストを動かすコンテナのループバックで待ち受ける wrangler dev に、ブラウザから届くようにする
+      // テストを動かすコンテナのループバックで待ち受ける preview のサーバーに、ブラウザから届くようにする
       // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/class-browsertype.md?plain=1#L124-L138
       connectOptions: {
         exposeNetwork: "<loopback>",
         // つなぐ先の compose.yaml の playwright のサービス名か SERVER_PORT を変えるときは、ここも合わせる
         wsEndpoint: "ws://playwright:3000/",
       },
-      // Miniflare に組み込まれた自己署名の証明書で、wrangler dev が https を受けるため。request のフィクスチャにも効く
+      // Miniflare に組み込まれた自己署名の証明書で、preview の wrangler dev が https を受けるため。request のフィクスチャにも効く
       // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/miniflare/src/http/server.ts#L11-L17 https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/index.ts#L145-L150
       ignoreHTTPSErrors: true,
       // CI で落ちたテストを、上げたレポートのトレースで追えるようにする。既定の off では、エラーと差分の画像しか残らない
@@ -46,11 +46,8 @@ const address = "127.0.0.1",
       trace: "retain-on-failure",
     },
     webServer: {
-      // Linux の WebKit は https でないページで Secure の Cookie を捨て、Cloudflare のアダプターの astro preview は Vite に https の設定を渡さないため、wrangler dev で開く
-      // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634 https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55
-      // ビルドした dist はテストを集めるときに要るため、ここではビルドしない。wrangler dev は、astro build が書く .wrangler/deploy/config.json から、ビルドしたものの設定を読む
-      // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/wrangler/src/api/startDevWorker/ConfigController.ts#L832-L834
-      command: `pnpm exec wrangler dev --local-protocol https --ip ${address} --port ${appPort}`,
+      // ビルドした dist はテストを集めるときに要るため、ここではビルドせず、テストより前にビルドしたものを開く
+      command: "pnpm preview",
       ignoreHTTPSErrors: true,
       url: baseURL,
     },

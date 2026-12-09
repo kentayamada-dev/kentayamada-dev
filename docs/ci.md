@@ -90,9 +90,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
 
-ページは、ビルドしたものを `wrangler dev` が https で配信する。
-証明書は自己署名で、ブラウザには証明書のエラーを無視させる。
-理由は [`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
+ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
+証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
+配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
 
 ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
 このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
