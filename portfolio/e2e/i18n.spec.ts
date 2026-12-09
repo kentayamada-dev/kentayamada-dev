@@ -130,9 +130,9 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
     await expect.soft(page).toHaveURL("/en/");
 
     const cookies = await context.cookies();
-    expect.soft(cookies).toStrictEqual([
-      expect.objectContaining({ name: "__Host-locale", value: "en" }),
-    ]);
+    expect
+      .soft(cookies)
+      .toStrictEqual([expect.objectContaining({ name: "__Host-locale", value: "en" })]);
     expect.soft(cookies.map(({ expires }): number => expires)).not.toContain(sessionExpires);
   });
 });

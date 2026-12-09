@@ -90,7 +90,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
 
-ページは、ビルドしたものを `wrangler dev` が https で配信し、ブラウザには自己署名の証明書のエラーを無視させる。
+ページは、ビルドしたものを `wrangler dev` が https で配信する。
+証明書は自己署名で、ブラウザには証明書のエラーを無視させる。
 理由は [`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
 
 ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
