@@ -18,6 +18,7 @@ variable "cloudflare_zone_id" {
   }
 }
 
+# 値を変えるときは、.github/workflows/portfolio-deploy.yml にある environment の url も合わせる
 variable "hostname" {
   description = "サイトを公開するホスト名（例: example.com）。cloudflare_zone_id のゾーンのなかの名前にする。www.<このホスト名> から、このホスト名へリダイレクトする"
   type        = string

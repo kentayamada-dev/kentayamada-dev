@@ -8,7 +8,10 @@ jobs:
   portfolio-deploy:
     # Cloudflare のトークンは environment のシークレットに置き、デプロイできるブランチの制限を通ったジョブだけに渡す。名前を変えるときは、environments.json も合わせる
     # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
-    environment: "production"
+    environment:
+      name: "production"
+      # Terraform で付けるドメイン（変数 hostname）の URL にする
+      url: "https://kentayamada.dev"
     name: "portfolio-deploy"
     runs-on: "ubuntu-26.04-arm"
     steps:
