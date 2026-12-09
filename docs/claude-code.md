@@ -32,6 +32,9 @@ Claude Code が Bash で実行するコマンドは、サンドボックスの�
 - `gh` のうち、状態を読むだけのコマンドは確認なしで実行する。対象は `settings.json` の `permissions.allow` にある
   - サンドボックスの外で動くコマンドは、`autoAllowBashIfSandboxed` では許可されないため、`allow` に書く
   - `gh api` は書き込みもできるので、`allow` に足さない
+  - 例外として、スキルの手順にある、状態を読む `gh api` のコマンドは、手順と同じ形のまま足す。スキルを動かすたびに確認を求められないようにするため
+  - ルールの `*` は空白も含めて何にでも当たるので、手順でブランチ名や ID を入れる位置だけに置く
+  - `gh api graphql` は、状態を読むだけの手順でも足さない。`-f query=` で書き込み（mutation）も書けるため
 - Claude に読ませないファイルは、`permissions.deny` の `Read(...)` と `sandbox.credentials.files` の両方に書く
   - `Read(...)` は、Read などのツールと、サンドボックスで動くコマンドの両方を止める
   - `sandbox.credentials.files` は、管理者の設定で `permissions.deny` が無視されたときも、サンドボックスで動くコマンドを止める

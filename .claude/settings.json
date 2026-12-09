@@ -32,7 +32,11 @@
       "Bash(gh search:*)",
       "Bash(gh label list:*)",
       "Bash(gh status:*)",
-      "Bash(gh auth status:*)"
+      "Bash(gh auth status:*)",
+      "Bash(gh api \"repos/{owner}/{repo}/actions/runs?branch=*&per_page=100\" --paginate --jq '.workflow_runs[] | [.id, .name, .status] | @tsv')",
+      "Bash(gh api \"repos/{owner}/{repo}/contents/.github/workflows\" --jq '.[].path')",
+      "Bash(gh api \"repos/{owner}/{repo}/actions/workflows\" --paginate --jq '.workflows[] | [.id, .path, .name] | @tsv')",
+      "Bash(gh api \"repos/{owner}/{repo}/actions/workflows/*/runs\" --paginate --jq '.workflow_runs[] | [.id, .head_branch, .status] | @tsv')"
     ],
     "ask": [
       "Bash(git add:*)",
