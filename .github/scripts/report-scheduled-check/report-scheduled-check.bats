@@ -322,7 +322,7 @@ assert_github_issues() {
   ]'
 }
 
-@test "osv-scanner では、Code scanning のアラートを表にした本文で、脆弱性の issue を作る" {
+@test "osv-scanner では、Code scanning のアラートを表にした本文で、依存関係の検査の issue を作る" {
   cat >"${BATS_TEST_TMPDIR}/alerts.json" <<'EOF'
 {"html_url": "https://example.com/alerts/1", "rule": {"id": "CVE-2026-0001", "security_severity_level": "medium", "description": "CVE-2026-0001: glob の脆弱性"}, "most_recent_instance": {"commit_sha": "0123456789abcdef0123456789abcdef01234567", "message": {"text": "Package 'glob@13.0.6' is vulnerable to 'CVE-2026-0001' (also known as 'GHSA-aaaa-bbbb-cccc')."}, "location": {"path": ".github/textlint/pnpm-lock.yaml"}}}
 {"html_url": "https://example.com/alerts/2", "rule": {"id": "GHSA-dddd-eeee-ffff", "security_severity_level": "high", "description": "GHSA-dddd-eeee-ffff: minimatch の脆弱性"}, "most_recent_instance": {"commit_sha": "89abcdef0123456789abcdef0123456789abcdef", "message": {"text": "Package 'minimatch@10.2.6' is vulnerable to 'GHSA-dddd-eeee-ffff'."}, "location": {"path": "portfolio/pnpm-lock.yaml"}}}
@@ -333,7 +333,7 @@ EOF
 
   assert_github_issues '[
     {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
-    {"number": 186, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [`osv-scanner.toml`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | [.github/textlint/pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/.github/textlint/pnpm-lock.yaml) |\n| [GHSA-dddd-eeee-ffff](https://example.com/alerts/2) | high | minimatch@10.2.6 | [minimatch の脆弱性](https://osv.dev/GHSA-dddd-eeee-ffff) | [portfolio/pnpm-lock.yaml](https://example.com/owner/repo/blob/89abcdef0123456789abcdef0123456789abcdef/portfolio/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
+    {"number": 186, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | [.github/textlint/pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/.github/textlint/pnpm-lock.yaml) |\n| [GHSA-dddd-eeee-ffff](https://example.com/alerts/2) | high | minimatch@10.2.6 | [minimatch の脆弱性](https://osv.dev/GHSA-dddd-eeee-ffff) | [portfolio/pnpm-lock.yaml](https://example.com/owner/repo/blob/89abcdef0123456789abcdef0123456789abcdef/portfolio/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
   ]'
 }
 
@@ -345,7 +345,7 @@ EOF
   run -0 "${script}" osv-scanner "${BATS_TEST_TMPDIR}/alerts.json"
 
   assert_github_issues '[
-    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [`osv-scanner.toml`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob 13.0.6 に脆弱性がある | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | [pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
+    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob 13.0.6 に脆弱性がある | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | [pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
   ]'
 }
 
@@ -357,7 +357,7 @@ EOF
   run -0 "${script}" osv-scanner "${BATS_TEST_TMPDIR}/alerts.json"
 
   assert_github_issues '[
-    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [`osv-scanner.toml`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [a \\| b の脆弱性](https://osv.dev/CVE-2026-0001) | [pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
+    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [a \\| b の脆弱性](https://osv.dev/CVE-2026-0001) | [pnpm-lock.yaml](https://example.com/owner/repo/blob/0123456789abcdef0123456789abcdef01234567/pnpm-lock.yaml) |\n", "labels": ["dependencies", "security"]}
   ]'
 }
 
@@ -369,31 +369,31 @@ EOF
   run -0 "${script}" osv-scanner "${BATS_TEST_TMPDIR}/alerts.json"
 
   assert_github_issues '[
-    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [`osv-scanner.toml`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | pnpm-lock.yaml |\n", "labels": ["dependencies", "security"]}
+    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\n| アラート | 重大度 | パッケージ | 概要 | ファイル |\n| --- | --- | --- | --- | --- |\n| [CVE-2026-0001](https://example.com/alerts/1) | medium | glob@13.0.6 | [glob の脆弱性](https://osv.dev/CVE-2026-0001) | pnpm-lock.yaml |\n", "labels": ["dependencies", "security"]}
   ]'
 }
 
-@test "osv-scanner で、開いているアラートがなければ、表の代わりに実行のログの確認を促す" {
+@test "osv-scanner で、開いているアラートがなければ、表の代わりに、非推奨の依存を実行のログで確認するよう促す" {
   : >"${BATS_TEST_TMPDIR}/alerts.json"
 
   run -0 "${script}" osv-scanner "${BATS_TEST_TMPDIR}/alerts.json"
 
   assert_github_issues '[
-    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [`osv-scanner.toml`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\nなし。検査そのものが失敗していないか、実行のログを確認してください。\n", "labels": ["dependencies", "security"]}
+    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\nなし。非推奨（deprecated）の依存は Code scanning のアラートにならないため、[実行のログ](https://example.com/owner/repo/actions/runs/123) にある「Deprecated packages」の表を確認してください。表もなければ、検査そのものが失敗していないかを確認してください。\n", "labels": ["dependencies", "security"]}
   ]'
 }
 
-@test "osv-scanner で検査が通ったとき（--resolved）、脆弱性の issue だけを、通ったとコメントして閉じる" {
+@test "osv-scanner で検査が通ったとき（--resolved）、依存関係の検査の issue だけを、通ったとコメントして閉じる" {
   given_github_issues '[
     {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
-    {"number": 190, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "open", "body": "前回の結果"}
+    {"number": 190, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "前回の結果"}
   ]'
 
   run -0 "${script}" osv-scanner --resolved
 
   assert_github_issues '[
     {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
-    {"number": 190, "title": "fix: main の依存関係の検査で見つかった脆弱性を直す", "state": "closed", "body": "前回の結果", "state_reason": "completed", "comments": ["[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が通りました。"]}
+    {"number": 190, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "closed", "body": "前回の結果", "state_reason": "completed", "comments": ["[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が通りました。"]}
   ]'
 }
 

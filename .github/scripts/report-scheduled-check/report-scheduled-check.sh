@@ -42,18 +42,20 @@ ${output}
 \`\`\`"
   ;;
 osv-scanner)
-  title='fix: main の依存関係の検査で見つかった脆弱性を直す'
+  title='fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す'
   labels=dependencies,security
   resolved_comment="[main の依存関係の検査](${run_url}) が通りました。"
   # 検査の出力は、Code scanning のアラートの JSON を 1 件ずつ並べたもの。
   # パッケージは OSV-Scanner のメッセージから取り出し、メッセージの形が違えばそのまま載せる。概要は rule.description から先頭の ID を除く
   # https://github.com/google/osv-scanner/blob/v2.7.0/internal/output/sarif.go#L279-L298 https://github.com/google/osv-scanner/blob/v2.7.0/internal/output/sarif.go#L356-L363
   # shellcheck disable=SC2016 # jq のプログラムの $ は jq の変数で、シェルに展開させない
-  alerts=$(jq -rs --arg package_pattern "^Package '(?<package>[^']+)'" --arg repo_url "${repo_url}" '
+  alerts=$(jq -rs --arg package_pattern "^Package '(?<package>[^']+)'" --arg repo_url "${repo_url}" --arg run_url "${run_url}" '
     # セルの中の | で列が分かれないようにする
     def cell: gsub("\\|"; "\\|");
     if length == 0 then
-      "なし。検査そのものが失敗していないか、実行のログを確認してください。"
+      # SARIF は脆弱性ごとにしか結果を作らず、非推奨の依存だけで失敗したときはアラートがないため、OSV-Scanner がログに出す表を案内する
+      # https://github.com/google/osv-scanner/blob/v2.7.1/internal/output/sarif.go#L253-L268 https://github.com/google/osv-scanner/blob/v2.7.1/internal/output/table.go#L449
+      "なし。非推奨（deprecated）の依存は Code scanning のアラートにならないため、[実行のログ](\($run_url)) にある「Deprecated packages」の表を確認してください。表もなければ、検査そのものが失敗していないかを確認してください。"
     else
       "| アラート | 重大度 | パッケージ | 概要 | ファイル |",
       "| --- | --- | --- | --- | --- |",
@@ -70,7 +72,7 @@ osv-scanner)
     end' <<<"${output}")
   # アラートの一覧の URL の絞り込みは、GitHub のドキュメントに書き方がないため、OSV-Scanner の再利用ワークフローが出す URL に合わせる
   # https://github.com/google/osv-scanner-action/blob/v2.7.0/.github/workflows/osv-scanner-reusable.yml#L164
-  body="[main の依存関係の検査](${run_url}) が失敗しました。脆弱性のあるパッケージを上げるか、すぐに上げられなければ、ロックファイルと同じディレクトリの [\`osv-scanner.toml\`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id) で理由と期限を付けて除外してください。
+  body="[main の依存関係の検査](${run_url}) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの \`osv-scanner.toml\` で、理由と期限を付けて除外してください。脆弱性は [\`IgnoredVulns\`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [\`PackageOverrides\`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。
 
 [Code scanning で開いているアラート](${repo_url}/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):
 
