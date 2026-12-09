@@ -99,10 +99,37 @@ const styles = {
         href={getRelativeLocaleUrl(wording.other.locale)}
         hreflang={wording.other.locale}
         lang={wording.other.locale}
+        data-locale-switch
       >
         {wording.other.label}
       </a>
     </main>
+    <script>
+      import { localeCookie } from "@/i18n.ts";
+
+      const link = document.querySelector("[data-locale-switch]");
+
+      // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
+      if (link instanceof HTMLAnchorElement) {
+        link.addEventListener("click", (): void => {
+          // Cookie Store API は、広く使える（widely）Baseline になっていないため、document.cookie に書く
+          // https://github.com/web-platform-dx/web-features/blob/21d9b8ea048734277a5a7b30054b81450c9743f7/features/cookie-store.yml.dist#L12-L13
+          // oxlint-disable-next-line unicorn/no-document-cookie
+          document.cookie = [
+            `${localeCookie}=${link.hreflang}`,
+            // 省くと、/ja/ で書いた Cookie のパスが /ja になり、/ のリクエストに送られないため
+            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1093-L1106
+            "Path=/",
+            // 400 日。仕様が勧める期限の上限で、これより長くしてもブラウザが縮める
+            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1322-L1329
+            "Max-Age=34560000",
+            // Strict にすると、ほかのサイトのリンクから / を開いたときに送られず、選んだ言語で開かないため
+            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1562-L1575
+            "SameSite=Lax",
+          ].join("; ");
+        });
+      }
+    </script>
     <script>
       // Astro はこの script をモジュールにするが、oxlint は import のないスクリプトとして読み、最上位の const をグローバル変数と報告するため、ブロックに入れる
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L135 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_span/src/source_type.rs#L319-L323 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/eslint/no_implicit_globals.rs#L97-L98
