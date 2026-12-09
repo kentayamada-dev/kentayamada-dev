@@ -12,7 +12,7 @@ export const onRequest: MiddlewareHandler = defineMiddleware(
       return next();
     }
     const acceptLanguage = context.request.headers.get("accept-language") ?? "",
-      chosen = context.cookies.get(localeCookie)?.value,
+      { value: chosen } = context.cookies.get(localeCookie) ?? { value: "" },
       locale =
         locales.find((supported): boolean => supported === chosen) ?? matchLocale(acceptLanguage),
       moved = context.redirect(getRelativeLocaleUrl(locale));
