@@ -6,8 +6,7 @@ disable-model-invocation: true
 
 自動マージを予約した Renovate の PR を 1 件ずつ main に追いつかせ、マージされるのを待ってから次の PR に移る。
 
-main のルールセットは、PR のブランチが main の最新を含むよう求める。
-1 件マージされるたびに残りの PR は main に遅れ、Renovate が次に実行されて追いつくまでマージされない。
+main のルールセットは、PR のブランチが main の最新を含むよう求める。 1 件マージされるたびに残りの PR は main に遅れ、Renovate が次に実行されて追いつくまでマージされない。
 
 起動後は、確認を挟まずに最後まで進めてよい。スキルを起動したら、次の操作も指示されたとみなす。
 
@@ -26,8 +25,7 @@ gh pr list --state open --limit 100 --json number,title,headRefName,createdAt,au
 
 `checks` はチェックの数、`pending` は終わっていないチェックの数、`failed` は失敗したチェックの数。
 同じチェックが何度も実行されたときは、`startedAt` がいちばん新しい実行だけを数える。
-新しい実行に置き換えられて取り消された古い実行も `statusCheckRollup` に残り、失敗と数えてしまうため。
-`gh pr checks` も、同じように古い実行を除いている（[gh v2.103.3 の aggregate.go](https://github.com/cli/cli/blob/v2.103.3/pkg/cmd/pr/checks/aggregate.go#L95-L120)）。
+新しい実行に置き換えられて取り消された古い実行も `statusCheckRollup` に残り、失敗と数えてしまうため。 `gh pr checks` も、同じように古い実行を除いている（[gh v2.103.3 の aggregate.go](https://github.com/cli/cli/blob/v2.103.3/pkg/cmd/pr/checks/aggregate.go#L95-L120)）。
 
 一覧が空なら、手順 5 で報告して終える。
 

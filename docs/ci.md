@@ -47,12 +47,8 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。
-portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。
-portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。
-infra は Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。
-Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 infra は Terraform のコマンドを実行する。
+実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -66,8 +62,7 @@ PR では、OSV-Scanner で依存関係の脆弱性とライセンスを検査�
 ### コードの重複
 
 PR では、jscpd でコードの重複を検査する。
-設定は [`.github/jscpd/.jscpd.json`](../.github/jscpd/.jscpd.json) にある。
-JSON にはコメントを書けないため、設定の理由をここに書く。
+設定は [`.github/jscpd/.jscpd.json`](../.github/jscpd/.jscpd.json) にある。 JSON にはコメントを書けないため、設定の理由をここに書く。
 
 - 重複が見つかると失敗する。jscpd は、終了コードを指定しないと、重複があっても 0 で終わる（[Exit codes](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md#exit-codes)）
 - 検査するファイルが 1 つもないときにも失敗する。除外を誤ってすべてのファイルを除いても、0 で終わらないようにする
@@ -119,8 +114,7 @@ docker compose run --rm lighthouse --collect.settings.preset=desktop
 - `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
 - `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
 
-基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。
-Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
+基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
 
 見た目は、どのブラウザでも同じかを確認する。
 比べる画像はリポジトリに置かず、検査のたびに撮る。
@@ -162,11 +156,8 @@ GitHub の設定と定義のずれを見つける検査は、管理者が登録�
 
 ## 依存関係の更新
 
-依存関係は、Renovate が PR を作って更新する。
-Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
-起動のしかたは [インフラ](infra.md) にある。
-App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。
-App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
+依存関係は、Renovate が PR を作って更新する。 Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
+起動のしかたは [インフラ](infra.md) にある。 App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
 
 - 新しい版は、公開から決まった日数がたつまで PR にしない
 - pnpm と uv のロックファイルは、間接の依存も公開から日数がたった版で更新する。この日数は、PR にするまでの日数より短い
@@ -199,8 +190,7 @@ Renovate の PR に自分でコミットすると、Renovate はそのブラン�
 
 権限とトリガーがほかの検査と同じなら、新しいワークフローを作らずに、既存のジョブにステップを足す。
 ツールを mise・アクション・gh で入れるなら [lint](../.github/workflows/lint.yml) に、pnpm で入れるなら [node-lint](../.github/workflows/node-lint.yml) に足す。
-無料プランでは、同時に動かせるジョブが 20 までになる（[Actions limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)）。
-PR ごとのジョブが増えると、ほかの検査が終わるまで待つことになるため。
+無料プランでは、同時に動かせるジョブが 20 までになる（[Actions limits](https://docs.github.com/en/actions/reference/limits#job-concurrency-limits-for-github-hosted-runners)）。 PR ごとのジョブが増えると、ほかの検査が終わるまで待つことになるため。
 
 ### 書き方
 
@@ -212,8 +202,7 @@ PR ごとのジョブが増えると、ほかの検査が終わるまで待つ�
 - `actions/checkout` には、`persist-credentials: false` を付ける
 - PR で動くワークフローは、同じ PR に push し直したら、古い実行を取り消す
 
-ワークフローとアクションの定義は、actionlint・ghalint・zizmor が PR で検査する。
-zizmor は、environment のないジョブで `GITHUB_TOKEN` 以外のシークレットを使うと指摘する。
+ワークフローとアクションの定義は、actionlint・ghalint・zizmor が PR で検査する。 zizmor は、environment のないジョブで `GITHUB_TOKEN` 以外のシークレットを使うと指摘する。
 
 ### シークレット
 
@@ -240,8 +229,7 @@ zizmor は、environment のないジョブで `GITHUB_TOKEN` 以外のシーク
 ### ワークフローのロックファイル
 
 ワークフローのアクションは、間接の依存も [`.github/workflows/actions.lock`](../.github/workflows/actions.lock) で固定している。
-ロックファイルにないワークフローは、GitHub の設定（Require lockfile というポリシー）で実行が止まる。
-`uses:` を足したときや変えたときは、次のコマンドでロックファイルを更新し、ワークフローと一緒にコミットする。
+ロックファイルにないワークフローは、GitHub の設定（Require lockfile というポリシー）で実行が止まる。 `uses:` を足したときや変えたときは、次のコマンドでロックファイルを更新し、ワークフローと一緒にコミットする。
 
 ```bash
 gh actions-lock --no-narrow

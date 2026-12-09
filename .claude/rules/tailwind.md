@@ -5,8 +5,7 @@ paths:
 
 ## Tailwind のクラスを書くとき
 
-`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。
-oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは lint で検査されない。
+`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。 oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは lint で検査されない。
 根拠は [`portfolio/oxlint/tailwind.jsonc`](../../portfolio/oxlint/tailwind.jsonc) のコメントにある。
 
 クラスは frontmatter や `.ts` の変数に書き、テンプレートからはその変数を参照する。
@@ -46,6 +45,5 @@ const styles = {
 - `public/` の CSS を `<link>` で読むこと: Astro の処理を通らないので、ベンダープレフィックスが付かず、縮小されない。Knip も使われていないファイルと報告する
 - Sass・Less などのプリプロセッサ: Tailwind と Vite による CSS の処理で足りている
 
-同じ要素に Tailwind のクラスと `.astro` にある `<style>` の CSS が当たると、詳細度に関係なく `<style>` の側が勝つ。
-Tailwind はクラスを `@layer utilities` に入れ、レイヤー外の CSS はレイヤー内の CSS より優先されるため。
+同じ要素に Tailwind のクラスと `.astro` にある `<style>` の CSS が当たると、詳細度に関係なく `<style>` の側が勝つ。 Tailwind はクラスを `@layer utilities` に入れ、レイヤー外の CSS はレイヤー内の CSS より優先されるため。
 根拠は Tailwind の [index.css](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/index.css#L1-L5) と [CSS Cascade 5](https://www.w3.org/TR/css-cascade-5/#layer-ordering) にある。

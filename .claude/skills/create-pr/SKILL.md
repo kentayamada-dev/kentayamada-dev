@@ -40,8 +40,7 @@ git status -sb
 
 ## 手順
 
-1. PR に入るコミットと差分を、GitHub の main と push 済みのブランチで比べて通しで読む。
-   `<ブランチ>` には、`git status -sb` の先頭行にある upstream のブランチ名（`origin/` より後ろ）を入れる
+1. PR に入るコミットと差分を、GitHub の main と push 済みのブランチで比べて通しで読む。 `<ブランチ>` には、`git status -sb` の先頭行にある upstream のブランチ名（`origin/` より後ろ）を入れる
 
    ```bash
    gh api "repos/{owner}/{repo}/compare/main...<ブランチ>" --jq '.commits[] | [.sha[0:7], (.commit.message | split("\n")[0])] | @tsv'

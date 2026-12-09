@@ -10,13 +10,11 @@
 - [`infra/workflows/`](../infra/workflows/): n8n のワークフローを書き出したバックアップ
 
 n8n は Cloudflare Tunnel で公開し、許可したメールアドレスの人だけを Cloudflare Access で通す。
-インスタンスは受信のポートを開けず、OCI コンソールのシリアル・コンソールだけで接続する。
-n8n のデータはブロックボリュームに置くため、インスタンスを作り直しても残る。
+インスタンスは受信のポートを開けず、OCI コンソールのシリアル・コンソールだけで接続する。 n8n のデータはブロックボリュームに置くため、インスタンスを作り直しても残る。
 
 ## Terraform を実行する準備
 
-Terraform は、infra の Dev Container 内で実行する。
-Dev Container の開き方は [`Makefile`](../Makefile) にある。
+Terraform は、infra の Dev Container 内で実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。
 
 ### 認証情報
 
@@ -48,16 +46,14 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 2. [`terraform.tfvars.example`](../infra/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/terraform/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化する
 
-シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、infra のコンテナで作る。
-macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
+シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、infra のコンテナで作る。 macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
 パスワードを入れると表示される、`$6$` で始まる文字列を書く。
 
 ```bash
 docker compose run --rm infra openssl passwd -6
 ```
 
-`terraform init` は、[`.terraform.lock.hcl`](../infra/terraform/.terraform.lock.hcl) にないプラットフォームのハッシュを足す。
-Dev Container で初めて実行して差分が出たら、コミットする。
+`terraform init` は、[`.terraform.lock.hcl`](../infra/terraform/.terraform.lock.hcl) にないプラットフォームのハッシュを足す。 Dev Container で初めて実行して差分が出たら、コミットする。
 
 ## サーバーを準備する
 
@@ -75,13 +71,11 @@ Dev Container で初めて実行して差分が出たら、コミットする。
 3. `.env` がなければ、値を聞いて作る。`CF_TUNNEL_TOKEN` の値は、Dev Container で `terraform output -raw cloudflare_tunnel_token` を実行して取り出す
 4. n8n と cloudflared を起動する
 
-`.env` を作り直すときは、`~/kentayamada-dev/infra/scripts/create-env.sh` を実行する。
-`import-workflows.sh` は、同じ ID のワークフローを上書きして、取り込んだワークフローをすべて無効にする。
+`.env` を作り直すときは、`~/kentayamada-dev/infra/scripts/create-env.sh` を実行する。 `import-workflows.sh` は、同じ ID のワークフローを上書きして、取り込んだワークフローをすべて無効にする。
 
 ## インスタンスを作り直す
 
-インスタンスとブロックボリュームは、`prevent_destroy` で削除を禁止している。
-OS のイメージを変えるときなど、インスタンスを作り直すときは、次の手順にする。
+インスタンスとブロックボリュームは、`prevent_destroy` で削除を禁止している。 OS のイメージを変えるときなど、インスタンスを作り直すときは、次の手順にする。
 
 1. [`compute.tf`](../infra/terraform/compute.tf) にあるインスタンスの `prevent_destroy` を、いったん `false` にする（コミットしない）
 2. `terraform apply -replace=oci_core_instance.n8n` を実行する。ブロックボリュームは残り、新しいインスタンスに付け直される
@@ -126,8 +120,7 @@ n8n の「ワークフローバックアップ」が、毎日 n8n のワーク�
 
 ## Renovate を起動する
 
-n8n にある「依存関係の更新」が、[Renovate のワークフロー](../.github/workflows/renovate.yml) を手動実行（`workflow_dispatch`）で起動する。
-GitHub Actions の定期実行は使わないため、n8n が止まっているあいだは、脆弱性を直す PR も含めて Renovate の更新が止まる。
+n8n にある「依存関係の更新」が、[Renovate のワークフロー](../.github/workflows/renovate.yml) を手動実行（`workflow_dispatch`）で起動する。 GitHub Actions の定期実行は使わないため、n8n が止まっているあいだは、脆弱性を直す PR も含めて Renovate の更新が止まる。
 
 起動する時刻は、次を満たすようにする。
 

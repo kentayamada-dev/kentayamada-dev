@@ -25,8 +25,7 @@
 - 定義を変えたら、もう一度実行して反映する
 
 ワークフローが使うシークレットは、リポジトリのシークレットではなく、environment のシークレットに登録する。
-リポジトリのシークレットは、どのジョブからも使える。
-environment のシークレットは、その environment を付けたジョブが、デプロイできるブランチの制限などの保護ルールを通ったときだけ使える。
+リポジトリのシークレットは、どのジョブからも使える。 environment のシークレットは、その environment を付けたジョブが、デプロイできるブランチの制限などの保護ルールを通ったときだけ使える。
 リポジトリのシークレットに残すと、environment を付けていないジョブからも使えるため、environment に移したら消す。
 根拠は [zizmor のドキュメント](https://github.com/zizmorcore/zizmor/blob/v1.32.0/docs/audits.md?plain=1#L1624-L1631) にある。
 
@@ -37,8 +36,7 @@ environment のシークレットは、その environment を付けたジョブ�
 根拠は [Managing environments for deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments#prerequisites) にある。
 
 environment は、このスクリプトで作る。
-定義は [`.github/settings/environments.json`](../.github/settings/environments.json) にある。
-environment がないとシークレットを登録できないため、ほかの作業より先に実行する。
+定義は [`.github/settings/environments.json`](../.github/settings/environments.json) にある。 environment がないとシークレットを登録できないため、ほかの作業より先に実行する。
 
 ### 設定の理由
 
@@ -77,8 +75,7 @@ App の名前は GitHub 全体で一意にする必要がある。
 
 ### 作成済みの App を使うとき
 
-App がすでにあるときは、[スクリプト](../.github/scripts/create-renovate-app/create-renovate-app.sh) に `--existing` を付けて実行する。
-App を作らずに、すでにある App の秘密鍵を environment `renovate` のシークレットに登録する。
+App がすでにあるときは、[スクリプト](../.github/scripts/create-renovate-app/create-renovate-app.sh) に `--existing` を付けて実行する。 App を作らずに、すでにある App の秘密鍵を environment `renovate` のシークレットに登録する。
 クライアント ID は、リポジトリの変数に登録する。
 
 ```bash
@@ -111,6 +108,5 @@ App を作らずに、すでにある App の秘密鍵を environment `renovate`
 3. 表示されたトークンをコピーし、ターミナルに貼り付ける。スクリプトが、このリポジトリの設定を読めるかを確認し、読めたときだけ environment `settings-drift` のシークレット `SETTINGS_READ_TOKEN` に登録する
 
 PAT は無期限で作る。
-要る権限と、その理由は、スクリプトのコメントにある。
-environment `settings-drift` がなければ、PAT の作成画面を開かずに失敗する。
+要る権限と、その理由は、スクリプトのコメントにある。 environment `settings-drift` がなければ、PAT の作成画面を開かずに失敗する。
 先に「GitHub の設定を定義に合わせる」の手順で、environment を作っておく。

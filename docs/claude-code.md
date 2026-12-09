@@ -1,7 +1,6 @@
 # Claude Code での開発
 
-Claude Code で開発するための設定は、[`.claude/`](../.claude/) にある。
-Claude への指示は、[`CLAUDE.md`](../CLAUDE.md) と [`.claude/rules/`](../.claude/rules/) に書いている。
+Claude Code で開発するための設定は、[`.claude/`](../.claude/) にある。 Claude への指示は、[`CLAUDE.md`](../CLAUDE.md) と [`.claude/rules/`](../.claude/rules/) に書いている。
 
 ## 手動で起動するスキル
 
@@ -41,6 +40,5 @@ Claude Code が Bash で実行するコマンドは、サンドボックスの�
 ## デスクトップアプリのプレビュー
 
 Claude Code のデスクトップアプリは、[`.claude/launch.json`](../.claude/launch.json) の設定で portfolio の開発サーバーを起動する。
-開発サーバーは、Dev Container と同じ Compose サービスのコンテナで動く。
-[`astro.config.ts`](../portfolio/astro.config.ts) にある設定のままでは、コンテナのなかからしか届かないアドレスで待ち受ける。
+開発サーバーは、Dev Container と同じ Compose サービスのコンテナで動く。 [`astro.config.ts`](../portfolio/astro.config.ts) にある設定のままでは、コンテナのなかからしか届かないアドレスで待ち受ける。
 そのため `--host` を付けてコンテナにあるすべてのアドレスで待ち受け、ホストではほかの端末に開かないよう 127.0.0.1 だけに公開する。
