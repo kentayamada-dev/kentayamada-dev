@@ -41,8 +41,8 @@
   },
   // デフォルトでは PR にラベルを付けないため、.github/settings/labels.json の dependencies を付ける https://docs.renovatebot.com/configuration-options/#labels
   labels: ["dependencies"],
-  // GitHub の依存グラフに textlint の依存が出ず、Dependabot alerts からは脆弱性修正 PR が作られないため、OSV のデータベースでも照会させる
-  // https://docs.renovatebot.com/configuration-options/#osvvulnerabilityalerts
+  // Dependabot の脆弱性のアラートは GitHub が審査した advisory からしか作られないため、ほかのソースも取り込む OSV のデータベースでも直接の依存を照会させる。OSV で悪意があると判定された版への更新を止めるのも、この設定があるときだけ
+  // https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts https://github.com/google/osv.dev/blob/2f72bc846ed426d9a8a171bb6662e779f501fc13/source.yaml https://github.com/renovatebot/renovate/blob/44.260.3/docs/usage/configuration-options.md?plain=1#L3202-L3249
   osvVulnerabilityAlerts: true,
   // 既定では、新しい版が求める Python や Node.js の版がこのリポジトリの範囲に合わなくても PR にするため、合う版だけにする
   // https://github.com/renovatebot/renovate/blob/44.239.1/docs/usage/configuration-options.md?plain=1#L985-L1022
