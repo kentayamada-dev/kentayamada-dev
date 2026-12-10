@@ -25,7 +25,7 @@ OCI の provider と backend は、`~/.oci/config` の API キーで認証する
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
-- ホストの `CLOUDFLARE_API_TOKEN` が、infra の Dev Container に渡る。渡っていなければ、コンテナの端末で `export` する
+- ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
 
 どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
 そのため、portfolio の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
