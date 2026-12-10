@@ -2,15 +2,14 @@
 
 ## 概要
 
-このリポジトリでは、[`portfolio/`](../portfolio/) にある Astro のサイトを開発している。 n8n を動かすインフラは、[`n8n/`](../n8n/) で Terraform を使って管理する。
-開発は Dev Container のなかで進める。
+このリポジトリでは、私のポートフォリオページ（[`portfolio/`](../portfolio/)）と、n8n による自動化（[`n8n/`](../n8n/)）を管理している。
 
 ## 開発環境の始め方
 
 開発環境は macOS だけをサポートしている。
-ほかの OS では、コンテナを開く前に止まる。
+ほかの OS では、Dev Container を開く前に止まる。
 
-ホストに次のものを入れておく。 Node.js・pnpm・Terraform はコンテナで使うため、ホストには要らない。
+ホストに次のものを入れておく。 Node.js・pnpm・Terraform は Dev Container で使うため、ホストには要らない。
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) など、Docker Compose を使える Docker
 - [Visual Studio Code](https://code.visualstudio.com/) と [Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)

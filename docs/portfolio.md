@@ -2,7 +2,7 @@
 
 ## 概要
 
-[`portfolio/`](../portfolio/) のサイトは、Cloudflare Workers で公開する。
+[`portfolio/`](../portfolio/) のサイトは、Astro で作り、公開には Cloudflare Workers を使う。
 サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
 言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
