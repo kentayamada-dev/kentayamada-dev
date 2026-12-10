@@ -57,5 +57,5 @@ unset binance_api_key binance_api_secret cf_tunnel_token
 # 貼り付けで欠けていないか確認できるよう、値は出さずに名前と長さだけを出す。値に = が入っていても数えられるよう、最初の = で分ける
 echo 'Created .env (name and value length):'
 awk '{ i = index($0, "="); printf "  %s %d\n", substr($0, 1, i - 1), length($0) - i }' "${env_file}"
-echo 'Compare the CF_TUNNEL_TOKEN length with this in the n8n Dev Container:'
+echo 'Compare the CF_TUNNEL_TOKEN length with this in n8n/terraform of the infra Dev Container:'
 echo '  terraform output -raw cloudflare_tunnel_token | wc -c'
