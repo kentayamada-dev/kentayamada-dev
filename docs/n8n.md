@@ -14,21 +14,21 @@ n8n は Cloudflare Tunnel で公開し、許可したメールアドレスの人
 
 ## Terraform を実行する準備
 
-Terraform は、n8n の Dev Container 内で実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。
+Terraform は、infra の Dev Container 内で、[`n8n/terraform/`](../n8n/terraform/) に移ってから実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。
 
 ### 認証情報
 
 OCI の provider と backend は、`~/.oci/config` の API キーで認証する。
 
-- ホストの `~/.oci` を、Dev Container に読み取り専用でマウントする
+- ホストの `~/.oci` を、infra の Dev Container に読み取り専用でマウントする
 - `~/.oci/config` の `key_file` は、`~/.oci/` から始まる形で書く。ホストの絶対パスで書くと、コンテナのなかで鍵を読めない
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
-- ホストの `CLOUDFLARE_API_TOKEN` を、Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
+- ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
 
-どちらの認証情報も、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
-そのため、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
+どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
+そのため、portfolio の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
 
 トークンには、次の権限が要る。
 
@@ -49,14 +49,14 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 2. [`terraform.tfvars.example`](../n8n/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../n8n/terraform/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化する
 
-シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、n8n のコンテナで作る。 macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
+シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、infra のコンテナで作る。 macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
 パスワードを入れると表示される、`$6$` で始まる文字列を書く。
 
 ```bash
-docker compose run --rm n8n openssl passwd -6
+docker compose run --rm infra openssl passwd -6
 ```
 
-`terraform init` は、[`.terraform.lock.hcl`](../n8n/terraform/.terraform.lock.hcl) にないプラットフォームのハッシュを足す。 Dev Container で初めて実行して差分が出たら、コミットする。
+`terraform init` は、[`.terraform.lock.hcl`](../n8n/terraform/.terraform.lock.hcl) にないプラットフォームのハッシュを足す。 infra の Dev Container で初めて実行して差分が出たら、コミットする。
 
 ## サーバーを準備する
 
@@ -71,7 +71,7 @@ docker compose run --rm n8n openssl passwd -6
 
 1. 初回起動の設定（[`setup-instance.sh`](../n8n/terraform/setup-instance.sh)）が終わるのを待つ。この設定は、Docker を入れて、このリポジトリを `~/kentayamada-dev` に取得する。最後まで進んだが問題があったときは、続けるかを聞く
 2. ブロックボリュームを `/srv/n8n` にマウントする。ボリュームが空のときだけフォーマットし、データがあればそのまま使う
-3. `.env` がなければ、値を聞いて作る。`CF_TUNNEL_TOKEN` の値は、Dev Container で `terraform output -raw cloudflare_tunnel_token` を実行して取り出す
+3. `.env` がなければ、値を聞いて作る。`CF_TUNNEL_TOKEN` の値は、infra の Dev Container で `terraform output -raw cloudflare_tunnel_token` を実行して取り出す
 4. n8n と cloudflared を起動する
 
 `.env` を作り直すときは、`~/kentayamada-dev/n8n/scripts/create-env.sh` を実行する。 `import-workflows.sh` は、同じ ID のワークフローを上書きして、取り込んだワークフローをすべて無効にする。

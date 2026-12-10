@@ -1,6 +1,6 @@
 terraform {
   # CI と Dev Container で使っている版のほかの Terraform で、plan・apply して state を書き換えさせないため、同じ版に固定する。
-  # 版を変えるときは、n8n と portfolio の Dockerfile の terraform のイメージと、portfolio/terraform/versions.tf の required_version も合わせる
+  # 版を変えるときは、infra と portfolio の Dockerfile の terraform のイメージと、portfolio/terraform/versions.tf の required_version も合わせる
   required_version = "1.17.2"
 
   # backend では変数を使えないため、region と config_file_profile を変えるときは provider "oci" も合わせる

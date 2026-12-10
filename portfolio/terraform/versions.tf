@@ -1,6 +1,6 @@
 terraform {
   # CI と Dev Container で使っている版のほかの Terraform で、plan・apply して state を書き換えさせないため、同じ版に固定する。
-  # 版を変えるときは、n8n と portfolio の Dockerfile の terraform のイメージと、n8n/terraform/versions.tf の required_version も合わせる
+  # 版を変えるときは、infra と portfolio の Dockerfile の terraform のイメージと、n8n/terraform/versions.tf の required_version も合わせる
   required_version = "1.17.2"
 
   # state は n8n/terraform/versions.tf と同じバケットに置く。bucket と region を変えるときは n8n の backend も合わせ、

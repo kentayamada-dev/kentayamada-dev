@@ -10,7 +10,7 @@ x-devcontainer: &devcontainer
   command: "sleep infinity"
 # コンテナのなかでも git を使えるよう、.git のあるリポジトリのルートをマウントする
 # https://code.visualstudio.com/remote/advancedcontainers/connect-multiple-containers
-# マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・n8n の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
+# マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・infra の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
 x-workspace-volume: &workspace-volume
   type: "bind"
   source: "."
@@ -18,7 +18,7 @@ x-workspace-volume: &workspace-volume
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
 # Terraform を動かすサービスは、environment にこれを <<: で取り込む。
-# 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
+# 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、infra の Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
 # Dev Container の外で動かす docker compose（CI や Claude Code が実行するもの）のコンテナに、認証情報を渡さないため
 x-terraform-environment: &terraform-environment
   # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
@@ -160,20 +160,20 @@ services:
         source: "portfolio-node-modules"
         target: *node-modules-dir
         read_only: true
-  n8n:
+  infra:
     <<: *devcontainer
     build:
-      context: ".devcontainer/n8n"
+      context: ".devcontainer/infra"
       args: *build-args
-    hostname: "n8n"
-    working_dir: "/workspace/n8n/terraform"
+    hostname: "infra"
+    working_dir: "/workspace"
     volumes:
       - *workspace-volume
       - type: "volume"
-        source: "n8n-history"
+        source: "infra-history"
         target: *history-dir
     environment: *terraform-environment
 volumes:
   portfolio-node-modules: {}
   portfolio-history: {}
-  n8n-history: {}
+  infra-history: {}

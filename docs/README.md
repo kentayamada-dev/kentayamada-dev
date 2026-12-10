@@ -7,7 +7,7 @@
 言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 サイトは Cloudflare Workers で公開し、main に変更が入るとデプロイする。
 ラベルを付けた PR は、PR ごとのプレビューとしてデプロイする。 n8n を動かすインフラは、[`n8n/`](../n8n/) で Terraform を使って管理する。
-開発は Dev Container のなかで進める。 Node.js・pnpm・Terraform はコンテナで使うため、ホストには要らない。 pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。 Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [n8n の Dockerfile](../.devcontainer/n8n/Dockerfile) に書き、Renovate が同じ PR で両方を更新する。
+開発は Dev Container のなかで進める。 Node.js・pnpm・Terraform はコンテナで使うため、ホストには要らない。 pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。 Terraform の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [infra の Dockerfile](../.devcontainer/infra/Dockerfile) に書き、Renovate が同じ PR で両方を更新する。
 
 ## 開発環境の始め方
 
