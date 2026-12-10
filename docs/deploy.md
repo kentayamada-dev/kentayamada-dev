@@ -26,7 +26,7 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 ## Terraform を実行する
 
-Terraform は、n8n の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 portfolio の Dev Container には、認証情報を渡さないため。 OCI と Cloudflare の認証情報を渡す方法は、[n8n](n8n.md) の「Terraform を実行する準備」と同じ。
+Terraform は、portfolio の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 OCI と Cloudflare の認証情報を渡す方法は、[n8n](n8n.md) の「Terraform を実行する準備」と同じ。
 
 Cloudflare のトークンには、次の権限が要る。 n8n と同じトークンを使うときは、この権限を足す。
 
