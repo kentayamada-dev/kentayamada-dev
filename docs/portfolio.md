@@ -26,17 +26,9 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 ## Terraform を実行する
 
-Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 portfolio の Dev Container には、認証情報を渡さないため。 OCI と Cloudflare の認証情報を渡す方法は、[n8n](n8n.md) の「Terraform を実行する準備」と同じ。
+Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 認証情報と state のバケットの用意は、[infra](infra.md) にある。
 
-Cloudflare のトークンは、[n8n](n8n.md) の「Terraform を実行する準備」にある手順で作り、次の権限を付ける。 n8n と同じトークンを使うときは、この権限を足す。
-
-| 範囲           | 権限              | アクセス |
-| -------------- | ----------------- | -------- |
-| アカウント     | `Workers Scripts` | `Edit`   |
-| 公開するゾーン | `DNS`             | `Edit`   |
-| 公開するゾーン | `Single Redirect` | `Edit`   |
-
-state は、n8n と同じ OCI Object Storage のバケット `terraform-state` に、n8n とは別の key で置く。 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
 1. [`backend.tfbackend.example`](../portfolio/terraform/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
 2. [`terraform.tfvars.example`](../portfolio/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../portfolio/terraform/variables.tf) にある

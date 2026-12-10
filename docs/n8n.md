@@ -14,36 +14,7 @@ n8n は Cloudflare Tunnel で公開し、許可したメールアドレスの人
 
 ## Terraform を実行する準備
 
-Terraform は、infra の Dev Container 内で、[`n8n/terraform/`](../n8n/terraform/) に移ってから実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。
-
-### 認証情報
-
-OCI の provider と backend は、`~/.oci/config` の API キーで認証する。
-
-- ホストの `~/.oci` を、infra の Dev Container に読み取り専用でマウントする
-- `~/.oci/config` の `key_file` は、`~/.oci/` から始まる形で書く。ホストの絶対パスで書くと、コンテナのなかで鍵を読めない
-
-Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
-
-- トークンは、Cloudflare のダッシュボードで「My Profile」→「API Tokens」に進み、テンプレートは使わずに作る。手順は Cloudflare の [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) にある
-- ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
-
-どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
-そのため、portfolio の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
-
-トークンには、次の権限が要る。
-アカウントの権限とゾーンの権限は、別々のポリシーに入れる。
-
-| 範囲         | 権限                                    | アクセス |
-| ------------ | --------------------------------------- | -------- |
-| アカウント   | `Cloudflare One Connector: cloudflared` | `Edit`   |
-| アカウント   | `Access: Apps and Policies`             | `Edit`   |
-| n8n のゾーン | `DNS`                                   | `Edit`   |
-
-### backend と変数
-
-state は、OCI Object Storage のバケット `terraform-state` に置く。
-バケットは Terraform で管理しないため、バージョニングを有効にした非公開のバケットを、先に作る。
+Terraform は、infra の Dev Container 内で、[`n8n/terraform/`](../n8n/terraform/) に移ってから実行する。 認証情報と state のバケットの用意は、[infra](infra.md) にある。
 
 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
@@ -57,8 +28,6 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 ```bash
 docker compose run --rm infra openssl passwd -6
 ```
-
-`terraform init` は、[`.terraform.lock.hcl`](../n8n/terraform/.terraform.lock.hcl) にないプラットフォームのハッシュを足す。 infra の Dev Container で初めて実行して差分が出たら、コミットする。
 
 ## サーバーを準備する
 
