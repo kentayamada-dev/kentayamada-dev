@@ -84,7 +84,7 @@ const axeRules = {
       ),
       icons = await Promise.all(
         [...elements].map(async ({ href, rel }): Promise<Icon> => {
-          // decode() は読めない画像で拒否されるため、拒否も結果として受け取る
+          // 読めない画像では decode() が拒否されるため、拒否も結果として受け取る
           const image = Object.assign(doc.createElement("img"), { src: href }),
             [decoding] = await Promise.allSettled([image.decode()]);
           return {
