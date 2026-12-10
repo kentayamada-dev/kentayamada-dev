@@ -3,7 +3,7 @@ locals {
   # https://docs.oracle.com/en-us/iaas/Content/GSG/Concepts/settinguptenancy.htm
   compartment_id = var.tenancy_ocid
 
-  vcn_cidr    = "10.0.0.0/16"
+  vcn_cidr = "10.0.0.0/16"
   subnet_cidr = "10.0.0.0/24"
 
   # ブロックボリュームは同じ可用性ドメインのインスタンスにしか付けられないため、インスタンスとボリュームで同じ値を使う
