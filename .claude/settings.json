@@ -53,6 +53,7 @@
       "Bash(dangerouslyDisableSandbox:true)",
       "Read(**/.env)",
       "Read(**/*.tfvars)",
+      "Read(**/*.tfvars.json)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.oci/**)",
@@ -61,7 +62,12 @@
       "Edit(/compose.override.yml)",
       "Edit(/docker-compose.override.yaml)",
       "Edit(/docker-compose.override.yml)",
-      "Edit(/.env)"
+      "Edit(/.env)",
+      "Edit(**/*.tfvars)",
+      "Edit(**/*.tfvars.json)",
+      "Edit(~/.ssh/**)",
+      "Edit(~/.aws/**)",
+      "Edit(~/.oci/**)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
@@ -87,6 +93,7 @@
       "files": [
         { "path": "**/.env", "mode": "deny" },
         { "path": "**/*.tfvars", "mode": "deny" },
+        { "path": "**/*.tfvars.json", "mode": "deny" },
         { "path": "~/.ssh", "mode": "deny" },
         { "path": "~/.aws", "mode": "deny" },
         { "path": "~/.oci", "mode": "deny" }

@@ -28,7 +28,7 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 - ホストの `CLOUDFLARE_API_TOKEN` が、Dev Container に渡る。Dev Container に渡っていなければ、コンテナの端末で `export` する
 
 どちらの認証情報も、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
-Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
+そのため、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
 
 トークンには、次の権限が要る。
 
