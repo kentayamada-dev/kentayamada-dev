@@ -6,7 +6,7 @@ extend-exclude = [
   # 隠しファイルを読むと、.git のなかまで読むため
   ".git",
   # n8n のワークフローのバックアップが書き出す JSON で、Google Drive のファイルの ID のような英数字の並びを誤綴りと判定するため
-  "infra/workflows",
+  "n8n/workflows",
 ]
 
 [default]

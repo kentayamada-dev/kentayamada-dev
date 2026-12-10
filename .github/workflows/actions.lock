@@ -3,8 +3,6 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/infra-check.yml':
-        - 'actions/checkout@v7.0.1'
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'davidanson/markdownlint-cli2-action@v25.1.0'
@@ -12,6 +10,8 @@ workflows:
     '.github/workflows/lychee.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+    '.github/workflows/n8n-check.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/node-lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'

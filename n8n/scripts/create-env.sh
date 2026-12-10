@@ -5,7 +5,7 @@ set -euo pipefail
 # 秘密の値は、コンソールの履歴に残らないよう、入力を表示せずに読む
 
 script_dir=$(dirname "${BASH_SOURCE[0]}")
-# docker compose は compose.yml の隣の .env を読むため、1 つ上の infra/ に作る
+# docker compose は compose.yml の隣の .env を読むため、1 つ上の n8n/ に作る
 # https://github.com/docker/docs/blob/670073947d7b7046bc419b40a27c5a448d9b6c9b/content/manuals/compose/how-tos/environment-variables/variable-interpolation.md#L80
 env_file="${script_dir}/../.env"
 
@@ -57,5 +57,5 @@ unset binance_api_key binance_api_secret cf_tunnel_token
 # 貼り付けで欠けていないか確認できるよう、値は出さずに名前と長さだけを出す。値に = が入っていても数えられるよう、最初の = で分ける
 echo 'Created .env (name and value length):'
 awk '{ i = index($0, "="); printf "  %s %d\n", substr($0, 1, i - 1), length($0) - i }' "${env_file}"
-echo 'Compare the CF_TUNNEL_TOKEN length with this in the infra Dev Container:'
+echo 'Compare the CF_TUNNEL_TOKEN length with this in the n8n Dev Container:'
 echo '  terraform output -raw cloudflare_tunnel_token | wc -c'

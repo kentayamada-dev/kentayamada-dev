@@ -33,7 +33,7 @@
           { "context": "pr-title", "integration_id": 15368 },
           { "context": "renovate-config-validator", "integration_id": 15368 },
           { "context": "portfolio-check", "integration_id": 15368 },
-          { "context": "infra-check", "integration_id": 15368 },
+          { "context": "n8n-check", "integration_id": 15368 },
           { "context": "signed-commits", "integration_id": 15368 },
           { "context": "lint", "integration_id": 15368 },
           { "context": "node-lint", "integration_id": 15368 }

@@ -19,7 +19,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [リンク切れ（外部）](../.github/workflows/lychee.yml) | lychee | - | 毎週 |
 | [コードの重複](../.github/workflows/node-lint.yml) | jscpd | ✓ | - |
 | [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | pnpm・oxfmt・oxlint・Astro・Knip・Terraform・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
-| [infra の Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
+| [n8n の Terraform の書式・構文](../.github/workflows/n8n-check.yml) | Terraform | ✓ | - |
 | [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
 | [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
 | [ワークフローの構文](../.github/workflows/lint.yml) | actionlint | ✓ | - |
@@ -47,8 +47,8 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 infra は Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と n8n の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 n8n は Terraform のコマンドを実行する。
+実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [n8n のワークフロー](../.github/workflows/n8n-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -71,7 +71,7 @@ PR では、jscpd でコードの重複を検査する。
   - `node_modules`: `.gitignore` に一致せず、CI で入れたパッケージまで検査される
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
-  - [`infra/workflows/`](../infra/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
+  - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
 
 ### portfolio のページの検査
 
@@ -161,7 +161,7 @@ GitHub の設定と定義のずれを見つける検査は、管理者が登録�
 ## 依存関係の更新
 
 依存関係は、Renovate が PR を作って更新する。 Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
-起動のしかたは [インフラ](infra.md) にある。 App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
+起動のしかたは [n8n](n8n.md) にある。 App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
 
 - 新しい版は、公開から決まった日数がたつまで PR にしない
 - pnpm と uv のロックファイルは、間接の依存も公開から日数がたった版で更新する。この日数は、PR にするまでの日数より短い

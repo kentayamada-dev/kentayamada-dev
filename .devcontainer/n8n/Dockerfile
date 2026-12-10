@@ -2,16 +2,16 @@
 # https://github.com/docker-library/buildpack-deps/blob/1f4fe499c668d9a2e1578aa8db4f0b2d14482cf5/debian/trixie/scm/Dockerfile
 FROM buildpack-deps:trixie-scm@sha256:23479f0336f9f8dca3bc45bb0d5ad61c47993892cc31248455e08f43117fb682
 
-LABEL org.opencontainers.image.title="infra" \
-  org.opencontainers.image.description="infra の Dev Container" \
+LABEL org.opencontainers.image.title="n8n" \
+  org.opencontainers.image.description="n8n の Dev Container" \
   org.opencontainers.image.source="https://github.com/kentayamada-dev/kentayamada-dev" \
   org.opencontainers.image.licenses="MIT"
 
-# Terraform の版を変えるときは、portfolio の Dockerfile と、infra と portfolio の versions.tf の required_version も合わせる。Renovate がタグとダイジェストを更新できるよう、公式イメージから取り出す
+# Terraform の版を変えるときは、portfolio の Dockerfile と、n8n と portfolio の versions.tf の required_version も合わせる。Renovate がタグとダイジェストを更新できるよう、公式イメージから取り出す
 # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/manager/dockerfile/readme.md
 COPY --from=hashicorp/terraform:1.17.2@sha256:6e9c1e647c31a960dc9b59e13272f9111d90010c10b717f77ffb324767660475 /bin/terraform /usr/local/bin/terraform
 
-# 次の ARG を足すときは、compose.yaml の infra の build.args にも値を足す
+# 次の ARG を足すときは、compose.yaml の n8n の build.args にも値を足す
 ARG USER_NAME
 ARG HISTORY_DIR
 

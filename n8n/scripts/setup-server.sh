@@ -5,7 +5,7 @@ set -euo pipefail
 
 script_dir=$(dirname "${BASH_SOURCE[0]}")
 script_dir=$(cd "${script_dir}" && pwd)
-# compose.yml と .env は、1 つ上の infra/ にある
+# compose.yml と .env は、1 つ上の n8n/ にある
 cd "${script_dir}/.."
 
 # root で動かすと、create-env.sh が作る .env の持ち主が root になり、ubuntu ユーザーで作り直せなくなるため

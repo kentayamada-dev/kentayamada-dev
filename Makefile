@@ -4,10 +4,10 @@ open_devcontainer := $(devcontainer_dir)/scripts/open-devcontainer/open-devconta
 # ステージ名（FROM ... AS や COPY --from= の名前）を拾わないよう、ダイジェストで固定したイメージの参照だけを取り出す
 base_images = $(shell grep -ohE '[^[:space:]=]+@sha256:[0-9a-f]{64}' $(devcontainer_dir)/*/Dockerfile)
 
-.PHONY: dev-infra dev-portfolio rebuild-infra rebuild-portfolio clean-docker
+.PHONY: dev-n8n dev-portfolio rebuild-n8n rebuild-portfolio clean-docker
 
-dev-infra:
-	$(open_devcontainer) infra
+dev-n8n:
+	$(open_devcontainer) n8n
 
 dev-portfolio:
 	$(open_devcontainer) portfolio
@@ -15,7 +15,7 @@ dev-portfolio:
 # Dev Containers は動いているコンテナがあればそのまま使い、止まっているコンテナがあれば build を飛ばすため、消しておいて次に開くときに build と作成をやり直させる
 # https://github.com/devcontainers/cli/blob/v0.90.0/src/spec-node/dockerCompose.ts#L63
 # https://github.com/devcontainers/cli/blob/v0.90.0/src/spec-node/dockerCompose.ts#L395
-rebuild-infra rebuild-portfolio:
+rebuild-n8n rebuild-portfolio:
 	docker compose rm --stop --force $(patsubst rebuild-%,%,$@)
 
 clean-docker:

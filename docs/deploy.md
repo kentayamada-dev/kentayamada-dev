@@ -26,9 +26,9 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 ## Terraform を実行する
 
-Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 portfolio の Dev Container には、認証情報を渡さないため。 OCI と Cloudflare の認証情報を渡す方法は、[インフラ](infra.md) の「Terraform を実行する準備」と同じ。
+Terraform は、n8n の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 portfolio の Dev Container には、認証情報を渡さないため。 OCI と Cloudflare の認証情報を渡す方法は、[n8n](n8n.md) の「Terraform を実行する準備」と同じ。
 
-Cloudflare のトークンには、次の権限が要る。 infra と同じトークンを使うときは、この権限を足す。
+Cloudflare のトークンには、次の権限が要る。 n8n と同じトークンを使うときは、この権限を足す。
 
 | 範囲           | 権限              | アクセス |
 | -------------- | ----------------- | -------- |
@@ -36,7 +36,7 @@ Cloudflare のトークンには、次の権限が要る。 infra と同じト�
 | 公開するゾーン | `DNS`             | `Write`  |
 | 公開するゾーン | `Single Redirect` | `Write`  |
 
-state は、infra と同じ OCI Object Storage のバケット `terraform-state` に、infra とは別の key で置く。 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+state は、n8n と同じ OCI Object Storage のバケット `terraform-state` に、n8n とは別の key で置く。 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
 1. [`backend.tfbackend.example`](../portfolio/terraform/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
 2. [`terraform.tfvars.example`](../portfolio/terraform/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../portfolio/terraform/variables.tf) にある
