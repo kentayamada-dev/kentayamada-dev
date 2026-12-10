@@ -48,7 +48,7 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
 検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と n8n の検査だけは、それぞれ portfolio・infra の Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 n8n は Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [n8n のワークフロー](../.github/workflows/n8n-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
+実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [n8n のワークフロー](../.github/workflows/n8n-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 portfolio で何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) にある。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -72,67 +72,6 @@ PR では、jscpd でコードの重複を検査する。
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
   - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
-
-### portfolio のページの検査
-
-portfolio は、ビルドしたすべてのページを検査する。
-ページを足しても、検査を書き足さなくてよい。
-
-Playwright のテストは、ページをデスクトップとスマートフォンのブラウザで開き、次のことを確認する。
-どのページも、ライトとダークの配色でそれぞれ開く。
-テストは [`portfolio/e2e/`](../portfolio/e2e/) にある。
-
-- 開いたときに、エラーが出ず、読み込めないファイルもない
-- アクセシビリティの違反がない
-- どのブラウザでも見た目が同じ
-- サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
-
-配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
-自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
-
-ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
-証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
-配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
-
-ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
-このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
-イメージの版は、Renovate が `@playwright/test` と同じ PR で上げる。
-手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
-
-```bash
-docker compose up --detach --wait playwright
-```
-
-エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
-
-HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
-どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
-
-```bash
-docker compose run --rm portfolio pnpm build
-docker compose run --rm html-checker
-docker compose run --rm lighthouse
-docker compose run --rm lighthouse --collect.settings.preset=desktop
-```
-
-- `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
-- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
-
-基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
-
-見た目は、どのブラウザでも同じかを確認する。
-比べる画像はリポジトリに置かず、検査のたびに撮る。
-
-- すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
-- Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
-- 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
-- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
-
-手元で確認するときも、先にブラウザのサービスを起動しておく。
-
-```bash
-docker compose run --rm portfolio pnpm test:visual
-```
 
 ## 定期検査
 

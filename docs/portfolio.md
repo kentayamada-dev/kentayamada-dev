@@ -52,7 +52,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
 
-トークンは Terraform のものと分け、デプロイに要る権限だけを付ける。
+トークンは、[infra](infra.md) にある Terraform のトークンと分け、デプロイに要る権限だけを付ける。
 作る場所は、Cloudflare の「Manage Account」→「Account API Tokens」になる。
 アカウントが持つトークンのため、CI/CD に向く。
 権限ポリシーは、次の 1 つだけにする。
@@ -95,3 +95,69 @@ PR に `preview` のラベルを付けると、ワークフローが PR のサ�
 このトークンは本番の Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
+
+## ページを検査する
+
+PR の検査では、ビルドしたすべてのページを検査する。
+検査の一覧と、PR の検査が動くしくみは、[CI](ci.md) にある。
+ページを足しても、検査を書き足さなくてよい。
+
+Playwright のテストは、ページをデスクトップとスマートフォンのブラウザで開き、次のことを確認する。
+どのページも、ライトとダークの配色でそれぞれ開く。
+テストは [`portfolio/e2e/`](../portfolio/e2e/) にある。
+
+- 開いたときに、エラーが出ず、読み込めないファイルもない
+- アクセシビリティの違反がない
+- どのブラウザでも見た目が同じ
+- サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
+
+配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
+自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
+
+ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
+証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
+配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
+
+ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
+このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
+イメージの版は、Renovate が `@playwright/test` と同じ PR で上げる。
+手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
+
+```bash
+docker compose up --detach --wait playwright
+```
+
+エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
+
+HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
+どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
+
+```bash
+docker compose run --rm portfolio pnpm build
+docker compose run --rm html-checker
+docker compose run --rm lighthouse
+docker compose run --rm lighthouse --collect.settings.preset=desktop
+```
+
+- `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
+- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
+
+基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
+
+見た目は、どのブラウザでも同じかを確認する。
+比べる画像はリポジトリに置かず、検査のたびに撮る。
+
+- すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
+- Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
+- 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
+
+手元で確認するときも、先にブラウザのサービスを起動しておく。
+
+```bash
+docker compose run --rm portfolio pnpm test:visual
+```
+
+## pnpm の版
+
+pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。
