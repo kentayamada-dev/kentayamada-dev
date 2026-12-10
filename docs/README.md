@@ -6,9 +6,6 @@
 
 ## 開発環境の始め方
 
-開発環境は macOS だけをサポートしている。
-ほかの OS では、Dev Container を開く前に止まる。
-
 ホストに次のものを入れておく。 Node.js・pnpm・Terraform は Dev Container で使うため、ホストには要らない。
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) など、Docker Compose を使える Docker

@@ -5,7 +5,6 @@
   // 既定では Compose の全サービスを起動し、ほかの Dev Container のコンテナまでこの設定で作るため、このサービスだけを起動する
   // https://containers.dev/implementors/json_reference/
   "runServices": ["infra"],
-  "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/scripts/check-host-os/check-host-os.sh\"",
   "shutdownAction": "none",
   // n8n と portfolio の両方の Terraform を実行するため、リポジトリのルートを開く
   "workspaceFolder": "/workspace",

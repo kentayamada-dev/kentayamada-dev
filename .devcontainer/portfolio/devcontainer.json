@@ -5,7 +5,6 @@
   // 既定では Compose の全サービスを起動し、ほかの Dev Container のコンテナまでこの設定で作るため、このサービスだけを起動する
   // https://containers.dev/implementors/json_reference/
   "runServices": ["portfolio"],
-  "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/scripts/check-host-os/check-host-os.sh\"",
   "shutdownAction": "none",
   "workspaceFolder": "/workspace/portfolio",
   // postCreateCommand と違い、既定の waitFor では VS Code が終わるまで接続を待つため、拡張機能が開いた時点から node_modules を読める
