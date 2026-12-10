@@ -30,7 +30,7 @@ Claude Code が Bash で実行するコマンドは、サンドボックスの�
 - サンドボックスのなかで失敗したコマンドは、サンドボックスの外で実行し直さない
 - Claude には `docker` を実行させない。サンドボックスの外で動かすと、`-v` でホストのどのパスもマウントできるため
   - 実装を壊してテストが落ちるかを確認するときは、Claude が示した `docker compose` のコマンドを人が実行する
-  - Claude が書いたテストは、そのコンテナで動く。そのため、認証情報（`~/.oci` と `CLOUDFLARE_API_TOKEN`）は、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す
+  - Claude が書いたテストは、そのコンテナで動く。そのため、Terraform の認証情報は、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す
 - コミット・push・PR のマージ・`rm` などは、実行の前に Claude Code が確認を求める。対象は `settings.json` の `permissions.ask` にある
 - `gh` のうち、状態を読むだけのコマンドは確認なしで実行する。対象は `settings.json` の `permissions.allow` にある
   - サンドボックスの外で動くコマンドは、`autoAllowBashIfSandboxed` では許可されないため、`allow` に書く
