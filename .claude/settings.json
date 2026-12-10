@@ -76,19 +76,7 @@
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": [
-      "gh *",
-      "git push *",
-      "docker compose build portfolio",
-      "docker compose build infra",
-      "docker compose up --detach --wait playwright",
-      "docker compose stop playwright",
-      "docker compose run --rm portfolio pnpm *",
-      "docker compose run --rm portfolio terraform *",
-      "docker compose run --rm infra terraform *",
-      "docker compose run --rm html-checker",
-      "docker compose run --rm lighthouse *"
-    ],
+    "excludedCommands": ["gh *", "git push *"],
     "credentials": {
       "files": [
         { "path": "**/.env", "mode": "deny" },

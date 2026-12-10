@@ -19,7 +19,7 @@ x-workspace-volume: &workspace-volume
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
 # Terraform を動かすサービスは、environment にこれを <<: で取り込む。
 # 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
-# Claude Code がサンドボックスの外で動かす docker compose のコンテナから、認証情報を読めないようにするため
+# Claude が書いたテストを動かすコンテナから、認証情報を読めないようにするため
 x-terraform-environment: &terraform-environment
   # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
   # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
