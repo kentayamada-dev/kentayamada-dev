@@ -18,15 +18,17 @@
 
 ## サンドボックスの外で実行するコマンド
 
-`gh`・`git push`・`docker compose` は、サンドボックスの `excludedCommands`（`gh *`・`git push *`・`docker compose *`）に一致する形で実行する。
+`gh`・`git push`・`docker compose` は、[`.claude/settings.json`](.claude/settings.json) にあるサンドボックスの `excludedCommands` に一致する形で実行する。
 一致しないとサンドボックス内で実行されて失敗し、サンドボックス外での再実行も deny で禁止している。
 
 - `gh` は、`gh` 以外のコマンドと `;`・`&&`・`|` でつながない。ファイルへのリダイレクト・`cd`・`$(...)`・バッククォート（クォートのなかを含む）も使わない。
   サンドボックス内では `~/.config/gh` を読めずに失敗する
 - `git push` は、作業ディレクトリで単独のコマンドとして実行する。`git -C`・`cd`・ほかのコマンドとの連結・`$(...)` は使わない。
   サンドボックス内では認証に失敗する
-- `docker compose` は、リポジトリのルートで単独のコマンドとして実行する。`cd`・ほかのコマンドとの連結・`$(...)` は使わない。
-  サンドボックス内では docker を使えない
+- `docker compose` は、`excludedCommands` に並べた形のまま、リポジトリのルートで単独のコマンドとして実行する。
+  サービス名の前にオプションを足さず、`cd`・ほかのコマンドとの連結・`$(...)` も使わない。サンドボックス内では docker を使えない
+- [`compose.yaml`](compose.yaml) と、Compose が自動で読む override のファイルは、`permissions.deny` で編集できないようにしている。
+  変更が要るときは、変更の内容を示して、ユーザーに編集を頼む
 
 `gh` では、代わりに次の書き方を使う。
 

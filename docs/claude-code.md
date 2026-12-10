@@ -26,7 +26,11 @@ Claude Code が Bash で実行するコマンドは、サンドボックスの�
 設定は [`.claude/settings.json`](../.claude/settings.json) にある。
 
 - `gh`・`git push`・`docker compose` は、サンドボックスの外で動かす。サンドボックスのなかでは `gh` が `~/.config/gh` を読めず、`git push` の認証も通らず、docker を使えないため
-  - [`compose.yaml`](../compose.yaml) は portfolio と infra のコンテナに `~/.oci` をマウントする。そのため、Claude に読ませない `~/.oci` も、`docker compose` で動かすコマンドからは読める
+  - `docker compose` は、`excludedCommands` に並べた、検査で使う形だけを外で動かす。`docker compose run` の `-v` など、サービス名の前のオプションでホストのパスをマウントさせないため
+  - Compose の設定でマウントを足せないよう、Compose が既定で読むファイルへの書き込みを `permissions.deny` の `Edit(...)` で止める。[`compose.yaml`](../compose.yaml) のほか、自動で重ねる override の 4 つの名前と、`COMPOSE_FILE` を書ける `.env` が対象
+  - `Edit(...)` の deny は、サンドボックスで動くコマンドの書き込みも止める（[`sandbox.filesystem.denyWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite)）。そのため、`compose.yaml` を変えるときは人が編集する
+  - 認証情報（`~/.oci` と `CLOUDFLARE_API_TOKEN`）は、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。Claude はテストのコードを書き換えられるので、Claude が動かすコンテナには渡さない
+  - 外で動く `docker compose` も、実行のたびに Claude Code の許可の判定を通る。`excludedCommands` は、それだけでは安全の境界にならない（[`sandbox.excludedCommands`](https://code.claude.com/docs/en/settings-reference#sandbox-excludedcommands)）
 - 外で動くのは、コマンドの書き方が決まりに合うときだけ。決まりは [`CLAUDE.md`](../CLAUDE.md) にあり、スキルの手順に書く `gh` のコマンドにも当てはまる
 - サンドボックスのなかで失敗したコマンドは、サンドボックスの外で実行し直さない
 - コミット・push・PR のマージ・`rm` などは、実行の前に Claude Code が確認を求める。対象は `settings.json` の `permissions.ask` にある

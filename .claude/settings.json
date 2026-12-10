@@ -55,7 +55,13 @@
       "Read(**/*.tfvars)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
-      "Read(~/.oci/**)"
+      "Read(~/.oci/**)",
+      "Edit(/compose.yaml)",
+      "Edit(/compose.override.yaml)",
+      "Edit(/compose.override.yml)",
+      "Edit(/docker-compose.override.yaml)",
+      "Edit(/docker-compose.override.yml)",
+      "Edit(/.env)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
@@ -64,7 +70,19 @@
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["gh *", "git push *", "docker compose *"],
+    "excludedCommands": [
+      "gh *",
+      "git push *",
+      "docker compose build portfolio",
+      "docker compose build infra",
+      "docker compose up --detach --wait playwright",
+      "docker compose stop playwright",
+      "docker compose run --rm portfolio pnpm *",
+      "docker compose run --rm portfolio terraform *",
+      "docker compose run --rm infra terraform *",
+      "docker compose run --rm html-checker",
+      "docker compose run --rm lighthouse *"
+    ],
     "credentials": {
       "files": [
         { "path": "**/.env", "mode": "deny" },
