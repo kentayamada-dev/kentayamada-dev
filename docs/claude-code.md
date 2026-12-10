@@ -25,7 +25,8 @@ Claude に自分の判断で使わせないスキルは、`SKILL.md` のフロ�
 Claude Code が Bash で実行するコマンドは、サンドボックスのなかで動く。
 設定は [`.claude/settings.json`](../.claude/settings.json) にある。
 
-- `gh` と `git push` は、サンドボックスの外で動かす。サンドボックスのなかでは `gh` が `~/.config/gh` を読めず、`git push` の認証も通らないため
+- `gh`・`git push`・`docker compose` は、サンドボックスの外で動かす。サンドボックスのなかでは `gh` が `~/.config/gh` を読めず、`git push` の認証も通らず、docker を使えないため
+  - [`compose.yaml`](../compose.yaml) は portfolio と infra のコンテナに `~/.oci` をマウントする。そのため、Claude に読ませない `~/.oci` も、`docker compose` で動かすコマンドからは読める
 - 外で動くのは、コマンドの書き方が決まりに合うときだけ。決まりは [`CLAUDE.md`](../CLAUDE.md) にあり、スキルの手順に書く `gh` のコマンドにも当てはまる
 - サンドボックスのなかで失敗したコマンドは、サンドボックスの外で実行し直さない
 - コミット・push・PR のマージ・`rm` などは、実行の前に Claude Code が確認を求める。対象は `settings.json` の `permissions.ask` にある

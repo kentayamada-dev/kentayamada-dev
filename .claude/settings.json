@@ -64,7 +64,7 @@
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["gh *", "git push *"],
+    "excludedCommands": ["gh *", "git push *", "docker compose *"],
     "credentials": {
       "files": [
         { "path": "**/.env", "mode": "deny" },
