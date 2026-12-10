@@ -18,7 +18,7 @@ x-workspace-volume: &workspace-volume
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
 # Terraform を動かすサービスは、environment にこれを <<: で取り込む。
-# 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
+# 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、infra の Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
 # Dev Container の外で動かす docker compose（CI や Claude Code が実行するもの）のコンテナに、認証情報を渡さないため
 x-terraform-environment: &terraform-environment
   # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない

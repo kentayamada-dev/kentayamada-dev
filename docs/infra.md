@@ -20,15 +20,15 @@ Terraform は、infra の Dev Container 内で実行する。 Dev Container の�
 
 OCI の provider と backend は、`~/.oci/config` の API キーで認証する。
 
-- ホストの `~/.oci` を、Dev Container に読み取り専用でマウントする
+- ホストの `~/.oci` を、infra の Dev Container に読み取り専用でマウントする
 - `~/.oci/config` の `key_file` は、`~/.oci/` から始まる形で書く。ホストの絶対パスで書くと、コンテナのなかで鍵を読めない
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
-- ホストの `CLOUDFLARE_API_TOKEN` が、Dev Container に渡る。Dev Container に渡っていなければ、コンテナの端末で `export` する
+- ホストの `CLOUDFLARE_API_TOKEN` が、infra の Dev Container に渡る。渡っていなければ、コンテナの端末で `export` する
 
-どちらの認証情報も、Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
-そのため、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
+どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
+そのため、portfolio の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
 
 トークンには、次の権限が要る。
 
