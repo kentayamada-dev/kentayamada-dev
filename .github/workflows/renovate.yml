@@ -40,7 +40,7 @@ jobs:
           # デフォルトの GHCR からは公開時刻が取れず、renovate.json5 の minimumReleaseAge が効かないため、Docker Hub の公式イメージを使う
           # https://docs.renovatebot.com/key-concepts/minimum-release-age/#which-registries-support-release-timestamps
           renovate-image: "renovate/renovate"
-          renovate-version: "44.263.1"
+          renovate-version: "44.264.0"
           token: "${{ steps.app-token.outputs.token }}"
     timeout-minutes: 30
 name: "依存関係の更新"
