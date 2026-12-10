@@ -26,7 +26,7 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 ## Terraform を実行する
 
-Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 認証情報と state のバケットの用意は、[infra](infra.md) にある。
+Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
 
 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 
