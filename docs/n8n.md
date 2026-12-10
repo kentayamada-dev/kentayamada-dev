@@ -25,7 +25,7 @@ OCI の provider と backend は、`~/.oci/config` の API キーで認証する
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
-- トークンは、Cloudflare のダッシュボードで「My Profile」→「API Tokens」を開き、テンプレートを使わずに作る。手順は Cloudflare の [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) にある
+- トークンは、Cloudflare のダッシュボードで「My Profile」→「API Tokens」に進み、テンプレートは使わずに作る。手順は Cloudflare の [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) にある
 - ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
 
 どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
