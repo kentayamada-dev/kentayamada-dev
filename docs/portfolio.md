@@ -28,13 +28,13 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 Terraform は、infra の Dev Container 内で、[`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 portfolio の Dev Container には、認証情報を渡さないため。 OCI と Cloudflare の認証情報を渡す方法は、[n8n](n8n.md) の「Terraform を実行する準備」と同じ。
 
-Cloudflare のトークンには、次の権限が要る。 n8n と同じトークンを使うときは、この権限を足す。
+Cloudflare のトークンは、[n8n](n8n.md) の「Terraform を実行する準備」にある手順で作り、次の権限を付ける。 n8n と同じトークンを使うときは、この権限を足す。
 
 | 範囲           | 権限              | アクセス |
 | -------------- | ----------------- | -------- |
-| アカウント     | `Workers Scripts` | `Write`  |
-| 公開するゾーン | `DNS`             | `Write`  |
-| 公開するゾーン | `Single Redirect` | `Write`  |
+| アカウント     | `Workers Scripts` | `Edit`   |
+| 公開するゾーン | `DNS`             | `Edit`   |
+| 公開するゾーン | `Single Redirect` | `Edit`   |
 
 state は、n8n と同じ OCI Object Storage のバケット `terraform-state` に、n8n とは別の key で置く。 backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
 

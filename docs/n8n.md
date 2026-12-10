@@ -25,18 +25,20 @@ OCI の provider と backend は、`~/.oci/config` の API キーで認証する
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
+- トークンは、Cloudflare のダッシュボードで「My Profile」→「API Tokens」を開き、テンプレートを使わずに作る。手順は Cloudflare の [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) にある
 - ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
 
 どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
 そのため、portfolio の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
 
 トークンには、次の権限が要る。
+アカウントの権限とゾーンの権限は、別々のポリシーに入れる。
 
 | 範囲         | 権限                                    | アクセス |
 | ------------ | --------------------------------------- | -------- |
-| アカウント   | `Cloudflare One Connector: cloudflared` | `Write`  |
-| アカウント   | `Access: Apps and Policies`             | `Write`  |
-| n8n のゾーン | `DNS`                                   | `Write`  |
+| アカウント   | `Cloudflare One Connector: cloudflared` | `Edit`   |
+| アカウント   | `Access: Apps and Policies`             | `Edit`   |
+| n8n のゾーン | `DNS`                                   | `Edit`   |
 
 ### backend と変数
 
