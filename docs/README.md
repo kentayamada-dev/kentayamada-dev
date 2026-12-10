@@ -25,6 +25,6 @@
 
 - [CI](ci.md): 検査の一覧、PR での検査・定期検査・依存の更新が動くしくみと、ワークフローを足すときの決まり
 - [n8n](n8n.md): n8n を動かす OCI と Cloudflare の構成、Terraform を実行する方法、サーバーの準備と運用
-- [サイトの公開](deploy.md): Cloudflare Workers で Worker とドメインを作る方法、デプロイするワークフロー、PR ごとのプレビュー
+- [portfolio](portfolio.md): Cloudflare Workers で Worker とドメインを作る方法、デプロイするワークフロー、PR ごとのプレビュー
 - [GitHub リポジトリの準備](github-setup.md): 新しく作ったリポジトリで、管理者がする作業と、GitHub での設定の理由
 - [Claude Code での開発](claude-code.md): 手動で起動するスキル、サンドボックスの決まり、デスクトップアプリでのプレビュー

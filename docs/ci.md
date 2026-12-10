@@ -1,7 +1,7 @@
 # CI
 
 CI は GitHub Actions で動かし、PR での検査・定期検査・依存関係の更新・サイトへのデプロイと PR ごとのプレビューをする。
-デプロイとプレビューは [サイトの公開](deploy.md) にある。
+デプロイとプレビューは [portfolio](portfolio.md) にある。
 ワークフローは [`.github/workflows/`](../.github/workflows/) にあり、検査の内容はそれぞれの `name` に書いている。
 
 ## 検査の一覧
