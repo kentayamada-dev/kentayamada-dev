@@ -30,6 +30,18 @@ interface View extends Target {
   readonly viewport: ViewportSize;
 }
 
+interface Icon {
+  readonly decoded: boolean;
+  readonly path: string;
+  readonly rel: string;
+  readonly square: boolean;
+}
+
+interface PageIcons {
+  readonly icons: readonly Icon[];
+  readonly path: string;
+}
+
 type Link = readonly [href: string | null, base: string];
 
 // 既定では動かない WCAG 2.2・AAA・試験中の規則も動かす。deprecated の規則は、axe-core の次の major で消えるため入れない。
@@ -63,6 +75,28 @@ const axeRules = {
       screenshot: file.replace(/\.html$/v, ".png").split("/"),
     }),
   ),
+  // ページが指す favicon と apple-touch-icon を、このブラウザで画像として読めるかと合わせて返す。<link> の並びに左右されないよう、rel の順に並べる。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  readIcons = async (): Promise<Icon[]> => {
+    const { URL: Address, document: doc } = globalThis,
+      elements = doc.querySelectorAll<HTMLLinkElement>(
+        "link[rel~=icon], link[rel~=apple-touch-icon]",
+      ),
+      icons = await Promise.all(
+        [...elements].map(async ({ href, rel }): Promise<Icon> => {
+          // 読めない画像では decode() が拒否されるため、拒否も結果として受け取る
+          const image = Object.assign(doc.createElement("img"), { src: href }),
+            [decoding] = await Promise.allSettled([image.decode()]);
+          return {
+            decoded: decoding.status === "fulfilled",
+            path: new Address(href).pathname,
+            rel,
+            square: image.naturalWidth === image.naturalHeight,
+          };
+        }),
+      );
+    return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
+  },
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
@@ -118,6 +152,32 @@ test.describe("サイト内のリンク", { tag: "@pages" }, (): void => {
       }),
     );
     expect.soft(broken).toStrictEqual([]);
+  });
+});
+
+// ヘッドレスの Chromium と WebKit は favicon を読み込まず、<link> は Playwright の link の role も持たないため、ページを開くだけでは指す先の誤りに気づけない。
+// そこで、指す先と、そのブラウザで画像として読めるかを、ページのなかで確かめる
+// https://github.com/microsoft/playwright/blob/v1.65.1/tests/library/favicon.spec.ts#L21 https://github.com/microsoft/playwright/blob/v1.65.1/packages/injected/src/roleUtils.ts#L90-L94
+test.describe("favicon と apple-touch-icon", { tag: "@pages" }, (): void => {
+  test("どのページも、このブラウザで読める正方形の画像を指す", async ({
+    context,
+  }): Promise<void> => {
+    const found = await Promise.all(
+      pages.map(async ({ path }): Promise<PageIcons> => {
+        const tab = await context.newPage();
+        await tab.goto(path);
+        return { icons: await tab.evaluate(readIcons), path };
+      }),
+    );
+    expect.soft(found).toStrictEqual(
+      pages.map(({ path }): PageIcons => ({
+        icons: [
+          { decoded: true, path: "/apple-touch-icon.png", rel: "apple-touch-icon", square: true },
+          { decoded: true, path: "/favicon.ico", rel: "icon", square: true },
+        ],
+        path,
+      })),
+    );
   });
 });
 

@@ -45,3 +45,9 @@ axe = "axe"
 # https://github.com/crate-ci/typos/blob/v1.52.2/crates/typos-cli/src/file_type_specifics.rs#L6-L7
 [type.lock]
 check-file = true
+
+# 画像の中身は、圧縮したデータのなかの文字の並びが誤綴りと判定されるため検査せず、ファイル名だけを検査する。画像の形式を足すときは、ここにも足す
+# https://github.com/crate-ci/typos/blob/v1.52.2/docs/reference.md#defaultbinary https://github.com/crate-ci/typos/blob/v1.52.2/docs/reference.md#typenameextend-glob
+[type.image]
+extend-glob = ["*.ico", "*.png"]
+check-file = false
