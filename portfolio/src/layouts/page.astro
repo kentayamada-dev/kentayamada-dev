@@ -57,12 +57,7 @@ const styles = {
 <html lang={locale} class={styles.html}>
   <head>
     <meta charset="utf-8" />
-    {/*
-      Firefox は favicon の media を見ずに、配色に関係なく後に書いた ICO を出すため、ライト用を後に書いて、Firefox では既定の /favicon.ico と同じライト用を出す
-      https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_RELEASE/browser/actors/LinkHandlerChild.sys.mjs#L114-L130 https://github.com/mozilla-firefox/firefox/blob/FIREFOX_162_0_RELEASE/browser/modules/FaviconLoader.sys.mjs#L501-L516
-    */}
-    <link rel="icon" href="/favicon-dark.ico" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.ico" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={wording.description} />
