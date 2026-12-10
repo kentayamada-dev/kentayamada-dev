@@ -43,7 +43,7 @@ Terraform は、infra の Dev Container 内で、[`n8n/terraform/`](../n8n/terra
 
 ## Terraform の版
 
-Terraform の版は、次の 4 か所で同じにする。 [Renovate の設定](../.github/renovate.json5) で、4 か所の更新を 1 つの PR にまとめている。
+Terraform の版は、次の 4 か所で同じにする。 4 か所の更新は、[Renovate の設定](../.github/renovate.json5) で同じ PR にまとめている。
 
 - [infra の Dockerfile](../.devcontainer/infra/Dockerfile) と [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) にある、Terraform のイメージ
 - [`n8n/terraform/versions.tf`](../n8n/terraform/versions.tf) と [`portfolio/terraform/versions.tf`](../portfolio/terraform/versions.tf) にある `required_version`
