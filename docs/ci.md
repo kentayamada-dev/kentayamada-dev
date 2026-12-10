@@ -47,7 +47,7 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と n8n の検査だけは、Dev Container と同じイメージ（portfolio と infra）のなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 n8n は Terraform のコマンドを実行する。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と n8n の検査だけは、それぞれ portfolio・infra の Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 n8n は Terraform のコマンドを実行する。
 実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [n8n のワークフロー](../.github/workflows/n8n-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 
 ### 依存関係の脆弱性とライセンス
