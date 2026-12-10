@@ -58,7 +58,12 @@ const styles = {
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    {/*
+      Chrome は sizes のない ICO を最高点の候補として取りに行き、32px の 1 枚だけに描く SVG より点が高ければ ICO を表示して、ダークモードで色が変わらなくなるため、SVG を超えない点になる 32x32 を書いて取りに行かせない
+      https://github.com/chromium/chromium/blob/161.0.8211.1/components/favicon/core/favicon_handler.cc#L130-L150 https://github.com/chromium/chromium/blob/161.0.8211.1/components/favicon/core/favicon_handler.cc#L258-L277 https://github.com/chromium/chromium/blob/161.0.8211.1/third_party/blink/renderer/modules/image_downloader/image_downloader_impl.cc#L43-L44
+    */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={wording.description} />
     <meta name="generator" content={Astro.generator} />
