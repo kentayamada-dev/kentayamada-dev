@@ -1,7 +1,7 @@
 # CI
 
 CI は GitHub Actions で動かし、PR での検査・定期検査・依存関係の更新・サイトへのデプロイと PR ごとのプレビューをする。
-デプロイとプレビューは [サイトの公開](deploy.md) にある。
+デプロイとプレビューは [portfolio](portfolio.md) にある。
 ワークフローは [`.github/workflows/`](../.github/workflows/) にあり、検査の内容はそれぞれの `name` に書いている。
 
 ## 検査の一覧
@@ -18,8 +18,8 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [リンク切れ（リポジトリのなか）](../.github/workflows/lint.yml) | lychee | ✓ | - |
 | [リンク切れ（外部）](../.github/workflows/lychee.yml) | lychee | - | 毎週 |
 | [コードの重複](../.github/workflows/node-lint.yml) | jscpd | ✓ | - |
-| [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | pnpm・oxfmt・oxlint・Astro・Knip・Terraform・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
-| [infra の Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
+| [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | pnpm・oxfmt・oxlint・Astro・Knip・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
+| [Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
 | [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
 | [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
 | [ワークフローの構文](../.github/workflows/lint.yml) | actionlint | ✓ | - |
@@ -47,8 +47,8 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトと、[`portfolio/terraform/`](../portfolio/terraform/) での Terraform のコマンドを実行する。 infra は Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトを、infra は [`infra/`](../infra/) にある Terraform のコマンドを実行する。
+実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 portfolio で何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) にある。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -71,68 +71,7 @@ PR では、jscpd でコードの重複を検査する。
   - `node_modules`: `.gitignore` に一致せず、CI で入れたパッケージまで検査される
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
-  - [`infra/workflows/`](../infra/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
-
-### portfolio のページの検査
-
-portfolio は、ビルドしたすべてのページを検査する。
-ページを足しても、検査を書き足さなくてよい。
-
-Playwright のテストは、ページをデスクトップとスマートフォンのブラウザで開き、次のことを確認する。
-どのページも、ライトとダークの配色でそれぞれ開く。
-テストは [`portfolio/e2e/`](../portfolio/e2e/) にある。
-
-- 開いたときに、エラーが出ず、読み込めないファイルもない
-- アクセシビリティの違反がない
-- どのブラウザでも見た目が同じ
-- サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
-
-配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
-自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
-
-ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
-証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
-配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
-
-ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
-このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
-イメージの版は、Renovate が `@playwright/test` と同じ PR で上げる。
-手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
-
-```bash
-docker compose up --detach --wait playwright
-```
-
-エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
-
-HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
-どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
-
-```bash
-docker compose run --rm portfolio pnpm build
-docker compose run --rm html-checker
-docker compose run --rm lighthouse
-docker compose run --rm lighthouse --collect.settings.preset=desktop
-```
-
-- `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
-- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
-
-基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
-
-見た目は、どのブラウザでも同じかを確認する。
-比べる画像はリポジトリに置かず、検査のたびに撮る。
-
-- すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
-- Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
-- 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
-- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
-
-手元で確認するときも、先にブラウザのサービスを起動しておく。
-
-```bash
-docker compose run --rm portfolio pnpm test:visual
-```
+  - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
 
 ## 定期検査
 
@@ -161,7 +100,7 @@ GitHub の設定と定義のずれを見つける検査は、管理者が登録�
 ## 依存関係の更新
 
 依存関係は、Renovate が PR を作って更新する。 Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
-起動のしかたは [インフラ](infra.md) にある。 App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
+起動のしかたは [n8n](n8n.md) にある。 App の作り方は [GitHub リポジトリの準備](github-setup.md) にある。 App のトークンで作ったコミットには GitHub が署名するため、Renovate の PR も署名の検査を通る。
 
 - 新しい版は、公開から決まった日数がたつまで PR にしない
 - pnpm と uv のロックファイルは、間接の依存も公開から日数がたった版で更新する。この日数は、PR にするまでの日数より短い

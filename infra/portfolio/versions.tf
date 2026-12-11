@@ -1,10 +1,10 @@
 terraform {
   # CI と Dev Container で使っている版のほかの Terraform で、plan・apply して state を書き換えさせないため、同じ版に固定する。
-  # 版を変えるときは、infra と portfolio の Dockerfile の terraform のイメージと、infra/terraform/versions.tf の required_version も合わせる
+  # 版を変えるときは、infra の Dockerfile の terraform のイメージと、infra/n8n/versions.tf の required_version も合わせる
   required_version = "1.17.2"
 
-  # state は infra/terraform/versions.tf と同じバケットに置く。bucket と region を変えるときは infra の backend も合わせ、
-  # key は infra の key と重ねない。重ねると、互いの state を上書きする
+  # state は infra/n8n/versions.tf と同じバケットに置く。bucket と region を変えるときは n8n の backend も合わせ、
+  # key は n8n の key と重ねない。重ねると、互いの state を上書きする
   # namespace はテナンシを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
   backend "oci" {
     bucket              = "terraform-state"
@@ -14,7 +14,7 @@ terraform {
     config_file_profile = "DEFAULT"
   }
 
-  # プロバイダの版を固定する理由と、版を手で変えるときにすることは、infra/terraform/versions.tf のコメントにある
+  # プロバイダの版を固定する理由と、版を手で変えるときにすることは、infra/n8n/versions.tf のコメントにある
   required_providers {
     cloudflare = {
       source  = "cloudflare/cloudflare"

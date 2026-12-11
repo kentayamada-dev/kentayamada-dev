@@ -1,5 +1,5 @@
 ---
-# USER_NAME を変えるときは、すべての devcontainer.json の remoteUser と、.oci のマウント先も合わせる
+# USER_NAME を変えるときは、すべての devcontainer.json の remoteUser と、.devcontainer/compose.credentials.yaml にある .oci のマウント先も合わせる
 x-build-args: &build-args
   USER_NAME: "dev"
   HISTORY_DIR: &history-dir "/commandhistory"
@@ -17,22 +17,6 @@ x-workspace-volume: &workspace-volume
   target: "/workspace"
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
-# Terraform を動かすサービスは、environment にこれを <<: で取り込む
-x-terraform-environment: &terraform-environment
-  # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
-  # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
-  CHECKPOINT_DISABLE: 1
-  # Cloudflare の provider が読むトークンを、ホストの環境変数から渡す。ホストで設定していなければ渡さない
-  CLOUDFLARE_API_TOKEN: null
-# Terraform を動かすサービスは、volumes にこれを足す。
-# OCI の provider と backend は ~/.oci/config の API キーで認証する。CI のようにホストにないときは空のディレクトリを作る
-x-oci-volume: &oci-volume
-  type: "bind"
-  source: "~/.oci"
-  target: "/home/dev/.oci"
-  read_only: true
-  bind:
-    create_host_path: true
 # Playwright のイメージのブラウザで portfolio を検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
 x-playwright: &playwright
@@ -72,9 +56,7 @@ services:
       - type: "volume"
         source: "portfolio-history"
         target: *history-dir
-      - *oci-volume
     environment:
-      <<: *terraform-environment
       ASTRO_TELEMETRY_DISABLED: 1
       # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
       # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
@@ -176,14 +158,18 @@ services:
       context: ".devcontainer/infra"
       args: *build-args
     hostname: "infra"
-    working_dir: "/workspace/infra/terraform"
+    working_dir: "/workspace/infra"
     volumes:
       - *workspace-volume
       - type: "volume"
         source: "infra-history"
         target: *history-dir
-      - *oci-volume
-    environment: *terraform-environment
+    # 認証情報（~/.oci と CLOUDFLARE_API_TOKEN）はここに書かず、infra の Dev Container だけが読む .devcontainer/compose.credentials.yaml に書く。
+    # Dev Container の外で動かす docker compose（CI や Claude Code が実行するもの）のコンテナに、認証情報を渡さないため
+    environment:
+      # 版は Renovate で上げるため、新しい版の確認で HashiCorp の Checkpoint に問い合わせさせない
+      # https://developer.hashicorp.com/terraform/cli/commands#upgrade-and-security-bulletin-checks
+      CHECKPOINT_DISABLE: 1
 volumes:
   portfolio-node-modules: {}
   portfolio-history: {}

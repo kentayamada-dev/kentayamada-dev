@@ -16,7 +16,7 @@ resource "cloudflare_dns_record" "www" {
   ttl     = 1 # 1 は自動。proxied のレコードは自動から変えられない https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/#proxied-records
   # 手作業のレコードと見分けるための目印。Free プランでは tags を使えないため comment に書き、100 文字に収める
   # https://developers.cloudflare.com/dns/manage-dns-records/reference/record-attributes/#availability
-  comment = "portfolio の www のリダイレクト用。portfolio/terraform で管理しているので手で変えない"
+  comment = "portfolio の www のリダイレクト用。infra/portfolio で管理しているので手で変えない"
 }
 
 # ゾーンの http_request_dynamic_redirect のルールセットは 1 つしかないため、このゾーンにリダイレクトを足すときは、ここの rules に足す

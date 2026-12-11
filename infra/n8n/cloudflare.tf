@@ -49,7 +49,7 @@ resource "cloudflare_dns_record" "n8n" {
   ttl     = 1    # 1 は自動。proxied のレコードは自動から変えられない https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/#proxied-records
   # 手作業のレコードと見分けるための目印。Free プランでは tags を使えないため comment に書き、100 文字に収める
   # https://developers.cloudflare.com/dns/manage-dns-records/reference/record-attributes/#availability
-  comment = "n8n 用。infra/terraform/cloudflare.tf で管理しているので手で変えない"
+  comment = "n8n 用。infra/n8n/cloudflare.tf で管理しているので手で変えない"
 
   # DNS が先にできると、Access ができるまでのあいだ n8n のログインだけで外から入れるため、Access を作ってから公開する
   depends_on = [cloudflare_zero_trust_access_application.n8n]
@@ -57,7 +57,7 @@ resource "cloudflare_dns_record" "n8n" {
 
 locals {
   # Slack のように、Cloudflare にログインできない外部のサービスから受ける Webhook のパス。ここに書いたものだけ Access を通さない
-  # パスは /webhook/<webhookId>/webhook。ワークフローを作り直して infra/workflows の JSON の webhookId が変わったら、ここも直す
+  # パスは /webhook/<webhookId>/webhook。ワークフローを作り直して n8n/workflows の JSON の webhookId が変わったら、ここも直す
   public_webhook_paths = [
     "/webhook/a283f8b9-ae5a-48c8-93b3-1b30806e073a/webhook", # 支出記録「Slackメッセージを受け取る」（Slack トリガー）
   ]

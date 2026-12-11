@@ -117,4 +117,4 @@ chmod 700 "${data_dir}"
 
 echo 'Done. Disk usage:'
 df -h "${mount_point}"
-echo "Next: ${script_dir}/create-env.sh (if .env is missing), then sudo docker compose up -d in infra/"
+echo "Next: ${script_dir}/create-env.sh (if .env is missing), then sudo docker compose up -d in n8n/"

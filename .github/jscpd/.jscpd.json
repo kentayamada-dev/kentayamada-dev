@@ -7,6 +7,6 @@
     "**/node_modules/**",
     "**/.github/workflows/**",
     "**/pnpm-workspace.yaml",
-    "**/infra/workflows/**"
+    "**/n8n/workflows/**"
   ]
 }

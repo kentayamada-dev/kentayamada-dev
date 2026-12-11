@@ -5,7 +5,6 @@
   // 既定では Compose の全サービスを起動し、ほかの Dev Container のコンテナまでこの設定で作るため、このサービスだけを起動する
   // https://containers.dev/implementors/json_reference/
   "runServices": ["portfolio"],
-  "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/scripts/check-host-os/check-host-os.sh\"",
   "shutdownAction": "none",
   "workspaceFolder": "/workspace/portfolio",
   // postCreateCommand と違い、既定の waitFor では VS Code が終わるまで接続を待つため、拡張機能が開いた時点から node_modules を読める
@@ -19,22 +18,13 @@
         "js/ts.experimental.useTsgo": true,
         "js/ts.tsdk.path": "./node_modules/typescript",
         "editor.defaultFormatter": "oxc.oxc-vscode",
-        "editor.codeActionsOnSave": { "source.format.oxc": "always" },
-        "[terraform]": {
-          "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": true
-        },
-        "[terraform-vars]": {
-          "editor.defaultFormatter": "hashicorp.terraform",
-          "editor.formatOnSave": true
-        }
+        "editor.codeActionsOnSave": { "source.format.oxc": "always" }
       },
       "extensions": [
         "TypeScriptTeam.native-preview",
         "EditorConfig.EditorConfig",
         "oxc.oxc-vscode",
-        "astro-build.astro-vscode",
-        "hashicorp.terraform"
+        "astro-build.astro-vscode"
       ]
     }
   }

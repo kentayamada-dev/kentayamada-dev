@@ -1,0 +1,163 @@
+# portfolio
+
+## 概要
+
+[`portfolio/`](../portfolio/) のサイトは、Astro で作り、公開には Cloudflare Workers を使う。
+サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
+言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
+本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
+
+- [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
+- [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
+- [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
+- [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
+
+main に `portfolio/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
+手動で動かすときは、main を選ぶ。
+デプロイに使う environment `production` は、main からしかデプロイできない。
+
+## 初めて公開する
+
+デプロイしたことのない Worker には、ドメインを付けられない（Cloudflare の API がエラーコード 100124 を返す）。
+そのため、Terraform で Worker だけを作ってワークフローでデプロイし、そのあとドメインを付ける。
+
+1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.portfolio` を実行し、Worker だけを作る
+2. 「デプロイのシークレットを登録する」の手順で、environment にシークレットを登録する
+3. デプロイのワークフローを、Actions の画面から手動で動かす
+4. もう一度 `terraform apply` を実行して、ドメインを付ける
+
+## Terraform を実行する
+
+Terraform は、infra の Dev Container 内で、[`infra/portfolio/`](../infra/portfolio/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
+
+backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+
+1. [`backend.tfbackend.example`](../infra/portfolio/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
+2. [`terraform.tfvars.example`](../infra/portfolio/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/portfolio/variables.tf) にある
+3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
+
+ゾーンにリダイレクトのルールセット（`http_request_dynamic_redirect` にある入口のルールセット）がすでにあると、作れずに失敗する。
+そのときは、apply の前に `terraform import cloudflare_ruleset.redirects zones/<ゾーン ID>/<ルールセット ID>` で取り込む。
+ルールセットの ID は、Cloudflare API の「Get a zone entry point ruleset」で調べる。
+取り込むルールセットの名前は、[`redirect.tf`](../infra/portfolio/redirect.tf) の `name` と同じにする。違うと作り直しになる。
+
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+
+## デプロイのシークレットを登録する
+
+ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
+本番のデプロイは environment `production` の、プレビューは environment `preview` のシークレットを使う。
+どちらの environment にも、次の 2 つを登録する。
+
+- `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
+
+トークンは、[infra](infra.md) にある Terraform のトークンと分け、デプロイに要る権限だけを付ける。
+作る場所は、Cloudflare の「Manage Account」→「Account API Tokens」になる。
+アカウントが持つトークンのため、CI/CD に向く。
+権限ポリシーは、次の 1 つだけにする。
+
+- 範囲:「Specified Workers」
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
+- 役割: `Editor`
+
+`Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。
+選べるのは、今ある Worker だけになる。
+そのため、Worker は Terraform で作ってから、トークンを作る。
+ルートやカスタムドメインを変えるデプロイだと、`Editor` だけでは足りない。
+ドメインは Terraform が管理する。
+根拠は Cloudflare の [Account API tokens](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) と [Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) にある。
+
+environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。 environment がないと、シークレットを登録できない。
+次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --env production
+gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env preview
+gh secret set CLOUDFLARE_ACCOUNT_ID --env preview
+```
+
+## PR のプレビュー
+
+PR に `preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
+プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。 wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
+
+- URL は `https://<プレビューの名前>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
+- URL は、PR の画面にあるデプロイ（environment は `preview`）から開ける
+- ラベルを付けたあとは、push するたびにデプロイし直す
+- ラベルを外すか PR を閉じると、プレビューを消す。プレビューのないとき（デプロイが途中で止まった PR など）は、ジョブを失敗させずに終える
+- プレビューを消すと、その PR のデプロイを inactive にする
+- フォークからの PR には、シークレットが渡らないため、デプロイしない
+- URL を知っていれば、誰でも開ける。workers.dev の URL には、Cloudflare が `X-Robots-Tag: noindex` を付ける
+
+ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じ権限のトークンを渡すジョブで動かす。
+このトークンは本番の Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
+
+プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
+
+## ページを検査する
+
+PR の検査では、ビルドしたすべてのページを検査する。
+検査の一覧と、PR の検査が動くしくみは、[CI](ci.md) にある。
+ページを足しても、検査を書き足さなくてよい。
+
+Playwright のテストは、ページをデスクトップとスマートフォンのブラウザで開き、次のことを確認する。
+どのページも、ライトとダークの配色でそれぞれ開く。
+テストは [`portfolio/e2e/`](../portfolio/e2e/) にある。
+
+- 開いたときに、エラーが出ず、読み込めないファイルもない
+- アクセシビリティの違反がない
+- どのブラウザでも見た目が同じ
+- サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
+
+配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
+自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
+
+ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
+証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
+配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
+
+ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
+このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
+イメージの版は、Renovate が `@playwright/test` と同じ PR で上げる。
+手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
+
+```bash
+docker compose up --detach --wait playwright
+```
+
+エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
+
+HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
+どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
+
+```bash
+docker compose run --rm portfolio pnpm build
+docker compose run --rm html-checker
+docker compose run --rm lighthouse
+docker compose run --rm lighthouse --collect.settings.preset=desktop
+```
+
+- `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
+- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
+
+基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report` に上げる。
+
+見た目は、どのブラウザでも同じかを確認する。
+比べる画像はリポジトリに置かず、検査のたびに撮る。
+
+- すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
+- Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
+- 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
+
+手元で確認するときも、先にブラウザのサービスを起動しておく。
+
+```bash
+docker compose run --rm portfolio pnpm test:visual
+```
+
+## pnpm の版
+
+pnpm の版は [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) と [`portfolio/package.json`](../portfolio/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。

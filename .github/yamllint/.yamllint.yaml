@@ -20,7 +20,7 @@ rules:
     # cloud-init は 1 行目の見出し `#cloud-config` で設定の形式を見分け、# の後に空白を入れられないため
     # https://docs.cloud-init.io/en/latest/explanation/format/index.html
     ignore: |
-      infra/terraform/cloud-init.yaml
+      infra/n8n/cloud-init.yaml
     ignore-shebangs: false
     # Renovate はアクションの SHA の後ろに `# v7` のようなコメントを空白 1 つで書くため
     min-spaces-from-content: 1
@@ -47,7 +47,7 @@ rules:
     # https://yaml.org/spec/1.2.2/#71-alias-nodes
     ignore: |
       compose.yaml
-      infra/compose.yml
+      n8n/compose.yml
   # コメントに理由と根拠の URL を書くと、80 文字の上限を超えることが多いため
   line-length: "disable"
   octal-values: "enable"
