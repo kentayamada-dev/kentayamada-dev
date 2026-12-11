@@ -71,7 +71,15 @@ n8n の版は下げない。新しい版がデータベースの形を変える�
 cloudflared の年が変わる更新（major）は、自動マージの対象外なので、Renovate の PR を手動でマージする。
 最新版から 1 年より古い版は、サポートされない（[Cloudflare のドキュメント](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/#deprecated-releases)）。
 
-OS のパッケージは自動では更新しない。サーバーで `sudo apt upgrade` を実行する。
+## OS を更新する
+
+OS のセキュリティ更新は、Ubuntu の unattended-upgrades が毎日自動で入れる。
+再起動が要る更新を入れたときは、日本時間の 4:30 に自動で再起動し、そのあいだ n8n も止まる。
+ワークフローの定期実行は、この時刻と重ねない。
+設定は [`cloud-init.yaml`](../infra/n8n/cloud-init.yaml) にあり、インスタンスを作ったときに入る。
+
+セキュリティ以外の更新と、Docker のリポジトリから入れたパッケージは、自動では入らない。
+サーバーで `sudo apt upgrade` を実行する。
 
 ## 暗号化キーを控える
 

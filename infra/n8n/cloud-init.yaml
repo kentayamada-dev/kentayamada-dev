@@ -48,6 +48,13 @@ write_files:
       [Install]
       WantedBy=docker.service
     path: "/etc/systemd/system/block-container-imds.service"
+  # unattended-upgrades はセキュリティ更新を毎日入れるが、再起動が要る更新を入れても既定では再起動しないため、要るときだけ夜中に再起動させる
+  # 同梱の 50unattended-upgrades を書き換えずに済むよう、それより後に読まれる名前のファイルで上書きする https://github.com/mvo5/unattended-upgrades/blob/2.12/README.md
+  # 時刻はサーバーのタイムゾーン（設定していないため UTC）で読まれ、日本時間の 4:30 にあたる。変えるときは、n8n のワークフローの定期実行と重ならない時刻にし、docs/n8n.md も合わせる
+  - content: |
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "19:30";
+    path: "/etc/apt/apt.conf.d/52unattended-upgrades-local"
   # 初回起動の設定のスクリプト。CI の shellcheck と shfmt で検査できるよう、別のファイルに書き、compute.tf で base64 にして埋め込む
   # https://github.com/canonical/cloud-init/blob/26.2/cloudinit/config/schemas/schema-cloud-config-v1.json
   - content: "${setup_instance_script}"
