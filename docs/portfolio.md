@@ -6,6 +6,9 @@
 サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
 言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
+検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
+サイトマップには、言語で振り分けるだけの `/` を載せない。
+どれも本番のドメインつきの URL を書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -112,6 +115,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 - サイト内のリンク先を開ける。リンクは配色で変わらないため、ページごとに 1 回だけ確認する
 
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
+言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
+どれも本番のドメインつきの URL で指すことと、サイトマップに `/` が載らないことを見る。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
