@@ -49,7 +49,7 @@ resource "cloudflare_dns_record" "n8n" {
   ttl     = 1    # 1 は自動。proxied のレコードは自動から変えられない https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/#proxied-records
   # 手作業のレコードと見分けるための目印。Free プランでは tags を使えないため comment に書き、100 文字に収める
   # https://developers.cloudflare.com/dns/manage-dns-records/reference/record-attributes/#availability
-  comment = "n8n 用。n8n/terraform/cloudflare.tf で管理しているので手で変えない"
+  comment = "n8n 用。infra/n8n/cloudflare.tf で管理しているので手で変えない"
 
   # DNS が先にできると、Access ができるまでのあいだ n8n のログインだけで外から入れるため、Access を作ってから公開する
   depends_on = [cloudflare_zero_trust_access_application.n8n]

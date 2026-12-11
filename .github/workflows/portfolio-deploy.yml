@@ -37,10 +37,8 @@ on:
   push:
     branches:
       - "main"
-    # Terraform だけの変更では、Worker のコードが変わらないため、デプロイしない
     paths:
       - "portfolio/**"
-      - "!portfolio/terraform/**"
   workflow_dispatch: {}
 permissions:
   contents: "read"

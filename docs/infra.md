@@ -2,7 +2,7 @@
 
 ## 概要
 
-infra の Dev Container は、[`n8n/terraform/`](../n8n/terraform/) と [`portfolio/terraform/`](../portfolio/terraform/) の Terraform を実行するためのコンテナ。 Terraform の認証情報は、このコンテナだけに渡す。 portfolio の Dev Container には、認証情報を渡さない。 pnpm で入れた依存パッケージのコードが動くため。
+[`infra/`](../infra/) には、n8n と portfolio の Terraform を、[`infra/n8n/`](../infra/n8n/) と [`infra/portfolio/`](../infra/portfolio/) に分けて置く。 infra の Dev Container は、この Terraform を実行するためのコンテナ。 Terraform の認証情報は、このコンテナだけに渡す。 portfolio の Dev Container には、認証情報を渡さない。 pnpm で入れた依存パッケージのコードが動くため。
 
 ## 認証情報
 
@@ -37,13 +37,13 @@ n8n と portfolio の state は、OCI Object Storage のバケット `terraform-
 
 ## Terraform を実行する
 
-Terraform は、infra の Dev Container 内で、[`n8n/terraform/`](../n8n/terraform/) か [`portfolio/terraform/`](../portfolio/terraform/) に移ってから実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。 backend と変数を用意する手順は、それぞれ [n8n](n8n.md)・[portfolio](portfolio.md) にある。
+Terraform は、infra の Dev Container 内で、[`infra/n8n/`](../infra/n8n/) か [`infra/portfolio/`](../infra/portfolio/) に移ってから実行する。 Dev Container の開き方は [`Makefile`](../Makefile) にある。 backend と変数を用意する手順は、それぞれ [n8n](n8n.md)・[portfolio](portfolio.md) にある。
 
 `terraform init` は、`.terraform.lock.hcl` にないプラットフォームのハッシュを足す。 infra の Dev Container で初めて実行して差分が出たら、コミットする。
 
 ## Terraform の版
 
-Terraform の版は、次の 4 か所で同じにする。 4 か所の更新は、[Renovate の設定](../.github/renovate.json5) で同じ PR にまとめている。
+Terraform の版は、次の 3 か所で同じにする。 3 か所の更新は、[Renovate の設定](../.github/renovate.json5) で同じ PR にまとめている。
 
-- [infra の Dockerfile](../.devcontainer/infra/Dockerfile) と [portfolio の Dockerfile](../.devcontainer/portfolio/Dockerfile) にある、Terraform のイメージ
-- [`n8n/terraform/versions.tf`](../n8n/terraform/versions.tf) と [`portfolio/terraform/versions.tf`](../portfolio/terraform/versions.tf) にある `required_version`
+- [infra の Dockerfile](../.devcontainer/infra/Dockerfile) にある、Terraform のイメージ
+- [`infra/n8n/versions.tf`](../infra/n8n/versions.tf) と [`infra/portfolio/versions.tf`](../infra/portfolio/versions.tf) にある `required_version`

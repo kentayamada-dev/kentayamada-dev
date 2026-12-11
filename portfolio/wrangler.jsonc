@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // 変えるときは、terraform/workers.tf の cloudflare_worker の name も合わせる
+  // 変えるときは、infra/portfolio/workers.tf の cloudflare_worker の name も合わせる
   "name": "portfolio",
   // 書かないと、Astro のアダプターが依存のパッケージで決まる日付を入れ、依存を上げるたびにランタイムの動きが変わりうるため、日付は手で上げる
   // https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/wrangler.ts#L8 https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/wrangler.ts#L86

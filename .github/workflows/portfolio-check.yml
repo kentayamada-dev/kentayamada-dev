@@ -15,7 +15,7 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
-      # Node.js・pnpm・Terraform の版を Dockerfile で管理するため、Dev Container と同じイメージのなかで検査する。
+      # Node.js・pnpm の版を Dockerfile で管理するため、Dev Container と同じイメージのなかで検査する。
       # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
       - run: "docker compose build portfolio"
       # pnpm はロックファイルをサプライチェーンのポリシーと照らし合わせ、通った記録を cacheDir に残して、同じ内容のロックファイルの照合を省く。
@@ -49,12 +49,8 @@ jobs:
       - run: |
           cache_dir="${RUNNER_TEMP}/${pnpm_cache_dir}"
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm dedupe --check
-      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像・.terraform を作り、
-      # Terraform のロックファイルを書き換えられるようにする
-      - run: >-
-          chmod a+w
-          portfolio portfolio/e2e
-          portfolio/terraform portfolio/terraform/.terraform.lock.hcl
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像を作れるようにする
+      - run: "chmod a+w portfolio portfolio/e2e"
       - run: "docker compose run --rm portfolio pnpm fmt:check"
       - run: "docker compose run --rm portfolio pnpm lint"
       # astro build は型を検査せず、型の誤りがあってもビルドが通るため、別のステップで検査する
@@ -64,12 +60,6 @@ jobs:
       # --strict は本番のコードと依存だけを見る production のモードも兼ね、設定のヒントを出さないため、既定のモードとは別に動かす
       # https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L113-L114 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L172
       - run: "docker compose run --rm portfolio pnpm knip:strict"
-      - run: "docker compose run --rm portfolio terraform -chdir=terraform fmt -check -diff -recursive"
-      # CI には backend の設定と認証情報がないため、backend を使わずにプロバイダーだけを取得する
-      # ロックファイルにランナーのプラットフォームのハッシュがないと validate が失敗するため、readonly にせず足させる。取得したパッケージは記録済みのハッシュと照合される
-      # https://developer.hashicorp.com/terraform/language/files/dependency-lock#checksum-verification
-      - run: "docker compose run --rm portfolio terraform -chdir=terraform init -backend=false -input=false"
-      - run: "docker compose run --rm portfolio terraform -chdir=terraform validate"
       # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
       - run: "docker compose up --detach --wait playwright"
       # テストはビルドし直したページを開くので、ビルドも兼ねる。整形・lint・型の検査が通っても、ビルドでページを事前にレンダリングするときに初めて失敗することもある
