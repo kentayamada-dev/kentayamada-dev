@@ -5,3 +5,18 @@ ecosystem = "npm"
 ignore = true
 effectiveUntil = 2027-02-01
 reason = "非推奨（deprecated）で、wrangler 4.171.0 → cloudflare 5.2.0 → formdata-node 4.4.1 の間接依存のため、こちらでは外せない。非推奨の扱いだけを外す設定はなく、パッケージごと検査から外すので、脆弱性も見なくなる。期限が来たら、依存の側で外れたかを確かめる https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27"
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+effectiveUntil = 2027-02-01
+reason = "css-what の修正版 8.1.0 は、svgo 4.1.0 と、svgo が使う css-select 6.0.0 の依存の範囲 ^7.0.0 から外れ、css-what 8 系を範囲に含む svgo の版はまだない。深くネストしたセレクターを parse() に渡すと、呼び出しのスタックを使い果たして例外を投げる問題で、css-what を使うのは astro 7.4.13 が入れる svgo だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたか（https://github.com/svg/svgo/issues/2349）を確かめる https://github.com/svg/svgo/blob/v4.1.0/package.json#L96-L98 https://github.com/fb55/css-select/blob/v6.0.0/package.json#L40 https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+effectiveUntil = 2027-02-01
+reason = "css-what の修正版 8.1.0 は、svgo 4.1.0 と、svgo が使う css-select 6.0.0 の依存の範囲 ^7.0.0 から外れ、css-what 8 系を範囲に含む svgo の版はまだない。深くネストしたセレクターの構文木を stringify() に渡すと、呼び出しのスタックを使い果たして例外を投げる問題で、css-what を使うのは astro 7.4.13 が入れる svgo だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたか（https://github.com/svg/svgo/issues/2349）を確かめる https://github.com/svg/svgo/blob/v4.1.0/package.json#L96-L98 https://github.com/fb55/css-select/blob/v6.0.0/package.json#L40 https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+effectiveUntil = 2027-02-01
+reason = "css-what の修正版 8.1.0 は、svgo 4.1.0 と、svgo が使う css-select 6.0.0 の依存の範囲 ^7.0.0 から外れ、css-what 8 系を範囲に含む svgo の版はまだない。parse() がルールの区切り文字を含む名前を受け付け、stringify() がそのエスケープを外すため、出力をスタイルシートに入れるとセレクターの外のルールを変えられる問題で、css-what を使うのは astro 7.4.13 が入れる svgo だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたか（https://github.com/svg/svgo/issues/2349）を確かめる https://github.com/svg/svgo/blob/v4.1.0/package.json#L96-L98 https://github.com/fb55/css-select/blob/v6.0.0/package.json#L40 https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/svg/svgo.ts#L10"
