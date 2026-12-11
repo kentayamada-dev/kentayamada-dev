@@ -3,7 +3,7 @@
 # name を変えるときは、portfolio/wrangler.jsonc の name も合わせる
 resource "cloudflare_worker" "portfolio" {
   account_id = var.cloudflare_account_id
-  name       = "portfolio"
+  name = "portfolio"
 
   lifecycle {
     # workers.dev・プレビューの URL と observability は、wrangler がデプロイのたびに portfolio/wrangler.jsonc の値にするため、Terraform では変えない
