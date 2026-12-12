@@ -45,7 +45,7 @@
     "playwright-core": "1.65.1",
     "typescript": "6.0.3",
     "vite": "8.4.0",
-    "vnu-jar": "26.11.26",
+    "vnu-jar": "26.11.28",
     "wrangler": "4.171.0"
   },
   "devEngines": {

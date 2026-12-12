@@ -272,8 +272,8 @@ importers:
         specifier: 8.4.0
         version: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vnu-jar:
-        specifier: 26.11.26
-        version: 26.11.26
+        specifier: 26.11.28
+        version: 26.11.28
       wrangler:
         specifier: 4.171.0
         version: 4.171.0(@types/node@26.6.11)
@@ -4715,8 +4715,8 @@ packages:
       vite:
         optional: true
 
-  vnu-jar@26.11.26:
-    resolution: {integrity: sha512-KQSdpau1kkFer11t7AMVqnpGChZwYiiu+qnD4dDX2nsSGKyg8VzMDfB7Y34YgC+BiwVRcO1ehp77aSxD+ciADA==}
+  vnu-jar@26.11.28:
+    resolution: {integrity: sha512-Y45W9C1/HXmfPIxBEh2fY+H5sJMUmwrF5qFxB2AzFTWO8Nj1mOy4lBT8zcB2WpeUvJolQoXGexsgi//n+benPA==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -9106,7 +9106,7 @@ snapshots:
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  vnu-jar@26.11.26: {}
+  vnu-jar@26.11.28: {}
 
   volar-service-css@0.0.71(@volar/language-service@2.4.31(typescript@6.0.3)):
     dependencies:
