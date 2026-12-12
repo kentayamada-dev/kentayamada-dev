@@ -72,7 +72,7 @@ const bodyFontWeight = 400,
     // セッションを使わないため、Cloudflare のアダプターに KV の binding を作らせない
     // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L376
     session: false,
-    // 変えるときは、infra/portfolio の terraform.tfvars の hostname も合わせる
+    // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
     site: "https://kentayamada.dev",
     vite: {
       build: {
