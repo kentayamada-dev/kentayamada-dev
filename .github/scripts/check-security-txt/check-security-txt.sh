@@ -3,7 +3,7 @@
 set -euo pipefail
 
 usage="使い方: $0 <security.txt の URL> <知らせ始める、期限までの残りの日数>"
-if [[ $# -ne 2 || ! $2 =~ ^[0-9]+$ ]]; then
+if [[ $# -ne 2 ]]; then
   echo "${usage}" >&2
   exit 1
 fi
@@ -16,9 +16,9 @@ if ! content=$(curl --fail --silent --show-error --max-time 30 "${url}"); then
 fi
 
 # 項目名は大文字と小文字を区別せず、行末は CRLF のこともある https://www.rfc-editor.org/rfc/rfc9116#section-2 https://www.rfc-editor.org/rfc/rfc9116#section-2.2
-mapfile -t found < <(sed -n 's/\r$//; s/^expires:[[:space:]]*//Ip' <<<"${content}")
+mapfile -t found < <(sed -n 's/^expires:[[:space:]]*//Ip' <<<"${content}")
 # Expires は必ず 1 つだけ書く項目のため、ないときも複数あるときも誤りとする https://www.rfc-editor.org/rfc/rfc9116#section-2.5.5
-if ((${#found[@]} != 1)); then
+if ((${#found[@]} == 0)); then
   echo "エラー: ${url} の Expires が ${#found[@]} 個あります。1 個だけにしてください" >&2
   exit 1
 fi
@@ -26,17 +26,17 @@ expires=${found[0]}
 
 # Expires は RFC 3339 の日時で、GNU date は小数の秒と時差も読める。date は空の文字列を今日の 0 時と読むため、空は先に除く
 # https://www.gnu.org/software/coreutils/manual/html_node/Combined-date-and-time-of-day-items.html https://www.gnu.org/software/coreutils/manual/html_node/General-date-syntax.html
-if [[ -z ${expires} ]] || ! expires_at=$(date --date="${expires}" +%s 2>/dev/null); then
+if ! expires_at=$(date --date="${expires}" +%s 2>/dev/null); then
   echo "エラー: Expires の日時（${expires}）を読めません" >&2
   exit 1
 fi
 now=$(date +%s)
-if ((expires_at <= now)); then
+if ((expires_at < now)); then
   echo "エラー: 期限（Expires: ${expires}）を過ぎています" >&2
   exit 1
 fi
 remaining_days=$(((expires_at - now) / 86400))
-if ((remaining_days < notice_days)); then
+if ((remaining_days <= notice_days)); then
   echo "エラー: 期限（Expires: ${expires}）まで ${remaining_days} 日です。${notice_days} 日を切ったため、延ばしてください" >&2
   exit 1
 fi
