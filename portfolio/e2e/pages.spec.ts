@@ -100,7 +100,7 @@ const axeRules = {
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
   readLocs = (xml: string): string[] =>
-    [...xml.matchAll(loc)].map(({ groups }): string => groups?.url ?? ""),
+    [...xml.matchAll(loc)].map(({ groups: { url = "" } = {} }): string => url),
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
