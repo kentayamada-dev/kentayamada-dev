@@ -44,5 +44,8 @@ on:
   schedule:
     - cron: "17 1 * * 1"
   workflow_dispatch: {}
+  push:
+    branches:
+      - "test/security-txt-run"
 # 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
 permissions: {}
