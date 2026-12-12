@@ -20,7 +20,7 @@ jobs:
       # エラーは標準エラー出力に出るため、issue の本文にも残す
       - env:
           # ホスト名を変えるときは、portfolio/astro.config.ts の site と、infra/portfolio の terraform.tfvars の hostname と、portfolio-deploy.yml の environment の url も合わせる
-          url: "https://kentayamada.dev/.well-known/security.txt"
+          url: "https://github.com/.well-known/security.txt"
         id: "check"
         run: >-
           .github/scripts/check-security-txt/check-security-txt.sh "${url}" 30 2>&1 | tee "${RUNNER_TEMP}/${report_name}"
