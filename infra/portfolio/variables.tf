@@ -18,7 +18,7 @@ variable "cloudflare_zone_id" {
   }
 }
 
-# 変えるときは、portfolio/astro.config.ts の site と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
+# 変えるときは、portfolio/astro.config.ts の site と、.github/workflows の portfolio-deploy.yml にある environment の url と、security-txt.yml の url も合わせる
 variable "hostname" {
   description = "サイトを公開するホスト名（例: example.com）。cloudflare_zone_id のゾーンのなかの名前にする。www.<このホスト名> から、このホスト名へリダイレクトする"
   type        = string

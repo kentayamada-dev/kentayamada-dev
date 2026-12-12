@@ -29,6 +29,7 @@ infra の Dev Container に渡すトークンは 1 つなので、次の権限�
 | アカウント              | `Workers Scripts`                       | `Edit`   | portfolio      |
 | n8n・portfolio のゾーン | `DNS`                                   | `Edit`   | n8n・portfolio |
 | portfolio のゾーン      | `Single Redirect`                       | `Edit`   | portfolio      |
+| portfolio のゾーン      | `Zone Settings`                         | `Edit`   | portfolio      |
 
 ## state のバケット
 

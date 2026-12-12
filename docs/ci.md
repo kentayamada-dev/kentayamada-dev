@@ -34,6 +34,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [PR タイトルの形式](../.github/workflows/pr-title.yml) | action-semantic-pull-request | ✓ | - |
 | [コミットの署名](../.github/workflows/signed-commits.yml) | [自作のスクリプト](../.github/scripts/check-signed-commits/check-signed-commits.sh) | ✓ | - |
 | [GitHub の設定と定義のずれ](../.github/workflows/settings-drift.yml) | [自作のスクリプト](../.github/scripts/sync-github-settings/sync-github-settings.sh) | - | 毎日 |
+| [security.txt の期限](../.github/workflows/security-txt.yml) | [自作のスクリプト](../.github/scripts/check-security-txt/check-security-txt.sh) | - | 毎週 |
 
 コードスキャンは、ワークフローではなく GitHub の設定で動かしている。
 設定の定義は [`.github/settings/security.json`](../.github/settings/security.json) にある。
@@ -81,6 +82,7 @@ PR の検査では見つからない問題を、main で定期的に検査する
 - [リンク切れ](../.github/workflows/lychee.yml): 外部のリンクを検査する。応答が `429`・`502`・`503`・`504` のリンクは、切れていないものとして扱う。PR の検査は、ネットワークを使わずに、リポジトリ内のリンクだけを検査する
 - [依存関係の脆弱性とライセンス](../.github/workflows/osv-scanner.yml): main の依存関係に、あとから公開された脆弱性と、あとから非推奨になった版を見つける。main への push でも動き、見つけた脆弱性は Code scanning のアラートにも出る。非推奨の版はアラートに出ないため、issue の本文から実行のログを確認する
 - [GitHub の設定と定義のずれ](../.github/workflows/settings-drift.yml): GitHub 上で変えた設定や、定義の反映し忘れを見つける。定義は [`.github/settings/`](../.github/settings/) にある
+- [security.txt の期限](../.github/workflows/security-txt.yml): サイトが配信する security.txt の `Expires` を読む。期限まで 30 日を切るか、security.txt を取得できないか読めないと失敗する。延ばし方は [portfolio](portfolio.md) にある
 
 GitHub の設定と定義のずれを見つける検査は、管理者が登録したトークンで GitHub の設定を読む。
 登録の手順は [GitHub リポジトリの準備](github-setup.md) にある。

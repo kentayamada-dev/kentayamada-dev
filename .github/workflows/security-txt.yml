@@ -1,0 +1,48 @@
+---
+# 同時に動くと、どちらも開いている issue がないと判断して issue を 2 件作ることがあるため、実行を重ねない
+concurrency:
+  group: "${{ github.workflow }}"
+jobs:
+  security-txt:
+    env:
+      report_name: "security-txt.txt"
+      report_script: ".github/scripts/report-scheduled-check/report-scheduled-check.sh"
+    name: "security-txt"
+    permissions:
+      contents: "read"
+      issues: "write" # report-scheduled-check.sh が、期限が近ければ issue を作るか書き換え、延ばしたら閉じるため
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      # エラーは標準エラー出力に出るため、issue の本文にも残す
+      - env:
+          # ホスト名を変えるときは、portfolio/astro.config.ts の site と、infra/portfolio の terraform.tfvars の hostname と、portfolio-deploy.yml の environment の url も合わせる
+          url: "https://kentayamada.dev/.well-known/security.txt"
+        id: "check"
+        run: >-
+          .github/scripts/check-security-txt/check-security-txt.sh "${url}" 30 2>&1 | tee "${RUNNER_TEMP}/${report_name}"
+        # 未指定時の bash -e {0} は pipefail がなく、tee の前の失敗を見逃す https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#defaultsrunshell
+        shell: "bash"
+      - env:
+          GH_REPO: "${{ github.repository }}"
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        if: "failure() && steps.check.outcome == 'failure'"
+        run: >-
+          "${report_script}" security-txt "${RUNNER_TEMP}/${report_name}"
+      - env:
+          GH_REPO: "${{ github.repository }}"
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: >-
+          "${report_script}" security-txt --resolved
+    timeout-minutes: 5
+name: "security.txt の期限"
+on:
+  # 期限は日が経つだけで近づき、PR の検査では見つからないため、定期的に検査する
+  schedule:
+    - cron: "17 1 * * 1"
+  workflow_dispatch: {}
+# 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
+permissions: {}

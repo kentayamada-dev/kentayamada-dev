@@ -10,7 +10,7 @@
 サイトマップには、言語で振り分けるだけの `/` を載せない。
 どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
 
-- [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
+- [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクト・security.txt を Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
 - [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
 - [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
@@ -45,7 +45,19 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 ルールセットの ID は、Cloudflare API の「Get a zone entry point ruleset」で調べる。
 取り込むルールセットの名前は、[`redirect.tf`](../infra/portfolio/redirect.tf) の `name` と同じにする。違うと作り直しになる。
 
-Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクト・security.txt を管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+
+## security.txt の期限を延ばす
+
+`/.well-known/security.txt` は、サイトではなく Cloudflare が配信し、[`infra/portfolio/security-txt.tf`](../infra/portfolio/security-txt.tf) で管理する。
+脆弱性の報告先には、[`SECURITY.md`](../SECURITY.md) と同じく、GitHub の Private vulnerability reporting を載せる。
+
+期限（`Expires`）を過ぎた security.txt は、古い情報として扱われる。
+期限が近づくと [定期検査](../.github/workflows/security-txt.yml) が issue で知らせるので、次の手順で延ばす。
+
+1. `security-txt.tf` の `expires` を、1 年以内の先の日時に変え、main にマージする
+2. 「Terraform を実行する」の手順で、`terraform apply` を実行する
+3. 定期検査を Actions の画面から手動で動かし、issue が閉じることを確認する
 
 ## デプロイのシークレットを登録する
 

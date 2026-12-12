@@ -10,7 +10,7 @@ jobs:
     # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
     environment:
       name: "production"
-      # デプロイの一覧からサイトを開けるよう、URL を記録する。変えるときは、portfolio/astro.config.ts の site と、infra/portfolio の terraform.tfvars の hostname も合わせる
+      # デプロイの一覧からサイトを開けるよう、URL を記録する。変えるときは、portfolio/astro.config.ts の site と、infra/portfolio の terraform.tfvars の hostname と、security-txt.yml の url も合わせる
       url: "https://kentayamada.dev"
     name: "portfolio-deploy"
     runs-on: "ubuntu-26.04-arm"

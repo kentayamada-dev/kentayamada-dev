@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage="使い方: $0 {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}"
+usage="使い方: $0 {broken-links | settings-drift | osv-scanner | security-txt} {<検査の出力> | --resolved}"
 if [[ $# -ne 2 ]]; then
   echo "${usage}" >&2
   exit 1
@@ -77,6 +77,17 @@ osv-scanner)
 [Code scanning で開いているアラート](${repo_url}/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):
 
 ${alerts}"
+  ;;
+security-txt)
+  title='chore: security.txt の期限（Expires）を延ばす'
+  labels=security
+  resolved_comment="[security.txt の定期検査](${run_url}) が通りました。"
+  security_txt_file=infra/portfolio/security-txt.tf
+  body="[security.txt の定期検査](${run_url}) が失敗しました。期限が近いか過ぎているときは、[\`${security_txt_file}\`](${repo_url}/blob/${GITHUB_SHA:?}/${security_txt_file}) の \`expires\` を 1 年以内の先の日時に変え、\`terraform apply\` で反映してください。
+
+\`\`\`text
+${output}
+\`\`\`"
   ;;
 *)
   echo "${usage}" >&2

@@ -397,12 +397,38 @@ EOF
   ]'
 }
 
+@test "security-txt では、期限を延ばす手順と、検査の出力をコードブロックに入れた本文で issue を作る" {
+  echo 'エラー: 期限（Expires: 2027-01-11T23:59:59Z）まで 29 日です。30 日を切ったため、延ばしてください' >"${BATS_TEST_TMPDIR}/security-txt.txt"
+  given_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
+
+  run -0 "${script}" security-txt "${BATS_TEST_TMPDIR}/security-txt.txt"
+
+  assert_github_issues '[
+    {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
+    {"number": 186, "title": "chore: security.txt の期限（Expires）を延ばす", "state": "open", "body": "[security.txt の定期検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。期限が近いか過ぎているときは、[`infra/portfolio/security-txt.tf`](https://example.com/owner/repo/blob/fedcba9876543210fedcba9876543210fedcba98/infra/portfolio/security-txt.tf) の `expires` を 1 年以内の先の日時に変え、`terraform apply` で反映してください。\n\n```text\nエラー: 期限（Expires: 2027-01-11T23:59:59Z）まで 29 日です。30 日を切ったため、延ばしてください\n```\n", "labels": ["security"]}
+  ]'
+}
+
+@test "security-txt で検査が通ったとき（--resolved）、security.txt の issue だけを、通ったとコメントして閉じる" {
+  given_github_issues '[
+    {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
+    {"number": 190, "title": "chore: security.txt の期限（Expires）を延ばす", "state": "open", "body": "前回の結果"}
+  ]'
+
+  run -0 "${script}" security-txt --resolved
+
+  assert_github_issues '[
+    {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
+    {"number": 190, "title": "chore: security.txt の期限（Expires）を延ばす", "state": "closed", "body": "前回の結果", "state_reason": "completed", "comments": ["[security.txt の定期検査](https://example.com/owner/repo/actions/runs/123) が通りました。"]}
+  ]'
+}
+
 @test "知らない検査の名前なら、使い方を出して issue に触れずに失敗する" {
   given_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 
   run -1 --separate-stderr "${script}" broken-link --resolved
 
-  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}" ]]
+  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner | security-txt} {<検査の出力> | --resolved}" ]]
   assert_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 }
 
@@ -411,6 +437,6 @@ EOF
 
   run -1 --separate-stderr "${script}" --resolved
 
-  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}" ]]
+  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner | security-txt} {<検査の出力> | --resolved}" ]]
   assert_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 }
