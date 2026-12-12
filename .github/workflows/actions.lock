@@ -8,10 +8,10 @@ workflows:
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'davidanson/markdownlint-cli2-action@v25.1.0'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4'
     '.github/workflows/lychee.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4'
     '.github/workflows/node-lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
@@ -27,7 +27,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/portfolio-preview.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4'
     '.github/workflows/pr-title.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/renovate-config-validator.yml':
@@ -37,10 +37,10 @@ workflows:
         - 'renovatebot/github-action@v46.3.15'
     '.github/workflows/settings-drift.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4'
     '.github/workflows/signed-commits.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+        - 'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -82,9 +82,9 @@ dependencies:
         commit: 'sha1-32d3cd482bdadfb38b186c0ad1b031902d55d932'
         owner_id: 1342004
         repo_id: 736073144
-    'jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78':
-        ref: 'v5.3.0'
-        commit: 'sha1-924e7c586e33d7d4bae9c14e26c5d22e2beb6e78'
+    'jdx/mise-action@3277a0f272901982804abc53abd93520db809be4':
+        ref: 'v5.4.0'
+        commit: 'sha1-3277a0f272901982804abc53abd93520db809be4'
         owner_id: 216188
         repo_id: 738284564
     'pnpm/action-setup@v6.1.1':
