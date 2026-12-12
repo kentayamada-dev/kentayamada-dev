@@ -67,11 +67,9 @@ const styles = {
       / は言語で振り分けるだけのページなので、どの言語にも合わない人の行き先（x-default）にする
       https://developers.google.com/search/docs/specialty/international/localized-versions
     */}
-    {
-      locales.map((alternate) => (
-        <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate)} />
-      ))
-    }
+    {locales.map((alternate) => (
+      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate)} />
+    ))}
     <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site).href} />
     <meta name="generator" content={Astro.generator} />
     <title>Astro</title>

@@ -8,7 +8,7 @@
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
 サイトマップには、言語で振り分けるだけの `/` を載せない。
-どれも本番のドメインつきの URL を書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
+どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -18,7 +18,7 @@
 main に `portfolio/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
 手動で動かすときは、main を選ぶ。
 デプロイに使う environment `production` は、main からしかデプロイできない。
-デプロイには本番の URL を記録するので、GitHub のデプロイの一覧からサイトを開ける。
+デプロイには本番の URL を記録するので、GitHub にあるデプロイの一覧からサイトを開ける。
 
 ## 初めて公開する
 
@@ -117,7 +117,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
-どれも本番のドメインつきの URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
+どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
