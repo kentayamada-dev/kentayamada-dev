@@ -1,4 +1,5 @@
 import cloudflare from "@astrojs/cloudflare";
+import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
@@ -53,6 +54,13 @@ const bodyFontWeight = 400,
         prefixDefaultLocale: true,
       },
     },
+    integrations: [
+      sitemap({
+        // リクエストごとに描く / も、パスが決まったページとして載るため、外す。/ は言語のページへ移すだけで、載せる中身がない
+        // https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L135 https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L158
+        filter: (page): boolean => new URL(page).pathname !== "/",
+      }),
+    ],
     // 既定の warn では、2 つのルートが同じ URL のページを作っても警告だけでビルドが通り、片方が黙って使われなくなるため
     // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/core/config/schemas/defaults.ts#L55
     prerenderConflictBehavior: "error",
@@ -64,6 +72,8 @@ const bodyFontWeight = 400,
     // セッションを使わないため、Cloudflare のアダプターに KV の binding を作らせない
     // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L376
     session: false,
+    // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
+    site: "https://kentayamada.dev",
     vite: {
       build: {
         // 既定の cssTarget は build.target と同じで、Astro はクライアント向けの target を esnext に固定するため、指定しないと CSS の縮小がプレフィックスも、oklch() を読めないブラウザ向けの色の代わりの値も足さない。
