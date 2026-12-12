@@ -1,7 +1,25 @@
 import { expect, test } from "@playwright/test";
 
+interface Alternate {
+  readonly href: string;
+  readonly hreflang: string;
+}
+
+interface PageAlternates {
+  readonly alternates: readonly Alternate[];
+  readonly path: string;
+}
+
 // 移す先を追わずに、/ の応答そのものの Location と Vary を見るため
 const noRedirects = 0,
+  // ページが <head> で指す言語ごとのページを、<link> の並びに左右されないよう、hreflang の順に返す。<link> は Playwright の link の role を持たないため、ページのなかで読む。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  readAlternates = (): Alternate[] => {
+    const { document: doc } = globalThis;
+    return [...doc.querySelectorAll<HTMLLinkElement>("link[rel=alternate][hreflang]")]
+      .map(({ href, hreflang }): Alternate => ({ href, hreflang }))
+      .toSorted((left, right): number => left.hreflang.localeCompare(right.hreflang));
+  },
   // Playwright が返す Cookie の expires で、ブラウザを閉じると消えるセッションの Cookie を表す値
   // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/webkit/wkBrowser.ts#L261
   sessionExpires = -1;
@@ -96,6 +114,33 @@ test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
       location: "/en/",
       vary: "Accept-Language, Cookie",
     });
+  });
+});
+
+// 相対の URL は Google も Lighthouse も受け付けないため、本番のドメインつきの URL を指すことを見る
+// https://developers.google.com/search/docs/specialty/international/localized-versions https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/audits/seo/hreflang.js#L96-L98
+test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void => {
+  test("どの言語のページも、すべての言語と x-default を指す", async ({
+    context,
+  }): Promise<void> => {
+    const paths = ["/ja/", "/en/"],
+      reports = await Promise.all(
+        paths.map(async (path): Promise<PageAlternates> => {
+          const tab = await context.newPage();
+          await tab.goto(path);
+          return { alternates: await tab.evaluate(readAlternates), path };
+        }),
+      );
+    expect.soft(reports).toStrictEqual(
+      paths.map((path): PageAlternates => ({
+        alternates: [
+          { href: "https://kentayamada.dev/en/", hreflang: "en" },
+          { href: "https://kentayamada.dev/ja/", hreflang: "ja" },
+          { href: "https://kentayamada.dev/", hreflang: "x-default" },
+        ],
+        path,
+      })),
+    );
   });
 });
 
