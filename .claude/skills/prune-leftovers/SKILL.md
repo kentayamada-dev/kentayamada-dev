@@ -73,23 +73,16 @@ gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<ブランチ名>"
 
 ## 3. マージしなかったブランチと PR の実行を削除する
 
-次の 3 つを合わせたブランチ名で動いた実行を、削除の対象にする。
+次の 2 つを合わせたブランチ名で動いた実行を、削除の対象にする。
 
 - 閉じた PR しかないブランチ名
 - 手順 1 で「消す: PR がない」になったブランチ名
-- マージせずに閉じた PR の `refs/pull/<番号>/head`
 
 ブランチ名は、Renovate のように使い回されることがある。
 マージした PR や開いている PR があるブランチ名は、それらの実行まで消さないよう、1 つ目から外す。 1 つ目は、次のコマンドで取る。
 
 ```bash
 gh pr list --state all --limit 1000 --json headRefName,state --jq 'group_by(.headRefName)[] | select(all(.state == "CLOSED")) | .[0].headRefName'
-```
-
-CodeQL のように、GitHub の機能が PR に対して動かした実行は、ブランチ名が `refs/pull/<番号>/head` になり、ほかの 2 つでは拾えない。 3 つ目は、次のコマンドで取る。
-
-```bash
-gh pr list --state all --limit 1000 --json number,state --jq '.[] | select(.state == "CLOSED") | "refs/pull/\(.number)/head"'
 ```
 
 手順 1 のコマンドで得た最新の出力にあるブランチ名は、ブランチが残っているので外す。開いている PR の base として残したものや、削除に失敗したものが当たる。
@@ -108,6 +101,37 @@ gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
 
 ブランチ名で絞った一覧は、ページを送っても 1,000 件までしか返らない（[REST API のドキュメント](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository)）。
 一覧が 1,000 件ちょうどだったブランチ名は、削除し終えたら一覧を取り直し、消す実行がなくなるまで繰り返す。
+
+削除に失敗した実行は飛ばして、エラーを手順 5 で報告する。
+
+マージせずに閉じた PR に対して動いた実行も、削除の対象にする。 CodeQL のように、GitHub の機能が PR に対して動かした実行は、ブランチ名が `refs/pull/<番号>/head` になるので、上の 2 つでは拾えない。
+閉じた PR を 1 件ずつ照会せずに済むよう、GitHub の機能が作ったワークフローの実行一覧から、PR の番号で選ぶ。
+
+マージせずに閉じた PR の番号を、配列で取る。
+
+```bash
+gh pr list --state all --limit 1000 --json number,state --jq '[.[] | select(.state == "CLOSED") | .number] | tojson'
+```
+
+パスが `dynamic/` で始まるワークフローを取る。出力は 2 列で、id・パスになる。
+
+```bash
+gh api "repos/{owner}/{repo}/actions/workflows" --paginate --jq '.workflows[] | select(.path | startswith("dynamic/")) | [.id, .path] | @tsv'
+```
+
+ワークフローごとに、実行の一覧から、`refs/pull/<番号>/head` の番号が配列のどれかと同じものを取る。 `<番号の配列>` には、閉じた PR の番号として取った配列を、そのまま書く。出力は 3 列で、run_id・ブランチ名・状態になる。
+
+```bash
+gh api "repos/{owner}/{repo}/actions/workflows/<id>/runs?per_page=100" --paginate --jq '.workflow_runs[] | select(.head_branch | test("^refs/pull/[0-9]+/head$")) | select(.head_branch | split("/")[2] | tonumber | IN(<番号の配列>[])) | [.id, .head_branch, .status] | @tsv'
+```
+
+`branch` などで絞ると 1,000 件までしか返らなくなるので、絞らずに全件を走査する。
+
+状態が `completed` でない実行は、まだ動いているので残す。それ以外を、1 件ずつ削除する。
+
+```bash
+gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
+```
 
 削除に失敗した実行は飛ばして、エラーを手順 5 で報告する。
 
