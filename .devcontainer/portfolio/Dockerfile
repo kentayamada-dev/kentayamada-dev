@@ -6,7 +6,7 @@ LABEL org.opencontainers.image.title="portfolio" \
   org.opencontainers.image.licenses="MIT"
 
 # pnpm の版は、portfolio/package.json の devEngines.packageManager の version と同じ値にする。Renovate は 2 つを同じ PR で上げ、ロックファイルの更新にも devEngines の版を使う。
-# 版を書く場所を変えるときは、portfolio-check.yml のキャッシュのキーに入れるファイルも合わせる
+# 版を書く場所を変えるときは、.github/actions/setup-portfolio のキャッシュのキーに入れるファイルも合わせる
 # https://github.com/renovatebot/renovate/blob/44.246.3/lib/workers/repository/updates/branchify.ts#L45-L50 https://github.com/renovatebot/renovate/blob/44.246.3/lib/modules/manager/npm/post-update/utils.ts#L15-L31
 # Renovate の customManagers:dockerfileVersions は、renovate: のコメントのすぐ次の行の ARG しか読まないため、間に行を入れない
 # renovate: datasource=npm depName=pnpm

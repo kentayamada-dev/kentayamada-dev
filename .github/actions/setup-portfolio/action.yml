@@ -1,0 +1,47 @@
+---
+description: "portfolio の Dev Container と同じイメージをビルドし、そのなかで portfolio の依存を入れる"
+name: "setup-portfolio"
+outputs:
+  pnpm_cache_dir:
+    description: "照合が通ったロックファイルの記録を置く pnpm の cacheDir。コンテナで pnpm を動かすときに、--volume でつなぎ、PNPM_CONFIG_CACHE_DIR で渡すと、ロックファイルの照合を省ける"
+    value: "${{ steps.pnpm-cache-dir.outputs.path }}"
+runs:
+  steps:
+    # Node.js・pnpm の版を Dockerfile で管理するため、Dev Container と同じイメージのなかで検査する。
+    # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
+    - run: "docker compose build portfolio"
+      shell: "bash"
+    - id: "pnpm-cache-dir"
+      run: >-
+        echo "path=${RUNNER_TEMP}/pnpm-cache" >>"${GITHUB_OUTPUT}"
+      shell: "bash"
+    # pnpm はロックファイルをサプライチェーンのポリシーと照らし合わせ、通った記録を cacheDir に残して、同じ内容のロックファイルの照合を省く。
+    # 照合が install の時間のほとんどを占めるため、記録のファイルを実行をまたいで残す
+    # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/cache-path.md
+    - id: "pnpm-verified"
+      uses: "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
+      with:
+        # pnpm は、ロックファイルの中身が同じで、ポリシーが記録したときより緩くないときだけ記録を使う。
+        # キーが一致すると照合し直した記録を保存しないため、ポリシーを書くファイルもキーに含める。
+        # 記録には pnpm の版が入らないため、版を書く Dockerfile もキーに含め、pnpm を上げたら照合し直させる
+        # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/crates/lockfile-verification/src/verify_lockfile_resolutions.rs#L47-L53 https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/crates/lockfile-verification/src/cache.rs#L61-L93
+        key: "pnpm-lockfile-verified-${{ hashFiles('portfolio/pnpm-lock.yaml', 'portfolio/pnpm-workspace.yaml', '.devcontainer/portfolio/Dockerfile') }}"
+        path: "${{ steps.pnpm-cache-dir.outputs.path }}/lockfile-verified.jsonl"
+    # cacheDir の既定の場所はコンテナのなかで、--rm で消えるため、ランナーのディレクトリをつなぐ。
+    # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも記録を書けるようにする
+    - env:
+        cache_dir: "${{ steps.pnpm-cache-dir.outputs.path }}"
+      run: |
+        mkdir -p "${cache_dir}"
+        chmod a+w "${cache_dir}"
+        docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm install --frozen-lockfile
+      shell: "bash"
+    # 後のステップが失敗しても、照合が通った記録は残す。
+    # このアクションを使うジョブが並んで同じキーを保存しようとしても、保存の失敗はログに残るだけでステップを失敗させないため、どれか 1 つが保存すればよい
+    # https://github.com/actions/cache/blob/v6.1.0/src/saveImpl.ts#L75-L77 https://github.com/actions/cache/blob/v6.1.0/src/saveImpl.ts#L86-L92
+    - if: "steps.pnpm-verified.outputs.cache-hit != 'true'"
+      uses: "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
+      with:
+        key: "${{ steps.pnpm-verified.outputs.cache-primary-key }}"
+        path: "${{ steps.pnpm-cache-dir.outputs.path }}/lockfile-verified.jsonl"
+  using: "composite"
