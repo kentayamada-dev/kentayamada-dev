@@ -85,6 +85,7 @@ jobs:
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm dedupe --check
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像を作れるようにする
       - run: "chmod a+w portfolio portfolio/e2e"
+      - run: "exit 1"
       - run: "docker compose run --rm portfolio pnpm fmt:check"
       - run: "docker compose run --rm portfolio pnpm lint"
       # astro build は型を検査せず、型の誤りがあってもビルドが通るため、別のステップで検査する
