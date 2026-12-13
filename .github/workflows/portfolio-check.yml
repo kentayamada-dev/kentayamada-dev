@@ -44,6 +44,7 @@ jobs:
           preset: "${{ matrix.preset }}"
         id: "lighthouse"
         run: |
+          if [[ ${form_factor} == mobile ]]; then exit 1; fi
           args=(--upload.outputDir="lighthouse-report/${form_factor}")
           if [[ -n ${preset} ]]; then
             args+=(--collect.settings.preset="${preset}")
