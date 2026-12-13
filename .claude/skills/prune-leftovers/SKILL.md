@@ -99,6 +99,9 @@ gh api "repos/{owner}/{repo}/actions/runs?branch=<ブランチ名>&per_page=100"
 gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
 ```
 
+ブランチ名で絞った一覧は、ページを送っても 1,000 件までしか返らない（[REST API のドキュメント](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository)）。
+一覧が 1,000 件ちょうどだったブランチ名は、削除し終えたら一覧を取り直し、消す実行がなくなるまで繰り返す。
+
 削除に失敗した実行は飛ばして、エラーを手順 5 で報告する。
 
 ## 4. デフォルトブランチにないワークフローの実行を削除する
