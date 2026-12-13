@@ -1,11 +1,7 @@
 ---
-const styles = {
-  // 文字の幅に端数が出ると、枠を描く位置がブラウザごとに 1px ずれるため、使う側が渡すどの言語の文字も収まる整数の幅を最小にする。幅を変えるときは、渡している文字が収まるか確かめる
-  button: `
-    rounded-md border border-zinc-300 px-4 py-2 text-zinc-900 min-inline-36
-    dark:border-zinc-700 dark:text-zinc-50
-  `,
-};
+// oxlint は import のない frontmatter をスクリプトとして読み、最上位の const をグローバル変数と報告するため、クラスは .ts に書いて import する
+// https://github.com/oxc-project/oxc/blob/oxlint_v1.95.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L58 https://github.com/oxc-project/oxc/blob/oxlint_v1.95.0/crates/oxc_linter/src/rules/eslint/no_implicit_globals.rs#L97-L98
+import { styles } from "@/components/theme-toggle-styles.ts";
 ---
 
 <button class={styles.button} type="button" aria-pressed="false" data-theme-toggle>
@@ -21,26 +17,26 @@ const styles = {
     // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるボタンをまとめて扱う
     // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
     toggles = document.querySelectorAll("[data-theme-toggle]"),
-    usesDark = (): boolean =>
-      root.classList.contains("dark") || (!root.classList.contains("light") && system.matches),
-    syncPressed = (): void => {
-      const pressed = String(usesDark());
+    updatePressed = (dark: boolean): void => {
       for (const toggle of toggles) {
-        toggle.ariaPressed = pressed;
+        toggle.ariaPressed = String(dark);
       }
     },
-    switchTheme = (): void => {
+    usesDark = (): boolean =>
+      root.classList.contains("dark") || (!root.classList.contains("light") && system.matches);
+
+  updatePressed(usesDark());
+  // 選んでいないあいだは、開いたまま OS の設定が変わると表示も変わるため、ボタンの状態も合わせる
+  system.addEventListener("change", (): void => {
+    updatePressed(usesDark());
+  });
+  for (const toggle of toggles) {
+    toggle.addEventListener("click", (): void => {
       const dark = !usesDark();
       root.classList.toggle("dark", dark);
       root.classList.toggle("light", !dark);
       localStorage.setItem(themeStorageKey, String(dark));
-      syncPressed();
-    };
-
-  syncPressed();
-  // 選んでいないあいだは、開いたまま OS の設定が変わると表示も変わるため、ボタンの状態も合わせる
-  system.addEventListener("change", syncPressed);
-  for (const toggle of toggles) {
-    toggle.addEventListener("click", switchTheme);
+      updatePressed(dark);
+    });
   }
 </script>

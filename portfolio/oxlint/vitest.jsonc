@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // 最上位の関数呼び出しをフックに移すよう求める規則で、テストのない src/ のファイルでも報告し、e2e では playwright/no-hooks がフックを使わせないため
+    // https://github.com/oxc-project/oxc/blob/oxlint_v1.95.0/crates/oxc_linter/src/rules/vitest/require_hook.rs#L31 https://github.com/oxc-project/oxc/blob/oxlint_v1.95.0/crates/oxc_linter/src/rules/vitest/require_hook.rs#L267
+    "vitest/require-hook": "off"
+  }
+}
