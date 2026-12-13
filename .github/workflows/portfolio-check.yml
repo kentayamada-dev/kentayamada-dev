@@ -10,7 +10,7 @@ jobs:
   portfolio-check:
     # 既定では needs のジョブが失敗するとこのジョブは飛ばされ、飛ばされたジョブは成功と報告されて必須チェックを通るため、どの結果でも動かす
     # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions
-    if: "${{ always() }}"
+    if: "${{ !cancelled() }}"
     name: "portfolio-check"
     needs:
       - "portfolio-lighthouse"
