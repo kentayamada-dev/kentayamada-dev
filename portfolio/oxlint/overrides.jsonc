@@ -18,6 +18,13 @@
       "rules": { "import/unambiguous": "off" }
     },
     {
+      // Astro は define:vars に渡した値を script のなかで const で宣言するが、oxlint は宣言を足す前の中身を検査するため、eslint/no-undef に未定義と判定させない。
+      // 名前を変えるときは、src/components/theme-script.astro の define:vars も合わせる
+      // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14 https://github.com/withastro/astro/blob/astro%407.4.13/packages/runtime/src/internal/server/render/util.ts#L68-L76
+      "files": ["src/components/theme-script.astro"],
+      "globals": { "storageKey": "readonly" }
+    },
+    {
       // Astro と Playwright の設定ファイルは、設定を default export で渡す形のため
       // https://docs.astro.build/en/guides/configuring-astro/#the-astro-config-file
       // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-configuration-js.md?plain=1#L17
