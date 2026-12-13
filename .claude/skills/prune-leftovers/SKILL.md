@@ -1,11 +1,11 @@
 ---
 name: prune-leftovers
-description: 開いている PR のないリモートのブランチと、マージしなかったブランチや PR、デフォルトブランチにないワークフローの実行を削除する。マージせずに閉じた PR のブランチや、PR を作らなかったブランチ、検証のために動かした実行を片付けたいときに使う
+description: 開いている PR のないリモートのブランチと、マージしなかったブランチやデフォルトブランチにないワークフローの実行を削除する。マージせずに閉じた PR のブランチや、PR を作らなかったブランチ、検証のために動かした実行を片付けたいときに使う
 disable-model-invocation: true
 ---
 
 リモートにあるブランチのうち、開いている PR のないものを削除する。
-あわせて、マージしなかったブランチや PR で動いた実行と、デフォルトブランチにないワークフローの実行を削除する。
+あわせて、マージしなかったブランチで動いた実行と、デフォルトブランチにないワークフローの実行を削除する。
 
 PR をマージすると、リポジトリの設定によってブランチが自動で削除される。 PR をマージせずに閉じたブランチと、PR を作らなかったブランチは残る。 Renovate も、ほかの人がコミットした自分のブランチは削除しない。
 
@@ -71,7 +71,7 @@ gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<ブランチ名>"
 
 すべて終えたら、手順 1 のコマンドをもう一度実行し、「消す」が残っていないことを確認する。
 
-## 3. マージしなかったブランチと PR の実行を削除する
+## 3. マージしなかったブランチの実行を削除する
 
 次の 2 つを合わせたブランチ名で動いた実行を、削除の対象にする。
 
@@ -104,37 +104,6 @@ gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
 
 削除に失敗した実行は飛ばして、エラーを手順 5 で報告する。
 
-マージせずに閉じた PR に対して動いた実行も、削除の対象にする。 CodeQL のように、GitHub の機能が PR に対して動かした実行は、ブランチ名が `refs/pull/<番号>/head` になるので、上の 2 つでは拾えない。
-閉じた PR を 1 件ずつ照会せずに済むよう、GitHub の機能が作ったワークフローの実行一覧から、PR の番号で選ぶ。
-
-マージせずに閉じた PR の番号を、配列で取る。
-
-```bash
-gh pr list --state all --limit 1000 --json number,state --jq '[.[] | select(.state == "CLOSED") | .number] | tojson'
-```
-
-パスが `dynamic/` で始まるワークフローを取る。出力は 2 列で、id・パスになる。
-
-```bash
-gh api "repos/{owner}/{repo}/actions/workflows" --paginate --jq '.workflows[] | select(.path | startswith("dynamic/")) | [.id, .path] | @tsv'
-```
-
-ワークフローごとに、実行の一覧から、`refs/pull/<番号>/head` の番号が配列のどれかと同じものを取る。 `<番号の配列>` には、閉じた PR の番号として取った配列を、そのまま書く。出力は 3 列で、run_id・ブランチ名・状態になる。
-
-```bash
-gh api "repos/{owner}/{repo}/actions/workflows/<id>/runs?per_page=100" --paginate --jq '.workflow_runs[] | select(.head_branch | test("^refs/pull/[0-9]+/head$")) | select(.head_branch | split("/")[2] | tonumber | IN(<番号の配列>[])) | [.id, .head_branch, .status] | @tsv'
-```
-
-`branch` などで絞ると 1,000 件までしか返らなくなるので、絞らずに全件を走査する。
-
-状態が `completed` でない実行は、まだ動いているので残す。それ以外を、1 件ずつ削除する。
-
-```bash
-gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
-```
-
-削除に失敗した実行は飛ばして、エラーを手順 5 で報告する。
-
 ## 4. デフォルトブランチにないワークフローの実行を削除する
 
 手順 3 で拾えない実行を拾う。PR を作らずに動かし、ブランチをすでに削除した実行などが当たる。
@@ -150,7 +119,7 @@ gh api "repos/{owner}/{repo}/actions/workflows" --paginate --jq '.workflows[] | 
 ```
 
 2 つ目の出力で、パスが 1 つ目の出力にないものが対象になる。
-パスが `dynamic/` で始まるものは、CodeQL などの GitHub の機能が作ったワークフローなので、対象にしない。これらがマージせずに閉じた PR に対して動いた実行は、手順 3 で消す。
+パスが `dynamic/` で始まるものは、CodeQL などの GitHub の機能が作ったワークフローなので、対象にしない。
 対象がなければ、手順 5 で報告して終える。
 
 対象のワークフローごとに、実行の一覧を取る。出力は、run_id・ブランチ名・状態の 3 列になる。
