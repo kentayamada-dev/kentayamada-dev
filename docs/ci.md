@@ -199,6 +199,11 @@ PR で動くジョブを足すときは、ほかのジョブと同じく必須�
 `if` で飛ばしたジョブは成功と報告され、必須チェックを通る。
 根拠は [GitHub のドキュメント](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions) にある。
 
+1 つの検査をジョブに分けて並べて動かすときは、分けたジョブの結果をまとめるジョブも足し、そのジョブだけを必須チェックにする。
+分け方を変えても、ルールセットを変えずに済むため。
+まとめるジョブは、分けたジョブが失敗しても飛ばされないようにし、失敗として報告させる。
+例は [portfolio のワークフロー](../.github/workflows/portfolio-check.yml) にある。
+
 ### ツールの入れ方
 
 ツールの版は [`.github`](../.github) で固定し、Renovate が更新する。
