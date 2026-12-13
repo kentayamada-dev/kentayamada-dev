@@ -1,0 +1,46 @@
+---
+const styles = {
+  // 文字の幅に端数が出ると、枠を描く位置がブラウザごとに 1px ずれるため、使う側が渡すどの言語の文字も収まる整数の幅を最小にする。幅を変えるときは、渡している文字が収まるか確かめる
+  button: `
+    rounded-md border border-zinc-300 px-4 py-2 text-zinc-900 min-inline-36
+    dark:border-zinc-700 dark:text-zinc-50
+  `,
+};
+---
+
+<button class={styles.button} type="button" aria-pressed="false" data-theme-toggle>
+  <slot />
+</button>
+<script>
+  import { themeStorageKey } from "@/theme.ts";
+
+  // 保存した配色は src/components/theme-script.astro が当てるため、このボタンを使うページでは、それも head に置く。
+  // クラス名の dark・light を変えるときは、src/components/theme-script.astro と src/styles/global.css の dark の variant も合わせる
+  const { documentElement: root } = document,
+    system = matchMedia("(prefers-color-scheme: dark)"),
+    // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるボタンをまとめて扱う
+    // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
+    toggles = document.querySelectorAll("[data-theme-toggle]"),
+    usesDark = (): boolean =>
+      root.classList.contains("dark") || (!root.classList.contains("light") && system.matches),
+    syncPressed = (): void => {
+      const pressed = String(usesDark());
+      for (const toggle of toggles) {
+        toggle.ariaPressed = pressed;
+      }
+    },
+    switchTheme = (): void => {
+      const dark = !usesDark();
+      root.classList.toggle("dark", dark);
+      root.classList.toggle("light", !dark);
+      localStorage.setItem(themeStorageKey, String(dark));
+      syncPressed();
+    };
+
+  syncPressed();
+  // 選んでいないあいだは、開いたまま OS の設定が変わると表示も変わるため、ボタンの状態も合わせる
+  system.addEventListener("change", syncPressed);
+  for (const toggle of toggles) {
+    toggle.addEventListener("click", switchTheme);
+  }
+</script>
