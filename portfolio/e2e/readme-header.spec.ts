@@ -51,11 +51,11 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
   },
   readTexts = (svg: string): string[] =>
     [...svg.matchAll(elementText)].map(({ groups: { text = "" } = {} }): string => text),
-  // time の時刻に描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
+  // 引数の time の時刻に描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
   textsAt = (time: string, weather: Weather): string[] =>
     readTexts(readmeHeader(Date.parse(time), weather));
 
-test.describe("プロフィールの README に載せるヘッダー", { tag: "@readme" }, (): void => {
+test.describe("README のヘッダーの文字", { tag: "@readme" }, (): void => {
   test("日本時間の時刻で、あいさつが変わる", (): void => {
     const texts = [
       "2026-12-15T04:59:59+09:00",
@@ -80,8 +80,8 @@ test.describe("プロフィールの README に載せるヘッダー", { tag: "@
   });
 
   test("行事の日でも、どの天気でも、あいさつだけを書く", (): void => {
-    const weathers: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
-      texts = weathers.map((weather): string[] => textsAt("2026-12-24T12:00:00+09:00", weather));
+    const forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
+      texts = forecasts.map((weather): string[] => textsAt("2026-12-24T12:00:00+09:00", weather));
     expect.soft(texts).toStrictEqual([
       ["Good afternoon", "Good afternoon"],
       ["Good afternoon", "Good afternoon"],
@@ -91,7 +91,9 @@ test.describe("プロフィールの README に載せるヘッダー", { tag: "@
       ["Good afternoon", "Good afternoon"],
     ]);
   });
+});
 
+test.describe("README のヘッダーの絵", { tag: "@readme" }, (): void => {
   test("予報の天気に合わせて、太陽・雲・雨・雪を描く", (): void => {
     const drawings = drawingsAt("2026-12-15T12:00:00+09:00", [
       "clear",
@@ -119,7 +121,9 @@ test.describe("プロフィールの README に載せるヘッダー", { tag: "@
       { clouds: false, moon: false, rain: false, snow: false, stars: false, sun: false },
     ]);
   });
+});
 
+test.describe("README のヘッダーの配信", { tag: "@readme" }, (): void => {
   test("応答は、GitHub のプロキシにキャッシュさせない", async ({ request }): Promise<void> => {
     const response = await request.get("/readme/header.svg");
     expect.soft(response.headers()).toMatchObject({

@@ -13,9 +13,9 @@ const beforeQuote = (text: string): string => {
     const [value = ""] = text.split('"');
     return value;
   },
-  between = (text: string, open: string, close: string): string => {
-    const [, after = ""] = text.split(open),
-      [inside = ""] = after.split(close);
+  between = (text: string, prefix: string, suffix: string): string => {
+    const [, after = ""] = text.split(prefix),
+      [inside = ""] = after.split(suffix);
     return inside;
   },
   // 東京都（130000）の府県天気予報（Ｒ１、VPFD51）の電文か。取り出した URL から取得するため、気象庁のものに限る
@@ -48,9 +48,9 @@ const beforeQuote = (text: string): string => {
     }
     const hourly = pick(forecast, "<TimeSeriesInfo>", "<Type>３時間内卓越天気</Type>"),
       // 東京地方の発表予報区のコード
-      local = pick(hourly, "<Item>", "<Code>130010</Code>"),
+      item = pick(hourly, "<Item>", "<Code>130010</Code>"),
       labels = new Map(
-        local
+        item
           .split('<jmx_eb:Weather refID="')
           .map((part): [string, string] => [beforeQuote(part), between(part, '">', "<")]),
       ),

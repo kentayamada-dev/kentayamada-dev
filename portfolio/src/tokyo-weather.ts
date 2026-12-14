@@ -59,15 +59,15 @@ const cacheName = "jma",
     }
     return stored;
   },
+  tokyoForecast = async (): Promise<string> =>
+    remember(await remember(feedUrl, feedSeconds, findForecast), forecastSeconds, readForecast),
   tokyoWeather = async (at: number): Promise<Weather> => {
-    try {
-      const url = await remember(feedUrl, feedSeconds, findForecast),
-        forecast = await remember(url, forecastSeconds, readForecast);
-      return weatherAt(forecast, at);
-    } catch {
-      // 天気を読めなくても、時間帯で描いた画像は返す
-      return "unknown";
+    // 天気を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
+    const [reading] = await Promise.allSettled([tokyoForecast()]);
+    if (reading.status === "fulfilled") {
+      return weatherAt(reading.value, at);
     }
+    return "unknown";
   };
 
 export { tokyoWeather };

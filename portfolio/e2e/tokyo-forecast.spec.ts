@@ -107,7 +107,7 @@ const forecast = `<Report>
   weathersAt = (times: readonly string[]): Weather[] =>
     times.map((time): Weather => weatherAt(forecast, Date.parse(time)));
 
-test.describe("気象庁の府県天気予報", { tag: "@readme" }, (): void => {
+test.describe("気象庁の電文の一覧", { tag: "@readme" }, (): void => {
   test("一覧から、東京都の府県天気予報で最新の電文を選ぶ", (): void => {
     const feed = `<feed>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013800_0_VPFD60_130000.xml"/></entry>
@@ -125,7 +125,9 @@ test.describe("気象庁の府県天気予報", { tag: "@readme" }, (): void => 
 </feed>`;
     expect.soft([latestForecast(feed), latestForecast("")]).toStrictEqual(["", ""]);
   });
+});
 
+test.describe("府県天気予報の電文", { tag: "@readme" }, (): void => {
   test("東京地方の 3 時間ごとの天気を、時刻に合わせて読む", (): void => {
     const weathers = weathersAt([
       "2026-12-14T12:00:00+09:00",
