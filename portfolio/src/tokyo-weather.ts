@@ -65,7 +65,7 @@ const cacheName = "jma",
         forecast = await remember(url, forecastSeconds, readForecast);
       return weatherAt(forecast, at);
     } catch {
-      // 天気を読めなくても、時間帯と季節で描いた画像は返す
+      // 天気を読めなくても、時間帯で描いた画像は返す
       return "unknown";
     }
   };
