@@ -34,7 +34,7 @@ describe("画像の配信", (): void => {
     ]);
 
     expect(replies).toStrictEqual([
-      { allow: "", cache: "no-cache", status: 200, type: "image/svg+xml; charset=utf-8" },
+      { allow: "", cache: "no-store", status: 200, type: "image/svg+xml; charset=utf-8" },
       { allow: "", cache: "no-cache", status: 200, type: "image/svg+xml; charset=utf-8" },
       { allow: "", cache: "no-cache", status: 200, type: "image/svg+xml; charset=utf-8" },
     ]);
