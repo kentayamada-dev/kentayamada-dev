@@ -1,10 +1,15 @@
-import { inJapan } from "@/japan-time.ts";
+import { japanTime } from "@/japan-time.ts";
 import type { Slot } from "@/readme-sky.ts";
 import { weatherSky } from "@/readme-sky.ts";
 import type { Conditions, Weather } from "@/tokyo-forecast.ts";
 
 // 予報になかった気温は、0 度と取り違えないよう、ダッシュで書く
-const degrees = (value: string): string => (value === "" ? "—" : `${value}°`),
+const degrees = (value: string): string => {
+    if (value === "") {
+      return "—";
+    }
+    return `${value}°`;
+  },
   // 日本時間で、この時刻（時）から次の時間帯に変わる
   fromAfternoon = 11,
   fromEvening = 17,
@@ -73,7 +78,7 @@ const degrees = (value: string): string => (value === "" ? "—" : `${value}°`)
   // 引数の at は、UNIX 時間のミリ秒
   readmeHeader = (at: number, conditions: Conditions): string => {
     const { weather } = conditions,
-      slot = hourSlot(inJapan(at).getUTCHours()),
+      slot = hourSlot(japanTime(at).getUTCHours()),
       {
         [weather]: { [slot]: words },
       } = phrases;

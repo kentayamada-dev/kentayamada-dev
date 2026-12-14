@@ -3,7 +3,7 @@
 // 電文の構成と値は、気象庁の解説資料「府県天気予報（Ｒ１）XML の解説」による
 // https://xml.kishou.go.jp/tec_material.html
 
-import { inJapan } from "@/japan-time.ts";
+import { japanTime } from "@/japan-time.ts";
 
 type Weather = "clear" | "cloudy" | "rain" | "sleet" | "snow" | "unknown";
 
@@ -37,8 +37,11 @@ const beforeQuote = (text: string): string => {
   // 気温は、整数の度だけを受け付ける。SVG にそのまま書くため、ほかの文字を通さない
   celsius = /^-?\d+$/v,
   degreesOf = (readings: readonly Reading[], type: string): string => {
-    const value = readings.find(({ kind }): boolean => kind === type)?.value ?? "";
-    return celsius.test(value) ? value : "";
+    const { value } = readings.find(({ kind }): boolean => kind === type) ?? { value: "" };
+    if (celsius.test(value)) {
+      return value;
+    }
+    return "";
   },
   // 東京都（130000）の府県天気予報（Ｒ１、VPFD51）の電文か。取り出した URL から取得するため、気象庁のものに限る
   isTokyoForecast = (link: string): boolean =>
@@ -78,7 +81,7 @@ const beforeQuote = (text: string): string => {
       ),
       // 東京の地点のコード
       item = pick(daily, "<Item>", "<Code>44132</Code>"),
-      [today = ""] = inJapan(at).toISOString().split("T"),
+      [today = ""] = japanTime(at).toISOString().split("T"),
       readings = item
         .split("<jmx_eb:Temperature ")
         .map((part): Reading => ({

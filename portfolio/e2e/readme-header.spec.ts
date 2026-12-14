@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { readmeHeader } from "@/readme-header.ts";
-import type { Weather } from "@/tokyo-forecast.ts";
+import type { Conditions, Weather } from "@/tokyo-forecast.ts";
 
 interface Drawing {
   readonly clouds: boolean;
@@ -97,18 +97,19 @@ test.describe("プロフィールに載せるヘッダーの言葉", { tag: "@re
 test.describe("プロフィールに載せるヘッダーの場所と気温", { tag: "@readme" }, (): void => {
   test("左下に、場所と、予報にある今日の最低・最高気温を書く", (): void => {
     const noon = Date.parse("2026-12-15T12:00:00+09:00"),
-      places = [
-        { high: "10", low: "6" },
-        { high: "0", low: "-3" },
-        { high: "10", low: "" },
-        { high: "", low: "" },
-      ].map(({ high, low }): string => {
-        const [, , place = ""] = readTexts(readmeHeader(noon, { high, low, weather: "clear" }));
-        return place;
-      });
-    expect
-      .soft(places)
-      .toStrictEqual(["Tokyo · 6° / 10°", "Tokyo · -3° / 0°", "Tokyo · — / 10°", "Tokyo"]);
+      samples: readonly Conditions[] = [
+        { high: "10", low: "6", weather: "clear" },
+        { high: "0", low: "-3", weather: "clear" },
+        { high: "10", low: "", weather: "clear" },
+        { high: "", low: "", weather: "clear" },
+      ],
+      texts = samples.map((conditions): string[] => readTexts(readmeHeader(noon, conditions)));
+    expect.soft(texts).toStrictEqual([
+      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · 6° / 10°"],
+      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · -3° / 0°"],
+      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · — / 10°"],
+      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo"],
+    ]);
   });
 });
 

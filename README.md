@@ -1,4 +1,4 @@
-![A line that changes with the time and weather in Tokyo, with today's low and high, over a sky that follows the forecast](https://kentayamada.dev/readme/header.svg)
+![A sky that follows the forecast in Tokyo, with a line and today's low and high](https://kentayamada.dev/readme/header.svg)
 
 ヘッダーの天気と気温は、気象庁の [府県天気予報](https://xml.kishou.go.jp/xmlpull.html) を加工したものです。
 出典は [気象庁ホームページ](https://www.jma.go.jp/) です。

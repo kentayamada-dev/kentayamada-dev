@@ -61,13 +61,14 @@ const cacheName = "jma",
   },
   tokyoForecast = async (): Promise<string> =>
     remember(await remember(feedUrl, feedSeconds, findForecast), forecastSeconds, readForecast),
-  tokyoConditions = async (at: number): Promise<Conditions> => {
+  tokyoWeather = async (at: number): Promise<Conditions> => {
     // 予報を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
     const [reading] = await Promise.allSettled([tokyoForecast()]);
     if (reading.status === "fulfilled") {
-      return { ...temperaturesAt(reading.value, at), weather: weatherAt(reading.value, at) };
+      const { high, low } = temperaturesAt(reading.value, at);
+      return { high, low, weather: weatherAt(reading.value, at) };
     }
     return { high: "", low: "", weather: "unknown" };
   };
 
-export { tokyoConditions };
+export { tokyoWeather };
