@@ -136,15 +136,9 @@ test.describe("気象庁の府県天気予報", { tag: "@readme" }, (): void => 
       "2026-12-15T00:00:00+09:00",
       "2026-12-15T02:59:59+09:00",
     ]);
-    expect.soft(weathers).toStrictEqual([
-      "clear",
-      "clear",
-      "cloudy",
-      "rain",
-      "sleet",
-      "snow",
-      "snow",
-    ]);
+    expect
+      .soft(weathers)
+      .toStrictEqual(["clear", "clear", "cloudy", "rain", "sleet", "snow", "snow"]);
   });
 
   test("最初の区切りが始まる前は、3 時間以内に始まる区切りの天気を読む", (): void => {

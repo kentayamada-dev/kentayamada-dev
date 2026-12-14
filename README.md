@@ -1,6 +1,6 @@
 ![Greeting that changes with the time of day in Tokyo, over a sky that follows the weather forecast](https://kentayamada.dev/readme/header.svg)
 
-ヘッダーの天気は、気象庁の [府県天気予報](https://xml.kishou.go.jp/xmlpull.html) を加工して作成しています。
+ヘッダーの天気は、気象庁の [府県天気予報](https://xml.kishou.go.jp/xmlpull.html) を加工したものです。
 出典は [気象庁ホームページ](https://www.jma.go.jp/) です。
 加工した内容の責任は、このプロフィールの作成者にあります。
 
