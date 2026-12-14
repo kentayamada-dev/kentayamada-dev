@@ -1,5 +1,5 @@
-import type { Weather } from "@/tokyo-forecast.ts";
-import { latestForecast, weatherAt } from "@/tokyo-forecast.ts";
+import type { Conditions } from "@/tokyo-forecast.ts";
+import { latestForecast, temperaturesAt, weatherAt } from "@/tokyo-forecast.ts";
 
 type Load = (url: string) => Promise<string>;
 
@@ -61,13 +61,13 @@ const cacheName = "jma",
   },
   tokyoForecast = async (): Promise<string> =>
     remember(await remember(feedUrl, feedSeconds, findForecast), forecastSeconds, readForecast),
-  tokyoWeather = async (at: number): Promise<Weather> => {
-    // 天気を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
+  tokyoConditions = async (at: number): Promise<Conditions> => {
+    // 予報を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
     const [reading] = await Promise.allSettled([tokyoForecast()]);
     if (reading.status === "fulfilled") {
-      return weatherAt(reading.value, at);
+      return { ...temperaturesAt(reading.value, at), weather: weatherAt(reading.value, at) };
     }
-    return "unknown";
+    return { high: "", low: "", weather: "unknown" };
   };
 
-export { tokyoWeather };
+export { tokyoConditions };

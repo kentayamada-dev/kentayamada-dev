@@ -1,13 +1,13 @@
 import type { APIRoute } from "astro";
 
 import { readmeHeader } from "@/readme-header.ts";
-import { tokyoWeather } from "@/tokyo-weather.ts";
+import { tokyoConditions } from "@/tokyo-weather.ts";
 
 // Astro が読む prerender を別の export にするため、export を 1 つにまとめられない
 // oxlint-disable-next-line import/group-exports
 export const GET: APIRoute = async (): Promise<Response> => {
   const at = Date.now();
-  return new Response(readmeHeader(at, await tokyoWeather(at)), {
+  return new Response(readmeHeader(at, await tokyoConditions(at)), {
     headers: {
       // README の画像は GitHub のプロキシ（Camo）を通して配信され、更新が反映されないときは Cache-Control に no-cache を返すよう案内されているため
       // https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls

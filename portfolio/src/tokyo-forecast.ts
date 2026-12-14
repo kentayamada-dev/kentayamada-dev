@@ -1,8 +1,24 @@
-// 気象庁の府県天気予報（Ｒ１）の電文から、東京地方の地域時系列予報（3 時間ごとの天気）を読む。
+// 気象庁の府県天気予報（Ｒ１）の電文から、東京地方の地域時系列予報（3 時間ごとの天気）と、
+// 東京の地点予報（朝の最低気温と日中の最高気温）を読む。
 // 電文の構成と値は、気象庁の解説資料「府県天気予報（Ｒ１）XML の解説」による
 // https://xml.kishou.go.jp/tec_material.html
 
+import { inJapan } from "@/japan-time.ts";
+
 type Weather = "clear" | "cloudy" | "rain" | "sleet" | "snow" | "unknown";
+
+// 気温は、予報になければ空文字にする
+interface Conditions {
+  readonly high: string;
+  readonly low: string;
+  readonly weather: Weather;
+}
+
+interface Reading {
+  readonly day: string;
+  readonly kind: string;
+  readonly value: string;
+}
 
 interface Span {
   readonly id: string;
@@ -17,6 +33,12 @@ const beforeQuote = (text: string): string => {
     const [, after = ""] = text.split(prefix),
       [inside = ""] = after.split(suffix);
     return inside;
+  },
+  // 気温は、整数の度だけを受け付ける。SVG にそのまま書くため、ほかの文字を通さない
+  celsius = /^-?\d+$/v,
+  degreesOf = (readings: readonly Reading[], type: string): string => {
+    const value = readings.find(({ kind }): boolean => kind === type)?.value ?? "";
+    return celsius.test(value) ? value : "";
   },
   // 東京都（130000）の府県天気予報（Ｒ１、VPFD51）の電文か。取り出した URL から取得するため、気象庁のものに限る
   isTokyoForecast = (link: string): boolean =>
@@ -39,11 +61,41 @@ const beforeQuote = (text: string): string => {
   periodLength = 10_800_000,
   pick = (text: string, separator: string, marker: string): string =>
     text.split(separator).find((part): boolean => part.includes(marker)) ?? "",
+  // 訓練と試験の電文は、正規の情報として使えない
+  regular = (forecast: string): boolean => forecast.includes("<Status>通常</Status>"),
+  // 引数の at は UNIX 時間のミリ秒。東京の地点予報から、at と同じ日（日本時間）の朝の最低気温と日中の最高気温を読む。
+  // 2026 年 12 月に見た電文では、5 時と 11 時の発表に今日の最低気温がなく、17 時の発表には今日の最高気温もなかった
+  temperaturesAt = (forecast: string, at: number): Omit<Conditions, "weather"> => {
+    if (!regular(forecast)) {
+      return { high: "", low: "" };
+    }
+    const daily = pick(forecast, "<TimeSeriesInfo>", "<Type>日中の最高気温</Type>"),
+      // 電文の日時は日本時間（+09:00）で書かれるため、日付の部分が日本時間の日付になる
+      days = new Map(
+        daily
+          .split('<TimeDefine timeId="')
+          .map((part): [string, string] => [beforeQuote(part), between(part, "<DateTime>", "T")]),
+      ),
+      // 東京の地点のコード
+      item = pick(daily, "<Item>", "<Code>44132</Code>"),
+      [today = ""] = inJapan(at).toISOString().split("T"),
+      readings = item
+        .split("<jmx_eb:Temperature ")
+        .map((part): Reading => ({
+          day: days.get(between(part, 'refID="', '"')) ?? "",
+          kind: between(part, 'type="', '"'),
+          value: between(part, '">', "<"),
+        }))
+        .filter(({ day }): boolean => day === today);
+    return {
+      high: degreesOf(readings, "日中の最高気温"),
+      low: degreesOf(readings, "朝の最低気温"),
+    };
+  },
   // 引数の at は UNIX 時間のミリ秒。at を含む 3 時間の天気を返す。
   // 発表の直後は最初の区切りが始まっていないため、3 時間以内に始まる区切りがあれば、その天気を返す
   weatherAt = (forecast: string, at: number): Weather => {
-    // 訓練と試験の電文は、正規の情報として使えない
-    if (!forecast.includes("<Status>通常</Status>")) {
+    if (!regular(forecast)) {
       return "unknown";
     }
     const hourly = pick(forecast, "<TimeSeriesInfo>", "<Type>３時間内卓越天気</Type>"),
@@ -65,6 +117,6 @@ const beforeQuote = (text: string): string => {
     return kinds.get(labels.get(current) ?? "") ?? "unknown";
   };
 
-export type { Weather };
+export type { Conditions, Weather };
 
-export { latestForecast, weatherAt };
+export { latestForecast, temperaturesAt, weatherAt };

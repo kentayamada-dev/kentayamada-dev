@@ -21,7 +21,7 @@ interface Picture {
 // 予報の天気ごとに、time の時刻で描いた SVG に、雲・月・雨・雪・星・太陽の層があるかを返す
 const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     weathers.map((weather): Drawing => {
-      const svg = readmeHeader(Date.parse(time), weather);
+      const svg = readmeHeader(Date.parse(time), { high: "", low: "", weather });
       return {
         clouds: svg.includes('class="clouds"'),
         moon: svg.includes('class="moon"'),
@@ -51,12 +51,12 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
   },
   readTexts = (svg: string): string[] =>
     [...svg.matchAll(elementText)].map(({ groups: { text = "" } = {} }): string => text),
-  // 引数の time の時刻に描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
+  // 引数の time の時刻に、気温が予報にないものとして描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
   textsAt = (time: string, weather: Weather): string[] =>
-    readTexts(readmeHeader(Date.parse(time), weather));
+    readTexts(readmeHeader(Date.parse(time), { high: "", low: "", weather }));
 
-test.describe("プロフィールに載せるヘッダーの文字", { tag: "@readme" }, (): void => {
-  test("日本時間の時刻で、あいさつが変わる", (): void => {
+test.describe("プロフィールに載せるヘッダーの言葉", { tag: "@readme" }, (): void => {
+  test("日本時間の時刻で、言葉が変わる", (): void => {
     const texts = [
       "2026-12-15T04:59:59+09:00",
       "2026-12-15T05:00:00+09:00",
@@ -68,28 +68,47 @@ test.describe("プロフィールに載せるヘッダーの文字", { tag: "@re
       "2026-12-15T20:00:00+09:00",
     ].map((time): string[] => textsAt(time, "unknown"));
     expect.soft(texts).toStrictEqual([
-      ["Up late?", "Up late?"],
-      ["Good morning", "Good morning"],
-      ["Good morning", "Good morning"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good evening", "Good evening"],
-      ["Good evening", "Good evening"],
-      ["Up late?", "Up late?"],
+      ["The night is calm. Welcome.", "The night is calm. Welcome.", "Tokyo"],
+      ["A fresh start. Glad you came.", "A fresh start. Glad you came.", "Tokyo"],
+      ["A fresh start. Glad you came.", "A fresh start. Glad you came.", "Tokyo"],
+      ["Glad you stopped by.", "Glad you stopped by.", "Tokyo"],
+      ["Glad you stopped by.", "Glad you stopped by.", "Tokyo"],
+      ["Rest a while this evening.", "Rest a while this evening.", "Tokyo"],
+      ["Rest a while this evening.", "Rest a while this evening.", "Tokyo"],
+      ["The night is calm. Welcome.", "The night is calm. Welcome.", "Tokyo"],
     ]);
   });
 
-  test("行事の日でも、どの天気でも、あいさつだけを書く", (): void => {
-    const forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
-      texts = forecasts.map((weather): string[] => textsAt("2026-12-24T12:00:00+09:00", weather));
+  test("予報の天気に合わせた一言を書き、行事の日も一言だけにする", (): void => {
+    const christmasEve = "2026-12-24T12:00:00+09:00",
+      forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
+      texts = forecasts.map((weather): string[] => textsAt(christmasEve, weather));
     expect.soft(texts).toStrictEqual([
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
-      ["Good afternoon", "Good afternoon"],
+      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo"],
+      ["Soft clouds. Stay a while.", "Soft clouds. Stay a while.", "Tokyo"],
+      ["Rain outside. Stay a while.", "Rain outside. Stay a while.", "Tokyo"],
+      ["Sleet falls. Take your time.", "Sleet falls. Take your time.", "Tokyo"],
+      ["Falling snow. Stay a while.", "Falling snow. Stay a while.", "Tokyo"],
+      ["Glad you stopped by.", "Glad you stopped by.", "Tokyo"],
     ]);
+  });
+});
+
+test.describe("プロフィールに載せるヘッダーの場所と気温", { tag: "@readme" }, (): void => {
+  test("左下に、場所と、予報にある今日の最低・最高気温を書く", (): void => {
+    const noon = Date.parse("2026-12-15T12:00:00+09:00"),
+      places = [
+        { high: "10", low: "6" },
+        { high: "0", low: "-3" },
+        { high: "10", low: "" },
+        { high: "", low: "" },
+      ].map(({ high, low }): string => {
+        const [, , place = ""] = readTexts(readmeHeader(noon, { high, low, weather: "clear" }));
+        return place;
+      });
+    expect
+      .soft(places)
+      .toStrictEqual(["Tokyo · 6° / 10°", "Tokyo · -3° / 0°", "Tokyo · — / 10°", "Tokyo"]);
   });
 });
 
