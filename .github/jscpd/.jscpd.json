@@ -7,6 +7,16 @@
     "**/node_modules/**",
     "**/.github/workflows/**",
     "**/pnpm-workspace.yaml",
-    "**/n8n/workflows/**"
+    "**/n8n/workflows/**",
+    "**/weather/oxlint/**",
+    "**/weather/.oxlintrc.jsonc",
+    "**/weather/.oxfmtrc.jsonc",
+    "**/weather/knip.jsonc",
+    "**/weather/package.json",
+    "**/weather/tsconfig.json",
+    "**/weather/wrangler.jsonc",
+    "**/weather/osv-scanner.toml",
+    "**/.devcontainer/weather/**",
+    "**/infra/weather/**"
   ]
 }

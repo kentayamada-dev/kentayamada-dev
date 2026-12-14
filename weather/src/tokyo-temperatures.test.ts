@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { describe, expect, test } from "vitest";
 
-import type { Conditions } from "@/tokyo-forecast.ts";
-import { temperaturesAt } from "@/tokyo-forecast.ts";
+import type { Conditions } from "./tokyo-forecast.ts";
+import { temperaturesAt } from "./tokyo-forecast.ts";
 
 // 府県天気予報（Ｒ１）の電文から、気温を読むのに要る部分を残したもの。
 // 東京より先に置いた大島や、1 日を通した最高気温を読み違えるとわかるよう、それぞれ東京の日中の最高気温と違う値にする
@@ -108,7 +108,7 @@ const forecast = `<Report>
 </Report>
 `;
 
-test.describe("府県天気予報の気温", { tag: "@readme" }, (): void => {
+describe("府県天気予報の気温", (): void => {
   test("東京の、日本時間で今日の朝の最低気温と日中の最高気温を読む", (): void => {
     const temperatures = [
       "2026-12-14T00:00:00+09:00",
@@ -117,7 +117,8 @@ test.describe("府県天気予報の気温", { tag: "@readme" }, (): void => {
       "2026-12-15T23:59:59+09:00",
       "2026-12-16T00:00:00+09:00",
     ].map((time): Omit<Conditions, "weather"> => temperaturesAt(forecast, Date.parse(time)));
-    expect.soft(temperatures).toStrictEqual([
+
+    expect(temperatures).toStrictEqual([
       { high: "10", low: "" },
       { high: "10", low: "" },
       { high: "9", low: "6" },
@@ -133,7 +134,8 @@ test.describe("府県天気予報の気温", { tag: "@readme" }, (): void => {
         temperaturesAt(forecast.replace("<Status>通常</Status>", "<Status>試験</Status>"), at),
         temperaturesAt("", at),
       ];
-    expect.soft(temperatures).toStrictEqual([
+
+    expect(temperatures).toStrictEqual([
       { high: "", low: "" },
       { high: "", low: "" },
       { high: "", low: "" },
@@ -146,7 +148,8 @@ test.describe("府県天気予報の気温", { tag: "@readme" }, (): void => {
         temperaturesAt(forecast.replace('unit="度">6<', 'unit="度">-3<'), at),
         temperaturesAt(forecast.replace('unit="度">6<', 'unit="度">6度<'), at),
       ];
-    expect.soft(temperatures).toStrictEqual([
+
+    expect(temperatures).toStrictEqual([
       { high: "9", low: "-3" },
       { high: "9", low: "" },
     ]);

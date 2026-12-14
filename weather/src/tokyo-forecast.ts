@@ -3,7 +3,7 @@
 // 電文の構成と値は、気象庁の解説資料「府県天気予報（Ｒ１）XML の解説」による
 // https://xml.kishou.go.jp/tec_material.html
 
-import { japanTime } from "@/japan-time.ts";
+import { japanTime } from "./japan-time.ts";
 
 type Weather = "clear" | "cloudy" | "rain" | "sleet" | "snow" | "unknown";
 

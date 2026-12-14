@@ -1,0 +1,129 @@
+# weather
+
+## 概要
+
+[`weather/`](../weather/) は、東京の時間帯と天気予報で変わる画像を、リクエストごとに描いて返す Cloudflare Worker。
+GitHub のプロフィールに表示される [`README.md`](../README.md) の先頭に、この画像を載せる。
+画像はリクエストごとに描き、README は書き換えない。
+portfolio とは別のアプリで、portfolio のコードや Worker を使わない。 portfolio をなくしても、weather だけで動かせる。
+
+- [`weather/src/index.ts`](../weather/src/index.ts): Worker の入口
+- [`weather/src/respond.ts`](../weather/src/respond.ts): リクエストに画像を返す
+- [`weather/src/tokyo-svg.ts`](../weather/src/tokyo-svg.ts): 画像に一言・場所・気温を書く
+- [`weather/src/sky.ts`](../weather/src/sky.ts): 天気と時間帯に合わせて空を描く
+- [`weather/src/tokyo-weather.ts`](../weather/src/tokyo-weather.ts): 気象庁から天気予報の電文を取得し、キャッシュに残す
+- [`weather/src/tokyo-forecast.ts`](../weather/src/tokyo-forecast.ts): 電文から天気と気温を読む
+- [`infra/weather/`](../infra/weather/): Worker と公開するドメインを Terraform で作る
+- [デプロイのワークフロー](../.github/workflows/weather-deploy.yml): wrangler で Worker にデプロイする
+- [`weather/wrangler.jsonc`](../weather/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
+
+main に `weather/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
+手動で動かすときは、main を選ぶ。
+公開する URL は、Terraform で付けるドメインだけにする。 workers.dev の URL と PR ごとのプレビューは作らない。
+
+## 初めて公開する
+
+デプロイしたことのない Worker には、ドメインを付けられない（Cloudflare の API がエラーコード 100124 を返す）。
+そのため、Terraform で Worker だけを作ってワークフローでデプロイし、そのあとドメインを付ける。
+ドメインを付けるまでは、[`README.md`](../README.md) の画像は表示されない。
+
+1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.weather` を実行し、Worker だけを作る
+2. 「デプロイのトークン」の手順で、トークンがこの Worker をデプロイできるようにする
+3. デプロイのワークフローを、Actions の画面から手動で動かす
+4. もう一度 `terraform apply` を実行して、ドメインを付ける
+
+## Terraform を実行する
+
+Terraform は、infra の Dev Container 内で、[`infra/weather/`](../infra/weather/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
+
+backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+
+1. [`backend.tfbackend.example`](../infra/weather/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
+2. [`terraform.tfvars.example`](../infra/weather/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/weather/variables.tf) にある
+3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
+
+Terraform は Worker の入れ物とドメインを管理し、コードはワークフローがデプロイする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/weather/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+
+## デプロイのトークン
+
+ワークフローは、environment `production` のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
+portfolio と同じ environment を使うので、portfolio のデプロイのために登録したシークレットがあれば、登録し直さなくてよい。
+シークレットがないときは、次の 2 つを登録する。
+
+- `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
+- `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
+
+トークンの権限ポリシーは、範囲を「Specified Workers」、役割を `Editor` にしている。
+ポリシーの Worker に、[`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたものを足す。
+選べるのは今ある Worker だけなので、Worker を Terraform で作ってから足す。
+トークンを作る場所と、`Editor` でできることは、[portfolio](portfolio.md) の「デプロイのシークレットを登録する」にある。
+
+environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。 environment がないと、シークレットを登録できない。
+次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --env production
+gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+```
+
+## 画像に描くもの
+
+- 空: 天気と、日本時間の時間帯（朝・昼・夕方・夜）に合わせて描く
+- 一言: 天気と時間帯の組み合わせごとに、1 つずつ決めてある
+- 左下の文字: 場所と、日本時間で今日の最低気温・最高気温
+
+時間帯の区切りと一言は、`tokyo-svg.ts` にある。
+予報を読めないときは、太陽・月・星を描かず、一言も天気に触れない。
+
+## 天気予報の取り方
+
+天気と気温は、気象庁の XML 電文にある [府県天気予報](https://xml.kishou.go.jp/xmlpull.html) から読む。
+東京の予報は、5:00・11:00・17:00 に発表される。
+画像を描くときは、電文の一覧から東京都で最新の電文を選び、次の値を読む。
+
+- 天気: 東京地方の天気を 3 時間ごとに区切ったもの。晴れ・くもり・雨・雨または雪・雪のどれでもない天気は、予報を読めないときと同じに扱う
+- 気温: 東京の地点予報にある、朝の最低気温と日中の最高気温。日本時間で今日の値だけを使う
+
+気象庁の電文では、5:00 と 11:00 の発表に今日の最低気温がなく、17:00 の発表には今日の気温がどちらもない。 2026 年 12 月に見た電文で確認した。
+そのため、左下の気温は次のように変わる。
+
+- 0:00 から、5:00 の発表を読むまで: 最低気温と最高気温を書く
+- 5:00 の発表を読んでから、17:00 の発表を読むまで: 最低気温を「—」にする
+- 17:00 の発表を読んでから 0:00 まで: 気温を書かず、場所だけにする
+
+一覧と電文は Cloudflare の Cache API に残し、同じ電文を気象庁から何度も取得しない。
+残す時間と、気象庁の応答を待つ時間の上限は、`tokyo-weather.ts` にある。
+天気予報を取得できないときも、画像は時間帯だけで描いて返す。
+
+## 出典の書き方
+
+天気予報は加工して使うため、気象庁の [利用ルール](https://www.jma.go.jp/jma/kishou/info/coment.html) に従い、[`README.md`](../README.md) に出典と加工した旨を書く。
+気象庁から取得する情報を増やすときは、[`README.md`](../README.md) の出典も合わせて直す。
+
+## 検査とテスト
+
+PR の検査では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、weather の Dev Container と同じイメージのなかで、整形・lint・型・Knip・テスト・ビルドを検査する。
+検査に使うスクリプトは、[`weather/package.json`](../weather/package.json) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
+
+テストは [`weather/src/`](../weather/src/) の `*.test.ts` にあり、Vitest で Workers のランタイムのなかで動かす。
+気象庁には問い合わせず、決まった電文を返す関数に `fetch` を差し替える。
+テストでは、次のことを確認する。
+
+- 天気と時間帯で決まる一言と、場所・気温の書き方
+- 天気と時間帯ごとに描く、太陽・月・星・雲・雨・雪
+- 画像を返すときのヘッダーと、画像のないパスやメソッドへの応答
+- 電文の一覧から選ぶ電文と、電文から読む天気・気温
+- 気象庁に届かないときと、届かなくなったあとも、残した予報で描くこと
+
+画像をブラウザで開き、画像として読めるかを確かめるテストはない。
+
+## portfolio から写した設定
+
+oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。
+portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。
+oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。
+写したファイルは、コードの重複の検査から外している。外すファイルは [CI](ci.md) にある。
+
+## pnpm の版
+
+pnpm の版は [weather の Dockerfile](../.devcontainer/weather/Dockerfile) と [`weather/package.json`](../weather/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。

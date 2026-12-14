@@ -79,7 +79,7 @@
         // タグを打ち間違えたテストは、タグで選んで動かすときに選ばれず、気づかないまま動かなくなるため、使うタグを決める。タグを足すときは、ここにも足す
         "playwright/valid-test-tags": [
           "error",
-          { "allowedTags": ["@i18n", "@pages", "@readme", "@theme", "@visual"] }
+          { "allowedTags": ["@i18n", "@pages", "@theme", "@visual"] }
         ],
         "playwright/valid-title": ["error", { "ignoreTypeOfStepName": false }],
         // テストやイベントのコールバックが受け取る Page などの型は、Playwright が決めていて readonly ではないため、型を書かない引数は対象にしない

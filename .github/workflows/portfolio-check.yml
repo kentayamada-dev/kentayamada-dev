@@ -35,7 +35,9 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
-      - uses: "$/.github/actions/setup-portfolio"
+      - uses: "$/.github/actions/setup-pnpm-project"
+        with:
+          project: "portfolio"
       # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・Lighthouse の結果を作れるようにする
       - run: "chmod a+w portfolio"
       - run: "docker compose run --rm portfolio pnpm build"
@@ -75,7 +77,9 @@ jobs:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       - id: "setup"
-        uses: "$/.github/actions/setup-portfolio"
+        uses: "$/.github/actions/setup-pnpm-project"
+        with:
+          project: "portfolio"
       # 範囲を 1 つの版で満たせるのに、ロックファイルに同じパッケージの複数の版が残っていたら止める。
       # 照合が通った記録を cacheDir から読ませ、ロックファイルの照合のやり直しを省く
       # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/dedupe.md?plain=1#L14-L16

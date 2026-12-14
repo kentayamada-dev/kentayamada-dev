@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { describe, expect, test } from "vitest";
 
-import type { Weather } from "@/tokyo-forecast.ts";
-import { latestForecast, weatherAt } from "@/tokyo-forecast.ts";
+import type { Weather } from "./tokyo-forecast.ts";
+import { latestForecast, weatherAt } from "./tokyo-forecast.ts";
 
 // 府県天気予報（Ｒ１）の電文から、読むのに要る部分を残したもの。
 // 日ごとの予報や、東京地方より先に置いた伊豆諸島北部を読み違えるとわかるよう、どちらの天気も雪にする
@@ -107,7 +107,7 @@ const forecast = `<Report>
   weathersAt = (times: readonly string[]): Weather[] =>
     times.map((time): Weather => weatherAt(forecast, Date.parse(time)));
 
-test.describe("気象庁の電文の一覧", { tag: "@readme" }, (): void => {
+describe("気象庁の電文の一覧", (): void => {
   test("一覧から、東京都の府県天気予報で最新の電文を選ぶ", (): void => {
     const feed = `<feed>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013800_0_VPFD60_130000.xml"/></entry>
@@ -116,18 +116,20 @@ test.describe("気象庁の電文の一覧", { tag: "@readme" }, (): void => {
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml"/></entry>
 </feed>`,
       newest = "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml";
-    expect.soft(latestForecast(feed)).toBe(newest);
+
+    expect(latestForecast(feed)).toBe(newest);
   });
 
   test("一覧に東京都の府県天気予報がなければ、空文字を返す", (): void => {
     const feed = `<feed>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml"/></entry>
 </feed>`;
-    expect.soft([latestForecast(feed), latestForecast("")]).toStrictEqual(["", ""]);
+
+    expect([latestForecast(feed), latestForecast("")]).toStrictEqual(["", ""]);
   });
 });
 
-test.describe("府県天気予報の電文", { tag: "@readme" }, (): void => {
+describe("府県天気予報の電文", (): void => {
   test("東京地方の 3 時間ごとの天気を、時刻に合わせて読む", (): void => {
     const weathers = weathersAt([
       "2026-12-14T12:00:00+09:00",
@@ -149,11 +151,12 @@ test.describe("府県天気予報の電文", { tag: "@readme" }, (): void => {
       "2026-12-14T09:00:01+09:00",
       "2026-12-14T11:59:59+09:00",
     ]);
-    expect.soft(weathers).toStrictEqual(["unknown", "clear", "clear"]);
+
+    expect(weathers).toStrictEqual(["unknown", "clear", "clear"]);
   });
 
   test("最後の区切りを過ぎると、天気はわからない", (): void => {
-    expect.soft(weathersAt(["2026-12-15T03:00:00+09:00"])).toStrictEqual(["unknown"]);
+    expect(weathersAt(["2026-12-15T03:00:00+09:00"])).toStrictEqual(["unknown"]);
   });
 
   test("訓練と試験の電文や、電文でない応答からは、天気を読まない", (): void => {
@@ -163,7 +166,8 @@ test.describe("府県天気予報の電文", { tag: "@readme" }, (): void => {
         weatherAt(forecast.replace("<Status>通常</Status>", "<Status>試験</Status>"), at),
         weatherAt("", at),
       ];
-    expect.soft(weathers).toStrictEqual(["unknown", "unknown", "unknown"]);
+
+    expect(weathers).toStrictEqual(["unknown", "unknown", "unknown"]);
   });
 
   test("5 種類のどれでもない天気は、わからないとして扱う", (): void => {
@@ -171,6 +175,7 @@ test.describe("府県天気予報の電文", { tag: "@readme" }, (): void => {
       '<jmx_eb:Weather refID="1" type="天気">晴れ</jmx_eb:Weather>',
       '<jmx_eb:Weather refID="1" type="天気">晴れ時々くもり</jmx_eb:Weather>',
     );
-    expect.soft(weatherAt(changed, Date.parse("2026-12-14T12:00:00+09:00"))).toBe("unknown");
+
+    expect(weatherAt(changed, Date.parse("2026-12-14T12:00:00+09:00"))).toBe("unknown");
   });
 });

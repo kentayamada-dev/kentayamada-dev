@@ -1,0 +1,31 @@
+---
+# storeDir・allowBuilds のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
+# https://pnpm.io/settings/build#allowbuilds
+allowBuilds:
+  # esbuild と workerd のインストールスクリプトは、環境向けのバイナリがなければ npm のレジストリから直接取り寄せ、あればバイナリを起動するラッパーをバイナリに置き換えるだけなので、動かさない
+  # https://github.com/evanw/esbuild/blob/v0.28.2/lib/npm/node-install.ts#L252-L315 https://github.com/cloudflare/workerd/blob/v1.20261123.1/npm/lib/node-install.ts#L259-L307
+  esbuild: false
+  workerd: false
+autoDedupe: true
+autoInstallPeers: false
+engineStrict: true
+lockfile:
+  includeResolutionSettings: true
+minimumReleaseAge: 4320
+minimumReleaseAgeIgnoreMissingTime: false
+registries:
+  https://gh.invalid/:
+    prefix: "gh"
+  https://npm.flatt.tech/:
+    scopes:
+      - "@"
+      - "@jsr"
+  https://npmjs.invalid/:
+    prefix: "npmjs"
+saveExact: true
+# コンテナでは node_modules と同じボリュームに置き、ハードリンクできるようにする。指定しないと、/workspace のバインドマウントの直下（リポジトリのルート）に作るため
+# https://pnpm.io/settings/store
+storeDir: "node_modules/.pnpm-store"
+strictPeerDependencies: true
+trustPolicy: "no-downgrade"
+verifyDepsBeforeRun: "error"

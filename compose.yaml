@@ -10,13 +10,18 @@ x-devcontainer: &devcontainer
   command: "sleep infinity"
 # コンテナのなかでも git を使えるよう、.git のあるリポジトリのルートをマウントする
 # https://code.visualstudio.com/remote/advancedcontainers/connect-multiple-containers
-# マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・infra の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
+# マウント先を変えるときは、x-portfolio-dir・NODE_MODULES_DIR・infra と weather の working_dir と、すべての devcontainer.json の workspaceFolder も合わせる
 x-workspace-volume: &workspace-volume
   type: "bind"
   source: "."
   target: "/workspace"
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
+# wrangler を動かすサービスは、これを environment に <<: で取り込む
+x-wrangler-environment: &wrangler-environment
+  # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
+  # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
+  WRANGLER_SEND_METRICS: "false"
 # Playwright のイメージのブラウザで portfolio を検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
 x-playwright: &playwright
@@ -40,7 +45,7 @@ services:
       args:
         <<: *build-args
         NODE_MODULES_DIR: &node-modules-dir "/workspace/portfolio/node_modules"
-    # 既定のホスト名はコンテナ ID で、端末のプロンプトからどちらのコンテナかわからないため
+    # 既定のホスト名はコンテナ ID で、端末のプロンプトからどのコンテナかわからないため
     hostname: "portfolio"
     # docker compose run を、--workdir を付けなくてもプロジェクトのディレクトリで動かすため
     working_dir: *portfolio-dir
@@ -57,10 +62,8 @@ services:
         source: "portfolio-history"
         target: *history-dir
     environment:
+      <<: *wrangler-environment
       ASTRO_TELEMETRY_DISABLED: 1
-      # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
-      # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
-      WRANGLER_SEND_METRICS: "false"
   # portfolio のテストからつなぐ、Playwright のブラウザのサーバー
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   playwright:
@@ -152,6 +155,31 @@ services:
         source: "portfolio-node-modules"
         target: *node-modules-dir
         read_only: true
+  weather:
+    <<: *devcontainer
+    build:
+      context: ".devcontainer/weather"
+      args:
+        <<: *build-args
+        # 変えるときは、weather の working_dir と、weather の devcontainer.json の workspaceFolder も合わせる
+        NODE_MODULES_DIR: &weather-node-modules-dir "/workspace/weather/node_modules"
+    # 既定のホスト名はコンテナ ID で、端末のプロンプトからどのコンテナかわからないため
+    hostname: "weather"
+    # docker compose run を、--workdir を付けなくてもプロジェクトのディレクトリで動かすため
+    working_dir: "/workspace/weather"
+    volumes:
+      - *workspace-volume
+      # macOS のバインドマウントは、インストールのように書き込みの多い処理が遅いため
+      # https://code.visualstudio.com/remote/advancedcontainers/improve-performance
+      - type: "volume"
+        source: "weather-node-modules"
+        target: *weather-node-modules-dir
+      # コンテナを作り直しても bash の履歴を残すため
+      # https://code.visualstudio.com/remote/advancedcontainers/persist-bash-history
+      - type: "volume"
+        source: "weather-history"
+        target: *history-dir
+    environment: *wrangler-environment
   infra:
     <<: *devcontainer
     build:
@@ -173,4 +201,6 @@ services:
 volumes:
   portfolio-node-modules: {}
   portfolio-history: {}
+  weather-node-modules: {}
+  weather-history: {}
   infra-history: {}

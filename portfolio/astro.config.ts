@@ -28,7 +28,7 @@ const bodyFontWeight = 400,
     ["safari", "safari"],
   ]).map(({ browser, version }): string => `${browser}${version}`),
   config: Config = defineConfig({
-    // / を選んだ言語かブラウザの言語で振り分け、README に載せるヘッダーの画像を日本時間の時刻と天気予報で描き分けるため、リクエストごとに描く
+    // / だけをリクエストごとに描き、選んだ言語かブラウザの言語で振り分けるため
     adapter: cloudflare({
       // 画像を変換しないため、既定の Cloudflare Images の binding を作らせない
       // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L127

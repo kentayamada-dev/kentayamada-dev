@@ -1,5 +1,5 @@
-import type { Conditions } from "@/tokyo-forecast.ts";
-import { latestForecast, temperaturesAt, weatherAt } from "@/tokyo-forecast.ts";
+import type { Conditions } from "./tokyo-forecast.ts";
+import { latestForecast, temperaturesAt, weatherAt } from "./tokyo-forecast.ts";
 
 type Load = (url: string) => Promise<string>;
 

@@ -4,7 +4,7 @@
     "config:best-practices",
     "security:openssf-scorecard",
     "helpers:pinGitHubActionDigestsToSemver",
-    // portfolio の Dockerfile で入れる pnpm の版を、renovate: のコメントを付けた ARG から更新させる。dockerfile マネージャーは、RUN で入れるパッケージを apk と apt のものしか拾わないため
+    // Dev Container の Dockerfile で入れる pnpm の版を、renovate: のコメントを付けた ARG から更新させる。dockerfile マネージャーは、RUN で入れるパッケージを apk と apt のものしか拾わないため
     // https://docs.renovatebot.com/modules/manager/dockerfile/ https://docs.renovatebot.com/presets-customManagers/#custommanagersdockerfileversions
     "customManagers:dockerfileVersions",
     // ワークフローの run で入れる gh の拡張の版を、renovate: のコメントを付けた _VERSION の環境変数から更新させる。github-actions マネージャーは、run で入れるツールの版を拾わないため

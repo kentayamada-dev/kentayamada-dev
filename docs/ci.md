@@ -1,7 +1,7 @@
 # CI
 
-CI は GitHub Actions で動かし、PR での検査・定期検査・依存関係の更新・サイトへのデプロイと PR ごとのプレビューをする。
-デプロイとプレビューは [portfolio](portfolio.md) にある。
+CI は GitHub Actions で動かし、PR での検査・定期検査・依存関係の更新・Worker へのデプロイと PR ごとのプレビューをする。
+デプロイとプレビューは [portfolio](portfolio.md) と [weather](weather.md) にある。
 ワークフローは [`.github/workflows/`](../.github/workflows/) にあり、検査の内容はそれぞれの `name` に書いている。
 
 ## 検査の一覧
@@ -19,6 +19,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [リンク切れ（外部）](../.github/workflows/lychee.yml) | lychee | - | 毎週 |
 | [コードの重複](../.github/workflows/node-lint.yml) | jscpd | ✓ | - |
 | [portfolio の型・静的解析・ビルド・ページの検査](../.github/workflows/portfolio-check.yml) | pnpm・oxfmt・oxlint・Astro・Knip・Playwright・Nu Html Checker・Lighthouse CI | ✓ | - |
+| [weather の型・静的解析・テスト・ビルドの検査](../.github/workflows/weather-check.yml) | pnpm・oxfmt・oxlint・Knip・Vitest・wrangler | ✓ | - |
 | [Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
 | [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
 | [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
@@ -47,8 +48,8 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio と infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio は [`portfolio/package.json`](../portfolio/package.json) のスクリプトを、infra は [`infra/`](../infra/) にある Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml) と [infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 portfolio で何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) にある。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio・weather・infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio と weather は、それぞれの `package.json` のスクリプトを、infra は [`infra/`](../infra/) にある Terraform のコマンドを実行する。
+実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml)・[weather のワークフロー](../.github/workflows/weather-check.yml)・[infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) と [weather](weather.md) にある。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -72,6 +73,7 @@ PR では、jscpd でコードの重複を検査する。
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
   - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
+  - weather の設定ファイル・Dev Container・Terraform: portfolio のものを写し、どちらかをなくしても、もう一方が動くよう、別々に持っている。理由は [weather](weather.md) にある
 
 ## 定期検査
 

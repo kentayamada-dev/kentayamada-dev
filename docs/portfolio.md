@@ -4,7 +4,7 @@
 
 [`portfolio/`](../portfolio/) のサイトは、Astro で作り、公開には Cloudflare Workers を使う。
 サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
-言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` など、リクエストごとに応答を作るパスがあるため、Cloudflare Workers のアダプターを使う。
+言語を切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
 サイトマップには、言語で振り分けるだけの `/` を載せない。
@@ -62,7 +62,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 権限ポリシーは、次の 1 つだけにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `production` のトークンには、同じ environment でデプロイする [weather](weather.md) の Worker も足す
 - 役割: `Editor`
 
 `Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。

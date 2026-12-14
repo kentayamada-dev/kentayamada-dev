@@ -1,7 +1,7 @@
-import { japanTime } from "@/japan-time.ts";
-import type { Slot } from "@/readme-sky.ts";
-import { weatherSky } from "@/readme-sky.ts";
-import type { Conditions, Weather } from "@/tokyo-forecast.ts";
+import { japanTime } from "./japan-time.ts";
+import type { Slot } from "./sky.ts";
+import { weatherSky } from "./sky.ts";
+import type { Conditions, Weather } from "./tokyo-forecast.ts";
 
 // 予報になかった気温は、0 度と取り違えないよう、ダッシュで書く
 const degrees = (value: string): string => {
@@ -76,7 +76,7 @@ const degrees = (value: string): string => {
     return `${city} · ${degrees(low)} / ${degrees(high)}`;
   },
   // 引数の at は、UNIX 時間のミリ秒
-  readmeHeader = (at: number, conditions: Conditions): string => {
+  tokyoSvg = (at: number, conditions: Conditions): string => {
     const { weather } = conditions,
       slot = hourSlot(japanTime(at).getUTCHours()),
       {
@@ -101,4 +101,4 @@ ${weatherSky(weather, slot)}
 `;
   };
 
-export { readmeHeader };
+export { tokyoSvg };
