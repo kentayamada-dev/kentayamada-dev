@@ -15,16 +15,21 @@
     "vscode": {
       "settings": {
         "remote.restoreForwardedPorts": false,
-        "js/ts.experimental.useTsgo": true,
         "js/ts.tsdk.path": "./node_modules/typescript",
         "editor.defaultFormatter": "oxc.oxc-vscode",
-        "editor.codeActionsOnSave": { "source.format.oxc": "always" }
+        "editor.codeActionsOnSave": { "source.format.oxc": "always" },
+        // 既定では属性に直接書いたクラスしか補完されず、クラスは oxlint に検査させるため styles に書くので、styles = { から最初の } までにある文字列を補完の対象にする。
+        // クラスを書く変数の名前や形を変えるときは、この正規表現も合わせる
+        // https://github.com/tailwindlabs/tailwindcss-intellisense/blob/v0.16.0/packages/tailwindcss-language-service/src/util/find.ts#L161-L165 https://github.com/tailwindlabs/tailwindcss-intellisense/blob/v0.16.0/packages/tailwindcss-language-service/src/util/classes.ts#L16-L17
+        "tailwindCSS.experimental.classRegex": [
+          ["\\bstyles\\s*=\\s*\\{([^}]*)\\}", "[\"'`]([^\"'`]*)[\"'`]"]
+        ]
       },
       "extensions": [
-        "TypeScriptTeam.native-preview",
         "EditorConfig.EditorConfig",
         "oxc.oxc-vscode",
-        "astro-build.astro-vscode"
+        "astro-build.astro-vscode",
+        "bradlc.vscode-tailwindcss"
       ]
     }
   }
