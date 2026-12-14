@@ -26,7 +26,6 @@
         ]
       },
       "extensions": [
-        "TypeScriptTeam.native-preview",
         "EditorConfig.EditorConfig",
         "oxc.oxc-vscode",
         "astro-build.astro-vscode",
