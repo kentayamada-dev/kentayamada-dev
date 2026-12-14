@@ -24,7 +24,7 @@ gh_api() {
 }
 
 # 書き込みの応答は使わない。標準出力が端末のままだと、gh が要求の前に端末の応答を待ち、応答しない端末では 1 回ごとに約 5 秒かかるため、/dev/null に向ける
-# 待つのは termenv の端末への問い合わせと推測している（TERM=dumb で待ちが消え、待つ時間が OSCTimeout と同じ） https://github.com/muesli/termenv/blob/v0.16.0/termenv_unix.go#L234-L293
+# 待つのは、gh が端末の背景色を調べる termenv の問い合わせ（gh v2.103.3 を疑似端末で動かして確認） https://github.com/cli/cli/blob/v2.103.3/pkg/iostreams/iostreams.go#L126-L142 https://github.com/muesli/termenv/blob/v0.16.0/termenv_unix.go#L234-L293
 gh_write() {
   gh_api "$@" >/dev/null
 }
