@@ -35,9 +35,10 @@ saveExact: true
 storeDir: "node_modules/.pnpm-store"
 strictPeerDependencies: true
 trustPolicy: "no-downgrade"
-# @lhci/cli が使う lighthouse の依存の puppeteer-core が入れる chromium-bidi は、17.0.2 よりあとの版が provenance なしで公開され、trustPolicy に拒否されるため。公開のしかたが変わった理由は未確認。
+# @lhci/cli が使う lighthouse の依存の puppeteer-core が入れる chromium-bidi は、17.0.2 よりあとの版を、provenance を付けられない Chrome for Testing のリリースの仕組みから公開していて、trustPolicy に拒否されるため。
 # 版は puppeteer-core が決め、ロックファイルの更新でも変わるので、版ではなく名前で除外する。provenance つきの公開に戻ったら、この除外を外す
 # https://registry.npmjs.org/chromium-bidi https://pnpm.io/settings/dependency-resolution#trustpolicy
+# https://github.com/GoogleChromeLabs/chromium-bidi/blob/4d59663802c3276074ade6fa0d837d8321a8b7d3/README.md#L536-L540 https://docs.npmjs.com/generating-provenance-statements
 trustPolicyExclude:
   - "chromium-bidi"
 verifyDepsBeforeRun: "error"

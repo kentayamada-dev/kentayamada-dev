@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 15
   portfolio-preview-delete:
     # Cloudflare のトークンは environment のシークレットにあるため、デプロイのジョブと同じ environment を使う。
-    # デプロイを作ると、URL のないこの実行のデプロイが inactive にならずに PR に残る（推測）ため、作らない https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
+    # デプロイを作ると、URL のないこの実行のデプロイが、次にどれかの PR のプレビューが success になるまで active のまま PR に残るため、作らない https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
     environment:
       deployment: false
       name: "preview"
