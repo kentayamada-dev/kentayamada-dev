@@ -34,14 +34,15 @@ const bulletin = `<Report>
   published = { [bulletinUrl]: bulletin, [feedUrl]: feed },
   // 引数の pages は、URL ごとに返す本文。返す関数は、pages にある URL には本文を返し、ほかの URL には、届かないものとして失敗する
   serve = (pages: Readonly<Record<string, string>>): ((url: string) => Promise<Response>) => {
-    // 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
-    // oxlint-disable-next-line typescript/promise-function-async
-    const reply = (url: string): Promise<Response> => {
-      if (!Object.hasOwn(pages, url)) {
-        return Promise.reject(new TypeError(url));
-      }
-      return Promise.resolve(new Response(pages[url]));
-    };
+    const bodies = new Map(Object.entries(pages)),
+      // 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
+      // oxlint-disable-next-line typescript/promise-function-async
+      reply = (url: string): Promise<Response> => {
+        if (!bodies.has(url)) {
+          return Promise.reject(new TypeError(url));
+        }
+        return Promise.resolve(new Response(bodies.get(url)));
+      };
     return reply;
   },
   // 気象庁の代わりに pages の本文を返すようにして、2026 年 12 月 15 日 12:30 の東京の天気と気温を読む
