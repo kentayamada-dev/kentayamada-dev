@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 import { readmeHeader } from "@/readme-header.ts";
 import { tokyoWeather } from "@/tokyo-weather.ts";
 
-// prerender を別の export にするため、export を 1 つにまとめられない
+// Astro が読む prerender を別の export にするため、export を 1 つにまとめられない
 // oxlint-disable-next-line import/group-exports
 export const GET: APIRoute = async (): Promise<Response> => {
   const at = Date.now();

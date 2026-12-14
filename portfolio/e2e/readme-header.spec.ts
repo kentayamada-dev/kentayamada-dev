@@ -55,7 +55,7 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
   textsAt = (time: string, weather: Weather): string[] =>
     readTexts(readmeHeader(Date.parse(time), weather));
 
-test.describe("README のヘッダーの文字", { tag: "@readme" }, (): void => {
+test.describe("プロフィールに載せるヘッダーの文字", { tag: "@readme" }, (): void => {
   test("日本時間の時刻で、あいさつが変わる", (): void => {
     const texts = [
       "2026-12-15T04:59:59+09:00",
@@ -93,7 +93,7 @@ test.describe("README のヘッダーの文字", { tag: "@readme" }, (): void =>
   });
 });
 
-test.describe("README のヘッダーの絵", { tag: "@readme" }, (): void => {
+test.describe("プロフィールに載せるヘッダーの絵", { tag: "@readme" }, (): void => {
   test("予報の天気に合わせて、太陽・雲・雨・雪を描く", (): void => {
     const drawings = drawingsAt("2026-12-15T12:00:00+09:00", [
       "clear",
@@ -123,7 +123,7 @@ test.describe("README のヘッダーの絵", { tag: "@readme" }, (): void => {
   });
 });
 
-test.describe("README のヘッダーの配信", { tag: "@readme" }, (): void => {
+test.describe("プロフィールに載せるヘッダーの配信", { tag: "@readme" }, (): void => {
   test("応答は、GitHub のプロキシにキャッシュさせない", async ({ request }): Promise<void> => {
     const response = await request.get("/readme/header.svg");
     expect.soft(response.headers()).toMatchObject({
