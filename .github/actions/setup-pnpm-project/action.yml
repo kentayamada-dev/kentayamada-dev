@@ -15,7 +15,8 @@ runs:
     # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
     - env:
         project: "${{ inputs.project }}"
-      run: 'docker compose build "${project}"'
+      run: >-
+        docker compose build "${project}"
       shell: "bash"
     - id: "pnpm-cache-dir"
       run: >-

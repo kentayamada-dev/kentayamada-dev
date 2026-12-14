@@ -2,10 +2,8 @@
 
 ## 概要
 
-[`weather/`](../weather/) は、東京の時間帯と天気予報で変わる画像を、リクエストごとに描いて返す Cloudflare Worker。
-GitHub のプロフィールに表示される [`README.md`](../README.md) の先頭に、この画像を載せる。
-画像はリクエストごとに描き、README は書き換えない。
-portfolio とは別のアプリで、portfolio のコードや Worker を使わない。 portfolio をなくしても、weather だけで動かせる。
+[`weather/`](../weather/) は、東京の時間帯と天気予報で変わる画像を、リクエストごとに描いて返す Cloudflare Worker。 GitHub のプロフィールに表示される [`README.md`](../README.md) の先頭に、この画像を載せる。
+画像はリクエストごとに描き、README は書き換えない。 portfolio とは別のアプリで、portfolio のコードや Worker を使わない。 portfolio をなくしても、weather だけで動かせる。
 
 - [`weather/src/index.ts`](../weather/src/index.ts): Worker の入口
 - [`weather/src/respond.ts`](../weather/src/respond.ts): リクエストに画像を返す
@@ -28,7 +26,7 @@ main に `weather/` の変更が入ると、ワークフローがデプロイす
 ドメインを付けるまでは、[`README.md`](../README.md) の画像は表示されない。
 
 1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.weather` を実行し、Worker だけを作る
-2. 「デプロイのトークン」の手順で、トークンがこの Worker をデプロイできるようにする
+2. 「デプロイのトークン」に従い、トークンでデプロイできる Worker へ weather を足す
 3. デプロイのワークフローを、Actions の画面から手動で動かす
 4. もう一度 `terraform apply` を実行して、ドメインを付ける
 
@@ -46,17 +44,20 @@ Terraform は Worker の入れ物とドメインを管理し、コードはワ�
 
 ## デプロイのトークン
 
-ワークフローは、environment `production` のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
-portfolio と同じ environment を使うので、portfolio のデプロイのために登録したシークレットがあれば、登録し直さなくてよい。
+ワークフローは、environment `production` のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。 portfolio と同じ environment を使う。 portfolio をデプロイするために登録したシークレットがあれば、登録し直さなくてよい。
 シークレットがないときは、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
 
-トークンの権限ポリシーは、範囲を「Specified Workers」、役割を `Editor` にしている。
-ポリシーの Worker に、[`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたものを足す。
+権限ポリシーは、次のとおりにする。
+
+- 範囲:「Specified Workers」
+- Worker: [`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたもの。 portfolio と同じトークンなら、portfolio の Worker に並べて足す
+- 役割: `Editor`
+
 選べるのは今ある Worker だけなので、Worker を Terraform で作ってから足す。
-トークンを作る場所と、`Editor` でできることは、[portfolio](portfolio.md) の「デプロイのシークレットを登録する」にある。
+トークンを作る場所と、`Editor` でできることは、[portfolio](portfolio.md) にある。
 
 environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。 environment がないと、シークレットを登録できない。
 次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
@@ -102,10 +103,11 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --env production
 
 ## 検査とテスト
 
-PR の検査では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、weather の Dev Container と同じイメージのなかで、整形・lint・型・Knip・テスト・ビルドを検査する。
+PR では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、整形・lint・型・Knip・テスト・ビルドを検査する。
+検査は、weather の Dev Container と同じイメージで動かす。
 検査に使うスクリプトは、[`weather/package.json`](../weather/package.json) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 
-テストは [`weather/src/`](../weather/src/) の `*.test.ts` にあり、Vitest で Workers のランタイムのなかで動かす。
+テストは [`weather/src/`](../weather/src/) にある `*.test.ts` のファイル。 Vitest を使い、Workers のランタイムで動かす。
 気象庁には問い合わせず、決まった電文を返す関数に `fetch` を差し替える。
 テストでは、次のことを確認する。
 
@@ -115,14 +117,12 @@ PR の検査では、[検査のワークフロー](../.github/workflows/weather-
 - 電文の一覧から選ぶ電文と、電文から読む天気・気温
 - 気象庁に届かないときと、届かなくなったあとも、残した予報で描くこと
 
-画像をブラウザで開き、画像として読めるかを確かめるテストはない。
+ブラウザで画像として読めるかは、テストしていない。
 
 ## portfolio から写した設定
 
-oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。
-portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。
-oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。
-写したファイルは、コードの重複の検査から外している。外すファイルは [CI](ci.md) にある。
+oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。
+写したファイルは、jscpd による重複の検査から外している。外すファイルは [CI](ci.md) にある。
 
 ## pnpm の版
 

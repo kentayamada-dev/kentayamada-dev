@@ -27,31 +27,25 @@ const bulletin = `<Report>
   feed = `<feed><entry><link type="application/xml" href="${bulletinUrl}"/></entry></feed>`,
   feedUrl = "https://www.data.jma.go.jp/developer/xml/feed/regular_l.xml",
   // 電文の URL に、電文でないページが返るとき
-  maintenance = new Map([
-    [feedUrl, feed],
-    [bulletinUrl, "<html>メンテナンス中</html>"],
-  ]),
+  maintenance = { [bulletinUrl]: "<html>メンテナンス中</html>", [feedUrl]: feed },
   // 気象庁に届かないとき
-  offline = new Map<string, string>(),
+  offline = {},
   // 一覧と電文を読めるとき
-  published = new Map([
-    [feedUrl, feed],
-    [bulletinUrl, bulletin],
-  ]),
-  // fetch の代わりに置く関数を返す。関数は、pages にある URL には決めた本文を返し、ほかの URL には、届かないものとして失敗する
-  serve = (pages: ReadonlyMap<string, string>): ((url: string) => Promise<Response>) => {
-    // fetch の代わりに置くため Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
+  published = { [bulletinUrl]: bulletin, [feedUrl]: feed },
+  // 引数の pages は、URL ごとに返す本文。返す関数は、pages にある URL には本文を返し、ほかの URL には、届かないものとして失敗する
+  serve = (pages: Readonly<Record<string, string>>): ((url: string) => Promise<Response>) => {
+    // 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
     // oxlint-disable-next-line typescript/promise-function-async
     const reply = (url: string): Promise<Response> => {
-      if (!pages.has(url)) {
+      if (!Object.hasOwn(pages, url)) {
         return Promise.reject(new TypeError(url));
       }
-      return Promise.resolve(new Response(pages.get(url)));
+      return Promise.resolve(new Response(pages[url]));
     };
     return reply;
   },
   // 気象庁の代わりに pages の本文を返すようにして、2026 年 12 月 15 日 12:30 の東京の天気と気温を読む
-  weatherWith = async (pages: ReadonlyMap<string, string>): Promise<Conditions> => {
+  weatherWith = async (pages: Readonly<Record<string, string>>): Promise<Conditions> => {
     vi.stubGlobal("fetch", serve(pages));
     const conditions = await tokyoWeather(Date.parse("2026-12-15T12:30:00+09:00"));
     return conditions;

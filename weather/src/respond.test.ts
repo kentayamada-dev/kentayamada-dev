@@ -10,7 +10,7 @@ interface Reply {
 }
 
 // 気象庁に届かないものとして、fetch の代わりに置く。
-// fetch の代わりに置くため Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
+// 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
 // oxlint-disable-next-line typescript/promise-function-async
 const offline = (url: string): Promise<Response> => Promise.reject(new TypeError(url)),
   // 気象庁に届かないものとして、method と url のリクエストに返す応答の、ステータスとヘッダーを返す

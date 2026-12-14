@@ -22,13 +22,13 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 infra の Dev Container に渡すトークンは 1 つなので、次の権限をすべて付ける。
 アカウントの権限とゾーンの権限は、別々のポリシーに入れる。
 
-| 範囲                    | 権限                                    | アクセス | 使う Terraform     |
-| ----------------------- | --------------------------------------- | -------- | ------------------ |
-| アカウント              | `Cloudflare One Connector: cloudflared` | `Edit`   | n8n                |
-| アカウント              | `Access: Apps and Policies`             | `Edit`   | n8n                |
-| アカウント              | `Workers Scripts`                       | `Edit`   | portfolio・weather |
-| n8n・portfolio のゾーン | `DNS`                                   | `Edit`   | n8n・portfolio     |
-| portfolio のゾーン      | `Single Redirect`                       | `Edit`   | portfolio          |
+| 範囲 | 権限 | アクセス | 使う Terraform |
+| --- | --- | --- | --- |
+| アカウント | `Cloudflare One Connector: cloudflared` | `Edit` | n8n |
+| アカウント | `Access: Apps and Policies` | `Edit` | n8n |
+| アカウント | `Workers Scripts` | `Edit` | portfolio・weather |
+| n8n・portfolio のゾーン | `DNS` | `Edit` | n8n・portfolio |
+| portfolio のゾーン | `Single Redirect` | `Edit` | portfolio |
 
 ## state のバケット
 

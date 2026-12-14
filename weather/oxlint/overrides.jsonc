@@ -19,7 +19,11 @@
     {
       // テストの入力と期待値は、CONTRIBUTING.md の方針で定数にせず、そのまま書くため
       "files": ["src/**/*.test.ts"],
-      "rules": { "eslint/no-magic-numbers": "off" }
+      "rules": {
+        "eslint/no-magic-numbers": "off",
+        // matchAll の結果のように、組み込みの API がコールバックに渡す値は readonly の型ではないため、型を書かない引数は対象にしない
+        "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
+      }
     }
   ]
 }

@@ -48,8 +48,8 @@ PR を作るか、PR に push すると、検査のワークフローが動く�
 - GitHub のコードスキャン（CodeQL）も、PR ごとに動く。アラートが出ると、重大度によらず、ルールセットがマージを止める
 - 外部のコントリビューターによる PR では、管理者が承認するまでワークフローは動かない
 
-検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio・weather・infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio と weather は、それぞれの `package.json` のスクリプトを、infra は [`infra/`](../infra/) にある Terraform のコマンドを実行する。
-実行するものは、[portfolio のワークフロー](../.github/workflows/portfolio-check.yml)・[weather のワークフロー](../.github/workflows/weather-check.yml)・[infra のワークフロー](../.github/workflows/infra-check.yml) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) と [weather](weather.md) にある。
+検査に使うツールは、[`.github`](../.github) で版を固定し、CI で入れる。 portfolio・weather・infra の検査だけは、それぞれの Dev Container と同じイメージのなかで実行する。 portfolio と weather は、それぞれにある `package.json` のスクリプトを、infra は [`infra/`](../infra/) にある Terraform のコマンドを実行する。
+実行するものは、それぞれのワークフローにある（[portfolio](../.github/workflows/portfolio-check.yml)・[weather](../.github/workflows/weather-check.yml)・[infra](../.github/workflows/infra-check.yml)）。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。 何を検査するかと、手元で検査する方法は、[portfolio](portfolio.md) と [weather](weather.md) にある。
 
 ### 依存関係の脆弱性とライセンス
 
@@ -73,7 +73,7 @@ PR では、jscpd でコードの重複を検査する。
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
   - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
-  - weather の設定ファイル・Dev Container・Terraform: portfolio のものを写し、どちらかをなくしても、もう一方が動くよう、別々に持っている。理由は [weather](weather.md) にある
+  - weather の設定ファイル・Dev Container・Terraform: portfolio から写したもので、どちらかをなくしても、もう一方が動くよう、別々に持っている。理由は [weather](weather.md) にある
 
 ## 定期検査
 
