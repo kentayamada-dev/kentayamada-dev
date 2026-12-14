@@ -53,7 +53,7 @@ if [[ ${use_existing_app} == true ]]; then
   echo "- Client ID をコピーする"
   echo "Client ID を貼り付けてください:"
   IFS= read -r client_id || true
-  # Client ID の文字の種類は未確認のため、英数字と . _ - を広く許し、空白や URL を貼り付けた誤りだけを弾く
+  # Client ID の形式は REST API の文書に string とだけあり、App によって Iv1.<16 進数> や Iv23li<英数字> と異なるため、英数字と . _ - を広く許し、空白や URL を貼り付けた誤りだけを弾く https://docs.github.com/en/rest/apps/apps#get-the-authenticated-app
   client_id_pattern='^[0-9A-Za-z._-]+$'
   if [[ ! ${client_id} =~ ${client_id_pattern} ]]; then
     echo "エラー: Client ID の形式ではありません。App の設定画面にある Client ID を貼り付けてください" >&2
