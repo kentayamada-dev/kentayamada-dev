@@ -65,8 +65,10 @@ const beforeQuote = (text: string): string => {
   ]),
   // 引数の links は forecastLinks が返したもの。office の予報区の電文の URL を、新しいものから順に返す。
   // 一覧（Atom）は新しい電文から並ぶため、並んだ順のままにする
-  officeForecasts = (links: string, office: string): readonly string[] =>
-    links.split("\n").filter((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)),
+  officeForecasts = (links: string, office: string): readonly string[] => {
+    const file = `_VPFD51_${office}.xml`;
+    return links.split("\n").filter((link): boolean => link === "" || link.endsWith(file));
+  },
   // 地域時系列予報は 3 時間（ミリ秒）ごとに区切る
   periodLength = 10_800_000,
   pick = (text: string, separator: string, marker: string): string =>
@@ -120,7 +122,11 @@ const beforeQuote = (text: string): string => {
           start: Date.parse(between(part, "<DateTime>", "</DateTime>")),
         }))
         .filter(({ start }): boolean => start - periodLength < at && at < start + periodLength)
-        .map(({ id }): string => id);
+        .map(({ id }): string => id),
+      [latest = ""] = [...labels.values()].toReversed();
+    if (current === "" && Date.parse(between(hourly, "<DateTime>", "</DateTime>")) < at) {
+      return kinds.get(latest) ?? "unknown";
+    }
     return kinds.get(labels.get(current) ?? "") ?? "unknown";
   };
 
