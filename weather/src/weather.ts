@@ -4,7 +4,7 @@ import type { Prefecture } from "./prefectures.ts";
 
 type Load = (url: string) => Promise<string>;
 
-// text は予報区の最新の電文、older はそれより前に出た電文の URL（新しいものから順）
+// 予報区の最新の電文（text）と、それより前に出た電文の URL（older、新しいものから順）
 interface Report {
   readonly older: readonly string[];
   readonly text: string;
@@ -89,29 +89,35 @@ const cacheName = "jma",
     found: Temperatures,
   ): Promise<Temperatures> => {
     const [url = "", ...older] = urls;
-    if (url === "" || (found.high !== "" && found.low !== "")) {
-      return found;
+    if (url !== "" && (found.high === "" || found.low === "")) {
+      // 古い電文を読めなくても、それまでに読めた気温で画像を描くため、取得の失敗も結果として受け取る
+      const [reading] = await Promise.allSettled([remember(url, forecastSeconds, readForecast)]);
+      if (reading.status === "fulfilled") {
+        const { high, low } = readToday(reading.value);
+        return temperaturesFrom(older, readToday, {
+          high: otherwise(found.high, high),
+          low: otherwise(found.low, low),
+        });
+      }
     }
-    // 古い電文を読めなくても、それまでに読めた気温で画像を描くため、取得の失敗も結果として受け取る
-    const [reading] = await Promise.allSettled([remember(url, forecastSeconds, readForecast)]);
-    if (reading.status === "rejected") {
-      return found;
-    }
-    const { high, low } = readToday(reading.value);
-    return temperaturesFrom(older, readToday, {
-      high: otherwise(found.high, high),
-      low: otherwise(found.low, low),
-    });
+    return found;
   },
   // 引数の at は、UNIX 時間のミリ秒
-  weatherIn = async ({ area, office, station }: Prefecture, at: number): Promise<Conditions> => {
+  toConditions = async (
+    { older, text }: Report,
+    { area, station }: Prefecture,
+    at: number,
+  ): Promise<Conditions> => {
+    const readToday = (forecast: string): Temperatures => temperaturesAt(forecast, at, station),
+      { high, low } = await temperaturesFrom(older, readToday, readToday(text));
+    return { high, low, weather: weatherAt(text, at, area) };
+  },
+  // 引数の at は、UNIX 時間のミリ秒
+  weatherIn = async (prefecture: Prefecture, at: number): Promise<Conditions> => {
     // 予報を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
-    const [reading] = await Promise.allSettled([reportFor(office)]);
+    const [reading] = await Promise.allSettled([reportFor(prefecture.office)]);
     if (reading.status === "fulfilled") {
-      const { older, text } = reading.value,
-        readToday = (forecast: string): Temperatures => temperaturesAt(forecast, at, station),
-        { high, low } = await temperaturesFrom(older, readToday, readToday(text));
-      return { high, low, weather: weatherAt(text, at, area) };
+      return toConditions(reading.value, prefecture, at);
     }
     return { high: "", low: "", weather: "unknown" };
   };

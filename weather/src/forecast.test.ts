@@ -117,11 +117,11 @@ describe("気象庁の電文の一覧", (): void => {
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml"/></entry>
 <entry><link type="application/xml" href="https://example.com/developer/xml/data/20261214013700_0_VPFD51_110000.xml"/></entry>
 </feed>`),
-      forecasts = ["130000", "140000", "110000"].map((code): readonly string[] =>
+      officeUrls = ["130000", "140000", "110000"].map((code): readonly string[] =>
         officeForecasts(links, code),
       );
 
-    expect(forecasts).toStrictEqual([
+    expect(officeUrls).toStrictEqual([
       [
         "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml",
         "https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml",
