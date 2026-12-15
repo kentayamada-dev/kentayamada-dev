@@ -117,7 +117,7 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 
 テストは [`weather/src/`](../weather/src/) にある `*.test.ts` のファイル。 Vitest を使い、Workers のランタイムで動かす。
 気象庁には問い合わせず、Cloudflare の [手順](https://developers.cloudflare.com/workers/testing/vitest-integration/mock-outbound-requests/) に従って MSW で `fetch` を差し替え、テストごとに決めた電文を返す。
-応答を決めていないリクエストは、気象庁へ送らず失敗させる。
+応答を決めていないリクエストは、気象庁へ送らず、500 の応答を返す。
 テストでは、次のことを確認する。
 
 - 天気と時間帯で決まる一言と、場所・気温の書き方

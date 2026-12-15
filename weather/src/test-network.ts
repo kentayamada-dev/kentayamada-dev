@@ -11,9 +11,9 @@ interface Unhandled {
 // https://developers.cloudflare.com/workers/testing/vitest-integration/mock-outbound-requests/
 const network: ReturnType<typeof setupNetwork> = setupNetwork();
 
-// 応答を決めていないリクエストを、本物の気象庁へ送らずに失敗させる。"error" を渡しても、パスが .xml で終わる気象庁の一覧と電文は、
-// 静的ファイルとして外へ送られるため、関数を渡す。関数を渡したときは、静的ファイルかどうかを見ない
-// https://github.com/mswjs/msw/blob/v3.0.10/src/core/experimental/on-unhandled-frame.ts#L75-L104 https://github.com/mswjs/msw/blob/v3.0.10/src/utils/is-common-asset-request.ts#L43
+// 応答を決めていないリクエストを、本物の気象庁へ送らずに 500 にする。"error" を渡しても、パスが .xml で終わる気象庁の一覧と電文は、
+// 静的ファイルとして外へ送られるため、静的ファイルかどうかを見ない関数を渡す。関数が投げた例外は、interceptors が 500 の応答に変える
+// https://github.com/mswjs/msw/blob/v3.0.10/src/core/experimental/on-unhandled-frame.ts#L75-L104 https://github.com/mswjs/msw/blob/v3.0.10/src/utils/is-common-asset-request.ts#L43 https://github.com/mswjs/interceptors/blob/v0.45.15/src/utils/handle-request.ts#L220
 network.configure({
   onUnhandledFrame({ defaults }: Unhandled): never {
     // 応答を決めていなかったリクエストのメソッドと URL を、ログに出すため
