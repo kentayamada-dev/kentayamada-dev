@@ -88,16 +88,6 @@ const bulletinSaitama = `<Report>
   };
 
 describe("気象庁から読む天気と気温", (): void => {
-  test("予報を読めたら、天気と今日の気温を返す", async (): Promise<void> => {
-    await reset();
-
-    await expect(weatherWith(published, tokyo)).resolves.toStrictEqual({
-      high: "10",
-      low: "6",
-      weather: "clear",
-    });
-  });
-
   test("都道府県ごとに、その予報区の電文から読む", async (): Promise<void> => {
     await reset();
     const readings = [await weatherWith(published, tokyo), await weatherWith(published, saitama)];
