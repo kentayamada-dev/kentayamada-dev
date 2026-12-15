@@ -9,16 +9,16 @@ const network: ReturnType<typeof setupNetwork> = setupNetwork();
 // https://github.com/mswjs/msw/blob/v3.0.10/src/core/experimental/define-network.ts#L201
 network.configure({ onUnhandledFrame: "error" });
 
-beforeAll(async (): Promise<void> => {
-  await network.enable();
+beforeAll((): void => {
+  network.enable();
 });
 
 afterEach((): void => {
   network.resetHandlers();
 });
 
-afterAll(async (): Promise<void> => {
-  await network.disable();
+afterAll((): void => {
+  network.disable();
 });
 
 export { network };
