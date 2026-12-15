@@ -89,17 +89,16 @@ const cacheName = "jma",
     found: Temperatures,
   ): Promise<Temperatures> => {
     const [url = "", ...older] = urls;
-    if (url !== "" && (found.high === "" || found.low === "")) {
+    if (url !== "" && found.high === "") {
       // 古い電文を読めなくても、それまでに読めた気温で画像を描くため、取得の失敗も結果として受け取る
       const [reading] = await Promise.allSettled([remember(url, forecastSeconds, readForecast)]);
       if (reading.status === "fulfilled") {
         const { high, low } = readToday(reading.value);
         return temperaturesFrom(older, readToday, {
-          high: otherwise(high, found.high),
+          high: otherwise(found.high, high),
           low: otherwise(found.low, low),
         });
       }
-      return { high: "", low: "" };
     }
     return found;
   },
