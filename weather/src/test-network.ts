@@ -15,7 +15,7 @@ const network: ReturnType<typeof setupNetwork> = setupNetwork();
 // 静的ファイルとして外へ送られるため、関数を渡す。関数を渡したときは、静的ファイルかどうかを見ない
 // https://github.com/mswjs/msw/blob/v3.0.10/src/core/experimental/on-unhandled-frame.ts#L75-L104 https://github.com/mswjs/msw/blob/v3.0.10/src/utils/is-common-asset-request.ts#L43
 network.configure({
-  onUnhandledFrame: ({ defaults }: Unhandled): never => {
+  onUnhandledFrame({ defaults }: Unhandled): never {
     // 応答を決めていなかったリクエストのメソッドと URL を、ログに出すため
     defaults.error();
     throw new Error("応答を決めていないリクエストは、外へ送らない");
