@@ -1,5 +1,6 @@
 import type { Conditions, Weather } from "./forecast.ts";
 import { japanTime } from "./japan-time.ts";
+import { moonPhase } from "./moon.ts";
 import type { Slot } from "./sky.ts";
 import { weatherSky } from "./sky.ts";
 
@@ -92,7 +93,7 @@ const degrees = (value: string): string => {
 text { fill: #ffffff; font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
 </style>
 <g clip-path="url(#frame)">
-${weatherSky(weather, slot)}
+${weatherSky(weather, slot, moonPhase(at))}
 </g>
 <text x="40" y="113" font-size="36" filter="url(#lift)">${words}</text>
 <text x="40" y="176" font-size="16" font-weight="500" fill-opacity="0.8" filter="url(#lift)">${place(name, conditions)}</text>

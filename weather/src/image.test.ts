@@ -12,8 +12,10 @@ interface Drawing {
   readonly sun: boolean;
 }
 
-// 予報の天気ごとに、time の時刻で描いた SVG に、雲・月・雨・雪・星・太陽の層があるかを返す
-const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
+// SVG の、月のまわりの光の中心の不透明度
+const centerGlow = /<stop offset="0" stop-color="#f4f1e0" stop-opacity="(?<glow>[^"]+)"/gv,
+  // 予報の天気ごとに、time の時刻で描いた SVG に、雲・月・雨・雪・星・太陽の層があるかを返す
+  drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     weathers.map((weather): Drawing => {
       const svg = weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather });
       return {
@@ -27,6 +29,11 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     }),
   // SVG の <title> と <text> の中身
   elementText = /<(?:title|text) [^>]*>(?<text>[^<]+)<\//gv,
+  // 晴れの予報で、time の時刻に描いた SVG から、月のまわりの光の中心の不透明度を返す
+  glowAt = (time: string): string[] => {
+    const svg = weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather: "clear" });
+    return [...svg.matchAll(centerGlow)].map(({ groups: { glow = "" } = {} }): string => glow);
+  },
   readTexts = (svg: string): string[] =>
     [...svg.matchAll(elementText)].map(({ groups: { text = "" } = {} }): string => text),
   // 引数の time の時刻に、気温が予報にないものとして描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
@@ -127,5 +134,12 @@ describe("プロフィールに載せるヘッダーの絵", (): void => {
       { clouds: true, moon: false, rain: false, snow: false, stars: false, sun: false },
       { clouds: false, moon: false, rain: false, snow: false, stars: false, sun: false },
     ]);
+  });
+
+  test("晴れの夜は、新月の日に月のまわりの光を消し、満月の日に強める", (): void => {
+    // 国立天文台の暦要項で、2026 年 12 月 9 日 9:52 が朔（新月）、24 日 10:28 が望（満月）
+    const glows = [glowAt("2026-12-09T22:00:00+09:00"), glowAt("2026-12-24T22:00:00+09:00")];
+
+    expect(glows).toStrictEqual([["0"], ["0.35"]]);
   });
 });

@@ -1,4 +1,5 @@
 import type { Weather } from "./forecast.ts";
+import { moonlight } from "./moon.ts";
 
 type Slot = "afternoon" | "evening" | "morning" | "night";
 
@@ -9,9 +10,12 @@ interface Shade {
   readonly top: string;
 }
 
+// 晴れの夜の月は、満ち欠けで形が変わるため、光は月の位相から描く
+type Light = (phase: number) => string;
+
 interface Scene {
   readonly clouds: string;
-  readonly lights: Readonly<Record<Slot, string>>;
+  readonly lights: Readonly<Record<Slot, Light>>;
   readonly precipitation: string;
   readonly shades: Readonly<Record<Slot, Shade>>;
 }
@@ -50,15 +54,14 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
     morning: { bottom: "#b9b2ad", cloud: "#e6e9ee", top: "#6f7f95" },
     night: { bottom: "#2c3342", cloud: "#4a5263", top: "#151a24" },
   },
+  dark = (): string => "",
   // 予報を読めないときも、晴れと取り違えないよう、太陽や星を描かない
-  dims: Readonly<Record<Slot, string>> = { afternoon: "", evening: "", morning: "", night: "" },
-  // 満ち欠けは追わず、いつも同じ三日月にする。丸から、右上にずらした丸を切り抜いて欠けさせる
-  moonlight = `<g class="moon">
-<radialGradient id="moonglow"><stop offset="0" stop-color="#f4f1e0" stop-opacity="0.35"/><stop offset="1" stop-color="#f4f1e0" stop-opacity="0"/></radialGradient>
-<mask id="crescent"><circle cx="690" cy="46" r="16" fill="#ffffff"/><circle cx="699" cy="39" r="14" fill="#000000"/></mask>
-<circle class="pulse" cx="690" cy="46" r="80" fill="url(#moonglow)"/>
-<circle cx="690" cy="46" r="16" fill="#f6f1dc" mask="url(#crescent)"/>
-</g>`,
+  dims: Readonly<Record<Slot, Light>> = {
+    afternoon: dark,
+    evening: dark,
+    morning: dark,
+    night: dark,
+  },
   // 動きを減らす設定で止める規則は、.rain use などより詳細度が低いため、!important で優先させる
   motions = `.drift { animation: drift 90s linear infinite; }
 .drift.far { animation-duration: 160s; opacity: 0.5; }
@@ -197,22 +200,22 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
 <circle cx="776" cy="27" r="1.4"/>
 </g>`,
   // 晴れの日の光。時間帯ごとに太陽の高さと色を変え、夜は月と星にする。文字に重ならないよう、右に置く
-  sunshine: Readonly<Record<Slot, string>> = {
-    afternoon: `<g class="sun">
+  sunshine: Readonly<Record<Slot, Light>> = {
+    afternoon: (): string => `<g class="sun">
 <radialGradient id="sunlight"><stop offset="0" stop-color="#fffbe6" stop-opacity="0.95"/><stop offset="0.18" stop-color="#fff1b8" stop-opacity="0.6"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient>
 <circle class="pulse" cx="690" cy="34" r="150" fill="url(#sunlight)"/>
 <circle cx="690" cy="34" r="20" fill="#fffdf2"/>
 </g>`,
-    evening: `<g class="dusk">
+    evening: (): string => `<g class="dusk">
 <radialGradient id="afterglow"><stop offset="0" stop-color="#ffb37a" stop-opacity="0.7"/><stop offset="1" stop-color="#ff8a65" stop-opacity="0"/></radialGradient>
 <circle class="pulse" cx="700" cy="215" r="230" fill="url(#afterglow)"/>
 </g>`,
-    morning: `<g class="sun">
+    morning: (): string => `<g class="sun">
 <radialGradient id="sunrise"><stop offset="0" stop-color="#fff3df" stop-opacity="0.95"/><stop offset="0.2" stop-color="#ffd59a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
 <circle class="pulse" cx="690" cy="150" r="170" fill="url(#sunrise)"/>
 <circle cx="690" cy="150" r="18" fill="#fff3df"/>
 </g>`,
-    night: `${moonlight}\n${starlight}`,
+    night: (phase: number): string => `${moonlight(phase)}\n${starlight}`,
   },
   weatherScenes: Readonly<Record<Weather, Scene>> = {
     clear: {
@@ -247,7 +250,8 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
     },
     unknown: { clouds: "", lights: dims, precipitation: "", shades: clearShades },
   },
-  weatherSky = (weather: Weather, slot: Slot): string => {
+  // 引数の phase は、moonPhase が返す月の位相
+  weatherSky = (weather: Weather, slot: Slot, phase: number): string => {
     const {
         [weather]: { clouds, lights, precipitation, shades },
       } = weatherScenes,
@@ -264,7 +268,7 @@ ${shapes}
 ${motions}
 </style>
 <rect width="800" height="200" fill="url(#sky)"/>
-${light}
+${light(phase)}
 ${clouds}
 ${precipitation}`;
   };
