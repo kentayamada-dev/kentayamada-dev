@@ -95,10 +95,11 @@ const cacheName = "jma",
       if (reading.status === "fulfilled") {
         const { high, low } = readToday(reading.value);
         return temperaturesFrom(older, readToday, {
-          high: otherwise(found.high, high),
+          high: otherwise(high, found.high),
           low: otherwise(found.low, low),
         });
       }
+      return { high: "", low: "" };
     }
     return found;
   },
