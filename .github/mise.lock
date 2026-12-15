@@ -57,14 +57,14 @@ url_api = "https://api.github.com/repos/crate-ci/typos/releases/assets/815613697
 provenance = "github-attestations"
 
 [[tools."github:mvdan/sh"]]
-version = "3.14.1"
+version = "3.15.0"
 backend = "github:mvdan/sh"
-specifiers = ["3.14.1"]
+specifiers = ["v3.15.0"]
 
 [tools."github:mvdan/sh"."platforms.linux-arm64"]
-checksum = "sha256:5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489"
-url = "https://github.com/mvdan/sh/releases/download/v3.14.1/shfmt_v3.14.1_linux_arm64"
-url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/547320869"
+checksum = "sha256:80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a"
+url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_arm64"
+url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817761931"
 provenance = "github-attestations"
 
 [[tools."github:suzuki-shunsuke/ghalint"]]
