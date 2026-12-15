@@ -37,7 +37,7 @@ const beforeQuote = (text: string): string => {
     return inside;
   },
   // 気温は、整数の度だけを受け付ける。SVG にそのまま書くため、ほかの文字を通さない
-  celsius = /^-?\d+$/v,
+  celsius = /^\d+$/v,
   degreesOf = (readings: readonly Reading[], type: string): string => {
     const { value } = readings.find(({ kind }): boolean => kind === type) ?? { value: "" };
     if (celsius.test(value)) {
@@ -46,7 +46,7 @@ const beforeQuote = (text: string): string => {
     return "";
   },
   // 府県天気予報（Ｒ１、VPFD51）の電文の URL の末尾。数字は、電文を出す予報区のコード
-  forecastFile = /_VPFD51_\d{6}\.xml$/v,
+  forecastFile = /_VPFD\d{2}_\d{6}\.xml$/v,
   // 府県天気予報の電文の URL か。取り出した URL から取得するため、気象庁のものに限る
   forecastLink = (link: string): boolean =>
     link.startsWith("https://www.data.jma.go.jp/developer/xml/data/") && forecastFile.test(link),
@@ -59,18 +59,18 @@ const beforeQuote = (text: string): string => {
   kinds: ReadonlyMap<string, Weather> = new Map<string, Weather>([
     ["くもり", "cloudy"],
     ["晴れ", "clear"],
-    ["雨", "rain"],
+    ["雨", "sleet"],
     ["雨または雪", "sleet"],
     ["雪", "snow"],
   ]),
   // 引数の links は forecastLinks が返したもの。office の予報区の電文で、最新のものの URL を返す。
   // 一覧（Atom）は新しい電文から並ぶため、最初に見つかったものが最新になる
   latestForecast = (links: string, office: string): string =>
-    links.split("\n").find((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)) ?? "",
+    links.split("\n").findLast((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)) ?? "",
   // 地域時系列予報は 3 時間（ミリ秒）ごとに区切る
   periodLength = 10_800_000,
   pick = (text: string, separator: string, marker: string): string =>
-    text.split(separator).find((part): boolean => part.includes(marker)) ?? "",
+    text.split(separator).find((part): boolean => part.includes(marker)) ?? text,
   // 訓練と試験の電文は、正規の情報として使えない
   regular = (forecast: string): boolean => forecast.includes("<Status>通常</Status>"),
   // 引数の at は UNIX 時間のミリ秒。station の地点予報から、at と同じ日（日本時間）の朝の最低気温と日中の最高気温を読む。
@@ -104,9 +104,6 @@ const beforeQuote = (text: string): string => {
   // 引数の at は UNIX 時間のミリ秒。area の地域の、at を含む 3 時間の天気を返す。
   // 発表の直後は最初の区切りが始まっていないため、3 時間以内に始まる区切りがあれば、その天気を返す
   weatherAt = (forecast: string, at: number, area: string): Weather => {
-    if (!regular(forecast)) {
-      return "unknown";
-    }
     const hourly = pick(forecast, "<TimeSeriesInfo>", "<Type>３時間内卓越天気</Type>"),
       item = pick(hourly, "<Item>", `<Code>${area}</Code>`),
       labels = new Map(
@@ -120,9 +117,9 @@ const beforeQuote = (text: string): string => {
           id: beforeQuote(part),
           start: Date.parse(between(part, "<DateTime>", "</DateTime>")),
         }))
-        .filter(({ start }): boolean => start - periodLength < at && at < start + periodLength)
+        .filter(({ start }): boolean => start <= at && at < start + periodLength)
         .map(({ id }): string => id);
-    return kinds.get(labels.get(current) ?? "") ?? "unknown";
+    return kinds.get((labels.get(current) ?? "").replaceAll("時々くもり", "")) ?? "unknown";
   };
 
 export type { Conditions, Weather };

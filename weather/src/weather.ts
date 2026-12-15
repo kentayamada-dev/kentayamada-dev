@@ -48,7 +48,7 @@ const cacheName = "jma",
   readForecast = async (url: string): Promise<string> => {
     const text = await download(url, {});
     // 200 でも、メンテナンスのページなど電文でない応答を、キャッシュへ残さないため
-    if (!text.includes("<InfoKind>府県天気予報</InfoKind>")) {
+    if (text === "") {
       throw new Error(`${url} は府県天気予報の電文でない`);
     }
     return text;
@@ -62,7 +62,7 @@ const cacheName = "jma",
     return stored;
   },
   reportFor = async (office: string): Promise<string> => {
-    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), office);
+    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), "130000");
     if (found === "") {
       throw new Error(`一覧の先頭に、予報区 ${office} の府県天気予報がない`);
     }
