@@ -66,7 +66,10 @@ const beforeQuote = (text: string): string => {
   // 引数の links は forecastLinks が返したもの。office の予報区の電文の URL を、新しいものから順に返す。
   // 一覧（Atom）は新しい電文から並ぶため、並んだ順のままにする
   officeForecasts = (links: string, office: string): readonly string[] =>
-    links.split("\n").filter((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)),
+    links
+      .split("\n")
+      .filter((link): boolean => link.endsWith(`_VPFD51_${office}.xml`))
+      .toReversed(),
   // 地域時系列予報は 3 時間（ミリ秒）ごとに区切る
   periodLength = 10_800_000,
   pick = (text: string, separator: string, marker: string): string =>
