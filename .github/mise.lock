@@ -121,14 +121,14 @@ url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellche
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
 
 [[tools.uv]]
-version = "0.13.11"
+version = "0.13.12"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.11"]
+specifiers = ["0.13.12"]
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:93abb5e26e6230ed38085027eb0bea73304c157d0313607a662bc92dbdd1b64c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.11/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/818783641"
+checksum = "sha256:33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508499"
 provenance = "github-attestations"
 
 [[tools.zizmor]]
