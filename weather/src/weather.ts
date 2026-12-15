@@ -119,7 +119,7 @@ const cacheName = "jma",
     if (reading.status === "fulfilled") {
       return toConditions(reading.value, prefecture, at);
     }
-    if (reading.reason instanceof Error && reading.reason.message.includes("電文でない")) {
+    if (String(reading.reason).includes("電文でない")) {
       return { high: "", low: "", weather: "unknown" };
     }
     return { high: "", low: "", weather: "clear" };
