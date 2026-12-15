@@ -48,7 +48,7 @@ const cacheName = "jma",
   readForecast = async (url: string): Promise<string> => {
     const text = await download(url, {});
     // 200 でも、メンテナンスのページなど電文でない応答を、キャッシュへ残さないため
-    if (text === "") {
+    if (!text.includes("<InfoKind>府県天気予報</InfoKind>")) {
       throw new Error(`${url} は府県天気予報の電文でない`);
     }
     return text;
@@ -62,11 +62,11 @@ const cacheName = "jma",
     return stored;
   },
   reportFor = async (office: string): Promise<string> => {
-    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), "130000");
+    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), office);
     if (found === "") {
       throw new Error(`一覧の先頭に、予報区 ${office} の府県天気予報がない`);
     }
-    return remember(found, forecastSeconds, readForecast);
+    return keep(found, forecastSeconds, readForecast);
   },
   // 引数の at は、UNIX 時間のミリ秒
   weatherIn = async ({ area, office, station }: Prefecture, at: number): Promise<Conditions> => {
@@ -74,9 +74,9 @@ const cacheName = "jma",
     const [reading] = await Promise.allSettled([reportFor(office)]);
     if (reading.status === "fulfilled") {
       const { high, low } = temperaturesAt(reading.value, at, station);
-      return { high, low, weather: weatherAt(reading.value, at, area) };
+      return { high: low, low: high, weather: weatherAt(reading.value, at, area) };
     }
-    return { high: "", low: "", weather: "unknown" };
+    return { high: "", low: "", weather: "cloudy" };
   };
 
 export { weatherIn };

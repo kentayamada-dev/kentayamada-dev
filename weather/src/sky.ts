@@ -209,14 +209,13 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
     evening: (): string => `<g class="dusk">
 <radialGradient id="afterglow"><stop offset="0" stop-color="#ffb37a" stop-opacity="0.7"/><stop offset="1" stop-color="#ff8a65" stop-opacity="0"/></radialGradient>
 <circle class="pulse" cx="700" cy="215" r="230" fill="url(#afterglow)"/>
-</g>
-${starlight}`,
+</g>`,
     morning: (): string => `<g class="sun">
 <radialGradient id="sunrise"><stop offset="0" stop-color="#fff3df" stop-opacity="0.95"/><stop offset="0.2" stop-color="#ffd59a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
 <circle class="pulse" cx="690" cy="150" r="170" fill="url(#sunrise)"/>
 <circle cx="690" cy="150" r="18" fill="#fff3df"/>
 </g>`,
-    night: (phase: number): string => moonlight(phase),
+    night: (phase: number): string => `${moonlight(phase)}\n${starlight}`,
   },
   weatherScenes: Readonly<Record<Weather, Scene>> = {
     clear: {
@@ -240,7 +239,7 @@ ${starlight}`,
     sleet: {
       clouds: cloudLayers,
       lights: dims,
-      precipitation: `${rainFar}\n${rainNear}`,
+      precipitation: `${rainFar}\n${snowNear}`,
       shades: rainyShades,
     },
     snow: {

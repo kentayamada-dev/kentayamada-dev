@@ -17,7 +17,7 @@ const degrees = (value: string): string => {
   fromMorning = 5,
   fromNight = 20,
   hourSlot = (hour: number): Slot => {
-    if (hour < fromMorning || hour > fromNight) {
+    if (hour < fromMorning || hour >= fromNight) {
       return "night";
     }
     if (hour < fromAfternoon) {
@@ -73,14 +73,14 @@ const degrees = (value: string): string => {
     if (high === "" && low === "") {
       return name;
     }
-    return `${name} · ${degrees(high)} / ${degrees(low)}`;
+    return `${name} · ${degrees(low)} / ${degrees(high)}`;
   },
   // 引数の at は UNIX 時間のミリ秒、name は左下に書く場所の名前
   weatherImage = (at: number, name: string, conditions: Conditions): string => {
     const { weather } = conditions,
       slot = hourSlot(japanTime(at).getUTCHours()),
       {
-        unknown: { [slot]: words },
+        [weather]: { [slot]: words },
       } = phrases;
     // 明るい空や雲に重なっても白い文字が読めるよう、文字に影を付ける
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">

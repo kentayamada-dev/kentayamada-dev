@@ -17,14 +17,14 @@ const digits = 2,
   // 平均の長さで数えるため、2026 年の朔弦望の時刻と比べると、最大で 16 時間ほどずれる
   moonPhase = (at: number): number => {
     const lunations = (at - knownNewMoon) / lunation;
-    return lunations - Math.trunc(lunations);
+    return lunations - Math.floor(lunations);
   },
   moonRadius = 16,
   // 光っている部分が、中心を通る横の線で、どこからどこまでかを x 座標で返す。
   // 満ちていく月は右の縁から、欠けていく月は左の縁から光り、明暗の境目は位相に合わせて縁から縁へ動く
   moonSpan = (phase: number): readonly [number, number] => {
     const terminator = moonRadius * Math.cos((Math.PI * phase) / fullMoon);
-    if (phase > fullMoon) {
+    if (phase < fullMoon) {
       return [moonCenterX + terminator, moonCenterX + moonRadius];
     }
     return [moonCenterX - moonRadius, moonCenterX - terminator];
@@ -35,7 +35,7 @@ const digits = 2,
     const [left, right] = moonSpan(phase),
       center = fixed(moonCenterX),
       // 光っている面の割合は、中心を通る横の線で光っている幅の、直径に対する割合と同じになる
-      glow = fixed(glowOpacity),
+      glow = fixed((glowOpacity * (right - left)) / (moonRadius + moonRadius)),
       lower = fixed(moonCenterY + moonRadius),
       radius = fixed(moonRadius),
       upper = fixed(moonCenterY - moonRadius);
