@@ -1,9 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import type { Conditions } from "./forecast.ts";
+import type { Temperatures } from "./forecast.ts";
 import { temperaturesAt } from "./forecast.ts";
-
-type Temperatures = Omit<Conditions, "weather">;
 
 // 府県天気予報（Ｒ１）の電文から、気温を読むのに要る部分を残したもの。
 // 東京より先に置いた大島や、1 日を通した最高気温を読み違えるとわかるよう、それぞれ東京の日中の最高気温と違う値にする

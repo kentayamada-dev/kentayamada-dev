@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { Weather } from "./forecast.ts";
-import { forecastLinks, latestForecast, weatherAt } from "./forecast.ts";
+import { forecastLinks, officeForecasts, weatherAt } from "./forecast.ts";
 
 // 府県天気予報（Ｒ１）の電文から、読むのに要る部分を残したもの。
 // 日ごとの予報や、東京地方より先に置いた伊豆諸島北部を読み違えるとわかるよう、どちらの天気も雪にする
@@ -109,7 +109,7 @@ const forecast = `<Report>
     times.map((time): Weather => weatherAt(forecast, Date.parse(time), "130010"));
 
 describe("気象庁の電文の一覧", (): void => {
-  test("一覧から、予報区ごとに府県天気予報で最新の電文を選ぶ", (): void => {
+  test("一覧から、予報区ごとに府県天気予報の電文を、新しいものから順に選ぶ", (): void => {
     const links = forecastLinks(`<feed>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013800_0_VPFD60_130000.xml"/></entry>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml"/></entry>
@@ -117,12 +117,17 @@ describe("気象庁の電文の一覧", (): void => {
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml"/></entry>
 <entry><link type="application/xml" href="https://example.com/developer/xml/data/20261214013700_0_VPFD51_110000.xml"/></entry>
 </feed>`),
-      newest = ["130000", "140000", "110000"].map((code): string => latestForecast(links, code));
+      forecasts = ["130000", "140000", "110000"].map((code): readonly string[] =>
+        officeForecasts(links, code),
+      );
 
-    expect(newest).toStrictEqual([
-      "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml",
-      "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml",
-      "",
+    expect(forecasts).toStrictEqual([
+      [
+        "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml",
+        "https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml",
+      ],
+      ["https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml"],
+      [],
     ]);
   });
 
@@ -133,7 +138,7 @@ describe("気象庁の電文の一覧", (): void => {
       links = forecastLinks(feed);
 
     expect([links, forecastLinks("")]).toStrictEqual(["", ""]);
-    expect(latestForecast(links, "130000")).toBe("");
+    expect(officeForecasts(links, "130000")).toStrictEqual([]);
   });
 });
 

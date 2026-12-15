@@ -63,18 +63,17 @@ const beforeQuote = (text: string): string => {
     ["雨または雪", "sleet"],
     ["雪", "snow"],
   ]),
-  // 引数の links は forecastLinks が返したもの。office の予報区の電文で、最新のものの URL を返す。
-  // 一覧（Atom）は新しい電文から並ぶため、最初に見つかったものが最新になる
-  latestForecast = (links: string, office: string): string =>
-    links.split("\n").find((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)) ?? "",
+  // 引数の links は forecastLinks が返したもの。office の予報区の電文の URL を、新しいものから順に返す。
+  // 一覧（Atom）は新しい電文から並ぶため、並んだ順のままにする
+  officeForecasts = (links: string, office: string): readonly string[] =>
+    links.split("\n").filter((link): boolean => link.endsWith(`_VPFD51_${office}.xml`)),
   // 地域時系列予報は 3 時間（ミリ秒）ごとに区切る
   periodLength = 10_800_000,
   pick = (text: string, separator: string, marker: string): string =>
     text.split(separator).find((part): boolean => part.includes(marker)) ?? "",
   // 訓練と試験の電文は、正規の情報として使えない
   regular = (forecast: string): boolean => forecast.includes("<Status>通常</Status>"),
-  // 引数の at は UNIX 時間のミリ秒。station の地点予報から、at と同じ日（日本時間）の朝の最低気温と日中の最高気温を読む。
-  // 2026 年 12 月に見た電文では、5 時と 11 時の発表に今日の最低気温がなく、17 時の発表には今日の最高気温もなかった
+  // 引数の at は UNIX 時間のミリ秒。station の地点予報から、at と同じ日（日本時間）の朝の最低気温と日中の最高気温を読む
   temperaturesAt = (forecast: string, at: number, station: string): Temperatures => {
     if (!regular(forecast)) {
       return { high: "", low: "" };
@@ -125,6 +124,6 @@ const beforeQuote = (text: string): string => {
     return kinds.get(labels.get(current) ?? "") ?? "unknown";
   };
 
-export type { Conditions, Weather };
+export type { Conditions, Temperatures, Weather };
 
-export { forecastLinks, latestForecast, temperaturesAt, weatherAt };
+export { forecastLinks, officeForecasts, temperaturesAt, weatherAt };

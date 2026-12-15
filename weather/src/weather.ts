@@ -1,8 +1,14 @@
-import type { Conditions } from "./forecast.ts";
-import { forecastLinks, latestForecast, temperaturesAt, weatherAt } from "./forecast.ts";
+import type { Conditions, Temperatures } from "./forecast.ts";
+import { forecastLinks, officeForecasts, temperaturesAt, weatherAt } from "./forecast.ts";
 import type { Prefecture } from "./prefectures.ts";
 
 type Load = (url: string) => Promise<string>;
+
+// text は予報区の最新の電文、older はそれより前に出た電文の URL（新しいものから順）
+interface Report {
+  readonly older: readonly string[];
+  readonly text: string;
+}
 
 // 取り出した値は、取り出し元の URL をキーにして、Worker が動いたデータセンターのキャッシュに残す
 // https://developers.cloudflare.com/workers/runtime-apis/cache/
@@ -17,8 +23,8 @@ const cacheName = "jma",
     }
     return response.text();
   },
-  // 一覧は数日分で数 MB あり、すべてを読むと Worker の CPU 時間がかさむため、先頭の 1 MiB だけを取る。
-  // 府県天気予報は予報区ごとに 1 日 3 回出て、2026 年 12 月に見た一覧では、1 MiB に 1 日半ほどの電文と、56 の予報区すべての電文が入っていた
+  // 一覧は数日分で数 MB あり、すべてを読むと Worker の CPU 時間がかさむため、先頭の 1 MiB だけを取る。夜は 31 時間ほど前に出た前日 17 時の電文まで要り、
+  // 2026 年 12 月に見た一覧では、1 MiB に 40 時間ほどの電文と、56 の予報区すべての電文が入っていた
   feedRange = "bytes=0-1048575",
   // 一覧は毎時の更新のため、一覧から取り出した電文の URL を 10 分（秒）残す
   feedSeconds = 600,
@@ -45,6 +51,12 @@ const cacheName = "jma",
     );
     return text;
   },
+  otherwise = (value: string, fallback: string): string => {
+    if (value === "") {
+      return fallback;
+    }
+    return value;
+  },
   readForecast = async (url: string): Promise<string> => {
     const text = await download(url, {});
     // 200 でも、メンテナンスのページなど電文でない応答を、キャッシュへ残さないため
@@ -61,20 +73,45 @@ const cacheName = "jma",
     }
     return stored;
   },
-  reportFor = async (office: string): Promise<string> => {
-    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), office);
-    if (found === "") {
+  reportFor = async (office: string): Promise<Report> => {
+    const feed = await remember(feedUrl, feedSeconds, findForecasts),
+      [latest = "", ...older] = officeForecasts(feed, office);
+    if (latest === "") {
       throw new Error(`一覧の先頭に、予報区 ${office} の府県天気予報がない`);
     }
-    return remember(found, forecastSeconds, readForecast);
+    return { older, text: await remember(latest, forecastSeconds, readForecast) };
+  },
+  // 2026 年 12 月に見た電文では、今日の最低気温は前日の発表にしかなく、17 時の発表には今日の気温がどちらもなかった。
+  // そのため、今日の値がそろうまで古い電文をさかのぼる。最高気温は当日 11 時の発表で変わることがあるため、新しい電文の値を使う
+  temperaturesFrom = async (
+    urls: readonly string[],
+    readToday: (forecast: string) => Temperatures,
+    found: Temperatures,
+  ): Promise<Temperatures> => {
+    const [url = "", ...older] = urls;
+    if (url === "" || (found.high !== "" && found.low !== "")) {
+      return found;
+    }
+    // 古い電文を読めなくても、それまでに読めた気温で画像を描くため、取得の失敗も結果として受け取る
+    const [reading] = await Promise.allSettled([remember(url, forecastSeconds, readForecast)]);
+    if (reading.status === "rejected") {
+      return found;
+    }
+    const { high, low } = readToday(reading.value);
+    return temperaturesFrom(older, readToday, {
+      high: otherwise(found.high, high),
+      low: otherwise(found.low, low),
+    });
   },
   // 引数の at は、UNIX 時間のミリ秒
   weatherIn = async ({ area, office, station }: Prefecture, at: number): Promise<Conditions> => {
     // 予報を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
     const [reading] = await Promise.allSettled([reportFor(office)]);
     if (reading.status === "fulfilled") {
-      const { high, low } = temperaturesAt(reading.value, at, station);
-      return { high, low, weather: weatherAt(reading.value, at, area) };
+      const { older, text } = reading.value,
+        readToday = (forecast: string): Temperatures => temperaturesAt(forecast, at, station),
+        { high, low } = await temperaturesFrom(older, readToday, readToday(text));
+      return { high, low, weather: weatherAt(text, at, area) };
     }
     return { high: "", low: "", weather: "unknown" };
   };
