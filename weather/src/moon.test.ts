@@ -4,11 +4,11 @@ import { moonPhase, moonlight } from "./moon.ts";
 
 // SVG の月で、光っている部分を囲むパス
 const litPath = /<path d="(?<path>[^"]+)" fill="#f6f1dc"\/>/gv,
-  // phase の位相の月を描いた SVG から、光っている部分のパスを返す
+  // 位相が phase の月を描いた SVG から、光っている部分のパスを返す
   pathsAt = (phase: number): string[] =>
     [...moonlight(phase).matchAll(litPath)].map(({ groups: { path = "" } = {} }): string => path);
 
-describe("月の満ち欠け", (): void => {
+describe("時刻から求める月の位相", (): void => {
   test("国立天文台の暦要項にある朔弦望の時刻で、新月・上弦・満月・下弦の位相を返す", (): void => {
     // https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html の朔・上弦・望・下弦の時刻
     const phases = [
@@ -30,7 +30,9 @@ describe("月の満ち欠け", (): void => {
       expect.closeTo(0.5, 1),
     ]);
   });
+});
 
+describe("位相ごとに描く月の形", (): void => {
   test("満ちていく月は右側、欠けていく月は左側が光り、位相に合わせて境目が動く", (): void => {
     const paths = [
       pathsAt(0),
