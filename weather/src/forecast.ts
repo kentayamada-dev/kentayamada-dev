@@ -125,6 +125,6 @@ const beforeQuote = (text: string): string => {
     return kinds.get(labels.get(current) ?? "") ?? "unknown";
   };
 
-export type { Conditions, Temperatures, Weather };
+export type { Conditions, Weather };
 
 export { forecastLinks, latestForecast, temperaturesAt, weatherAt };
