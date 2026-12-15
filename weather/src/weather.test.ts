@@ -70,8 +70,8 @@ const bulletinSaitama = `<Report>
   // あとから足した応答が先に使われるため、同じテストのなかで pages を変えて読み直せる
   serve = (pages: Readonly<Record<string, string>>): void => {
     network.use(
-      ...Object.entries(pages).map(
-        ([url, body]): HttpHandler => http.get(url, (): Response => new HttpResponse(body)),
+      ...Object.entries(pages).map(([url, body]): HttpHandler =>
+        http.get(url, (): Response => new HttpResponse(body)),
       ),
       http.get("https://www.data.jma.go.jp/*", (): Response => HttpResponse.error()),
     );
