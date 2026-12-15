@@ -266,13 +266,13 @@ packages:
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/parser@7.29.17':
-    resolution: {integrity: sha512-I+0olVqWMm9bimQJc/5B3jn1nivNDXtnMtDVs07XdHzZLcWa2N/mlCTPmAsQg95QcKoXSuFD2Yz4fwdtoyk7DQ==}
+  '@babel/parser@7.29.19':
+    resolution: {integrity: sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/types@7.29.17':
-    resolution: {integrity: sha512-kzo3lZUbI0gARA4QvhmOTH/aws2SrZ880ECQRIjPPSrdfBM0bZCkj1U7UN2fB0GNeXayqCiLVXa2+1jAhn377Q==}
+  '@babel/types@7.29.18':
+    resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
 
   '@cacheable/memory@2.2.0':
@@ -290,13 +290,17 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@modelcontextprotocol/core@2.4.0':
-    resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
+  '@modelcontextprotocol/core@2.5.0':
+    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/server@2.4.0':
-    resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
+  '@modelcontextprotocol/server@2.5.0':
+    resolution: {integrity: sha512-+dFfxiExDbgLF9rvHgEHbgXUwtl2aGjHNcnPZpnlakm8CSqGj6a47tOJhHAvyk2dwiwZurvtszEtmfrfn3iI5g==}
     engines: {node: '>=20'}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@textlint-ja/textlint-rule-no-synonyms@1.3.0':
     resolution: {integrity: sha512-mOB85gFGnSx6LgoUdCQFyATjcfsi0UaWO8Q4EBna/cq+ZGlmg2vcDGozk1hNLhX8u1PMzZDxDwrQOqx1zW+42w==}
@@ -419,8 +423,8 @@ packages:
   '@types/mocha@10.0.10':
     resolution: {integrity: sha512-xPyYSz1cMPnJQhl0CLMH68j3gprKZaTjG3s5Vi+fDgx+uhG9NOXwbVt52eFS8ECyXhyKcjDLCBEqBExKuiZb7Q==}
 
-  '@types/node@24.19.4':
-    resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
+  '@types/node@24.19.5':
+    resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
 
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
@@ -470,8 +474,8 @@ packages:
   boundary@2.0.0:
     resolution: {integrity: sha512-rJKn5ooC9u8q13IMCrW0RSp31pxBCHE3y9V/tp3TdWSLf8Em3p6Di4NBpfzbJge9YjjFEsD0RtFEjtvHL5VyEA==}
 
-  brace-expansion@5.1.2:
-    resolution: {integrity: sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==}
+  brace-expansion@5.1.4:
+    resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
     engines: {node: 20 || >=22}
 
   cacheable@2.5.0:
@@ -878,16 +882,16 @@ packages:
   japanese-numerals-to-number@1.0.2:
     resolution: {integrity: sha512-rgs/V7G8Gfy8Z4XtnVBYXzWMAb9oUWp1pDdRmwHmh0hcjcy1kOu+DOpC5rwoHUAN4TqANwb7WD6z5W2v7v7PQQ==}
 
-  js-yaml@3.15.2:
-    resolution: {integrity: sha512-6EuL879VkRA+1Cz578mKMiKvjPNEuk6+r1JaFzoSWejZmtf7xWbIyw1e3KkxlkzTIt9Taw6JBhEppG7utc1P+w==}
+  js-yaml@3.15.3:
+    resolution: {integrity: sha512-QsPdBRWuIiRWy9ig+QjZEKaDTc89F1q8fvfiT2ZKPEm0iZbIxsL3zeivFQY0qyGNIartbFz2UEm8RGgMU5mVBQ==}
     hasBin: true
 
-  js-yaml@4.3.2:
-    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
-  js-yaml@5.5.0:
-    resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
+  js-yaml@5.6.0:
+    resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
     hasBin: true
 
   json5@2.2.3:
@@ -917,8 +921,8 @@ packages:
   longest-streak@2.0.4:
     resolution: {integrity: sha512-vM6rUVCVUJJt33bnmHiZEvr7wPT78ztX7rojL+LW51bHtLh6HTjx84LA5W4+oa6aKEJA7jJu5LR6vQRBpA5DVg==}
 
-  lru-cache@11.5.4:
-    resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
+  lru-cache@11.6.0:
+    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
   markdown-table@2.0.0:
@@ -1445,11 +1449,11 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.29.17': {}
 
-  '@babel/parser@7.29.17':
+  '@babel/parser@7.29.19':
     dependencies:
-      '@babel/types': 7.29.17
+      '@babel/types': 7.29.18
 
-  '@babel/types@7.29.17':
+  '@babel/types@7.29.18':
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
@@ -1474,14 +1478,17 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@modelcontextprotocol/core@2.4.0':
+  '@modelcontextprotocol/core@2.5.0':
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/server@2.4.0':
+  '@modelcontextprotocol/server@2.5.0':
     dependencies:
-      '@modelcontextprotocol/core': 2.4.0
+      '@modelcontextprotocol/core': 2.5.0
+      '@opentelemetry/api': 1.9.1
       zod: 4.6.7
+
+  '@opentelemetry/api@1.9.1': {}
 
   '@textlint-ja/textlint-rule-no-synonyms@1.3.0(sudachi-synonyms-dictionary@20.0.1)':
     dependencies:
@@ -1588,7 +1595,7 @@ snapshots:
       '@textlint/resolver': 16.1.4
       '@textlint/types': 16.1.4
       debug: 4.4.3
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
     transitivePeerDependencies:
       - supports-color
 
@@ -1685,7 +1692,7 @@ snapshots:
 
   '@types/mocha@10.0.10': {}
 
-  '@types/node@24.19.4':
+  '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
 
@@ -1734,7 +1741,7 @@ snapshots:
 
   boundary@2.0.0: {}
 
-  brace-expansion@5.1.2:
+  brace-expansion@5.1.4:
     dependencies:
       balanced-match: 4.0.4
 
@@ -2221,16 +2228,16 @@ snapshots:
 
   japanese-numerals-to-number@1.0.2: {}
 
-  js-yaml@3.15.2:
+  js-yaml@3.15.3:
     dependencies:
       argparse: 1.0.10
       esprima: 4.0.1
 
-  js-yaml@4.3.2:
+  js-yaml@4.3.3:
     dependencies:
       argparse: 2.0.1
 
-  js-yaml@5.5.0:
+  js-yaml@5.6.0:
     dependencies:
       argparse: 3.0.4
 
@@ -2255,7 +2262,7 @@ snapshots:
 
   longest-streak@2.0.4: {}
 
-  lru-cache@11.5.4: {}
+  lru-cache@11.6.0: {}
 
   markdown-table@2.0.0:
     dependencies:
@@ -2392,7 +2399,7 @@ snapshots:
 
   minimatch@10.2.6:
     dependencies:
-      brace-expansion: 5.1.2
+      brace-expansion: 5.1.4
 
   minipass@7.1.3: {}
 
@@ -2457,7 +2464,7 @@ snapshots:
 
   path-scurry@2.0.2:
     dependencies:
-      lru-cache: 11.5.4
+      lru-cache: 11.6.0
       minipass: 7.1.3
 
   path-to-glob-pattern@2.0.1: {}
@@ -2470,13 +2477,13 @@ snapshots:
     dependencies:
       commandpost: 1.4.0
       diff: 4.0.4
-      js-yaml: 3.15.2
+      js-yaml: 3.15.3
 
   prh@6.1.0:
     dependencies:
       commander: 14.0.3
       diff: 9.0.0
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
 
   property-information@5.6.0:
     dependencies:
@@ -2489,7 +2496,7 @@ snapshots:
   rc-config-loader@4.2.0:
     dependencies:
       debug: 4.4.3
-      js-yaml: 5.5.0
+      js-yaml: 5.6.0
       json5: 2.2.3
       require-from-string: 2.0.2
     transitivePeerDependencies:
@@ -2680,7 +2687,7 @@ snapshots:
       '@textlint/ast-node-types': 12.6.1
       '@textlint/get-config-base-dir': 2.0.0
       '@textlint/regexp-string-matcher': 1.1.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       textlint: 16.1.4
 
   textlint-filter-rule-comments@1.3.0: {}
@@ -2904,16 +2911,16 @@ snapshots:
 
   textlint-rule-prh@5.3.0:
     dependencies:
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.19
       prh: 5.4.4
       textlint-rule-helper: 2.6.0
       untildify: 3.0.3
 
   textlint-rule-prh@6.1.1:
     dependencies:
-      '@babel/parser': 7.29.17
+      '@babel/parser': 7.29.19
       '@types/mocha': 10.0.10
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
       prh: 6.1.0
       textlint-rule-helper: 2.6.0
 
@@ -2942,7 +2949,7 @@ snapshots:
 
   textlint@16.1.4:
     dependencies:
-      '@modelcontextprotocol/server': 2.4.0
+      '@modelcontextprotocol/server': 2.5.0
       '@textlint/config-loader': 16.1.4
       '@textlint/feature-flag': 16.1.4
       '@textlint/fixer-formatter': 16.1.4
