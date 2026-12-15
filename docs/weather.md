@@ -133,8 +133,7 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 
 ## portfolio から写した設定
 
-oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。
-jscpd による重複の検査では、portfolio と weather のあいだの重複を報告しない。設定は [CI](ci.md) にある。
+oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd で重複を検査するとき、portfolio と weather のあいだにある重複は報告しない。設定は [CI](ci.md) にある。
 
 ## pnpm の版
 
