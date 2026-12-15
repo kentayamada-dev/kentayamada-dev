@@ -17,6 +17,13 @@
       "env": { "serviceworker": true }
     },
     {
+      // MSW を有効にするフックと後片付けのフックは、Cloudflare の手順どおり、Vitest の setupFiles で最上位に書くため。
+      // vitest.config.ts の setupFiles を変えるときは、ここも合わせる
+      // https://developers.cloudflare.com/workers/testing/vitest-integration/mock-outbound-requests/
+      "files": ["src/test-network.ts"],
+      "rules": { "vitest/no-hooks": "off", "vitest/require-top-level-describe": "off" }
+    },
+    {
       // テストの入力と期待値は、CONTRIBUTING.md の方針で定数にせず、そのまま書くため
       "files": ["src/**/*.test.ts"],
       "rules": {

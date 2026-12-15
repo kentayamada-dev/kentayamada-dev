@@ -1,6 +1,8 @@
-import { describe, expect, test, vi } from "vitest";
+import { HttpResponse, http } from "msw";
+import { describe, expect, test } from "vitest";
 
 import { respond } from "./respond.ts";
+import { network } from "./test-network.ts";
 
 interface Reply {
   readonly allow: string;
@@ -9,13 +11,13 @@ interface Reply {
   readonly type: string;
 }
 
-// 気象庁に届かないものとして、fetch の代わりに置く。
-// 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
-// oxlint-disable-next-line typescript/promise-function-async
-const offline = (url: string): Promise<Response> => Promise.reject(new TypeError(url)),
+// 気象庁へのリクエストを、届かないものとして失敗させる
+const offline = (): void => {
+    network.use(http.get("https://www.data.jma.go.jp/*", (): Response => HttpResponse.error()));
+  },
   // 気象庁に届かないものとして、method と url のリクエストに返す応答の、ステータスとヘッダーを返す
   replyTo = async (method: string, url: string): Promise<Reply> => {
-    vi.stubGlobal("fetch", offline);
+    offline();
     const { headers, status } = await respond({ method, url });
     return {
       allow: headers.get("Allow") ?? "",
@@ -62,7 +64,7 @@ describe("画像の配信", (): void => {
   });
 
   test("気象庁に届かなくても、パスの都道府県の名前を書いた画像を返す", async (): Promise<void> => {
-    vi.stubGlobal("fetch", offline);
+    offline();
     const [tokyo, saitama] = await Promise.all([
       respond({ method: "GET", url: "https://weather.example/tokyo.svg" }),
       respond({ method: "GET", url: "https://weather.example/saitama.svg" }),

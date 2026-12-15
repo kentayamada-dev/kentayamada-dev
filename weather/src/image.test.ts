@@ -34,10 +34,9 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     readTexts(weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather })),
   // 正午に、name の場所と conditions の天気と気温で描いた SVG の、左下に書く文字を返す
   writtenPlace = (name: string, conditions: Conditions): string => {
-    const [, , place = ""] = readTexts(
-      weatherImage(Date.parse("2026-12-15T12:00:00+09:00"), name, conditions),
-    );
-    return place;
+    const noon = Date.parse("2026-12-15T12:00:00+09:00"),
+      texts = readTexts(weatherImage(noon, name, conditions));
+    return texts.at(-1) ?? "";
   };
 
 describe("プロフィールに載せるヘッダーの言葉", (): void => {

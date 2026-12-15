@@ -1,8 +1,11 @@
 import { reset } from "cloudflare:test";
-import { describe, expect, test, vi } from "vitest";
+import type { HttpHandler } from "msw";
+import { HttpResponse, http } from "msw";
+import { describe, expect, test } from "vitest";
 
 import type { Conditions } from "./forecast.ts";
 import type { Prefecture } from "./prefectures.ts";
+import { network } from "./test-network.ts";
 import { weatherIn } from "./weather.ts";
 
 // 埼玉県の府県天気予報（Ｒ１）の電文から、2026 年 12 月 15 日の南部の天気と、さいたまの気温を読むのに要る部分だけを残したもの
@@ -63,18 +66,15 @@ const bulletinSaitama = `<Report>
     [feedUrl]: feed,
   },
   saitama: Prefecture = { area: "110010", name: "Saitama", office: "110000", station: "43241" },
-  // 引数の pages は、URL ごとに返す本文。返す関数は、pages にある URL には本文を返し、ほかの URL には、届かないものとして失敗する
-  serve = (pages: Readonly<Record<string, string>>): ((url: string) => Promise<Response>) => {
-    const bodies = new Map(Object.entries(pages)),
-      // 代わりに置く fetch と同じく Promise を返すが、待つ処理がなく、async にすると await のない async 関数として報告されるため、async にしない
-      // oxlint-disable-next-line typescript/promise-function-async
-      reply = (url: string): Promise<Response> => {
-        if (!bodies.has(url)) {
-          return Promise.reject(new TypeError(url));
-        }
-        return Promise.resolve(new Response(bodies.get(url)));
-      };
-    return reply;
+  // 引数の pages は、URL ごとに返す本文。pages にない気象庁の URL は、届かないものとして失敗させる。
+  // あとから足した応答が先に使われるため、同じテストのなかで pages を変えて読み直せる
+  serve = (pages: Readonly<Record<string, string>>): void => {
+    network.use(
+      ...Object.entries(pages).map(
+        ([url, body]): HttpHandler => http.get(url, (): Response => new HttpResponse(body)),
+      ),
+      http.get("https://www.data.jma.go.jp/*", (): Response => HttpResponse.error()),
+    );
   },
   tokyo: Prefecture = { area: "130010", name: "Tokyo", office: "130000", station: "44132" },
   // 気象庁の代わりに pages の本文を返すようにして、2026 年 12 月 15 日 12:30 の prefecture の天気と気温を読む
@@ -82,7 +82,7 @@ const bulletinSaitama = `<Report>
     pages: Readonly<Record<string, string>>,
     prefecture: Prefecture,
   ): Promise<Conditions> => {
-    vi.stubGlobal("fetch", serve(pages));
+    serve(pages);
     const conditions = await weatherIn(prefecture, Date.parse("2026-12-15T12:30:00+09:00"));
     return conditions;
   };
