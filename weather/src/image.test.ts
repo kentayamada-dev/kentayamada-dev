@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import type { Conditions, Weather } from "./tokyo-forecast.ts";
-import { tokyoSvg } from "./tokyo-svg.ts";
+import type { Conditions, Weather } from "./forecast.ts";
+import { weatherImage } from "./image.ts";
 
 interface Drawing {
   readonly clouds: boolean;
@@ -15,7 +15,7 @@ interface Drawing {
 // 予報の天気ごとに、time の時刻で描いた SVG に、雲・月・雨・雪・星・太陽の層があるかを返す
 const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     weathers.map((weather): Drawing => {
-      const svg = tokyoSvg(Date.parse(time), { high: "", low: "", weather });
+      const svg = weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather });
       return {
         clouds: svg.includes('class="clouds"'),
         moon: svg.includes('class="moon"'),
@@ -31,7 +31,14 @@ const drawingsAt = (time: string, weathers: readonly Weather[]): Drawing[] =>
     [...svg.matchAll(elementText)].map(({ groups: { text = "" } = {} }): string => text),
   // 引数の time の時刻に、気温が予報にないものとして描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
   textsAt = (time: string, weather: Weather): string[] =>
-    readTexts(tokyoSvg(Date.parse(time), { high: "", low: "", weather }));
+    readTexts(weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather })),
+  // 正午に、name の場所と conditions の天気と気温で描いた SVG の、左下に書く文字を返す
+  writtenPlace = (name: string, conditions: Conditions): string => {
+    const [, , place = ""] = readTexts(
+      weatherImage(Date.parse("2026-12-15T12:00:00+09:00"), name, conditions),
+    );
+    return place;
+  };
 
 describe("プロフィールに載せるヘッダーの言葉", (): void => {
   test("日本時間の時刻で、言葉が変わる", (): void => {
@@ -75,21 +82,19 @@ describe("プロフィールに載せるヘッダーの言葉", (): void => {
 });
 
 describe("プロフィールに載せるヘッダーの場所と気温", (): void => {
-  test("左下に、場所と、予報にある今日の最低・最高気温を書く", (): void => {
-    const noon = Date.parse("2026-12-15T12:00:00+09:00"),
-      samples: readonly Conditions[] = [
-        { high: "10", low: "6", weather: "clear" },
-        { high: "0", low: "-3", weather: "clear" },
-        { high: "10", low: "", weather: "clear" },
-        { high: "", low: "", weather: "clear" },
-      ],
-      texts = samples.map((conditions): string[] => readTexts(tokyoSvg(noon, conditions)));
+  test("左下に、引数の場所と、予報にある今日の最低・最高気温を書く", (): void => {
+    const places = [
+      writtenPlace("Tokyo", { high: "10", low: "6", weather: "clear" }),
+      writtenPlace("Hokkaido", { high: "0", low: "-3", weather: "clear" }),
+      writtenPlace("Tokyo", { high: "10", low: "", weather: "clear" }),
+      writtenPlace("Okinawa", { high: "", low: "", weather: "clear" }),
+    ];
 
-    expect(texts).toStrictEqual([
-      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · 6° / 10°"],
-      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · -3° / 0°"],
-      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo · — / 10°"],
-      ["Soft sunlight. Stay a while.", "Soft sunlight. Stay a while.", "Tokyo"],
+    expect(places).toStrictEqual([
+      "Tokyo · 6° / 10°",
+      "Hokkaido · -3° / 0°",
+      "Tokyo · — / 10°",
+      "Okinawa",
     ]);
   });
 });

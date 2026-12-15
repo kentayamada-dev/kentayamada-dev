@@ -1,4 +1,4 @@
-import type { Weather } from "./tokyo-forecast.ts";
+import type { Weather } from "./forecast.ts";
 
 type Slot = "afternoon" | "evening" | "morning" | "night";
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import type { Weather } from "./tokyo-forecast.ts";
-import { latestForecast, weatherAt } from "./tokyo-forecast.ts";
+import type { Weather } from "./forecast.ts";
+import { forecastLinks, latestForecast, weatherAt } from "./forecast.ts";
 
 // 府県天気予報（Ｒ１）の電文から、読むのに要る部分を残したもの。
 // 日ごとの予報や、東京地方より先に置いた伊豆諸島北部を読み違えるとわかるよう、どちらの天気も雪にする
@@ -104,32 +104,40 @@ const forecast = `<Report>
 </Body>
 </Report>
 `,
+  // 東京地方の、times の時刻ごとの天気を読む
   weathersAt = (times: readonly string[]): Weather[] =>
-    times.map((time): Weather => weatherAt(forecast, Date.parse(time)));
+    times.map((time): Weather => weatherAt(forecast, Date.parse(time), "130010"));
 
 describe("気象庁の電文の一覧", (): void => {
-  test("一覧から、東京都の府県天気予報で最新の電文を選ぶ", (): void => {
-    const feed = `<feed>
+  test("一覧から、予報区ごとに府県天気予報で最新の電文を選ぶ", (): void => {
+    const links = forecastLinks(`<feed>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013800_0_VPFD60_130000.xml"/></entry>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml"/></entry>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml"/></entry>
 <entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261213193818_0_VPFD51_130000.xml"/></entry>
-</feed>`,
-      newest = "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml";
+<entry><link type="application/xml" href="https://example.com/developer/xml/data/20261214013700_0_VPFD51_110000.xml"/></entry>
+</feed>`),
+      newest = ["130000", "140000", "110000"].map((code): string => latestForecast(links, code));
 
-    expect(latestForecast(feed)).toBe(newest);
+    expect(newest).toStrictEqual([
+      "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_130000.xml",
+      "https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml",
+      "",
+    ]);
   });
 
-  test("一覧に東京都の府県天気予報がなければ、空文字を返す", (): void => {
+  test("一覧に府県天気予報がなければ、電文の URL を返さない", (): void => {
     const feed = `<feed>
-<entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013700_0_VPFD51_140000.xml"/></entry>
-</feed>`;
+<entry><link type="application/xml" href="https://www.data.jma.go.jp/developer/xml/data/20261214013800_0_VPFD60_130000.xml"/></entry>
+</feed>`,
+      links = forecastLinks(feed);
 
-    expect([latestForecast(feed), latestForecast("")]).toStrictEqual(["", ""]);
+    expect([links, forecastLinks("")]).toStrictEqual(["", ""]);
+    expect(latestForecast(links, "130000")).toBe("");
   });
 });
 
-describe("府県天気予報の電文", (): void => {
+describe("府県天気予報の 3 時間ごとの天気", (): void => {
   test("東京地方の 3 時間ごとの天気を、時刻に合わせて読む", (): void => {
     const weathers = weathersAt([
       "2026-12-14T12:00:00+09:00",
@@ -158,13 +166,24 @@ describe("府県天気予報の電文", (): void => {
   test("最後の区切りを過ぎると、天気はわからない", (): void => {
     expect(weathersAt(["2026-12-15T03:00:00+09:00"])).toStrictEqual(["unknown"]);
   });
+});
+
+describe("府県天気予報から天気を読む地域と電文", (): void => {
+  test("引数のコードの地域の天気を読み、電文にない地域の天気はわからない", (): void => {
+    const areas = ["130010", "130020", "130030"],
+      at = Date.parse("2026-12-14T12:00:00+09:00"),
+      weathers = areas.map((area): Weather => weatherAt(forecast, at, area));
+
+    expect(weathers).toStrictEqual(["clear", "snow", "unknown"]);
+  });
 
   test("訓練と試験の電文や、電文でない応答からは、天気を読まない", (): void => {
-    const at = Date.parse("2026-12-14T12:00:00+09:00"),
+    const area = "130010",
+      at = Date.parse("2026-12-14T12:00:00+09:00"),
       weathers = [
-        weatherAt(forecast.replace("<Status>通常</Status>", "<Status>訓練</Status>"), at),
-        weatherAt(forecast.replace("<Status>通常</Status>", "<Status>試験</Status>"), at),
-        weatherAt("", at),
+        weatherAt(forecast.replace("<Status>通常</Status>", "<Status>訓練</Status>"), at, area),
+        weatherAt(forecast.replace("<Status>通常</Status>", "<Status>試験</Status>"), at, area),
+        weatherAt("", at, area),
       ];
 
     expect(weathers).toStrictEqual(["unknown", "unknown", "unknown"]);
@@ -176,6 +195,6 @@ describe("府県天気予報の電文", (): void => {
       '<jmx_eb:Weather refID="1" type="天気">晴れ時々くもり</jmx_eb:Weather>',
     );
 
-    expect(weatherAt(changed, Date.parse("2026-12-14T12:00:00+09:00"))).toBe("unknown");
+    expect(weatherAt(changed, Date.parse("2026-12-14T12:00:00+09:00"), "130010")).toBe("unknown");
   });
 });

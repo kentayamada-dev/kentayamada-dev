@@ -1,7 +1,7 @@
+import type { Conditions, Weather } from "./forecast.ts";
 import { japanTime } from "./japan-time.ts";
 import type { Slot } from "./sky.ts";
 import { weatherSky } from "./sky.ts";
-import type { Conditions, Weather } from "./tokyo-forecast.ts";
 
 // 予報になかった気温は、0 度と取り違えないよう、ダッシュで書く
 const degrees = (value: string): string => {
@@ -68,15 +68,14 @@ const degrees = (value: string): string => {
     },
   },
   // 日本時間で今日の気温が、どちらも予報になければ、場所だけを書く
-  place = ({ high, low }: Conditions): string => {
-    const city = "Tokyo";
+  place = (name: string, { high, low }: Conditions): string => {
     if (high === "" && low === "") {
-      return city;
+      return name;
     }
-    return `${city} · ${degrees(low)} / ${degrees(high)}`;
+    return `${name} · ${degrees(low)} / ${degrees(high)}`;
   },
-  // 引数の at は、UNIX 時間のミリ秒
-  tokyoSvg = (at: number, conditions: Conditions): string => {
+  // 引数の at は UNIX 時間のミリ秒、name は左下に書く場所の名前
+  weatherImage = (at: number, name: string, conditions: Conditions): string => {
     const { weather } = conditions,
       slot = hourSlot(japanTime(at).getUTCHours()),
       {
@@ -96,9 +95,9 @@ text { fill: #ffffff; font-family: system-ui, -apple-system, "Segoe UI", Helveti
 ${weatherSky(weather, slot)}
 </g>
 <text x="40" y="113" font-size="36" filter="url(#lift)">${words}</text>
-<text x="40" y="176" font-size="16" font-weight="500" fill-opacity="0.8" filter="url(#lift)">${place(conditions)}</text>
+<text x="40" y="176" font-size="16" font-weight="500" fill-opacity="0.8" filter="url(#lift)">${place(name, conditions)}</text>
 </svg>
 `;
   };
 
-export { tokyoSvg };
+export { weatherImage };

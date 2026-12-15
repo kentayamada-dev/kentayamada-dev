@@ -26,11 +26,11 @@ const offline = (url: string): Promise<Response> => Promise.reject(new TypeError
   };
 
 describe("画像の配信", (): void => {
-  test("/tokyo.svg には、プロキシにキャッシュさせない SVG を返す", async (): Promise<void> => {
+  test("都道府県の画像には、プロキシにキャッシュさせない SVG を返す", async (): Promise<void> => {
     const replies = await Promise.all([
       replyTo("GET", "https://weather.example/tokyo.svg"),
-      replyTo("HEAD", "https://weather.example/tokyo.svg"),
-      replyTo("GET", "https://weather.example/tokyo.svg?v=1"),
+      replyTo("HEAD", "https://weather.example/saitama.svg"),
+      replyTo("GET", "https://weather.example/okinawa.svg?v=1"),
     ]);
 
     expect(replies).toStrictEqual([
@@ -44,6 +44,9 @@ describe("画像の配信", (): void => {
     const replies = await Promise.all([
       replyTo("GET", "https://weather.example/"),
       replyTo("GET", "https://weather.example/tokyo.svg/"),
+      replyTo("GET", "https://weather.example/Tokyo.svg"),
+      replyTo("GET", "https://weather.example/japan.svg"),
+      replyTo("GET", "https://weather.example/constructor.svg"),
       replyTo("POST", "https://weather.example/tokyo.svg"),
     ]);
 
@@ -51,14 +54,21 @@ describe("画像の配信", (): void => {
     expect(replies).toMatchObject([
       { allow: "", cache: "", status: 404 },
       { allow: "", cache: "", status: 404 },
+      { allow: "", cache: "", status: 404 },
+      { allow: "", cache: "", status: 404 },
+      { allow: "", cache: "", status: 404 },
       { allow: "GET, HEAD", cache: "", status: 405 },
     ]);
   });
 
-  test("気象庁に届かなくても、場所を書いた画像を返す", async (): Promise<void> => {
+  test("気象庁に届かなくても、パスの都道府県の名前を書いた画像を返す", async (): Promise<void> => {
     vi.stubGlobal("fetch", offline);
-    const response = await respond({ method: "GET", url: "https://weather.example/tokyo.svg" });
+    const [tokyo, saitama] = await Promise.all([
+      respond({ method: "GET", url: "https://weather.example/tokyo.svg" }),
+      respond({ method: "GET", url: "https://weather.example/saitama.svg" }),
+    ]);
 
-    await expect(response.text()).resolves.toContain(">Tokyo</text>");
+    await expect(tokyo.text()).resolves.toContain(">Tokyo</text>");
+    await expect(saitama.text()).resolves.toContain(">Saitama</text>");
   });
 });

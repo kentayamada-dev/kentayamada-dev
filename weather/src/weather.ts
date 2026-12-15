@@ -1,5 +1,6 @@
-import type { Conditions } from "./tokyo-forecast.ts";
-import { latestForecast, temperaturesAt, weatherAt } from "./tokyo-forecast.ts";
+import type { Conditions } from "./forecast.ts";
+import { forecastLinks, latestForecast, temperaturesAt, weatherAt } from "./forecast.ts";
+import type { Prefecture } from "./prefectures.ts";
 
 type Load = (url: string) => Promise<string>;
 
@@ -17,19 +18,20 @@ const cacheName = "jma",
     return response.text();
   },
   // 一覧は数日分で数 MB あり、すべてを読むと Worker の CPU 時間がかさむため、先頭の 1 MiB だけを取る。
-  // 東京の府県天気予報は 1 日 3 回出て、2026 年 12 月に見た一覧では、1 MiB に 1 日半ほどの電文が入っていた
+  // 府県天気予報は予報区ごとに 1 日 3 回出て、2026 年 12 月に見た一覧では、1 MiB に 1 日半ほどの電文と、56 の予報区すべての電文が入っていた
   feedRange = "bytes=0-1048575",
-  // 一覧は毎時の更新のため、見つけた電文の URL を 10 分（秒）残す
+  // 一覧は毎時の更新のため、一覧から取り出した電文の URL を 10 分（秒）残す
   feedSeconds = 600,
   // 気象庁の XML 電文の一覧（定時・長期）。毎時更新し、新しい電文から並ぶ
   // https://xml.kishou.go.jp/xmlpull.html
   feedUrl = "https://www.data.jma.go.jp/developer/xml/feed/regular_l.xml",
-  findForecast = async (url: string): Promise<string> => {
-    const found = latestForecast(await download(url, { Range: feedRange }));
-    if (found === "") {
-      throw new Error(`${url} の先頭に、東京の府県天気予報がない`);
+  // どの都道府県の画像でも、一覧を 1 回取れば済むよう、すべての予報区の電文の URL を取り出して残す
+  findForecasts = async (url: string): Promise<string> => {
+    const links = forecastLinks(await download(url, { Range: feedRange }));
+    if (links === "") {
+      throw new Error(`${url} の先頭に、府県天気予報がない`);
     }
-    return found;
+    return links;
   },
   // 電文は発表のたびに別の URL になり、中身は変わらないため、2 日（秒）残す。
   // 気象庁は、一度取得したファイルを再び取得しないよう求めている
@@ -59,16 +61,22 @@ const cacheName = "jma",
     }
     return stored;
   },
-  tokyoForecast = async (): Promise<string> =>
-    remember(await remember(feedUrl, feedSeconds, findForecast), forecastSeconds, readForecast),
-  tokyoWeather = async (at: number): Promise<Conditions> => {
+  reportFor = async (office: string): Promise<string> => {
+    const found = latestForecast(await remember(feedUrl, feedSeconds, findForecasts), office);
+    if (found === "") {
+      throw new Error(`一覧の先頭に、予報区 ${office} の府県天気予報がない`);
+    }
+    return remember(found, forecastSeconds, readForecast);
+  },
+  // 引数の at は、UNIX 時間のミリ秒
+  weatherIn = async ({ area, office, station }: Prefecture, at: number): Promise<Conditions> => {
     // 予報を読めなくても、時間帯で描いた画像は返すため、取得の失敗も結果として受け取る
-    const [reading] = await Promise.allSettled([tokyoForecast()]);
+    const [reading] = await Promise.allSettled([reportFor(office)]);
     if (reading.status === "fulfilled") {
-      const { high, low } = temperaturesAt(reading.value, at);
-      return { high, low, weather: weatherAt(reading.value, at) };
+      const { high, low } = temperaturesAt(reading.value, at, station);
+      return { high, low, weather: weatherAt(reading.value, at, area) };
     }
     return { high: "", low: "", weather: "unknown" };
   };
 
-export { tokyoWeather };
+export { weatherIn };
