@@ -8,10 +8,5 @@
     "**/.github/workflows/**",
     "**/pnpm-workspace.yaml",
     "**/n8n/workflows/**"
-  ],
-  "skipIsolated": [
-    ["portfolio", "weather"],
-    [".devcontainer/portfolio", ".devcontainer/weather"],
-    ["infra/portfolio", "infra/weather"]
   ]
 }

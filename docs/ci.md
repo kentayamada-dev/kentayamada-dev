@@ -73,10 +73,9 @@ PR では、jscpd でコードの重複を検査する。
   - ワークフロー: `on`・`permissions`・`concurrency` やセットアップのステップを、ファイルごとに書くしかない
   - `pnpm-workspace.yaml`: 意図して同じ設定にそろえている
   - [`n8n/workflows/`](../n8n/workflows/): n8n のワークフローを書き出したバックアップの JSON。手で直しても次のバックアップで戻る
-- portfolio と weather のあいだにある重複は報告しない。アプリ・Dev Container・Terraform のディレクトリごとに、2 つを同じグループにする（[`--skip-isolated`](https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md)）
+- 検査は 3 回に分ける。アプリごとに、アプリのディレクトリ・Dev Container・Terraform をまとめて検査する。アプリ以外のファイルは、アプリを除いて 1 回で検査する
+  - アプリどうしの重複は報告しない。アプリとほかのファイルにまたがる重複も報告しない
   - weather の設定ファイル・Dev Container・Terraform は portfolio から写したもので、どちらかをなくしても、もう一方が動くよう、別々に持っている。理由は [weather](weather.md) にある
-  - アプリのなかにある重複は報告する。アプリとほかのファイルにまたがる重複も報告する
-  - グループのフォルダは、jscpd を動かすディレクトリからの相対パスとして解決される。ワークフローで jscpd の作業ディレクトリを変えるときは、フォルダも合わせる（[`orchestrate.rs`](https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd-finder/src/orchestrate.rs#L233-L245)）
 
 ## 定期検査
 
