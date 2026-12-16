@@ -53,7 +53,7 @@ ci:
     # ビルドしたすべてのページを検査するため、フォルダの深さの上限も外す。深さは 0 を既定の 2 として扱うため、無限大にする
     # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/collect/collect.js#L193-L200
     staticDirFileDiscoveryDepth: .inf
-    # アダプターを使うと、ビルド時に作るページは dist/client/ に出る。場所を変えるときは、e2e/pages.spec.ts のページを集める場所も合わせる
+    # アダプターを使うと、ビルド時に作るページは dist/client/ に出る。場所を変えるときは、e2e/built-pages.ts のページを集める場所も合わせる
     staticDistDir: "dist/client"
   upload:
     # 変えるときは、portfolio/.gitignore と、portfolio-check.yml の --upload.outputDir と成果物の path も合わせる
