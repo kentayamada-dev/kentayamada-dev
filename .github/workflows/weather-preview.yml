@@ -6,7 +6,7 @@ concurrency:
   cancel-in-progress: true
   group: >-
     ${{ github.workflow }}-${{
-    (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
+    (github.event.label.name == 'weather-preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'weather-preview'))
     && github.event.pull_request.number || github.run_id }}
 env:
   # デプロイと削除で、同じプレビューを指すための名前
@@ -17,10 +17,13 @@ jobs:
     environment:
       name: "weather-preview"
       url: "${{ steps.preview.outputs.url }}/tokyo.svg"
-    if: "needs.weather-preview-changes.outputs.changed == 'true'"
+    # フォークからの PR には、シークレットが渡らないためデプロイしない
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.action != 'closed' && github.event.action != 'unlabeled'
+      && (github.event.label.name == 'weather-preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'weather-preview'))
     name: "weather-preview"
-    needs:
-      - "weather-preview-changes"
     permissions:
       contents: "read"
     runs-on: "ubuntu-26.04-arm"
@@ -59,38 +62,6 @@ jobs:
           fi
           echo "url=${url}" >>"${GITHUB_OUTPUT}"
     timeout-minutes: 15
-  # paths のフィルターが、ラベルの付け外しや PR を閉じたときのイベントにも効くかは、ドキュメントに書かれていないため、PR が変えたファイルを API で調べる
-  # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore
-  weather-preview-changes:
-    # フォークからの PR には、シークレットが渡らないためデプロイしない
-    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.action != 'closed' && github.event.action != 'unlabeled'
-      && (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
-    name: "weather-preview-changes"
-    outputs:
-      changed: "${{ steps.changes.outputs.changed }}"
-    permissions:
-      pull-requests: "read" # PR が変えたファイルの一覧を読むため
-    runs-on: "ubuntu-26.04-arm"
-    steps:
-      # 名前を変えたファイルは、変える前のパスも見て、weather の外へ移した PR も変更ありとする
-      # https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files
-      - env:
-          GH_REPO: "${{ github.repository }}"
-          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-          pr_number: "${{ github.event.pull_request.number }}"
-        id: "changes"
-        run: |
-          files=$(gh api "repos/{owner}/{repo}/pulls/${pr_number}/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
-          if grep --quiet '^weather/' <<<"${files}"; then
-            echo "changed=true" >>"${GITHUB_OUTPUT}"
-          else
-            echo "changed=false" >>"${GITHUB_OUTPUT}"
-          fi
-    timeout-minutes: 15
-  # weather を変えなくなった PR にもプレビューが残りうるため、変えたファイルによらず消す
   weather-preview-delete:
     # Cloudflare のトークンは environment のシークレットにあるため、デプロイのジョブと同じ environment を使う。
     # デプロイを作ると、URL のないこの実行のデプロイが、次にどれかの PR のプレビューが success になるまで active のまま PR に残るため、作らない https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
@@ -99,8 +70,8 @@ jobs:
       name: "weather-preview"
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')
-      || github.event.action == 'unlabeled' && github.event.label.name == 'preview')
+      && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'weather-preview')
+      || github.event.action == 'unlabeled' && github.event.label.name == 'weather-preview')
     name: "weather-preview-delete"
     permissions:
       contents: "read"
@@ -115,7 +86,7 @@ jobs:
           ref: "${{ github.event.pull_request.base.sha }}"
       - run: "docker compose build weather"
       - run: "docker compose run --rm weather pnpm install --frozen-lockfile"
-      # プレビューがないとき（weather を変えていない PR や、デプロイが wrangler の前で止まった PR など）は、wrangler が API のエラー 10025 で失敗するため、消すものがないとして成功で終える。
+      # プレビューがないとき（デプロイが wrangler の前で止まった PR など）は、wrangler が API のエラー 10025 で失敗するため、消すものがないとして成功で終える。
       # 10025 は、wrangler 自身もプレビューがないものとして扱うコード
       # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/api.ts#L257-L272 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/preview.ts#L1153
       - env:
@@ -152,7 +123,7 @@ jobs:
           done
     timeout-minutes: 15
 name: "weather のプレビュー"
-# preview のラベルを付けた PR だけをデプロイし、ラベルを外すか PR を閉じたら消すため、ラベルの付け外しと閉じたときにも動かす
+# weather-preview のラベルを付けた PR だけをデプロイし、ラベルを外すか PR を閉じたら消すため、ラベルの付け外しと閉じたときにも動かす
 on:
   pull_request:
     types:

@@ -6,7 +6,7 @@ concurrency:
   cancel-in-progress: true
   group: >-
     ${{ github.workflow }}-${{
-    (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
+    (github.event.label.name == 'portfolio-preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'portfolio-preview'))
     && github.event.pull_request.number || github.run_id }}
 env:
   # デプロイと削除で、同じプレビューを指すための名前
@@ -22,7 +22,7 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
       && github.event.action != 'closed' && github.event.action != 'unlabeled'
-      && (github.event.label.name == 'preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'preview'))
+      && (github.event.label.name == 'portfolio-preview' || !github.event.label && contains(github.event.pull_request.labels.*.name, 'portfolio-preview'))
     name: "portfolio-preview"
     permissions:
       contents: "read"
@@ -71,8 +71,8 @@ jobs:
       name: "portfolio-preview"
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')
-      || github.event.action == 'unlabeled' && github.event.label.name == 'preview')
+      && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'portfolio-preview')
+      || github.event.action == 'unlabeled' && github.event.label.name == 'portfolio-preview')
     name: "portfolio-preview-delete"
     permissions:
       contents: "read"
@@ -124,7 +124,7 @@ jobs:
           done
     timeout-minutes: 15
 name: "portfolio のプレビュー"
-# preview のラベルを付けた PR だけをデプロイし、ラベルを外すか PR を閉じたら消すため、ラベルの付け外しと閉じたときにも動かす
+# portfolio-preview のラベルを付けた PR だけをデプロイし、ラベルを外すか PR を閉じたら消すため、ラベルの付け外しと閉じたときにも動かす
 on:
   pull_request:
     types:
