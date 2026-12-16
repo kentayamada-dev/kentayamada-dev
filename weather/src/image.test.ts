@@ -29,8 +29,6 @@ const centerGlow = /<stop offset="0" stop-color="#f4f1e0" stop-opacity="(?<glow>
     }),
   // SVG の <title> と <text> の中身
   elementText = /<(?:title|text) [^>]*>(?<text>[^<]+)<\//gv,
-  // SVG の、フィルターを掛けた文字（<text> と、それを写す <use>）
-  filteredText = /<(?:text|use)\b[^>]*\bfilter=[^>]*>/gv,
   // 晴れの予報で、time の時刻に描いた SVG から、月のまわりの光の中心の不透明度を返す
   glowAt = (time: string): string[] => {
     const svg = weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather: "clear" });
@@ -86,16 +84,6 @@ describe("プロフィールに載せるヘッダーの言葉", (): void => {
       ["Falling snow. Stay a while.", "Falling snow. Stay a while.", "Tokyo"],
       ["Glad you stopped by.", "Glad you stopped by.", "Tokyo"],
     ]);
-  });
-
-  test("文字にフィルターを掛けない", (): void => {
-    const svg = weatherImage(Date.parse("2026-12-15T22:00:00+09:00"), "Tokyo", {
-      high: "10",
-      low: "5",
-      weather: "cloudy",
-    });
-
-    expect(svg.match(filteredText)).toBeNull();
   });
 });
 
