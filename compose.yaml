@@ -22,7 +22,8 @@ x-wrangler-environment: &wrangler-environment
   # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
   # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
   WRANGLER_SEND_METRICS: "false"
-# Playwright のイメージのブラウザで portfolio を検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている
+# Playwright のイメージのブラウザで検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている。
+# working_dir は portfolio のものなので、weather を検査するサービスでは上書きする
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
 x-playwright: &playwright
   working_dir: *portfolio-dir
@@ -78,8 +79,8 @@ services:
       - "-c"
       - >-
         exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
-    environment:
-      # 変えるときは、portfolio/playwright.config.ts の connectOptions も合わせる
+    environment: &playwright-server-environment
+      # 変えるときは、portfolio と weather の playwright.config.ts の connectOptions も合わせる
       SERVER_PORT: 3000
     volumes:
       - type: "volume"
@@ -89,7 +90,7 @@ services:
     # docker compose up --wait は、ヘルスチェックがないとコンテナが動き出した時点で戻り、サーバーが待ち受ける前にテストがつなぎに行くため。
     # 既定では最初の検査まで 30 秒待つため、起動中は 1 秒ごとに検査させる
     # https://github.com/docker/docs/blob/4089da36f9f99a51a8afd6c69b211fdd7db18b5f/content/reference/compose-file/workload-spec.md?plain=1#L134-L150
-    healthcheck:
+    healthcheck: &playwright-server-healthcheck
       test:
         - "CMD-SHELL"
         - >-
@@ -166,7 +167,7 @@ services:
     # 既定のホスト名はコンテナ ID で、端末のプロンプトからどのコンテナかわからないため
     hostname: "weather"
     # docker compose run を、--workdir を付けなくてもプロジェクトのディレクトリで動かすため
-    working_dir: "/workspace/weather"
+    working_dir: &weather-dir "/workspace/weather"
     volumes:
       - *workspace-volume
       # macOS のバインドマウントは、インストールのように書き込みの多い処理が遅いため
@@ -180,6 +181,26 @@ services:
         source: "weather-history"
         target: *history-dir
     environment: *wrangler-environment
+  # weather のテストからつなぐ、Playwright のブラウザのサーバー。portfolio をなくしても動くよう、playwright のサービスとは分ける
+  # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
+  weather-playwright:
+    <<: *playwright
+    working_dir: *weather-dir
+    # テストとサーバーの Playwright の版をそろえるため、npx で取得せず、weather の node_modules にある Playwright で動かす。
+    # ほかのコンテナからつなぐため、すべてのアドレスで待ち受ける。ports で公開しないので、届くのは Compose のネットワークのなかだけ
+    # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L189-L191
+    command:
+      - "sh"
+      - "-c"
+      - >-
+        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0
+    environment: *playwright-server-environment
+    volumes:
+      - type: "volume"
+        source: "weather-node-modules"
+        target: *weather-node-modules-dir
+        read_only: true
+    healthcheck: *playwright-server-healthcheck
   infra:
     <<: *devcontainer
     build:

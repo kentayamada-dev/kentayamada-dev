@@ -27,8 +27,8 @@ jobs:
           cache_dir: "${{ steps.setup.outputs.pnpm_cache_dir }}"
         run: >-
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" weather pnpm dedupe --check
-      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも wrangler が生成する型・.wrangler・dist を作れるようにする
-      - run: "chmod a+w weather"
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも wrangler が生成する型・.wrangler・dist・見た目の比較に使う画像を作れるようにする
+      - run: "chmod a+w weather weather/e2e"
       - run: "docker compose run --rm weather pnpm fmt:check"
       - run: "docker compose run --rm weather pnpm lint"
       # wrangler は esbuild でコードをまとめ、esbuild は型を検査しないため、別のステップで検査する
@@ -41,6 +41,24 @@ jobs:
       - run: "docker compose run --rm weather pnpm test"
       # デプロイせずに、デプロイするときと同じくまとめられるかを確かめる
       - run: "docker compose run --rm weather pnpm build"
+      # ブラウザのサーバーは weather の node_modules にある Playwright で動くため、pnpm install の後に起動する
+      - run: "docker compose up --detach --wait weather-playwright"
+      - id: "embed"
+        run: "docker compose run --rm weather pnpm test:embed"
+      # 失敗したときは、インラインとの差分の画像を見られるレポートを上げる
+      - if: "failure() && steps.embed.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
+        with:
+          name: "playwright-embed-report"
+          path: "weather/playwright-report/"
+      - id: "visual"
+        run: "docker compose run --rm weather pnpm test:visual"
+      # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
+      - if: "failure() && steps.visual.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
+        with:
+          name: "playwright-visual-report"
+          path: "weather/playwright-report/"
     timeout-minutes: 15
 name: "weather の型・静的解析・テスト・ビルドの検査"
 on:

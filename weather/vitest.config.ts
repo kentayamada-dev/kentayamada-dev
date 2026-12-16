@@ -5,6 +5,8 @@ import { defineConfig } from "vitest/config";
 const config: ViteUserConfig = defineConfig({
   plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
   test: {
+    // e2e にある Playwright のテストを Vitest に集めさせないよう、src のテストだけを動かす
+    include: ["src/**/*.test.ts"],
     // 外への fetch を差し替える MSW を、どのテストでも有効にする。変えるときは oxlint/overrides.jsonc の files も合わせる
     // https://developers.cloudflare.com/workers/testing/vitest-integration/mock-outbound-requests/
     setupFiles: ["./src/test-network.ts"],

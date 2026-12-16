@@ -5,9 +5,10 @@
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/oxlintrc.rs#L447-L448
   "overrides": [
     {
-      // Worker は処理を default export で渡し、Vitest も設定を default export で受け取るため
+      // Worker は処理を default export で渡し、Vitest と Playwright も設定を default export で受け取るため
       // https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/ https://vitest.dev/config/
-      "files": ["src/index.ts", "vitest.config.ts"],
+      // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-configuration-js.md?plain=1#L17
+      "files": ["src/index.ts", "vitest.config.ts", "playwright.config.ts"],
       "rules": { "import/no-default-export": "off" }
     },
     {

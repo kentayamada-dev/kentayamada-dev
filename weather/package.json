@@ -12,14 +12,18 @@
     "knip:strict": "knip --strict",
     "lint": "wrangler types && oxlint",
     "test": "vitest run",
+    "test:embed": "playwright test --grep @inline --update-snapshots=all && playwright test --grep @embedded --update-snapshots=none",
+    "test:visual": "playwright test --grep @visual --project chromium --update-snapshots=all && playwright test --grep @visual --update-snapshots=none",
     "typecheck": "wrangler types && tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.11.3",
     "@msw/cloudflare": "0.2.0",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "eslint-plugin-jsdoc": "65.6.1",
+    "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.49.0",
     "msw": "3.0.10",

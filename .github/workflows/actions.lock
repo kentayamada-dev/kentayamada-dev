@@ -44,6 +44,7 @@ workflows:
     '.github/workflows/weather-check.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
     '.github/workflows/weather-deploy.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/weather-preview.yml':

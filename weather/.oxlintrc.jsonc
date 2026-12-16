@@ -12,6 +12,7 @@
     "./oxlint/node.jsonc",
     "./oxlint/jsdoc.jsonc",
     "./oxlint/security.jsonc",
+    "./oxlint/playwright.jsonc",
     "./oxlint/vitest.jsonc",
     "./oxlint/overrides.jsonc"
   ],
