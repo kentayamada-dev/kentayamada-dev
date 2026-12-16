@@ -1,14 +1,11 @@
-import { globSync } from "node:fs";
 import { URL } from "node:url";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import type { ViewportSize } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
 
-interface BuiltPage {
-  readonly path: string;
-  readonly screenshot: readonly string[];
-}
+import type { BuiltPage } from "./built-pages.ts";
+import { pages } from "./built-pages.ts";
 
 interface Target {
   readonly colorScheme: "dark" | "light";
@@ -64,19 +61,6 @@ const axeRules = {
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
     "*, ::before, ::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }",
-  // サイトマップの <loc> の中身の URL。載る URL には、XML でエスケープする文字が入らない
-  loc = /<loc>(?<url>[^<]+)<\/loc>/gv,
-  // ページを足してもテストを書き忘れないよう、ビルドしたすべてのページを検査する。
-  // テストを集めるのは webServer を起動する前なので、dist はテストより前にビルドしておく。test:e2e のスクリプトを変えるときは、この順を保つ
-  // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/runner/testRunner.ts#L444-L450
-  // アダプターを使うと、ビルド時に作るページは dist/client/ に出る。場所を変えるときは、lighthouserc.yaml の staticDistDir も合わせる
-  // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/config.ts#L1347-L1370
-  pages: readonly BuiltPage[] = globSync("**/*.html", { cwd: "dist/client" }).map(
-    (file): BuiltPage => ({
-      path: `/${file}`.replace(/\/index\.html$/v, "/"),
-      screenshot: file.replace(/\.html$/v, ".png").split("/"),
-    }),
-  ),
   // ページが指す favicon と apple-touch-icon を、このブラウザで画像として読めるかと合わせて返す。<link> の並びに左右されないよう、rel の順に並べる。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
   readIcons = async (): Promise<Icon[]> => {
@@ -99,8 +83,6 @@ const axeRules = {
       );
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
-  readLocs = (xml: string): string[] =>
-    [...xml.matchAll(loc)].map(({ groups: { url = "" } = {} }): string => url),
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
@@ -109,7 +91,7 @@ const axeRules = {
     ["desktop", devices["Desktop Chrome"].viewport],
     ["mobile", devices["Pixel 10"].viewport],
   ],
-  views: readonly View[] = pages.flatMap(({ path, screenshot }): View[] =>
+  views: readonly View[] = pages.flatMap(({ path, screenshot }: BuiltPage): View[] =>
     colorSchemes.flatMap((colorScheme): View[] =>
       viewports.map(([size, viewport]): View => ({
         colorScheme,
@@ -156,30 +138,6 @@ test.describe("サイト内のリンク", { tag: "@pages" }, (): void => {
       }),
     );
     expect.soft(broken).toStrictEqual([]);
-  });
-});
-
-// / はリクエストごとに描き、ビルドで HTML を作らないため、pages に入らない。サイトマップに / が載れば、ここで落ちる
-test.describe("サイトマップ", { tag: "@pages" }, (): void => {
-  test("robots.txt が指すサイトマップに、ビルドしたページがすべて載り、/ は載らない", async ({
-    request,
-  }): Promise<void> => {
-    const built = pages.map(({ path }): string => new URL(path, "https://kentayamada.dev").href),
-      index = await request.get("/sitemap-index.xml"),
-      robots = await request.get("/robots.txt"),
-      sitemaps = readLocs(await index.text()),
-      urls = await Promise.all(
-        sitemaps.map(async (sitemap): Promise<string[]> => {
-          // 載る URL は本番のドメインつきなので、テストのサーバーからはパスで取る
-          const response = await request.get(new URL(sitemap).pathname);
-          return readLocs(await response.text());
-        }),
-      );
-    expect
-      .soft(await robots.text())
-      .toBe("User-agent: *\nAllow: /\nSitemap: https://kentayamada.dev/sitemap-index.xml\n");
-    expect.soft(sitemaps).toStrictEqual(["https://kentayamada.dev/sitemap-0.xml"]);
-    expect.soft(new Set(urls.flat())).toStrictEqual(new Set(built));
   });
 });
 
