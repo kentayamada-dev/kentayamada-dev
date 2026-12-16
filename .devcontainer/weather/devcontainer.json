@@ -21,11 +21,7 @@
         "editor.defaultFormatter": "oxc.oxc-vscode",
         "editor.codeActionsOnSave": { "source.format.oxc": "always" }
       },
-      "extensions": [
-        "EditorConfig.EditorConfig",
-        "oxc.oxc-vscode",
-        "TypeScriptTeam.native-preview"
-      ]
+      "extensions": ["EditorConfig.EditorConfig", "oxc.oxc-vscode", "TypeScriptTeam.native-preview"]
     }
   }
 }
