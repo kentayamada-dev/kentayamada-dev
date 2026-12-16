@@ -15,11 +15,12 @@
 - [`weather/src/prefectures.ts`](../weather/src/prefectures.ts): 都道府県ごとに読む電文と、天気・気温を読む場所
 - [`infra/weather/`](../infra/weather/): Worker と公開するドメインを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/weather-deploy.yml): wrangler で Worker にデプロイする
+- [プレビューのワークフロー](../.github/workflows/weather-preview.yml): ラベルを付けた PR の Worker を、PR ごとのプレビューとしてデプロイする
 - [`weather/wrangler.jsonc`](../weather/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
 
 main に `weather/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
 手動で動かすときは、main を選ぶ。
-公開する URL は、Terraform で付けるドメインだけにする。 workers.dev の URL と PR ごとのプレビューは作らない。
+本番の URL は、Terraform で付けるドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 
 ## 初めて公開する
 
@@ -46,8 +47,12 @@ Terraform は Worker の入れ物とドメインを管理し、コードはワ�
 
 ## デプロイのトークン
 
-ワークフローは、environment `production` のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。 portfolio と同じ environment を使う。 portfolio をデプロイするために登録したシークレットがあれば、登録し直さなくてよい。
-シークレットがないときは、次の 2 つを登録する。
+ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
+本番のデプロイは environment `production` の、プレビューは environment `weather-preview` のシークレットを使う。 `production` は portfolio と同じ environment で、portfolio をデプロイするために登録したシークレットがあれば、登録し直さなくてよい。 `weather-preview` は weather だけが使う。
+プレビューの environment は、portfolio と分けている。
+同じ environment だと、後から成功したデプロイが、前のデプロイを inactive にする（[`auto_inactive`](https://docs.github.com/en/rest/deployments/statuses#create-a-deployment-status)）。
+そのままでは、同じ PR に片方の URL しか残らない。
+シークレットがない environment には、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
@@ -55,7 +60,7 @@ Terraform は Worker の入れ物とドメインを管理し、コードはワ�
 権限ポリシーは、次のとおりにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたもの。 portfolio と同じトークンなら、portfolio の Worker に並べて足す
+- Worker: [`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたもの。 portfolio と同じトークンなら、portfolio の Worker に並べて足す。 environment `weather-preview` のトークンには、weather の Worker だけを選ぶ
 - 役割: `Editor`
 
 選べるのは今ある Worker だけなので、Worker を Terraform で作ってから足す。
@@ -68,6 +73,25 @@ environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設
 gh secret set CLOUDFLARE_API_TOKEN --env production
 gh secret set CLOUDFLARE_ACCOUNT_ID --env production
 ```
+
+プレビューのシークレットも、同じように登録する。
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --env weather-preview
+gh secret set CLOUDFLARE_ACCOUNT_ID --env weather-preview
+```
+
+## PR のプレビュー
+
+PR に `weather-preview` のラベルを付けると、ワークフローが PR の Worker をプレビューとしてデプロイする。
+ラベルは portfolio のプレビューと分けている。
+デプロイし直すとき・消すとき・フォークからの PR の扱いは、portfolio のプレビューと同じになる。
+プレビューのしくみと、ラベルを付けるときの注意は、[portfolio](portfolio.md) にある。
+
+- URL は `https://pr-<PR の番号>-weather.<アカウントのサブドメイン>.workers.dev` になる
+- PR の画面にあるデプロイ（environment は `weather-preview`）から、東京都の画像を開ける。ほかの都道府県は、URL のパスを書き換えて開く
+
+プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
 
 ## 画像に描くもの
 

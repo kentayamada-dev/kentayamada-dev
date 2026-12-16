@@ -50,7 +50,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 ## デプロイのシークレットを登録する
 
 ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
-本番のデプロイは environment `production` の、プレビューは environment `preview` のシークレットを使う。
+本番のデプロイは environment `production` の、プレビューは environment `portfolio-preview` のシークレットを使う。
 どちらの environment にも、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
@@ -78,17 +78,17 @@ environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設
 ```bash
 gh secret set CLOUDFLARE_API_TOKEN --env production
 gh secret set CLOUDFLARE_ACCOUNT_ID --env production
-gh secret set CLOUDFLARE_API_TOKEN --env preview
-gh secret set CLOUDFLARE_ACCOUNT_ID --env preview
+gh secret set CLOUDFLARE_API_TOKEN --env portfolio-preview
+gh secret set CLOUDFLARE_ACCOUNT_ID --env portfolio-preview
 ```
 
 ## PR のプレビュー
 
-PR に `preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
+PR に `portfolio-preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
 プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。 wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
 
 - URL は `https://<プレビューの名前>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
-- URL は、PR の画面にあるデプロイ（environment は `preview`）から開ける
+- URL は、PR の画面にあるデプロイ（environment は `portfolio-preview`）から開ける
 - ラベルを付けたあとは、push するたびにデプロイし直す
 - ラベルを外すか PR を閉じると、プレビューを消す。プレビューのないとき（デプロイが途中で止まった PR など）は、ジョブを失敗させずに終える
 - プレビューを消すと、その PR のデプロイを inactive にする

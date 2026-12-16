@@ -46,6 +46,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/weather-deploy.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/weather-preview.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
