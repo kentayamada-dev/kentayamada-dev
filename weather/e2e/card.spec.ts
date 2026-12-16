@@ -1,9 +1,11 @@
-import type { ViewportSize } from "@playwright/test";
+import type { FullConfig, ViewportSize } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
 
 import type { Weather } from "../src/forecast.ts";
 import { weatherImage } from "../src/image.ts";
 import type { Slot } from "../src/sky.ts";
+
+type UpdateSnapshots = FullConfig["updateSnapshots"];
 
 interface Scene {
   readonly screenshot: readonly string[];
@@ -20,9 +22,16 @@ const cardStyle =
     "body { margin: 0; } main { width: min(100vw, 800px); } img, svg { display: block; width: 100%; height: auto; }",
   documentOf = (card: string, style: string): string =>
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>weather</title><style>${style}</style></head><body><main data-testid="card">${card}</main></body></html>`,
-  // README と同じく、SVG を img で読み込む
   embedded = (svg: string): string =>
     `<img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`,
+  inline = (svg: string): string => svg,
+  // カードの描き方を、Playwright の updateSnapshots の値ごとに決める
+  forms: Readonly<Record<UpdateSnapshots, (svg: string) => string>> = {
+    all: inline,
+    changed: embedded,
+    missing: embedded,
+    none: embedded,
+  },
   // 字形の細部はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、ブラウザどうしで比べるときは文字を消す。
   // 文字は svg の直下の <use> で描いている。src/image.ts で文字の描き方を変えるときは、ここも合わせる
   hideText = "svg > use { display: none; }",
@@ -36,12 +45,10 @@ const cardStyle =
   weathers: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
   // 天気と時間帯のすべての組み合わせを描く
   scenes: readonly Scene[] = weathers.flatMap((weather): Scene[] =>
-    Object.entries(times).map(
-      ([slot, time]): Scene => ({
-        screenshot: [weather, `${slot}.png`],
-        svg: weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather }),
-      }),
-    ),
+    Object.entries(times).map(([slot, time]): Scene => ({
+      screenshot: [weather, `${slot}.png`],
+      svg: weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather }),
+    })),
   ),
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
   viewports: readonly (readonly [string, ViewportSize])[] = [
@@ -55,38 +62,24 @@ const cardStyle =
 // 雲・雨・雪・星は動き、撮るたびに絵が変わるため、動きを減らす設定で止めて撮る
 test.use({ reducedMotion: "reduce" });
 
-// 同じブラウザで、インラインの SVG を基準に先に撮ってから、img で埋め込んだものと比べるため、タグで分けて動かす。
-// タグを変えるときは、package.json の test:embed の --grep も合わせる。
-// 既定では CSS の 1px を 1 画素にして撮り、高精細の画面で粗く描かれても違いが消えるため、端末の画素のまま撮る
-// https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
-test.describe("インラインで描いたカード", { tag: "@inline" }, (): void => {
-  // 撮る場面は天気と時間帯の組み合わせの数だけあり、撮る expect は場面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
-  // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
-  // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
-  test("ブラウザごとに、比べる基準として撮る", async ({ context }, { project }): Promise<void> => {
-    await Promise.all(
-      scenes.map(async ({ screenshot, svg }): Promise<void> => {
-        const tab = await context.newPage();
-        await tab.setContent(documentOf(svg, cardStyle));
-        await expect
-          .soft(tab.getByTestId("card"))
-          .toHaveScreenshot([project.name, ...screenshot], { scale: "device" });
-      }),
-    );
-  });
-});
-
-test.describe("img で埋め込んだカード", { tag: "@embedded" }, (): void => {
+// 同じブラウザで、インラインの SVG を基準に先に撮ってから、img で埋め込んだものと比べる。
+// 基準を撮り直す実行（--update-snapshots=all）ではインラインで描き、ほかの実行では README と同じく img で埋め込む。
+// タグを変えるときは、package.json の test:embed の --grep も合わせる
+test.describe("img で埋め込んだカード", { tag: "@embed" }, (): void => {
   // 撮る場面は天気と時間帯の組み合わせの数だけあり、比べる expect は場面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
   // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
   // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
   test("同じブラウザでインラインで描いたときと、同じに描かれる", async ({ context }, {
+    config,
     project,
   }): Promise<void> => {
+    const { [config.updateSnapshots]: form } = forms;
     await Promise.all(
       scenes.map(async ({ screenshot, svg }): Promise<void> => {
         const tab = await context.newPage();
-        await tab.setContent(documentOf(embedded(svg), cardStyle));
+        await tab.setContent(documentOf(form(svg), cardStyle));
+        // 既定では CSS の 1px を 1 画素にして撮り、高精細の画面で粗く描かれても違いが消えるため、端末の画素のまま撮る
+        // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
         await expect
           .soft(tab.getByTestId("card"))
           .toHaveScreenshot([project.name, ...screenshot], { scale: "device" });

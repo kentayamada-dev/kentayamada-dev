@@ -79,8 +79,8 @@ services:
       - "-c"
       - >-
         exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
+    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts の connectOptions も合わせる
     environment: &playwright-server-environment
-      # 変えるときは、portfolio と weather の playwright.config.ts の connectOptions も合わせる
       SERVER_PORT: 3000
     volumes:
       - type: "volume"

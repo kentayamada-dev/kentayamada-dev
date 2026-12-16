@@ -77,10 +77,7 @@
         "playwright/valid-expect": "error",
         "playwright/valid-expect-in-promise": "error",
         // タグを打ち間違えたテストは、タグで選んで動かすときに選ばれず、気づかないまま動かなくなるため、使うタグを決める。タグを足すときは、ここにも足す
-        "playwright/valid-test-tags": [
-          "error",
-          { "allowedTags": ["@embedded", "@inline", "@visual"] }
-        ],
+        "playwright/valid-test-tags": ["error", { "allowedTags": ["@embed", "@visual"] }],
         "playwright/valid-title": ["error", { "ignoreTypeOfStepName": false }],
         // テストやイベントのコールバックが受け取る Page などの型は、Playwright が決めていて readonly ではないため、型を書かない引数は対象にしない
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }],

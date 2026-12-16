@@ -12,7 +12,7 @@
     "knip:strict": "knip --strict",
     "lint": "wrangler types && oxlint",
     "test": "vitest run",
-    "test:embed": "playwright test --grep @inline --update-snapshots=all && playwright test --grep @embedded --update-snapshots=none",
+    "test:embed": "playwright test --grep @embed --update-snapshots=all && playwright test --grep @embed --update-snapshots=none",
     "test:visual": "playwright test --grep @visual --project chromium --update-snapshots=all && playwright test --grep @visual --update-snapshots=none",
     "typecheck": "wrangler types && tsc --noEmit"
   },

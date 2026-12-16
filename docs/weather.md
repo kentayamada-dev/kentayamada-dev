@@ -160,11 +160,11 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 テストは [`weather/e2e/`](../weather/e2e/) にある。
 比べる画像はリポジトリに置かず、検査のたびに撮る。
 
-- 天気と時間帯のすべての組み合わせを、決めた時刻と気温で描く。Worker は起動せず、気象庁にも問い合わせない
+- 描く場面は、天気と時間帯の組み合わせすべて。時刻と気温は決めた値にする。Worker は起動せず、気象庁にも問い合わせない
 - 雲・雨・雪・星の動きは、動きを減らす設定で止めて撮る
-- `test:embed`: 同じブラウザで、インラインの SVG と、README と同じく `img` で埋め込んだものが、同じに描かれるかを比べる。文字も比べ、端末の画素のまま撮る
+- `test:embed`: SVG をインラインで描いた画面と、`img` で埋め込んだ画面を、同じブラウザで比べる。README は `img` で埋め込む。文字も比べ、端末の画素のまま撮る
 - `test:visual`: Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる。字形の細部はブラウザごとに違うため、文字は消して撮り、空の絵だけを比べる
-- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを、成果物（artifact）の `playwright-embed-report` か `playwright-visual-report` に上げる
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物（artifact）に上げる。成果物の名前は `playwright-embed-report` と `playwright-visual-report`
 
 ブラウザは、テストを動かす weather のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `weather-playwright` のサービスで動かす。
 このサービスは Playwright の公式イメージを使い、イメージの版は Renovate が `@playwright/test` と同じ PR で上げる。
@@ -178,7 +178,7 @@ docker compose run --rm weather pnpm test:visual
 
 ## portfolio から写した設定
 
-oxlint・Knip・wrangler・pnpm・Playwright の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd は portfolio と weather を分けて検査するため、あいだにある重複は報告しない。分け方は [CI](ci.md) にある。
+oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 Playwright の設定も、同じように写した。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd は portfolio と weather を分けて検査するため、あいだにある重複は報告しない。分け方は [CI](ci.md) にある。
 
 ## pnpm の版
 
