@@ -3,15 +3,24 @@ terraform {
   # 版を変えるときは、infra の Dockerfile の terraform のイメージと、infra/ にあるほかの versions.tf の required_version も合わせる
   required_version = "1.17.2"
 
-  # state は infra/ にあるほかの versions.tf と同じバケットに置く。bucket と region を変えるときはほかの backend も合わせ、
+  # state は、R2 に置くほかの backend と同じバケットに置く。bucket と profile を変えるときは、ほかの backend と docs/infra.md も合わせ、
   # key はほかの key と重ねない。重ねると、互いの state を上書きする
-  # namespace はテナンシを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
-  backend "oci" {
-    bucket              = "terraform-state"
-    key                 = "weather/terraform.tfstate"
-    region              = "ca-toronto-1"
-    auth                = "APIKey"
-    config_file_profile = "DEFAULT"
+  # R2 の S3 互換 API に合わせた設定は、Cloudflare の手順にあるもの https://developers.cloudflare.com/terraform/advanced-topics/remote-backend/
+  # エンドポイントの URL はアカウントを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
+  backend "s3" {
+    bucket                      = "terraform-state"
+    key                         = "weather/terraform.tfstate"
+    region                      = "auto"
+    profile                     = "r2"
+    use_path_style              = true
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    # ロックファイルは If-None-Match で書き、R2 はその条件を不可分に評価するため、同時の apply を防げる
+    # https://github.com/hashicorp/terraform/blob/v1.17.2/internal/backend/remote-state/s3/client.go#L352-L364 https://developers.cloudflare.com/r2/api/s3/api/
+    use_lockfile = true
   }
 
   # プロバイダの版を固定する理由と、版を手で変えるときにすることは、infra/n8n/versions.tf のコメントにある

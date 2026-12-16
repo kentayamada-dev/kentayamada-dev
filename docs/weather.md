@@ -36,9 +36,9 @@ main に `weather/` の変更が入ると、ワークフローがデプロイす
 
 Terraform は、infra の Dev Container 内で、[`infra/weather/`](../infra/weather/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
 
-backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+backend のエンドポイントと変数の値は、アカウントを特定できるため、git で管理しないファイルに書く。
 
-1. [`backend.tfbackend.example`](../infra/weather/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
+1. [`backend.tfbackend.example`](../infra/weather/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
 2. [`terraform.tfvars.example`](../infra/weather/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/weather/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
 

@@ -6,20 +6,26 @@
 
 ## 認証情報
 
-OCI の provider と backend は、`~/.oci/config` の API キーで認証する。 portfolio と weather が OCI を使うのは、backend だけ。
+n8n の OCI の provider と backend は、`~/.oci/config` の API キーで認証する。
 
 - ホストの `~/.oci` を、infra の Dev Container に読み取り専用でマウントする
 - `~/.oci/config` の `key_file` は、`~/.oci/` から始まる形で書く。ホストの絶対パスで書くと、コンテナのなかで鍵を読めない
+
+portfolio と weather の backend は、R2 の API トークンの鍵で認証する。
+
+- トークンは、Cloudflare の [R2 の API トークン](https://developers.cloudflare.com/r2/api/tokens/) の手順で作る。権限は `Object Read & Write` にし、state のバケットだけに絞る
+- 作ったときに表示される鍵を、ホストの `~/.aws/credentials` の `[r2]` に書く。Access Key ID は `aws_access_key_id` に、Secret Access Key は `aws_secret_access_key` に書く。ファイルの形式は、AWS の [shared config and credentials files](https://docs.aws.amazon.com/sdkref/latest/guide/file-format.html) にある
+- ホストの `~/.aws` を、infra の Dev Container に読み取り専用でマウントする
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
 
 - トークンは、Cloudflare のダッシュボードで「My Profile」→「API Tokens」に進み、テンプレートは使わずに作る。手順は Cloudflare の [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) にある
 - ホストの `CLOUDFLARE_API_TOKEN` を、infra の Dev Container に渡す。渡っていなければ、コンテナの端末で `export` する
 
-どちらの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
+どの認証情報も、infra の Dev Container だけが読む [`.devcontainer/compose.credentials.yaml`](../.devcontainer/compose.credentials.yaml) で渡す。
 そのため、portfolio と weather の Dev Container と、Dev Container の外で `docker compose run` を実行したコンテナには、渡らない。
 
-infra の Dev Container に渡すトークンは 1 つなので、次の権限をすべて付ける。
+`CLOUDFLARE_API_TOKEN` で渡すトークンは 1 つなので、次の権限をすべて付ける。
 アカウントの権限とゾーンの権限は、別々のポリシーに入れる。
 
 | 範囲 | 権限 | アクセス | 使う Terraform |
@@ -32,8 +38,15 @@ infra の Dev Container に渡すトークンは 1 つなので、次の権限�
 
 ## state のバケット
 
-n8n・portfolio・weather の state は、OCI Object Storage のバケット `terraform-state` に、別々の key で置く。
-バケットは Terraform で管理しないため、バージョニングを有効にした非公開のバケットを、先に作る。
+Terraform の state は、管理するリソースと同じサービスに置く。
+OCI と Cloudflare のリソースを管理する n8n の state は、OCI Object Storage のバケット `terraform-state` に置く。
+Cloudflare のリソースだけを管理する portfolio と weather の state は、Cloudflare R2 のバケット `terraform-state` に、別々の key で置く。
+
+どちらのバケットも Terraform で管理しないため、先に作る。
+
+- OCI のバケットは、バージョニングを有効にした非公開のバケットにする
+- R2 は、ダッシュボードで購入の手続きをしてから使える。バケットの公開のアクセスは有効にしない
+- R2 はバージョニングに対応していないため、R2 に置いた state は古い版に戻せない
 
 ## Terraform を実行する
 
