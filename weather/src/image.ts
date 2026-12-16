@@ -83,7 +83,7 @@ const degrees = (value: string): string => {
         [weather]: { [slot]: words },
       } = phrases;
     // 明るい空や雲に重なっても白い文字が読めるよう、文字に影を付ける
-    // frame の角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）
+    // 切り抜きの角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">
 <title id="title">${words}</title>
 <defs>
