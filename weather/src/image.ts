@@ -83,10 +83,11 @@ const degrees = (value: string): string => {
         [weather]: { [slot]: words },
       } = phrases;
     // 明るい空や雲に重なっても白い文字が読めるよう、文字に影を付ける
+    // 切り抜きの角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">
 <title id="title">${words}</title>
 <defs>
-<clipPath id="frame"><rect width="800" height="200" rx="16"/></clipPath>
+<clipPath id="frame"><path d="M0 38C0 0 0 0 38 0H762C800 0 800 0 800 38V162C800 200 800 200 762 200H38C0 200 0 200 0 162Z"/></clipPath>
 <filter id="lift" x="-5%" y="-40%" width="110%" height="180%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/></filter>
 </defs>
 <style>
