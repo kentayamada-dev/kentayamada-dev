@@ -161,3 +161,5 @@ oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定�
 ## pnpm の版
 
 pnpm の版は [weather の Dockerfile](../.devcontainer/weather/Dockerfile) と [`weather/package.json`](../weather/package.json) の両方に書き、Renovate が同じ PR で両方を更新する。
+
+検証用の変更。
