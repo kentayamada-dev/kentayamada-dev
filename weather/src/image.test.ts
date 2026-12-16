@@ -97,9 +97,9 @@ describe("プロフィールに載せるヘッダーの場所と気温", (): voi
     ];
 
     expect(places).toStrictEqual([
-      "Tokyo · 6° / 10°",
-      "Hokkaido · -3° / 0°",
-      "Tokyo · — / 10°",
+      "Tokyo · 6℃ / 10℃",
+      "Hokkaido · -3℃ / 0℃",
+      "Tokyo · — / 10℃",
       "Okinawa",
     ]);
   });

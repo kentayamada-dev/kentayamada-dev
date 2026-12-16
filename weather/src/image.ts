@@ -9,7 +9,7 @@ const degrees = (value: string): string => {
     if (value === "") {
       return "—";
     }
-    return `${value}°`;
+    return `${value}℃`;
   },
   // 日本時間で、この時刻（時）から次の時間帯に変わる
   fromAfternoon = 11,
