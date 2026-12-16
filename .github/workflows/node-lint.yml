@@ -52,7 +52,9 @@ jobs:
       - if: "${{ !cancelled() }}"
         name: "jscpd"
         run: |
-          jscpd=("${jscpd_dir}/node_modules/.bin/jscpd" --config "${jscpd_dir}/.jscpd.json")
+          # 報告するパスは、既定では渡したディレクトリからの相対になり、アプリの回ではどのアプリのファイルかわからないため、どの回も絶対パスにする
+          # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/main.rs#L983-L992
+          jscpd=("${jscpd_dir}/node_modules/.bin/jscpd" --config "${jscpd_dir}/.jscpd.json" --absolute)
           # --ignore を渡すと設定ファイルの ignore が使われないため、設定ファイルの ignore にアプリのディレクトリを足して渡す
           # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/options.rs#L278-L282
           ignore=$(jq -r '.ignore | join(",")' "${jscpd_dir}/.jscpd.json")
@@ -60,9 +62,7 @@ jobs:
           # アプリを足すときは、ここにも足す
           for app in portfolio weather; do
             paths=("${app}" ".devcontainer/${app}" "infra/${app}")
-            # 報告するパスは、既定では渡したディレクトリからの相対になり、どのアプリのファイルかわからないため、絶対パスにする
-            # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/main.rs#L983-L992
-            "${jscpd[@]}" --absolute "${paths[@]}" || status=1
+            "${jscpd[@]}" "${paths[@]}" || status=1
             for path in "${paths[@]}"; do
               ignore+=",${path}/**"
             done
