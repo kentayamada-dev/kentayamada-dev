@@ -7,7 +7,9 @@
     // lib に DOM を入れると、fetch や Response などの同じ名前の型が DOM とランタイムの両方から入るため、入れない（推測）
     // https://developers.cloudflare.com/workers/languages/typescript/
     "lib": ["ESNext"],
-    "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types"],
+    // wrangler.jsonc の互換日付が 2026-08-04 以降だと、フラグを書かなくても Node.js 互換が有効になるため、Cloudflare の手順どおり Node.js の型も読む
+    // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/workers-utils/src/compatibility-date.ts#L52-L68
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"],
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "verbatimModuleSyntax": true,
