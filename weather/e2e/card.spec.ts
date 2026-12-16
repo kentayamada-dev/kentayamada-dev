@@ -25,6 +25,10 @@ const cardStyle =
   embedded = (svg: string): string =>
     `<img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`,
   forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
+  // 雲・雨・雪・星は動き、撮るたびに絵が変わるため、動きを止めるスタイルを SVG に足して撮る。
+  // Playwright の reducedMotion も、撮るときにアニメーションを止める処理も、img に埋め込んだ SVG のなかには届かなかった
+  frozen = (svg: string): string =>
+    svg.replaceAll("</svg>", "<style>* { animation: none !important; }</style></svg>"),
   // 字形の細部はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、ブラウザどうしで比べるときは文字を消す。
   // 文字は svg の直下の <use> で描いている。src/image.ts で文字の描き方を変えるときは、ここも合わせる
   hideText = "svg > use { display: none; }",
@@ -48,7 +52,7 @@ const cardStyle =
   scenes: readonly Scene[] = forecasts.flatMap((weather): Scene[] =>
     Object.entries(moments).map(([slot, time]): Scene => ({
       screenshot: [weather, `${slot}.png`],
-      svg: weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather }),
+      svg: frozen(weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather })),
     })),
   ),
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
@@ -59,9 +63,6 @@ const cardStyle =
   views: readonly View[] = scenes.flatMap(({ screenshot, svg }): View[] =>
     viewports.map(([size, viewport]): View => ({ screenshot, size, svg, viewport })),
   );
-
-// 雲・雨・雪・星は動き、撮るたびに絵が変わるため、動きを減らす設定で止めて撮る
-test.use({ reducedMotion: "reduce" });
 
 // 同じブラウザで、インラインの SVG を基準に先に撮ってから、img で埋め込んだものと比べる。
 // 基準を撮り直す実行（--update-snapshots=all）ではインラインで描き、ほかの実行では README と同じく img で埋め込む。
