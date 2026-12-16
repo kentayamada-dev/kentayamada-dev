@@ -20,8 +20,9 @@ interface View extends Scene {
 // 画面の幅が足りなければ縮め、足りれば元の大きさで表示する。GitHub の README も、画像を幅に合わせて縮める
 const cardStyle =
     "body { margin: 0; } main { width: min(100vw, 800px); } img, svg { display: block; width: 100%; height: auto; }",
+  // スマートフォンのブラウザは、viewport の指定がないページを端末より広い幅で描き、カードが画面の幅に縮まらないため、幅を端末に合わせる
   documentOf = (card: string, style: string): string =>
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>weather</title><style>${style}</style></head><body><main data-testid="card">${card}</main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>weather</title><style>${style}</style></head><body><main data-testid="card">${card}</main></body></html>`,
   embedded = (svg: string): string =>
     `<img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`,
   forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
@@ -57,6 +58,9 @@ const cardStyle =
       svg: frozen(weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather })),
     })),
   ),
+  // Firefox と WebKit は、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 17 画素）。
+  // ブラウザどうしの比較で許す差を、画像の画素に占める割合で決める。画面の幅ごとに画像の大きさが違うため、画素数では決めない
+  tolerance = 0.005,
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
   viewports: readonly (readonly [string, ViewportSize])[] = [
     ["desktop", devices["Desktop Chrome"].viewport],
@@ -105,7 +109,9 @@ test.describe("カードの空の絵", { tag: "@visual" }, (): void => {
         const tab = await context.newPage();
         await tab.setViewportSize(viewport);
         await tab.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
-        await expect.soft(tab.getByTestId("card")).toHaveScreenshot([size, ...screenshot]);
+        await expect
+          .soft(tab.getByTestId("card"))
+          .toHaveScreenshot([size, ...screenshot], { maxDiffPixelRatio: tolerance });
       }),
     );
   });

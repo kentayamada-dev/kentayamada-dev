@@ -165,6 +165,7 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 - `test:embed`: SVG をインラインで描いた画面と、`img` で埋め込んだ画面を、同じブラウザで比べる。README は `img` で埋め込む。文字も比べ、縮めずに端末の解像度で撮る
 - `test:embed` は、違う画素が少しだけなら同じとみなす。WebKit は、ぼやけていなくても数画素だけ違えて描くため
 - `test:visual`: Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる。字形の細部はブラウザごとに違うため、文字は消して撮り、空の絵だけを比べる
+- `test:visual` も、違う画素の割合が小さければ同じとみなす。ブラウザごとに、雪やみぞれを数画素だけ違えて描くため
 - 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物（artifact）に上げる。成果物の名前は `playwright-embed-report` と `playwright-visual-report`
 
 ブラウザは、テストを動かす weather のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `weather-playwright` のサービスで動かす。
