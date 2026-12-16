@@ -17,9 +17,10 @@ interface View extends Scene {
   readonly viewport: ViewportSize;
 }
 
-// 画面の幅が足りなければ縮め、足りれば元の大きさで表示する。GitHub の README も、画像を幅に合わせて縮める
+// 画面の幅が足りなければ縮め、足りれば元の大きさで表示する。GitHub の README も、画像を幅に合わせて縮める。
+// カードの縦横比は 1:4 なので、高さに 1px 未満の端数が出ないよう、幅を 4px の倍数に切り下げる
 const cardStyle =
-    "body { margin: 0; } main { width: min(100vw, 800px); } img, svg { display: block; width: 100%; height: auto; }",
+    "body { margin: 0; } main { width: min(round(down, 100vw, 4px), 800px); } img, svg { display: block; width: 100%; height: auto; }",
   // スマートフォンのブラウザは、viewport の指定がないページを端末より広い幅で描き、カードが画面の幅に縮まらないため、幅を端末に合わせる
   documentOf = (card: string, style: string): string =>
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>weather</title><style>${style}</style></head><body><main data-testid="card">${card}</main></body></html>`,
