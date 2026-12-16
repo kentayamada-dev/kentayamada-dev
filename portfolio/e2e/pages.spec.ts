@@ -177,7 +177,15 @@ test.describe("サイトマップ", { tag: "@pages" }, (): void => {
       );
     expect
       .soft(await robots.text())
-      .toBe("User-agent: *\nAllow: /\nSitemap: https://kentayamada.dev/sitemap-index.xml\n");
+      // 1 つの文字列に書くと、lychee が URL の直後の \n を URL に含めて切り出し、リンク切れと報告するため、行で分ける
+      .toBe(
+        [
+          "User-agent: *",
+          "Allow: /",
+          "Sitemap: https://kentayamada.dev/sitemap-index.xml",
+          "",
+        ].join("\n"),
+      );
     expect.soft(sitemaps).toStrictEqual(["https://kentayamada.dev/sitemap-0.xml"]);
     expect.soft(new Set(urls.flat())).toStrictEqual(new Set(built));
   });
