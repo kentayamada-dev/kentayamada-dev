@@ -7,7 +7,7 @@
   {
     "name": "preview",
     "color": "bc4c00",
-    "description": "PR の portfolio を Cloudflare にプレビューとしてデプロイする"
+    "description": "PR の portfolio と、変更のある weather を Cloudflare にプレビューとしてデプロイする"
   },
   { "name": "security", "color": "8250df", "description": "脆弱性などのセキュリティの問題" }
 ]

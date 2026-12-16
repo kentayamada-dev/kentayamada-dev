@@ -15,7 +15,7 @@ jobs:
   portfolio-preview:
     # PR の画面からプレビューを開けるよう、URL をデプロイとして記録する。名前を変えるときは、削除のジョブの environment と inactive にするデプロイの environment、environments.json も合わせる
     environment:
-      name: "preview"
+      name: "portfolio-preview"
       url: "${{ steps.preview.outputs.url }}"
     # フォークからの PR には、シークレットが渡らないためデプロイしない
     # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories
@@ -68,7 +68,7 @@ jobs:
     # デプロイを作ると、URL のないこの実行のデプロイが、次にどれかの PR のプレビューが success になるまで active のまま PR に残るため、作らない https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments#using-environments-without-deployments
     environment:
       deployment: false
-      name: "preview"
+      name: "portfolio-preview"
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
       && (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'preview')
@@ -115,7 +115,7 @@ jobs:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           head_ref: "${{ github.event.pull_request.head.ref }}"
         run: |
-          ids=$(gh api --method GET "repos/{owner}/{repo}/deployments" -f environment=preview -f ref="${head_ref}" --paginate --jq '.[].id')
+          ids=$(gh api --method GET "repos/{owner}/{repo}/deployments" -f environment=portfolio-preview -f ref="${head_ref}" --paginate --jq '.[].id')
           for id in ${ids}; do
             urls=$(gh api "repos/{owner}/{repo}/deployments/${id}/statuses" --paginate --jq '.[].environment_url')
             if grep --quiet "^https://${preview_name}-" <<<"${urls}"; then
