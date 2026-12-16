@@ -1,7 +1,7 @@
 terraform {
   # CI と Dev Container で使っている版のほかの Terraform で、plan・apply して state を書き換えさせないため、同じ版に固定する。
   # 版を変えるときは、infra の Dockerfile の terraform のイメージと、infra/ にあるほかの versions.tf の required_version も合わせる
-  required_version = "1.17.2"
+  required_version = "1.17.3"
 
   # state は、R2 に置くほかの backend と同じバケットに置く。bucket と profile を変えるときは、ほかの backend と docs/infra.md も合わせ、
   # key はほかの key と重ねない。重ねると、互いの state を上書きする
