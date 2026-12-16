@@ -15,7 +15,7 @@
 - [`weather/src/prefectures.ts`](../weather/src/prefectures.ts): 都道府県ごとに読む電文と、天気・気温を読む場所
 - [`infra/weather/`](../infra/weather/): Worker と公開するドメインを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/weather-deploy.yml): wrangler で Worker にデプロイする
-- [プレビューのワークフロー](../.github/workflows/weather-preview.yml): ラベルの付いた PR のうち、weather に変更のあるものを、PR ごとのプレビューとしてデプロイする
+- [プレビューのワークフロー](../.github/workflows/weather-preview.yml): ラベルを付けた PR の Worker を、PR ごとのプレビューとしてデプロイする
 - [`weather/wrangler.jsonc`](../weather/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
 
 main に `weather/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
@@ -83,14 +83,13 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --env weather-preview
 
 ## PR のプレビュー
 
-PR に `preview` のラベルを付けると、`weather/` のファイルを変えた PR にかぎり、ワークフローが PR の Worker をプレビューとしてデプロイする。
-ラベルは portfolio のプレビューと同じもので、プレビューのしくみと、ラベルを付けるときの注意は、[portfolio](portfolio.md) にある。
+PR に `weather-preview` のラベルを付けると、ワークフローが PR の Worker をプレビューとしてデプロイする。
+ラベルは portfolio のプレビューと分けている。
+デプロイし直すとき・消すとき・フォークからの PR の扱いは、portfolio のプレビューと同じになる。
+プレビューのしくみと、ラベルを付けるときの注意は、[portfolio](portfolio.md) にある。
 
 - URL は `https://pr-<PR の番号>-weather.<アカウントのサブドメイン>.workers.dev` になる
 - PR の画面にあるデプロイ（environment は `weather-preview`）から、東京都の画像を開ける。ほかの都道府県は、URL のパスを書き換えて開く
-- ラベルを付けたあとは、push するたびにデプロイし直す。`weather/` を変えなくなった PR は、デプロイし直さず、前のプレビューを残す
-- ラベルを外すか PR を閉じると、プレビューを消し、その PR のデプロイを inactive にする。プレビューのないとき（`weather/` を変えていない PR など）は、ジョブを失敗させずに終える
-- フォークからの PR には、シークレットが渡らないため、デプロイしない
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
 

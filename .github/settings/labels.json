@@ -5,9 +5,14 @@
   { "name": "documentation", "color": "1a7f37", "description": "ドキュメントの追加や修正" },
   { "name": "n8n", "color": "bf3989", "description": "n8n のワークフローの変更" },
   {
-    "name": "preview",
+    "name": "portfolio-preview",
     "color": "bc4c00",
-    "description": "PR の portfolio と、変更のある weather を Cloudflare にプレビューとしてデプロイする"
+    "description": "PR の portfolio を Cloudflare にプレビューとしてデプロイする"
   },
-  { "name": "security", "color": "8250df", "description": "脆弱性などのセキュリティの問題" }
+  { "name": "security", "color": "8250df", "description": "脆弱性などのセキュリティの問題" },
+  {
+    "name": "weather-preview",
+    "color": "bc4c00",
+    "description": "PR の weather を Cloudflare にプレビューとしてデプロイする"
+  }
 ]

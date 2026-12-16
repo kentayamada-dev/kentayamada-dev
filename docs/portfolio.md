@@ -84,7 +84,7 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --env portfolio-preview
 
 ## PR のプレビュー
 
-PR に `preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。 同じラベルで、`weather/` を変えた PR では [weather](weather.md) のプレビューもデプロイする。
+PR に `portfolio-preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
 プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。 wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
 
 - URL は `https://<プレビューの名前>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
