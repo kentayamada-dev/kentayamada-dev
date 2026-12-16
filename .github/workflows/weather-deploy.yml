@@ -1,0 +1,46 @@
+---
+# デプロイの途中で取り消さず、後から来た実行は、前の実行が終わるまで待たせる
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+concurrency:
+  cancel-in-progress: false
+  group: "${{ github.workflow }}"
+jobs:
+  weather-deploy:
+    # Cloudflare のトークンは environment のシークレットに置き、デプロイできるブランチの制限を通ったジョブだけに渡す。名前を変えるときは、environments.json も合わせる
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
+    environment:
+      name: "production"
+      # デプロイの一覧から画像を開けるよう、URL を記録する。変えるときは、infra/weather の terraform.tfvars の hostname と、README.md の画像の URL も合わせる
+      url: "https://weather.kentayamada.dev/tokyo.svg"
+    name: "weather-deploy"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      # 検査と同じく、Dev Container と同じイメージのなかでデプロイする。Dockerfile の ARG の値は compose.yaml から渡すため、Compose でビルドする
+      - run: "docker compose build weather"
+      - run: "docker compose run --rm weather pnpm install --frozen-lockfile"
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .wrangler を作れるようにする
+      - run: "chmod a+w weather"
+      # compose.yaml で渡す環境変数が変わってもデプロイが止まらないよう、要るものはここで指定する
+      - env:
+          CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
+          CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+        run: >-
+          docker compose run --rm
+          --env CLOUDFLARE_API_TOKEN
+          --env CLOUDFLARE_ACCOUNT_ID
+          weather pnpm exec wrangler deploy
+    timeout-minutes: 15
+name: "weather のデプロイ"
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "weather/**"
+  workflow_dispatch: {}
+permissions:
+  contents: "read"

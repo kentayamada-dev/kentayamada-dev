@@ -1,0 +1,2 @@
+# R2 の S3 互換 API のエンドポイント。xxxxxxxxxxxx を Cloudflare のアカウント ID に書き換える
+endpoints = { s3 = "https://xxxxxxxxxxxx.r2.cloudflarestorage.com" }

@@ -34,9 +34,9 @@ main に `portfolio/` の変更が入ると、ワークフローがデプロイ�
 
 Terraform は、infra の Dev Container 内で、[`infra/portfolio/`](../infra/portfolio/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
 
-backend の namespace と変数の値は、テナンシやアカウントを特定できるため、git で管理しないファイルに書く。
+backend のエンドポイントと変数の値は、アカウントを特定できるため、git で管理しないファイルに書く。
 
-1. [`backend.tfbackend.example`](../infra/portfolio/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
+1. [`backend.tfbackend.example`](../infra/portfolio/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
 2. [`terraform.tfvars.example`](../infra/portfolio/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/portfolio/variables.tf) にある
 3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
 
@@ -62,7 +62,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 権限ポリシーは、次の 1 つだけにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `production` のトークンには、同じ environment でデプロイする [weather](weather.md) の Worker も足す
 - 役割: `Editor`
 
 `Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。

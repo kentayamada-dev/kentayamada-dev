@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // Workers のランタイムの型は、wrangler types が書き出す worker-configuration.d.ts から読む。
+    // lib に DOM を入れると、fetch や Response などの同じ名前の型が DOM とランタイムの両方から入るため、入れない（推測）
+    // https://developers.cloudflare.com/workers/languages/typescript/
+    "lib": ["ESNext"],
+    // wrangler.jsonc の互換日付が 2026-08-04 以降だと、フラグを書かなくても Node.js 互換が有効になるため、Cloudflare の手順どおり Node.js の型も読む
+    // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/workers-utils/src/compatibility-date.ts#L52-L68
+    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"],
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    // isolatedDeclarations は、allowJs と一緒に使えず、declaration か composite を要するため。JS のファイルは型を検査しないので、TS で書く
+    // https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/program.ts#L4089-L4096
+    "allowJs": false,
+    "declaration": true,
+    "isolatedDeclarations": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    // wrangler types が書き出す型と、依存の型定義は、こちらで直せないため検査しない
+    "skipLibCheck": true
+  },
+  "exclude": ["dist"]
+}

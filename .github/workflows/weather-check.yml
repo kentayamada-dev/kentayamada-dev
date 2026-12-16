@@ -1,0 +1,52 @@
+---
+# 同じ PR に push し直したら古い実行を取り消す。PR 以外は実行ごとにグループを分け、待っている実行も後から来た実行に取り消されないようにする
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+concurrency:
+  cancel-in-progress: true
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
+jobs:
+  # 必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる
+  weather-check:
+    name: "weather-check"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - id: "setup"
+        uses: "$/.github/actions/setup-pnpm-project"
+        with:
+          project: "weather"
+      # 範囲を 1 つの版で満たせるのに、ロックファイルに同じパッケージの複数の版が残っていたら止める。
+      # 照合が通った記録を cacheDir から読ませ、ロックファイルの照合のやり直しを省く
+      # https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/docs/cli/dedupe.md?plain=1#L14-L16
+      - env:
+          cache_dir: "${{ steps.setup.outputs.pnpm_cache_dir }}"
+        run: >-
+          docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" weather pnpm dedupe --check
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも wrangler が生成する型・.wrangler・dist を作れるようにする
+      - run: "chmod a+w weather"
+      - run: "docker compose run --rm weather pnpm fmt:check"
+      - run: "docker compose run --rm weather pnpm lint"
+      # wrangler は esbuild でコードをまとめ、esbuild は型を検査しないため、別のステップで検査する
+      # https://developers.cloudflare.com/workers/wrangler/bundling/ https://esbuild.github.io/content-types/#typescript-caveats
+      - run: "docker compose run --rm weather pnpm typecheck"
+      - run: "docker compose run --rm weather pnpm knip"
+      # --strict は本番のコードと依存だけを見る production のモードも兼ね、設定のヒントを出さないため、既定のモードとは別に動かす
+      # https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L113-L114 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L172
+      - run: "docker compose run --rm weather pnpm knip:strict"
+      - run: "docker compose run --rm weather pnpm test"
+      # デプロイせずに、デプロイするときと同じくまとめられるかを確かめる
+      - run: "docker compose run --rm weather pnpm build"
+    timeout-minutes: 15
+name: "weather の型・静的解析・テスト・ビルドの検査"
+on:
+  pull_request: {}
+  push:
+    branches:
+      - "main"
+# 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
+permissions: {}

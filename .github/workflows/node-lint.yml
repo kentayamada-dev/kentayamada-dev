@@ -47,12 +47,28 @@ jobs:
         working-directory: "${{ env.textlint_dir }}"
       # jscpd は作業ディレクトリにある設定ファイルしか探さないため、--config で渡す
       # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/cli.rs#L1515-L1520
+      # アプリどうしの重複は許すため、アプリごとに分けて検査する。まとめて検査し、アプリどうしの組を除く方法では、ほかのアプリにもある内容の重複を見落とす。
+      # jscpd は、同じ断片の写しをどれも最初に読んだ 1 つと組にするため https://github.com/kucherenko/jscpd/blob/v5.4.3/docs/rust.md?plain=1#L866
       - if: "${{ !cancelled() }}"
         name: "jscpd"
-        run: >-
-          "${jscpd_dir}/node_modules/.bin/jscpd"
-          --config "${jscpd_dir}/.jscpd.json"
-          .
+        run: |
+          # 報告するパスは、既定では渡したディレクトリからの相対になり、アプリの回ではどのアプリのファイルかわからないため、どの回も絶対パスにする
+          # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/main.rs#L983-L992
+          jscpd=("${jscpd_dir}/node_modules/.bin/jscpd" --config "${jscpd_dir}/.jscpd.json" --absolute)
+          # --ignore を渡すと設定ファイルの ignore が使われないため、設定ファイルの ignore にアプリのディレクトリを足して渡す
+          # https://github.com/kucherenko/jscpd/blob/v5.4.3/rust/crates/cpd/src/options.rs#L278-L282
+          ignore=$(jq -r '.ignore | join(",")' "${jscpd_dir}/.jscpd.json")
+          status=0
+          # アプリを足すときは、ここにも足す
+          for app in portfolio weather; do
+            paths=("${app}" ".devcontainer/${app}" "infra/${app}")
+            "${jscpd[@]}" "${paths[@]}" || status=1
+            for path in "${paths[@]}"; do
+              ignore+=",${path}/**"
+            done
+          done
+          "${jscpd[@]}" --ignore "${ignore}" . || status=1
+          exit "${status}"
       # -c で設定を渡し、ネストした設定の探索を止める。
       # https://oxc.rs/docs/guide/usage/formatter/config.html https://oxc.rs/docs/guide/usage/formatter/ignore-files.html
       - if: "${{ !cancelled() }}"

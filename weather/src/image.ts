@@ -1,0 +1,104 @@
+import type { Conditions, Weather } from "./forecast.ts";
+import { japanTime } from "./japan-time.ts";
+import { moonPhase } from "./moon.ts";
+import type { Slot } from "./sky.ts";
+import { weatherSky } from "./sky.ts";
+
+// 予報になかった気温は、0 度と取り違えないよう、ダッシュで書く
+const degrees = (value: string): string => {
+    if (value === "") {
+      return "—";
+    }
+    return `${value}℃`;
+  },
+  // 日本時間で、この時刻（時）から次の時間帯に変わる
+  fromAfternoon = 11,
+  fromEvening = 17,
+  fromMorning = 5,
+  fromNight = 20,
+  hourSlot = (hour: number): Slot => {
+    if (hour < fromMorning || hour >= fromNight) {
+      return "night";
+    }
+    if (hour < fromAfternoon) {
+      return "morning";
+    }
+    if (hour < fromEvening) {
+      return "afternoon";
+    }
+    return "evening";
+  },
+  // 空の絵に添える、訪れた人への一言。描いた空と合うよう天気に触れ、季節や予報の言葉は書かない。
+  // 予報を読めないときは、晴れと取り違えないよう天気に触れない
+  phrases: Readonly<Record<Weather, Readonly<Record<Slot, string>>>> = {
+    clear: {
+      afternoon: "Soft sunlight. Stay a while.",
+      evening: "A calm sunset. Glad you came.",
+      morning: "Clear skies. Good morning.",
+      night: "Stars are out. Rest easy.",
+    },
+    cloudy: {
+      afternoon: "Soft clouds. Stay a while.",
+      evening: "Clouds at dusk. Glad you came.",
+      morning: "Clouds drift by. Take it slow.",
+      night: "No stars tonight. Rest easy.",
+    },
+    rain: {
+      afternoon: "Rain outside. Stay a while.",
+      evening: "Evening rain. Rest a while.",
+      morning: "A rainy start. Glad you came.",
+      night: "Soft rain tonight. Rest easy.",
+    },
+    sleet: {
+      afternoon: "Sleet falls. Take your time.",
+      evening: "A raw evening. Glad you came.",
+      morning: "Sleet outside. Stay warm.",
+      night: "Sleet tonight. Stay warm.",
+    },
+    snow: {
+      afternoon: "Falling snow. Stay a while.",
+      evening: "Snowfall tonight. Stay warm.",
+      morning: "Fresh snow. Good morning.",
+      night: "Snow falls softly. Rest easy.",
+    },
+    unknown: {
+      afternoon: "Glad you stopped by.",
+      evening: "Rest a while this evening.",
+      morning: "A fresh start. Glad you came.",
+      night: "The night is calm. Welcome.",
+    },
+  },
+  // 日本時間で今日の気温が、どちらも予報になければ、場所だけを書く
+  place = (name: string, { high, low }: Conditions): string => {
+    if (high === "" && low === "") {
+      return name;
+    }
+    return `${name} · ${degrees(low)} / ${degrees(high)}`;
+  },
+  // 引数の at は UNIX 時間のミリ秒、name は左下に書く場所の名前
+  weatherImage = (at: number, name: string, conditions: Conditions): string => {
+    const { weather } = conditions,
+      slot = hourSlot(japanTime(at).getUTCHours()),
+      {
+        [weather]: { [slot]: words },
+      } = phrases;
+    // 明るい空や雲に重なっても白い文字が読めるよう、文字に影を付ける
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">
+<title id="title">${words}</title>
+<defs>
+<clipPath id="frame"><rect width="800" height="200" rx="16"/></clipPath>
+<filter id="lift" x="-5%" y="-40%" width="110%" height="180%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/></filter>
+</defs>
+<style>
+text { fill: #ffffff; font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
+</style>
+<g clip-path="url(#frame)">
+${weatherSky(weather, slot, moonPhase(at))}
+</g>
+<text x="40" y="113" font-size="36" filter="url(#lift)">${words}</text>
+<text x="40" y="176" font-size="16" font-weight="500" fill-opacity="0.8" filter="url(#lift)">${place(name, conditions)}</text>
+</svg>
+`;
+  };
+
+export { weatherImage };
