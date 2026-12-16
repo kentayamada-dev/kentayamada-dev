@@ -81,6 +81,8 @@
         "playwright/valid-title": ["error", { "ignoreTypeOfStepName": false }],
         // テストやイベントのコールバックが受け取る Page などの型は、Playwright が決めていて readonly ではないため、型を書かない引数は対象にしない
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }],
+        // テストは Worker を起動せず、画像を描く src の関数を直接呼ぶため、親のディレクトリにある src から import する
+        "import/no-relative-parent-imports": "off",
         // 既定では .spec のファイルもテストとみなして Vitest の .test の名前を求めるが、e2e は Playwright のテストで、.spec にそろえているため
         // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/vitest/consistent_test_filename.rs#L31-L58
         "vitest/consistent-test-filename": ["error", { "pattern": ".*\\.spec\\.ts$" }]

@@ -24,28 +24,29 @@ const cardStyle =
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>weather</title><style>${style}</style></head><body><main data-testid="card">${card}</main></body></html>`,
   embedded = (svg: string): string =>
     `<img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`,
-  inline = (svg: string): string => svg,
-  // カードの描き方を、Playwright の updateSnapshots の値ごとに決める
-  forms: Readonly<Record<UpdateSnapshots, (svg: string) => string>> = {
-    all: inline,
-    changed: embedded,
-    missing: embedded,
-    none: embedded,
-  },
+  forecasts: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
   // 字形の細部はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、ブラウザどうしで比べるときは文字を消す。
   // 文字は svg の直下の <use> で描いている。src/image.ts で文字の描き方を変えるときは、ここも合わせる
   hideText = "svg > use { display: none; }",
+  inline = (svg: string): string => svg,
   // 時間帯ごとに、その時間帯に入る日本時間の時刻。2026 年 12 月 24 日は満月で、晴れの夜に月のまわりの光をいちばん強く描く
-  times: Readonly<Record<Slot, string>> = {
+  moments: Readonly<Record<Slot, string>> = {
     afternoon: "2026-12-24T13:00:00+09:00",
     evening: "2026-12-24T18:00:00+09:00",
     morning: "2026-12-24T08:00:00+09:00",
     night: "2026-12-24T22:00:00+09:00",
   },
-  weathers: readonly Weather[] = ["clear", "cloudy", "rain", "sleet", "snow", "unknown"],
+  // カードの描き方を、Playwright の updateSnapshots の値ごとに決める
+  placements: Readonly<Record<UpdateSnapshots, (svg: string) => string>> = {
+    all: inline,
+    changed: embedded,
+    default: embedded,
+    missing: embedded,
+    none: embedded,
+  },
   // 天気と時間帯のすべての組み合わせを描く
-  scenes: readonly Scene[] = weathers.flatMap((weather): Scene[] =>
-    Object.entries(times).map(([slot, time]): Scene => ({
+  scenes: readonly Scene[] = forecasts.flatMap((weather): Scene[] =>
+    Object.entries(moments).map(([slot, time]): Scene => ({
       screenshot: [weather, `${slot}.png`],
       svg: weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather }),
     })),
@@ -73,7 +74,7 @@ test.describe("img で埋め込んだカード", { tag: "@embed" }, (): void => 
     config,
     project,
   }): Promise<void> => {
-    const { [config.updateSnapshots]: form } = forms;
+    const { [config.updateSnapshots]: form } = placements;
     await Promise.all(
       scenes.map(async ({ screenshot, svg }): Promise<void> => {
         const tab = await context.newPage();
