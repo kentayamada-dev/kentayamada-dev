@@ -61,7 +61,7 @@ const cardStyle =
   ),
   // Firefox と WebKit は、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 17 画素）。
   // ブラウザどうしの比較で許す差を、画像の画素に占める割合で決める。画面の幅ごとに画像の大きさが違うため、画素数では決めない
-  tolerance = 0.005,
+  tolerance = 0,
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
   viewports: readonly (readonly [string, ViewportSize])[] = [
     ["desktop", devices["Desktop Chrome"].viewport],
