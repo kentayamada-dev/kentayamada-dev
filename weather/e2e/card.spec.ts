@@ -33,6 +33,8 @@ const cardStyle =
   // 文字は svg の直下の <use> で描いている。src/image.ts で文字の描き方を変えるときは、ここも合わせる
   hideText = "svg > use { display: none; }",
   inline = (svg: string): string => svg,
+  // WebKit は、文字がぼやけていなくても、img とインラインで夜や夕方の空を数画素だけ違えて描く（CI で最大 7 画素）。その差を許す画素数
+  leeway = 20,
   // 時間帯ごとに、その時間帯に入る日本時間の時刻。2026 年 12 月 24 日は満月で、晴れの夜に月のまわりの光をいちばん強く描く
   moments: Readonly<Record<Slot, string>> = {
     afternoon: "2026-12-24T13:00:00+09:00",
@@ -84,7 +86,10 @@ test.describe("img で埋め込んだカード", { tag: "@embed" }, (): void => 
         // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
         await expect
           .soft(tab.getByTestId("card"))
-          .toHaveScreenshot([project.name, ...screenshot], { scale: "device" });
+          .toHaveScreenshot([project.name, ...screenshot], {
+            maxDiffPixels: leeway,
+            scale: "device",
+          });
       }),
     );
   });
