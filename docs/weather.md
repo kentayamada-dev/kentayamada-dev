@@ -129,8 +129,6 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 - 都道府県ごとに、受け持つ予報区の電文から読むこと
 - 気象庁に届かないときと、届かなくなったあとも、残した予報で描くこと
 
-ブラウザで画像として読めるかは、テストしていない。
-
 ## portfolio から写した設定
 
 oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd は portfolio と weather を分けて検査するため、あいだにある重複は報告しない。分け方は [CI](ci.md) にある。
