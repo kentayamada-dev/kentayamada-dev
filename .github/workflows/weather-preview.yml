@@ -83,6 +83,7 @@ jobs:
           pr_number: "${{ github.event.pull_request.number }}"
         id: "changes"
         run: |
+          exit 1
           files=$(gh api "repos/{owner}/{repo}/pulls/${pr_number}/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)')
           if grep --quiet '^weather/' <<<"${files}"; then
             echo "changed=true" >>"${GITHUB_OUTPUT}"
