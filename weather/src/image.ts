@@ -82,27 +82,22 @@ const degrees = (value: string): string => {
       {
         [weather]: { [slot]: words },
       } = phrases;
-    // 明るい空や雲に重なっても白い文字が読めるよう、暗い文字を下に重ねて影にする。
-    // Safari は img に埋め込んだ SVG のフィルターをぼかして描くため、影にフィルターを使わない https://bugs.webkit.org/show_bug.cgi?id=325131
+    // 明るい空や雲に重なっても白い文字が読めるよう、文字に影を付ける
     // 切り抜きの角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">
 <title id="title">${words}</title>
 <defs>
 <clipPath id="frame"><path d="M0 38C0 0 0 0 38 0H762C800 0 800 0 800 38V162C800 200 800 200 762 200H38C0 200 0 200 0 162Z"/></clipPath>
-<text id="words" x="40" y="113" font-size="36">${words}</text>
-<text id="place" x="40" y="176" font-size="16" font-weight="500">${place(name, conditions)}</text>
+<filter id="lift" x="-5%" y="-40%" width="110%" height="180%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.35"/></filter>
 </defs>
 <style>
-text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
-.shade { fill: #000000; fill-opacity: 0.3; stroke: #000000; stroke-opacity: 0.12; stroke-width: 3; stroke-linejoin: round; }
+text { fill: #ffffff; font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
 </style>
 <g clip-path="url(#frame)">
 ${weatherSky(weather, slot, moonPhase(at))}
 </g>
-<use href="#words" y="1" class="shade"/>
-<use href="#words" fill="#ffffff"/>
-<use href="#place" y="1" class="shade"/>
-<use href="#place" fill="#ffffff" fill-opacity="0.8"/>
+<text x="40" y="113" font-size="36" filter="url(#lift)">${words}</text>
+<text x="40" y="176" font-size="16" font-weight="500" fill-opacity="0.8" filter="url(#lift)">${place(name, conditions)}</text>
 </svg>
 `;
   };
