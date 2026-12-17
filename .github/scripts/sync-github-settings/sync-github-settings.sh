@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # 関数の出力は、子プロセスを作らずに今のシェルで動き、関数のなかの失敗にも set -e が効く ${ 関数;} で受け取る。bash 5.3 より前ではこの形が bad substitution で止まり、必要な版がわからないため、先に版を確かめる
-# https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html 必要な版を変えるときは、docs/github-setup.md の記述も合わせる
+# https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html 必要な版を変えるときは、ほかのスクリプトの同じ確認と、docs/README.md・docs/github-setup.md の記述も合わせる
 if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); then
   echo "エラー: bash 5.3 以上で実行してください。実行中の bash は ${BASH_VERSION} です" >&2
   exit 1

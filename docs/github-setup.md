@@ -7,6 +7,7 @@
 ## 前提
 
 [GitHub CLI](https://cli.github.com/) に、リポジトリ管理者のアカウントでログインしておく。
+スクリプトは bash 5.3 以上で動かす。macOS 標準の bash は 3.2 のため、Homebrew などで新しい bash を入れ、PATH で `/bin` より前に置く。
 
 ## GitHub の設定を定義に合わせる
 
@@ -17,7 +18,6 @@
 .github/scripts/sync-github-settings/sync-github-settings.sh
 ```
 
-- bash 5.3 以上で動かす。macOS 標準の bash は 3.2 のため、Homebrew などで新しい bash を入れ、PATH で `/bin` より前に置く
 - 反映するのは、ルールセット・リポジトリ設定・セキュリティ機能・Actions の権限・ラベル・environment とデプロイできるブランチ
 - 定義にないルールセットとラベルは、GitHub から削除する
 - Actions のポリシーは、API で反映できないものがあるため、どれも定義と比べるだけにする。違う箇所があると失敗するので、GitHub の画面で定義に合わせる

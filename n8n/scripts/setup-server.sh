@@ -3,6 +3,13 @@ set -euo pipefail
 
 # シリアル・コンソールは出力のバイトを取りこぼすことがあり、UTF-8 の日本語は化けやすいため、画面に出す文字は ASCII にする
 
+# このリポジトリのシェルスクリプトは bash 5.3 以上を前提にする。5.3 の書き方を足したときに、古い bash で途中まで動いてから止まらないよう、先に版を確かめる
+# 必要な版を変えるときは、ほかのスクリプトの同じ確認と、docs/README.md・docs/github-setup.md の記述も合わせる
+if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); then
+  echo "Run with bash 5.3 or later. This bash is ${BASH_VERSION}." >&2
+  exit 1
+fi
+
 script_dir=$(dirname "${BASH_SOURCE[0]}")
 script_dir=$(cd "${script_dir}" && pwd)
 # compose.yml と .env は、1 つ上の n8n/ にある

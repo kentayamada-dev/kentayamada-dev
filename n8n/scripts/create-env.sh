@@ -4,6 +4,13 @@ set -euo pipefail
 # シリアル・コンソールは出力のバイトを取りこぼすことがあり、UTF-8 の日本語は化けやすいため、画面に出す文字は ASCII にする
 # 秘密の値は、コンソールの履歴に残らないよう、入力を表示せずに読む
 
+# このリポジトリのシェルスクリプトは bash 5.3 以上を前提にする。5.3 の書き方を足したときに、古い bash で途中まで動いてから止まらないよう、先に版を確かめる
+# 必要な版を変えるときは、ほかのスクリプトの同じ確認と、docs/README.md・docs/github-setup.md の記述も合わせる
+if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); then
+  echo "Run with bash 5.3 or later. This bash is ${BASH_VERSION}." >&2
+  exit 1
+fi
+
 script_dir=$(dirname "${BASH_SOURCE[0]}")
 # docker compose は compose.yml の隣の .env を読むため、1 つ上の n8n/ に作る
 # https://github.com/docker/docs/blob/670073947d7b7046bc419b40a27c5a448d9b6c9b/content/manuals/compose/how-tos/environment-variables/variable-interpolation.md#L80
@@ -17,29 +24,30 @@ if [[ -e ${env_file} ]]; then
   fi
 fi
 
+# 値は REPLY に入れて返し、出力を取り込まない ${| ask ...;} で受け取る。$( ) で受け取ると、隠した入力のあとに出す改行まで値に入るため
+# https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html
 ask() {
-  local name=$1 label=$2 hint=$3 secret=$4 value
+  local label=$1 hint=$2 secret=$3
+  # read は名前を渡さないと前後の空白を除かずに REPLY に入れるため、REPLY を名前で渡す https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html
   if [[ ${secret} == secret ]]; then
-    read -rsp "${label}${hint}: " value
+    read -rsp "${label}${hint}: " REPLY
     echo
   else
-    read -rp "${label}${hint}: " value
+    read -rp "${label}${hint}: " REPLY
   fi
   # 貼り付けで紛れ込む CR を除く
-  value=${value//$'\r'/}
-  if [[ -z ${value} ]]; then
+  REPLY=${REPLY//$'\r'/}
+  if [[ -z ${REPLY} ]]; then
     echo "${label} is empty. Run the script again. .env was not changed." >&2
     exit 1
   fi
-  printf -v "${name}" '%s' "${value}"
 }
 
-binance_api_key='' binance_api_secret='' cf_tunnel_token='' subdomain='' domain_name=''
-ask binance_api_key BINANCE_API_KEY '' secret
-ask binance_api_secret BINANCE_API_SECRET '' secret
-ask cf_tunnel_token CF_TUNNEL_TOKEN '' secret
-ask subdomain SUBDOMAIN ' (e.g. n8n)' plain
-ask domain_name DOMAIN_NAME ' (e.g. example.com)' plain
+binance_api_key=${| ask BINANCE_API_KEY '' secret;}
+binance_api_secret=${| ask BINANCE_API_SECRET '' secret;}
+cf_tunnel_token=${| ask CF_TUNNEL_TOKEN '' secret;}
+subdomain=${| ask SUBDOMAIN ' (e.g. n8n)' plain;}
+domain_name=${| ask DOMAIN_NAME ' (e.g. example.com)' plain;}
 
 # 秘密の値が入るため、ほかのユーザーには読ませない
 (

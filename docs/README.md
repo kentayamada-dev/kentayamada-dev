@@ -12,6 +12,7 @@
 - [Visual Studio Code](https://code.visualstudio.com/) と [Dev Containers 拡張機能](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
 - ターミナルから VS Code を開く `code` コマンド（入れ方は [VS Code のドキュメント](https://code.visualstudio.com/docs/setup/mac) にある）
 - [jq](https://formulae.brew.sh/formula/jq)
+- [bash](https://formulae.brew.sh/formula/bash) 5.3 以上。macOS 標準の bash は 3.2 のため、新しい bash を入れ、PATH で `/bin` より前に置く
 
 Dev Container の開き方は [`Makefile`](../Makefile) にある。
 
