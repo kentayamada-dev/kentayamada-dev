@@ -46,7 +46,7 @@ services:
     # latest だと、Renovate がダイジェストの更新に比べる公開日時がなく、待ちが明けずに上がらなくなるため、版のタグにして Renovate に上げさせる。
     # 最新版から 1 年より古い版はサポートされないので、年が変わって major の更新になったら、自動ではマージされないため手でマージする
     # https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/#deprecated-releases https://github.com/renovatebot/renovate/blob/44.226.3/lib/workers/repository/process/lookup/digest.ts#L85-L120
-    image: "cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6"
+    image: "cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254"
     container_name: "cf"
     restart: "unless-stopped"
     logging: *logging
