@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# jscpd:ignore-start 版の確認は、各スクリプトだけで読めるよう、意図して同じものを書く
+# このリポジトリのシェルスクリプトは bash 5.3 以上を前提にする。5.3 の書き方を足したときに、古い bash で途中まで動いてから止まらないよう、先に版を確かめる
+# 必要な版を変えるときは、ほかのスクリプトの同じ確認と、docs/README.md・docs/github-setup.md の記述も合わせる
+if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); then
+  echo "エラー: bash 5.3 以上で実行してください。実行中の bash は ${BASH_VERSION} です" >&2
+  exit 1
+fi
+# jscpd:ignore-end
+
 # settings-drift.yml が読む名前のため、変えるときは settings-drift.yml も合わせる。environment の名前は environments.json も合わせる
 secret=SETTINGS_READ_TOKEN
 environment=settings-drift

@@ -81,6 +81,12 @@ if [ -n "${STUB_FAIL-}" ] && [[ "$method $endpoint" == $STUB_FAIL ]]; then
   exit 1
 fi
 
+# STUB_INVALID_JSON は「メソッド エンドポイント」に一致させるパターン。成功のまま、JSON でない本文を返す
+if [ -n "${STUB_INVALID_JSON-}" ] && [[ "$method $endpoint" == $STUB_INVALID_JSON ]]; then
+  echo "not json"
+  exit 0
+fi
+
 case "$method $endpoint" in
   "GET repos/{owner}/{repo}/rulesets?"*)
     filter='.'
@@ -1476,6 +1482,16 @@ GitHub の設定は定義と一致しています' ]]
   run -1 "${script}" --check
 
   [[ ${output} == *"エラー: vulnerability_alerts の取得で失敗しました"* ]]
+  [[ ${output} != *"GitHub の設定は定義と一致しています"* ]]
+}
+
+@test "--check は、セキュリティの機能の状態を応答から読めなければ、ずれとせずに失敗する" {
+  export STUB_INVALID_JSON="GET repos/{owner}/{repo}/automated-security-fixes"
+  define_security '{"automated_security_fixes": true}'
+
+  run ! "${script}" --check
+
+  [[ ${output} != *"ずれ: automated_security_fixes"* ]]
   [[ ${output} != *"GitHub の設定は定義と一致しています"* ]]
 }
 

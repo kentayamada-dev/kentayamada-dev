@@ -7,6 +7,7 @@
 ## 前提
 
 [GitHub CLI](https://cli.github.com/) に、リポジトリ管理者のアカウントでログインしておく。
+スクリプトは bash 5.3 以上で動かす。macOS 標準の bash は 3.2 のため、Homebrew などで新しい bash を入れ、PATH で `/bin` より前に置く。
 
 ## GitHub の設定を定義に合わせる
 
