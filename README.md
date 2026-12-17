@@ -1,9 +1,5 @@
 ![A sky that follows the forecast in Tokyo, with a line and today's low and high](https://weather.kentayamada.dev/tokyo.svg)
 
-ヘッダーの天気と気温は、気象庁の [府県天気予報](https://xml.kishou.go.jp/xmlpull.html) を加工したものです。
-出典は [気象庁ホームページ](https://www.jma.go.jp/) です。
-加工した内容の責任は、このプロフィールの作成者にあります。
-
 <!--
 **kentayamada-dev/kentayamada-dev** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
@@ -18,3 +14,9 @@ Here are some ideas to get you started:
 - 😄 Pronouns: ...
 - ⚡ Fun fact: ...
 -->
+
+## Credits
+
+The weather and temperatures in the header are made by editing the [prefectural weather forecasts](https://xml.kishou.go.jp/xmlpull.html). The author of this profile is responsible for the edited content.
+
+Source: [Japan Meteorological Agency website](https://www.jma.go.jp/)
