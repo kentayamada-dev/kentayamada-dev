@@ -108,6 +108,13 @@
       matchPackageNames: ["typescript"],
       allowedVersions: "<7",
     },
+    // weather の eslint-plugin-jsdoc が使う @typescript-eslint/utils は、peer の typescript が 6.1.0 未満で、7 にすると pnpm install が失敗するため、6 系に留める。@typescript-eslint/utils が 7 に対応したら外す
+    // https://github.com/typescript-eslint/typescript-eslint/blob/v8.75.0/packages/utils/package.json#L69-L72
+    {
+      matchFileNames: ["weather/package.json"],
+      matchPackageNames: ["typescript"],
+      allowedVersions: "<7",
+    },
     // versions.tf の required_version は Dev Container のイメージの Terraform と同じ版に固定していて、片方だけ上がると terraform init が失敗するため、同じ PR で上げる。
     // Renovate は required_version を github-releases、イメージを docker の別の依存として扱う https://github.com/renovatebot/renovate/blob/44.239.1/lib/modules/manager/terraform/extractors/terraform-block/terraform-version.ts#L35-L42
     { matchDepNames: ["hashicorp/terraform"], groupName: "Terraform" },
