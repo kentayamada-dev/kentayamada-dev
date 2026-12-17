@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# コマンド置換で呼んだ関数のなかでも失敗で止める。inherit_errexit は bash 4.4 からで、それより前では shopt が invalid shell option name で止まり、必要な版がわからないため、先に版を確かめる
+# https://git.savannah.gnu.org/cgit/bash.git/tree/NEWS?h=bash-4.4#n119 必要な版を変えるときは、docs/github-setup.md の記述も合わせる
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  echo "エラー: bash 4.4 以上で実行してください。実行中の bash は ${BASH_VERSION} です" >&2
+  exit 1
+fi
+shopt -s inherit_errexit
+
 # GET の応答は Cache-Control: private, max-age=60 で、変更の直後に古い値が返ることがあったため、キャッシュを使わせない
 gh_get() {
   local operation=$1
@@ -64,8 +72,8 @@ settings_dir=.github/settings
 
 sync_rulesets() {
   local files=("${settings_dir}"/rulesets/*.json) has_definitions=false
-  # 一致するファイルがないとパターンが文字列のまま残る。macOS の bash 3.2 は空配列の展開を set -u でエラーにするため、配列は空にせず存在で判定する
-  # https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html https://tiswww.case.edu/php/chet/bash/CHANGES の bash-4.4-rc2 3.a
+  # 一致するファイルがないとパターンが文字列のまま残り、要素が 1 つになるため、数ではなく先頭が存在するかで判定する
+  # https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html
   if [[ -e ${files[0]} ]]; then
     has_definitions=true
   fi
@@ -178,9 +186,7 @@ validate_security() {
 security_feature_enabled() {
   local feature=$1 response
   if [[ ${feature} != vulnerability_alerts ]]; then
-    # コマンド置換のなかで呼ばれて set -e が効かないため、失敗を明示的に返す。gh_get は失敗を自分で返すので、そのなかで set -e が効かなくても困らない
-    # shellcheck disable=SC2310
-    response=$(gh_get "${feature} の取得" "repos/{owner}/{repo}/${feature//_/-}") || return 1
+    response=$(gh_get "${feature} の取得" "repos/{owner}/{repo}/${feature//_/-}")
     jq -r .enabled <<<"${response}"
     return 0
   fi
