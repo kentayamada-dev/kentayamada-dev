@@ -10,6 +10,7 @@ type UpdateSnapshots = FullConfig["updateSnapshots"];
 interface Scene {
   readonly screenshot: readonly string[];
   readonly svg: string;
+  readonly title: string;
 }
 
 interface View extends Scene {
@@ -57,6 +58,7 @@ const cardStyle =
     Object.entries(moments).map(([slot, time]): Scene => ({
       screenshot: [weather, `${slot}.png`],
       svg: frozen(weatherImage(Date.parse(time), "Tokyo", { high: "10", low: "5", weather })),
+      title: `${weather}/${slot}`,
     })),
   ),
   // Chromium のほかのブラウザは、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 20 画素）。
@@ -67,54 +69,48 @@ const cardStyle =
     ["desktop", devices["Desktop Chrome"].viewport],
     ["mobile", devices["Pixel 10"].viewport],
   ],
-  views: readonly View[] = scenes.flatMap(({ screenshot, svg }): View[] =>
-    viewports.map(([size, viewport]): View => ({ screenshot, size, svg, viewport })),
+  views: readonly View[] = scenes.flatMap(({ screenshot, svg, title }): View[] =>
+    viewports.map(([size, viewport]): View => ({
+      screenshot,
+      size,
+      svg,
+      title: `${size}/${title}`,
+      viewport,
+    })),
   );
 
 // 同じブラウザで、インラインの SVG を基準に先に撮ってから、img で埋め込んだものと比べる。
 // 基準を撮り直す実行（--update-snapshots=all）ではインラインで描き、ほかの実行では README と同じく img で埋め込む。
 // タグを変えるときは、package.json の test:embed の --grep も合わせる
-test.describe("img で埋め込んだカード", { tag: "@embed" }, (): void => {
-  // 撮る場面は天気と時間帯の組み合わせの数だけあり、比べる expect は場面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
-  // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
-  // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
-  test("同じブラウザでインラインで描いたときと、同じに描かれる", async ({ context }, {
-    config,
-    project,
-  }): Promise<void> => {
-    const { [config.updateSnapshots]: form } = placements;
-    await Promise.all(
-      scenes.map(async ({ screenshot, svg }): Promise<void> => {
-        const tab = await context.newPage();
-        await tab.setContent(documentOf(form(svg), cardStyle));
-        // 既定では CSS の 1px を 1 画素にして撮り、高精細の画面で粗く描かれても違いが消えるため、端末の画素のまま撮る
-        // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
-        await expect.soft(tab.getByTestId("card")).toHaveScreenshot([project.name, ...screenshot], {
-          maxDiffPixels: leeway,
-          scale: "device",
-        });
-      }),
-    );
-  });
+test.describe("img で埋め込んだカードが、インラインと同じ", { tag: "@embed" }, (): void => {
+  // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
+  for (const { screenshot, svg, title } of scenes) {
+    test(title, async ({ page }, { config, project }): Promise<void> => {
+      const { [config.updateSnapshots]: form } = placements;
+      await page.setContent(documentOf(form(svg), cardStyle));
+
+      // 既定では CSS の 1px を 1 画素にして撮り、高精細の画面で粗く描かれても違いが消えるため、端末の画素のまま撮る
+      // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
+      await expect.soft(page.getByTestId("card")).toHaveScreenshot([project.name, ...screenshot], {
+        maxDiffPixels: leeway,
+        scale: "device",
+      });
+    });
+  }
 });
 
 // 基準の画像を Chromium で先に撮ってから比べるため、見た目の比較だけを分けて動かせるよう、タグを付ける。
 // タグを変えるときは、package.json の test:visual の --grep も合わせる
-test.describe("カードの空の絵", { tag: "@visual" }, (): void => {
-  // 撮る場面は天気と時間帯の組み合わせの数だけあり、比べる expect は場面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
-  // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
-  // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
-  test("どのブラウザでも同じ", async ({ context }): Promise<void> => {
-    await Promise.all(
-      views.map(async ({ screenshot, size, svg, viewport }): Promise<void> => {
-        const tab = await context.newPage();
-        await tab.setViewportSize(viewport);
-        await tab.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
+test.describe("カードの空の絵が、どのブラウザでも同じ", { tag: "@visual" }, (): void => {
+  // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
+  for (const { screenshot, size, svg, title, viewport } of views) {
+    test(title, async ({ page }): Promise<void> => {
+      await page.setViewportSize(viewport);
+      await page.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
 
-        await expect
-          .soft(tab.getByTestId("card"))
-          .toHaveScreenshot([size, ...screenshot], { maxDiffPixelRatio: tolerance });
-      }),
-    );
-  });
+      await expect
+        .soft(page.getByTestId("card"))
+        .toHaveScreenshot([size, ...screenshot], { maxDiffPixelRatio: tolerance });
+    });
+  }
 });
