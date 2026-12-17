@@ -2,5 +2,7 @@
 
 <details>
 <summary><sub>Credits</sub></summary>
-<sub>The weather and temperatures in the header are made by editing the <a href="https://xml.kishou.go.jp/xmlpull.html">prefectural weather forecasts</a> from the <a href="https://www.jma.go.jp/">Japan Meteorological Agency</a>. The author of this profile is responsible for the edited content.</sub>
+
+<sub>The weather and temperatures in the header are made by editing the [prefectural weather forecasts](https://xml.kishou.go.jp/xmlpull.html) from the [Japan Meteorological Agency](https://www.jma.go.jp/). The author of this profile is responsible for the edited content.</sub>
+
 </details>
