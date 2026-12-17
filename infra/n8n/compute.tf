@@ -90,7 +90,19 @@ resource "oci_core_instance" "n8n" {
     is_monitoring_disabled   = false
 
     plugins_config {
+      name          = "WebLogic Management Service"
+      desired_state = "DISABLED"
+    }
+    plugins_config {
       name          = "Vulnerability Scanning"
+      desired_state = "DISABLED"
+    }
+    plugins_config {
+      name          = "Oracle Java Management Service"
+      desired_state = "DISABLED"
+    }
+    plugins_config {
+      name          = "OS Management Hub Agent"
       desired_state = "DISABLED"
     }
     plugins_config {
@@ -98,11 +110,23 @@ resource "oci_core_instance" "n8n" {
       desired_state = "DISABLED"
     }
     plugins_config {
+      name          = "Fleet Application Management Service"
+      desired_state = "DISABLED"
+    }
+    # A1 のシェイプには対応していないため、動かさない
+    # https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/manage-plugins.htm#supported-images
+    plugins_config {
       name          = "Custom Logs Monitoring"
-      desired_state = "ENABLED"
+      desired_state = "DISABLED"
     }
     plugins_config {
       name          = "Compute RDMA GPU Monitoring"
+      desired_state = "DISABLED"
+    }
+    # 対応するイメージに Ubuntu がないため、動かさない
+    # https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/runningcommands.htm#images
+    plugins_config {
+      name          = "Compute Instance Run Command"
       desired_state = "DISABLED"
     }
     plugins_config {
