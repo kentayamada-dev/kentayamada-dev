@@ -24,7 +24,7 @@ const noRedirects = 0,
   // Playwright が返す Cookie の expires で、ブラウザを閉じると消えるセッションの Cookie を表す値
   // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/webkit/wkBrowser.ts#L261
   sessionExpires = -1,
-  switchToEnglish = async (page: Page): Promise<void> => {
+  switchToEnglish = async (page: Readonly<Pick<Page, "getByRole" | "goto">>): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("link", { name: "English" }).click();
   };
