@@ -15,7 +15,9 @@
     "vscode": {
       "settings": {
         "remote.restoreForwardedPorts": false,
-        "js/ts.tsdk.path": "./node_modules/typescript",
+        // VS Code はこのディレクトリの直下にある tsserver.js を読むため、tsserver.js のある lib を指す
+        // https://github.com/microsoft/vscode/blob/17a29bc181dd95cc4a0b1def28aff054a2df3fd6/extensions/typescript-language-features/src/tsServer/versionProvider.electron.ts
+        "js/ts.tsdk.path": "./node_modules/typescript/lib",
         "editor.defaultFormatter": "oxc.oxc-vscode",
         "editor.codeActionsOnSave": { "source.format.oxc": "always" },
         // 既定では属性に直接書いたクラスしか補完されず、クラスは oxlint に検査させるため styles に書くので、styles = { から最初の } までにある文字列を補完の対象にする。
