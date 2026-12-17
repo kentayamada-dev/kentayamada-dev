@@ -82,3 +82,13 @@ CF_TUNNEL_TOKEN=T-333" ]]
   [[ ${output} != *OLD* ]]
   [[ ${output} == *"CF_TUNNEL_TOKEN=T-333"* ]]
 }
+
+@test ".env をほかのユーザーが読めても、上書きしたあとは読めなくする" {
+  echo 'OLD=1' >"${env_file}"
+  chmod 644 "${env_file}"
+
+  run -0 "${script}" <<<$'y\nK-111\nS-222\nT-333\nn8n\nexample.com'
+
+  run -0 find "${env_file}" -perm 600
+  [[ ${output} == "${env_file}" ]]
+}
