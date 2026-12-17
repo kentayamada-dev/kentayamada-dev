@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# コマンド置換で呼んだ関数のなかでも失敗で止める。inherit_errexit は bash 4.4 からで、それより前では shopt が invalid shell option name で止まり、必要な版がわからないため、先に版を確かめる
-# https://git.savannah.gnu.org/cgit/bash.git/tree/NEWS?h=bash-4.4#n119 必要な版を変えるときは、docs/github-setup.md の記述も合わせる
-if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
-  echo "エラー: bash 4.4 以上で実行してください。実行中の bash は ${BASH_VERSION} です" >&2
+# 関数の出力は、子プロセスを作らずに今のシェルで動き、関数のなかの失敗にも set -e が効く ${ 関数;} で受け取る。bash 5.3 より前ではこの形が bad substitution で止まり、必要な版がわからないため、先に版を確かめる
+# https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html 必要な版を変えるときは、docs/github-setup.md の記述も合わせる
+if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); then
+  echo "エラー: bash 5.3 以上で実行してください。実行中の bash は ${BASH_VERSION} です" >&2
   exit 1
 fi
+# $(...) で関数を呼んだときも、関数のなかの失敗で止める https://git.savannah.gnu.org/cgit/bash.git/tree/NEWS?h=bash-4.4#n119
 shopt -s inherit_errexit
+# 一致するファイルがないグロブを、パターンの文字列のまま残さず空の配列にし、配列の数で定義の有無を判定する。空の配列を set -u のもとで展開できるのは bash 4.4 から
+# https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html https://tiswww.case.edu/php/chet/bash/CHANGES の bash-4.4-rc2 3.a
+shopt -s nullglob
 
 # GET の応答は Cache-Control: private, max-age=60 で、変更の直後に古い値が返ることがあったため、キャッシュを使わせない
 gh_get() {
@@ -72,9 +76,7 @@ settings_dir=.github/settings
 
 sync_rulesets() {
   local files=("${settings_dir}"/rulesets/*.json) has_definitions=false
-  # 一致するファイルがないとパターンが文字列のまま残り、要素が 1 つになるため、数ではなく先頭が存在するかで判定する
-  # https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html
-  if [[ -e ${files[0]} ]]; then
+  if ((${#files[@]} > 0)); then
     has_definitions=true
   fi
 
@@ -98,7 +100,7 @@ sync_rulesets() {
   # includes_parents のデフォルトは true で、Organization のルールセットも返り、名前が同じだと誤って照合するため外す
   # https://docs.github.com/en/rest/repos/rules?apiVersion=2022-11-28#get-all-repository-rulesets
   local existing
-  existing=$(gh_get 'ルールセットの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/rulesets?includes_parents=false&per_page=100')
+  existing=${ gh_get 'ルールセットの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/rulesets?includes_parents=false&per_page=100';}
   duplicates=$(jq -r --argjson names "${names}" '[.[][] | .name | select(IN($names[]))] | group_by(.) | map(select(length > 1) | .[0]) | .[]' <<<"${existing}")
   if [[ -n ${duplicates} ]]; then
     echo "エラー: GitHub に同じ名前のルールセットが複数あり、更新先を決められません: ${duplicates}" >&2
@@ -120,7 +122,7 @@ sync_rulesets() {
       elif ${check_only}; then
         # 一覧の応答には rules や conditions が含まれないため、1 件ずつ取得する
         # https://docs.github.com/en/rest/repos/rules?apiVersion=2022-11-28#get-all-repository-rulesets
-        actual=$(gh_get "ルールセット ${name} の取得" "repos/{owner}/{repo}/rulesets/${id}")
+        actual=${ gh_get "ルールセット ${name} の取得" "repos/{owner}/{repo}/rulesets/${id}";}
         desired=$(cat "${file}")
         actual=$(jq 'del(.id, .source_type, .source, .node_id, .created_at, .updated_at, .current_user_can_bypass, ._links)' <<<"${actual}")
         report_drift "ルールセット ${name} (${file})" "${desired}" "${actual}"
@@ -156,7 +158,7 @@ validate_repository() {
 sync_repository() {
   if ${check_only}; then
     local actual desired
-    actual=$(gh_get 'リポジトリの設定の取得' 'repos/{owner}/{repo}')
+    actual=${ gh_get 'リポジトリの設定の取得' 'repos/{owner}/{repo}';}
     desired=$(cat "${repository_definition}")
     report_defined_drift 'リポジトリの設定' "${desired}" "${actual}"
     return 0
@@ -186,7 +188,7 @@ validate_security() {
 security_feature_enabled() {
   local feature=$1 response
   if [[ ${feature} != vulnerability_alerts ]]; then
-    response=$(gh_get "${feature} の取得" "repos/{owner}/{repo}/${feature//_/-}")
+    response=${ gh_get "${feature} の取得" "repos/{owner}/{repo}/${feature//_/-}";}
     jq -r .enabled <<<"${response}"
     return 0
   fi
@@ -210,7 +212,7 @@ sync_security() {
     if [[ -z ${enabled} ]]; then
       continue
     elif ${check_only}; then
-      current=$(security_feature_enabled "${feature}")
+      current=${ security_feature_enabled "${feature}";}
       if [[ ${current} != "${enabled}" ]]; then
         drift "${feature} が定義では ${enabled}、GitHub では ${current}"
       fi
@@ -227,7 +229,7 @@ sync_security() {
     return 0
   fi
   if ${check_only}; then
-    current=$(gh_get 'CodeQL のデフォルトセットアップの取得' 'repos/{owner}/{repo}/code-scanning/default-setup')
+    current=${ gh_get 'CodeQL のデフォルトセットアップの取得' 'repos/{owner}/{repo}/code-scanning/default-setup';}
     report_defined_drift 'CodeQL のデフォルトセットアップ' "${desired}" "${current}"
     return 0
   fi
@@ -257,7 +259,7 @@ sync_actions_setting() {
     return 0
   fi
   if ${check_only}; then
-    actual=$(gh_get "${subject}の取得" "${endpoint}")
+    actual=${ gh_get "${subject}の取得" "${endpoint}";}
     report_defined_drift "${subject}" "${body}" "${actual}"
   else
     gh_write "${subject}の反映" --method PUT "${endpoint}" --input - <<<"${body}"
@@ -277,7 +279,7 @@ actions_policies_dir="${settings_dir}/actions-policies"
 
 validate_actions_policies() {
   local files=("${actions_policies_dir}"/*.json) file duplicates
-  if [[ ! -e ${files[0]} ]]; then
+  if ((${#files[@]} == 0)); then
     return 0
   fi
   for file in "${files[@]}"; do
@@ -298,7 +300,7 @@ validate_actions_policies() {
 # https://docs.github.com/en/rest/actions/policies
 sync_actions_policies() {
   local files=("${actions_policies_dir}"/*.json) has_definitions=false names='[]'
-  if [[ -e ${files[0]} ]]; then
+  if ((${#files[@]} > 0)); then
     has_definitions=true
     names=$(jq -cs 'map(.name)' "${files[@]}")
   fi
@@ -306,7 +308,7 @@ sync_actions_policies() {
   # has_parents のデフォルトは true で、Organization などのポリシーも返り、定義にないポリシーと誤って示すため外す
   # https://docs.github.com/en/rest/actions/policies
   local existing
-  existing=$(gh_get 'Actions のポリシーの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/actions/policies?has_parents=false&per_page=100')
+  existing=${ gh_get 'Actions のポリシーの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/actions/policies?has_parents=false&per_page=100';}
 
   local file name id actual desired
   if ${has_definitions}; then
@@ -318,7 +320,7 @@ sync_actions_policies() {
         continue
       fi
       # 一覧の応答には rules や conditions が含まれないため、1 件ずつ取得する
-      actual=$(gh_get "Actions のポリシー ${name} の取得" "repos/{owner}/{repo}/actions/policies/${id}")
+      actual=${ gh_get "Actions のポリシー ${name} の取得" "repos/{owner}/{repo}/actions/policies/${id}";}
       actual=$(jq 'del(.id, .target, .source_type, .source, .node_id, .created_at, .updated_at, ._links)' <<<"${actual}")
       desired=$(cat "${file}")
       report_drift "Actions のポリシー ${name} (${file})" "${desired}" "${actual}"
@@ -364,7 +366,7 @@ uri_encode() {
 
 sync_labels() {
   local existing
-  existing=$(gh_get 'ラベルの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/labels?per_page=100')
+  existing=${ gh_get 'ラベルの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/labels?per_page=100';}
 
   local count i label name actual encoded body
   count=$(jq length "${labels_definition}")
@@ -382,7 +384,7 @@ sync_labels() {
       actual=$(jq -c --arg name "${name}" 'first(.[][] | select(.name == $name))' <<<"${existing}")
       report_defined_drift "ラベル ${name}" "${label}" "${actual}"
     else
-      encoded=$(uri_encode "${name}")
+      encoded=${ uri_encode "${name}";}
       body=$(jq -c 'del(.name)' <<<"${label}")
       gh_write "ラベル ${name} の反映" --method PATCH "repos/{owner}/{repo}/labels/${encoded}" --input - <<<"${body}"
     fi
@@ -396,7 +398,7 @@ sync_labels() {
     elif ${check_only}; then
       drift "定義にないラベル ${name} が GitHub にあります"
     else
-      encoded=$(uri_encode "${name}")
+      encoded=${ uri_encode "${name}";}
       gh_write "ラベル ${name} の削除" --method DELETE "repos/{owner}/{repo}/labels/${encoded}"
       echo "削除: ラベル ${name}"
     fi
@@ -455,7 +457,7 @@ branch_policy_label() {
 # https://docs.github.com/en/rest/deployments/branch-policies
 sync_branch_policies() {
   local name=$1 encoded=$2 desired=$3 existing
-  existing=$(gh_get "environment ${name} のデプロイできるブランチとタグの取得" --paginate --slurp "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies?per_page=100")
+  existing=${ gh_get "environment ${name} のデプロイできるブランチとタグの取得" --paginate --slurp "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies?per_page=100";}
   existing=$(jq -c '[.[].branch_policies[]]' <<<"${existing}")
   if ${check_only}; then
     local actual
@@ -469,7 +471,7 @@ sync_branch_policies() {
   count=$(jq length <<<"${missing}")
   for ((i = 0; i < count; i++)); do
     policy=$(jq -c ".[${i}]" <<<"${missing}")
-    label=$(branch_policy_label "${policy}")
+    label=${ branch_policy_label "${policy}";}
     gh_write "environment ${name} のデプロイできる${label} の作成" --method POST "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies" --input - <<<"${policy}"
     echo "作成: environment ${name} のデプロイできる${label}"
   done
@@ -480,7 +482,7 @@ sync_branch_policies() {
   for ((i = 0; i < count; i++)); do
     policy=$(jq -c ".[${i}]" <<<"${stale}")
     id=$(jq -r .id <<<"${policy}")
-    label=$(branch_policy_label "${policy}")
+    label=${ branch_policy_label "${policy}";}
     gh_write "environment ${name} のデプロイできる${label} の削除" --method DELETE "repos/{owner}/{repo}/environments/${encoded}/deployment-branch-policies/${id}"
     echo "削除: environment ${name} のデプロイできる${label}"
   done
@@ -488,14 +490,14 @@ sync_branch_policies() {
 
 sync_environments() {
   local existing
-  existing=$(gh_get 'environment の一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/environments?per_page=100')
+  existing=${ gh_get 'environment の一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/environments?per_page=100';}
 
   local count i environment name encoded body actual policies
   count=$(jq length "${environments_definition}")
   for ((i = 0; i < count; i++)); do
     environment=$(jq -c ".[${i}]" "${environments_definition}")
     name=$(jq -r '.name' <<<"${environment}")
-    encoded=$(uri_encode "${name}")
+    encoded=${ uri_encode "${name}";}
     body=$(jq -c '{deployment_branch_policy}' <<<"${environment}")
     actual=$(jq -c --arg name "${name}" 'first(.[].environments[] | select(.name == $name))' <<<"${existing}")
     if ${check_only}; then
