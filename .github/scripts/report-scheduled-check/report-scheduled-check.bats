@@ -397,12 +397,59 @@ EOF
   ]'
 }
 
+@test "main-workflow では、失敗したジョブだけを並べた本文で、ワークフローの名前を入れた issue を作る" {
+  echo '{"portfolio-check": {"result": "failure", "outputs": {}}, "portfolio-lighthouse": {"result": "success", "outputs": {}}, "portfolio-lint-test": {"result": "failure", "outputs": {}}, "portfolio-e2e": {"result": "skipped", "outputs": {}}}' >"${BATS_TEST_TMPDIR}/needs.json"
+  given_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
+
+  GITHUB_WORKFLOW='portfolio の検査' run -0 "${script}" main-workflow "${BATS_TEST_TMPDIR}/needs.json"
+
+  assert_github_issues '[
+    {"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"},
+    {"number": 186, "title": "fix: main で失敗した「portfolio の検査」のワークフローを直す", "state": "open", "body": "[main で動いた「portfolio の検査」のワークフロー](https://example.com/owner/repo/actions/runs/123) が失敗しました。実行のログを確認して直してください。\n\n失敗したジョブ:\n\n- `portfolio-check`\n- `portfolio-lint-test`\n", "labels": ["bug"]}
+  ]'
+}
+
+@test "main-workflow で、ほかのワークフローの issue が開いていても書き換えずに、別の issue を作る" {
+  echo '{"lint": {"result": "failure", "outputs": {}}}' >"${BATS_TEST_TMPDIR}/needs.json"
+  given_github_issues '[{"number": 185, "title": "fix: main で失敗した「portfolio の検査」のワークフローを直す", "state": "open", "body": "前回の結果"}]'
+
+  GITHUB_WORKFLOW='lint' run -0 "${script}" main-workflow "${BATS_TEST_TMPDIR}/needs.json"
+
+  assert_github_issues '[
+    {"number": 185, "title": "fix: main で失敗した「portfolio の検査」のワークフローを直す", "state": "open", "body": "前回の結果"},
+    {"number": 186, "title": "fix: main で失敗した「lint」のワークフローを直す", "state": "open", "body": "[main で動いた「lint」のワークフロー](https://example.com/owner/repo/actions/runs/123) が失敗しました。実行のログを確認して直してください。\n\n失敗したジョブ:\n\n- `lint`\n", "labels": ["bug"]}
+  ]'
+}
+
+@test "main-workflow で、ワークフローの名前が設定されていなければ、issue に触れずに失敗する" {
+  echo '{"lint": {"result": "failure", "outputs": {}}}' >"${BATS_TEST_TMPDIR}/needs.json"
+  unset GITHUB_WORKFLOW
+
+  run -1 "${script}" main-workflow "${BATS_TEST_TMPDIR}/needs.json"
+
+  assert_github_issues '[]'
+}
+
+@test "main-workflow で通ったとき（--resolved）、同じワークフローの issue だけを、通ったとコメントして閉じる" {
+  given_github_issues '[
+    {"number": 185, "title": "fix: main で失敗した「portfolio の検査」のワークフローを直す", "state": "open", "body": "前回の結果"},
+    {"number": 190, "title": "fix: main で失敗した「lint」のワークフローを直す", "state": "open", "body": "前回の結果"}
+  ]'
+
+  GITHUB_WORKFLOW='lint' run -0 "${script}" main-workflow --resolved
+
+  assert_github_issues '[
+    {"number": 185, "title": "fix: main で失敗した「portfolio の検査」のワークフローを直す", "state": "open", "body": "前回の結果"},
+    {"number": 190, "title": "fix: main で失敗した「lint」のワークフローを直す", "state": "closed", "body": "前回の結果", "state_reason": "completed", "comments": ["[main で動いた「lint」のワークフロー](https://example.com/owner/repo/actions/runs/123) が通りました。"]}
+  ]'
+}
+
 @test "知らない検査の名前なら、使い方を出して issue に触れずに失敗する" {
   given_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 
   run -1 --separate-stderr "${script}" broken-link --resolved
 
-  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}" ]]
+  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner | main-workflow} {<検査の出力> | --resolved}" ]]
   assert_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 }
 
@@ -411,6 +458,6 @@ EOF
 
   run -1 --separate-stderr "${script}" --resolved
 
-  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}" ]]
+  [[ ${stderr} == "使い方: ${script} {broken-links | settings-drift | osv-scanner | main-workflow} {<検査の出力> | --resolved}" ]]
   assert_github_issues '[{"number": 185, "title": "docs: 外部リンクの定期検査で見つかったリンク切れを直す", "state": "open", "body": "前回の結果"}]'
 }

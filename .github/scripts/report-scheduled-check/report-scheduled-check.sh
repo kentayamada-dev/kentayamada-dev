@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage="使い方: $0 {broken-links | settings-drift | osv-scanner} {<検査の出力> | --resolved}"
+usage="使い方: $0 {broken-links | settings-drift | osv-scanner | main-workflow} {<検査の出力> | --resolved}"
 if [[ $# -ne 2 ]]; then
   echo "${usage}" >&2
   exit 1
@@ -77,6 +77,21 @@ osv-scanner)
 [Code scanning で開いているアラート](${repo_url}/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):
 
 ${alerts}"
+  ;;
+main-workflow)
+  # GITHUB_WORKFLOW はワークフローの name。ワークフローごとに別の issue にするため、タイトルに入れる
+  workflow_link="[main で動いた「${GITHUB_WORKFLOW:?}」のワークフロー](${run_url})"
+  title="fix: main で失敗した「${GITHUB_WORKFLOW}」のワークフローを直す"
+  labels=bug
+  resolved_comment="${workflow_link} が通りました。"
+  # 検査の出力は、ジョブの needs を toJSON(needs) で書き出したもの
+  # shellcheck disable=SC2016 # jq の文字列のバッククォートは Markdown のコードで、シェルに展開させない
+  failed_jobs=$(jq -r 'to_entries[] | select(.value.result == "failure") | "- `\(.key)`"' <<<"${output}")
+  body="${workflow_link} が失敗しました。実行のログを確認して直してください。
+
+失敗したジョブ:
+
+${failed_jobs}"
   ;;
 *)
   echo "${usage}" >&2

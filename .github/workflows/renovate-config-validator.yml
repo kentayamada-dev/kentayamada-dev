@@ -23,6 +23,29 @@ jobs:
       # https://github.com/renovatebot/renovate/blob/44.151.1/lib/config-validator.ts#L142
       - run: "renovate-config-validator --strict --no-global .github/renovate.json5"
     timeout-minutes: 5
+  # main で動いた結果を issue で知らせる。このワークフローにジョブを足すときは、needs にも足す
+  report:
+    # 同時に動くと、どちらも開いている issue がないと判断して issue を 2 件作ることがあるため、実行を重ねない
+    concurrency:
+      group: "${{ github.workflow }}-report"
+    # needs のジョブが失敗しても報告させる。PR の結果では main の issue を書き換えない
+    if: "${{ always() && github.ref == 'refs/heads/main' }}"
+    name: "report"
+    needs:
+      - "renovate-config-validator"
+    permissions:
+      contents: "read"
+      issues: "write" # 失敗したら issue を作るか書き換え、通ったら閉じるため
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - uses: "$/.github/actions/report-main-workflow"
+        with:
+          needs_json: "${{ toJSON(needs) }}"
+    timeout-minutes: 5
 name: "Renovate の設定"
 on:
   pull_request: {}

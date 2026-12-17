@@ -1,0 +1,43 @@
+---
+description: "main で動いたワークフローの結果を issue で知らせる。失敗したら issue を作るか書き換え、通ったら閉じる"
+inputs:
+  needs_json:
+    description: "報告するジョブの結果。呼び出すジョブの needs を toJSON(needs) で渡す"
+    required: true
+name: "report-main-workflow"
+runs:
+  steps:
+    - env:
+        GH_REPO: "${{ github.repository }}"
+        GH_TOKEN: "${{ github.token }}"
+        needs_json: "${{ inputs.needs_json }}"
+        report_script: ".github/scripts/report-scheduled-check/report-scheduled-check.sh"
+      run: |
+        # 報告は実行が終わった順に動くため、古い実行の結果で issue を書き換えないよう、同じワークフローの最も新しい実行だけが報告する。
+        # paths で絞ったワークフローは main の先頭のコミットで動かないことがあるため、コミットではなく実行で比べる。
+        # フォークの PR は head_branch がフォークのブランチ名になり main と一致しうるため、pull_request の実行を除く
+        workflow_id=$(gh api "repos/{owner}/{repo}/actions/runs/${GITHUB_RUN_ID}" --jq .workflow_id)
+        latest_run_id=$(gh api "repos/{owner}/{repo}/actions/workflows/${workflow_id}/runs?branch=main&per_page=20" \
+          --jq '[.workflow_runs[] | select(.event != "pull_request")][0].id')
+        if [[ ${latest_run_id} != "${GITHUB_RUN_ID}" ]]; then
+          echo "::notice::より新しい実行 ${latest_run_id} があるため、報告はその実行に任せる"
+          exit 0
+        fi
+
+        # 飛ばしたジョブは、条件で動かさなかっただけなので通ったものとみなす。取り消されたジョブがあれば結果がないため何もしない
+        result=$(jq -r 'map(.result) | if any(. == "failure") then "failure" elif all(. == "success" or . == "skipped") then "success" else "unknown" end' <<<"${needs_json}")
+        case ${result} in
+        failure)
+          needs_file="${RUNNER_TEMP}/needs.json"
+          printf '%s\n' "${needs_json}" >"${needs_file}"
+          "${report_script}" main-workflow "${needs_file}"
+          ;;
+        success)
+          "${report_script}" main-workflow --resolved
+          ;;
+        *)
+          echo "::notice::取り消されたジョブがあるため、報告しない"
+          ;;
+        esac
+      shell: "bash"
+  using: "composite"

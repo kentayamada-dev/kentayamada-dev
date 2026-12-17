@@ -101,6 +101,17 @@ GitHub の設定と定義のずれを見つける検査は、管理者が登録�
 - 同じ検査の issue かどうかは、タイトルで判定する。タイトルを変えると、次の失敗で別の issue ができる
 - 依存関係の検査についての issue を書き換えるのは、main で動いた検査だけ。ほかのブランチを指定して手動で実行しても、issue は変わらない
 
+## main で動いたワークフローの知らせ方
+
+main への push で動く検査とデプロイも、結果を issue で知らせる。
+失敗しても、GitHub が通知するのは実行を起こした人だけになるため。
+根拠は [GitHub のドキュメント](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) にある。
+
+- ワークフローの `report` のジョブが、ほかのジョブの結果を [報告のアクション](../.github/actions/report-main-workflow/action.yml) に渡す
+- issue はワークフローごとに作り、失敗したジョブを本文に並べる。作り方と閉じ方は、定期検査の issue と同じ
+- 報告するのは、同じワークフローで最も新しい main の実行だけ。古い実行の結果では、issue を書き換えない
+- 取り消されたジョブがある実行は、報告しない
+
 ## 依存関係の更新
 
 依存関係は、Renovate が PR を作って更新する。 Renovate は、n8n が 1 日に何度も起動する GitHub Actions のワークフローで動き、専用に作った GitHub App のトークンで操作する。
@@ -134,6 +145,7 @@ Renovate の PR に自分でコミットすると、Renovate はそのブラン�
 反映の手順は [GitHub リポジトリの準備](github-setup.md) にあり、反映し忘れは定期検査が知らせる。
 
 検査を足すときや変えるときは、「検査の一覧」にある表も合わせる。
+main への push で動くワークフローを足すときは、`report` のジョブも足し、`needs` にほかのジョブをすべて並べる。
 
 権限とトリガーがほかの検査と同じなら、新しいワークフローを作らずに、既存のジョブにステップを足す。
 ツールを mise・アクション・gh で入れるなら [lint](../.github/workflows/lint.yml) に、pnpm で入れるなら [node-lint](../.github/workflows/node-lint.yml) に足す。
