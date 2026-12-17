@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 interface Alternate {
@@ -22,7 +23,11 @@ const noRedirects = 0,
   },
   // Playwright が返す Cookie の expires で、ブラウザを閉じると消えるセッションの Cookie を表す値
   // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/webkit/wkBrowser.ts#L261
-  sessionExpires = -1;
+  sessionExpires = -1,
+  switchToEnglish = async (page: Page): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("link", { name: "English" }).click();
+  };
 
 // ブラウザの言語は地域つきのタグだけでも、言語の部分で合わせて振り分ける
 test.describe("ブラウザの言語が ja-JP", { tag: "@i18n" }, (): void => {
@@ -155,8 +160,7 @@ test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void
 
 test.describe("言語の切り替え", { tag: "@i18n" }, (): void => {
   test("リンクで、もう一方の言語のページに移る", async ({ page }): Promise<void> => {
-    await page.goto("/ja/");
-    await page.getByRole("link", { name: "English" }).click();
+    await switchToEnglish(page);
 
     await expect.soft(page).toHaveURL("/en/");
     await expect.soft(page.getByRole("document")).toHaveAttribute("lang", "en");
@@ -168,8 +172,7 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
   test.use({ locale: "ja-JP" });
 
   test("/ を開くと、選んだ /en/ に移る", async ({ page }): Promise<void> => {
-    await page.goto("/ja/");
-    await page.getByRole("link", { name: "English" }).click();
+    await switchToEnglish(page);
 
     await expect.soft(page).toHaveURL("/en/");
 
@@ -182,8 +185,7 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
     context,
     page,
   }): Promise<void> => {
-    await page.goto("/ja/");
-    await page.getByRole("link", { name: "English" }).click();
+    await switchToEnglish(page);
 
     await expect.soft(page).toHaveURL("/en/");
 
