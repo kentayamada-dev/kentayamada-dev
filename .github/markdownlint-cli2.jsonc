@@ -35,7 +35,9 @@
       "shortcut": false,
       "url_inline": false
     },
-    "table-pipe-style": { "style": "leading_and_trailing" }
+    "table-pipe-style": { "style": "leading_and_trailing" },
+    // プロフィールの README で、天気の出典を小さい文字で折りたたむため
+    "no-inline-html": { "allowed_elements": ["details", "summary", "sub"] }
   },
   "noInlineConfig": true,
   // CI で uv sync が作る .venv には、依存パッケージの Markdown が入り、グロブの **/*.md に一致するため
