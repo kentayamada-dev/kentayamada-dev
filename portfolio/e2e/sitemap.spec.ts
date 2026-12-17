@@ -25,6 +25,7 @@ test.describe("サイトマップ", { tag: "@pages" }, (): void => {
           return readLocs(await response.text());
         }),
       );
+
     expect
       .soft(await robots.text())
       // 1 つの文字列に書くと、lychee が URL の直後の \n を URL に含めて切り出し、リンク切れと報告するため、行で分ける

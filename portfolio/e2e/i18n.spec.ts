@@ -30,6 +30,7 @@ test.describe("ブラウザの言語が ja-JP", { tag: "@i18n" }, (): void => {
 
   test("/ を開くと /ja/ に移る", async ({ page }): Promise<void> => {
     await page.goto("/");
+
     await expect.soft(page).toHaveURL("/ja/");
   });
 });
@@ -39,6 +40,7 @@ test.describe("ブラウザの言語が en-US", { tag: "@i18n" }, (): void => {
 
   test("/ を開くと /en/ に移る", async ({ page }): Promise<void> => {
     await page.goto("/");
+
     await expect.soft(page).toHaveURL("/en/");
   });
 });
@@ -48,6 +50,7 @@ test.describe("ブラウザの言語が fr-FR", { tag: "@i18n" }, (): void => {
 
   test("/ を開くと既定の /ja/ に移る", async ({ page }): Promise<void> => {
     await page.goto("/");
+
     await expect.soft(page).toHaveURL("/ja/");
   });
 });
@@ -59,6 +62,7 @@ test.describe("リクエストの Accept-Language", { tag: "@i18n" }, (): void =
       headers: { "Accept-Language": "ja;q=0.5, en;q=0.8" },
       maxRedirects: noRedirects,
     });
+
     expect.soft(response.headers()).toMatchObject({
       location: "/en/",
       vary: "Accept-Language, Cookie",
@@ -70,6 +74,7 @@ test.describe("リクエストの Accept-Language", { tag: "@i18n" }, (): void =
       headers: { "Accept-Language": "en;q=0" },
       maxRedirects: noRedirects,
     });
+
     expect.soft(response.headers()).toMatchObject({
       location: "/ja/",
       vary: "Accept-Language, Cookie",
@@ -81,6 +86,7 @@ test.describe("リクエストの Accept-Language", { tag: "@i18n" }, (): void =
       headers: { "Accept-Language": "*" },
       maxRedirects: noRedirects,
     });
+
     expect.soft(response.headers()).toMatchObject({
       location: "/ja/",
       vary: "Accept-Language, Cookie",
@@ -97,6 +103,7 @@ test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
       headers: { "Accept-Language": "en", Cookie: "__Host-locale=ja" },
       maxRedirects: noRedirects,
     });
+
     expect.soft(response.headers()).toMatchObject({
       location: "/ja/",
       vary: "Accept-Language, Cookie",
@@ -110,6 +117,7 @@ test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
       headers: { "Accept-Language": "en", Cookie: "__Host-locale=fr" },
       maxRedirects: noRedirects,
     });
+
     expect.soft(response.headers()).toMatchObject({
       location: "/en/",
       vary: "Accept-Language, Cookie",
@@ -131,6 +139,7 @@ test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void
           return { alternates: await tab.evaluate(readAlternates), path };
         }),
       );
+
     expect.soft(reports).toStrictEqual(
       paths.map((path): PageAlternates => ({
         alternates: [
@@ -148,6 +157,7 @@ test.describe("言語の切り替え", { tag: "@i18n" }, (): void => {
   test("リンクで、もう一方の言語のページに移る", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("link", { name: "English" }).click();
+
     await expect.soft(page).toHaveURL("/en/");
     await expect.soft(page.getByRole("document")).toHaveAttribute("lang", "en");
   });
@@ -160,9 +170,11 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
   test("/ を開くと、選んだ /en/ に移る", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("link", { name: "English" }).click();
+
     await expect.soft(page).toHaveURL("/en/");
 
     await page.goto("/");
+
     await expect.soft(page).toHaveURL("/en/");
   });
 
@@ -172,9 +184,11 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
   }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("link", { name: "English" }).click();
+
     await expect.soft(page).toHaveURL("/en/");
 
     const cookies = await context.cookies();
+
     expect
       .soft(cookies)
       .toStrictEqual([expect.objectContaining({ name: "__Host-locale", value: "en" })]);

@@ -25,12 +25,16 @@ test.describe("配色の切り替え（OS はライト）", { tag: "@theme" }, (
     await page.goto("/ja/");
     const main = page.getByRole("main"),
       toggle = page.getByRole("button", { name: "ダークモード" });
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "false");
     await expect.soft(main).not.toHaveCSS("background-color", black);
 
     await page.keyboard.press("Tab");
+
     await expect.soft(toggle).toBeFocused();
+
     await page.keyboard.press("Enter");
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
     await expect.soft(main).toHaveCSS("background-color", black);
   });
@@ -41,6 +45,7 @@ test.describe("配色の切り替え（OS はライト）", { tag: "@theme" }, (
       toggle = page.getByRole("button", { name: "ダークモード" });
     await page.keyboard.press("Tab");
     await page.keyboard.press("Space");
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
     await expect.soft(main).toHaveCSS("background-color", black);
   });
@@ -50,9 +55,11 @@ test.describe("配色の切り替え（OS はライト）", { tag: "@theme" }, (
     const main = page.getByRole("main"),
       toggle = page.getByRole("button", { name: "ダークモード" });
     await toggle.click();
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
 
     await page.reload();
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
     await expect.soft(main).toHaveCSS("background-color", black);
   });
@@ -69,11 +76,13 @@ test.describe("選んだ配色が OS と違うとき", { tag: "@theme" }, (): vo
     await toggle.click();
     await page.addInitScript(recordBeforeBody);
     await page.reload();
+
     expect.soft(await page.evaluate(readBeforeBody)).toBe(true);
 
     await page.emulateMedia({ colorScheme: "dark" });
     await toggle.click();
     await page.reload();
+
     expect.soft(await page.evaluate(readBeforeBody)).toBe(true);
   });
 });
@@ -85,13 +94,16 @@ test.describe("開いたまま OS の設定が変わったとき", { tag: "@them
       toggle = page.getByRole("button", { name: "ダークモード" });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/ja/");
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "false");
 
     await page.emulateMedia({ colorScheme: "dark" });
+
     await expect.soft(main).toHaveCSS("background-color", black);
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
 
     await toggle.click();
+
     await expect.soft(main).not.toHaveCSS("background-color", black);
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "false");
   });
@@ -106,14 +118,17 @@ test.describe("配色の切り替え（OS はダーク）", { tag: "@theme" }, (
     const main = page.getByRole("main"),
       toggle = page.getByRole("button", { name: "ダークモード" });
     await page.goto("/ja/");
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "true");
     await expect.soft(main).toHaveCSS("background-color", black);
 
     await toggle.click();
+
     await expect.soft(toggle).toHaveAttribute("aria-pressed", "false");
     await expect.soft(main).not.toHaveCSS("background-color", black);
 
     await page.reload();
+
     await expect.soft(main).not.toHaveCSS("background-color", black);
   });
 });

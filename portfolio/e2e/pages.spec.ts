@@ -137,6 +137,7 @@ test.describe("サイト内のリンク", { tag: "@pages" }, (): void => {
         }
       }),
     );
+
     expect.soft(broken).toStrictEqual([]);
   });
 });
@@ -155,6 +156,7 @@ test.describe("favicon と apple-touch-icon", { tag: "@pages" }, (): void => {
         return { icons: await tab.evaluate(readIcons), path };
       }),
     );
+
     expect.soft(found).toStrictEqual(
       pages.map(({ path }): PageIcons => ({
         icons: [
@@ -197,6 +199,7 @@ test.describe("ページの表示", { tag: "@pages" }, (): void => {
         return found.map((error): string => `${path}（${colorScheme}）: ${error}`);
       }),
     );
+
     expect.soft(errors.flat()).toStrictEqual([]);
   });
 });
@@ -224,6 +227,7 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
         path,
         violations: result.violations,
       }));
+
     expect.soft(reports).toStrictEqual(
       targets.map(({ colorScheme, path }): Report => ({
         colorScheme,
@@ -249,6 +253,7 @@ test.describe("ページの見た目", { tag: "@visual" }, (): void => {
         await tab.emulateMedia({ colorScheme });
         await tab.goto(path);
         await tab.addStyleTag({ content: hideText });
+
         await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
           fullPage: true,
         });

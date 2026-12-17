@@ -110,6 +110,7 @@ test.describe("カードの空の絵", { tag: "@visual" }, (): void => {
         const tab = await context.newPage();
         await tab.setViewportSize(viewport);
         await tab.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
+
         await expect
           .soft(tab.getByTestId("card"))
           .toHaveScreenshot([size, ...screenshot], { maxDiffPixelRatio: tolerance });
