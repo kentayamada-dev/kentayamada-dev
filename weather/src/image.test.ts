@@ -41,7 +41,7 @@ const centerGlow = /<stop offset="0" stop-color="#f4f1e0" stop-opacity="(?<glow>
   // 引数の time の時刻に、気温が予報にないものとして描いた SVG の、<title> と、画像に描く <text> の中身を、並んだ順に返す
   textsAt = (time: string, weather: Weather): string[] =>
     readTexts(weatherImage(Date.parse(time), "Tokyo", { high: "", low: "", weather })),
-  // 正午に、name の場所と conditions の天気と気温で描いた SVG の、左下に書く文字を返す
+  // 正午に、name の場所と conditions の天気と気温で描いた SVG の、右下に書く文字を返す
   writtenPlace = (name: string, conditions: Conditions): string => {
     const noon = Date.parse("2026-12-15T12:00:00+09:00"),
       texts = readTexts(weatherImage(noon, name, conditions));
@@ -100,7 +100,7 @@ describe("プロフィールに載せるヘッダーの言葉", (): void => {
 });
 
 describe("プロフィールに載せるヘッダーの場所と気温", (): void => {
-  test("左下に、引数の場所と、予報にある今日の最低・最高気温を書く", (): void => {
+  test("右下に、引数の場所と、予報にある今日の最低・最高気温を書く", (): void => {
     const places = [
       writtenPlace("Tokyo", { high: "10", low: "6", weather: "clear" }),
       writtenPlace("Hokkaido", { high: "0", low: "-3", weather: "clear" }),

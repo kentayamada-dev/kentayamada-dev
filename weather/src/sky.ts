@@ -199,7 +199,7 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
 <circle cx="735" cy="38" r="1"/>
 <circle cx="776" cy="27" r="1.4"/>
 </g>`,
-  // 晴れの日の光。時間帯ごとに太陽の高さと色を変え、夜は月と星にする。文字に重ならないよう、右に置く
+  // 晴れの日の光。時間帯ごとに太陽の高さと色を変え、夜は月と星にする。文字に重ならないよう、右に置き、右下の文字より上に描く
   sunshine: Readonly<Record<Slot, Light>> = {
     afternoon: (): string => `<g class="sun">
 <radialGradient id="sunlight"><stop offset="0" stop-color="#fffbe6" stop-opacity="0.95"/><stop offset="0.18" stop-color="#fff1b8" stop-opacity="0.6"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient>
@@ -212,8 +212,8 @@ const clearShades: Readonly<Record<Slot, Shade>> = {
 </g>`,
     morning: (): string => `<g class="sun">
 <radialGradient id="sunrise"><stop offset="0" stop-color="#fff3df" stop-opacity="0.95"/><stop offset="0.2" stop-color="#ffd59a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
-<circle class="pulse" cx="690" cy="150" r="170" fill="url(#sunrise)"/>
-<circle cx="690" cy="150" r="18" fill="#fff3df"/>
+<circle class="pulse" cx="690" cy="110" r="170" fill="url(#sunrise)"/>
+<circle cx="690" cy="110" r="18" fill="#fff3df"/>
 </g>`,
     night: (phase: number): string => `${moonlight(phase)}\n${starlight}`,
   },

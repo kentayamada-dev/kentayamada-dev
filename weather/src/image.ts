@@ -75,7 +75,7 @@ const degrees = (value: string): string => {
     }
     return `${name} · ${degrees(low)} / ${degrees(high)}`;
   },
-  // 引数の at は UNIX 時間のミリ秒、name は左下に書く場所の名前
+  // 引数の at は UNIX 時間のミリ秒、name は右下に書く場所の名前
   weatherImage = (at: number, name: string, conditions: Conditions): string => {
     const { weather } = conditions,
       slot = hourSlot(japanTime(at).getUTCHours()),
@@ -84,13 +84,14 @@ const degrees = (value: string): string => {
       } = phrases;
     // 明るい空や雲に重なっても白い文字が読めるよう、暗い文字を下に重ねて影にする。
     // Safari は img に埋め込んだ SVG のフィルターをぼかして描くため、影にフィルターを使わない https://bugs.webkit.org/show_bug.cgi?id=325131
-    // 切り抜きの角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）
+    // 切り抜きの角は、3 次ベジェの制御点を 2 つとも頂点に置き、辺とつながる点の曲率を 0 にしている（G2 連続）。
+    // 文字の位置を変えるときは、sky.ts と moon.ts で描く太陽・月に重ならないかを、描いて確かめる
     return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200" viewBox="0 0 800 200" role="img" aria-labelledby="title">
 <title id="title">${words}</title>
 <defs>
 <clipPath id="frame"><path d="M0 38C0 0 0 0 38 0H762C800 0 800 0 800 38V162C800 200 800 200 762 200H38C0 200 0 200 0 162Z"/></clipPath>
 <text id="words" x="40" y="113" font-size="36">${words}</text>
-<text id="place" x="40" y="176" font-size="16" font-weight="500">${place(name, conditions)}</text>
+<text id="place" x="760" y="176" font-size="16" font-weight="500" text-anchor="end">${place(name, conditions)}</text>
 </defs>
 <style>
 text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 600; }
