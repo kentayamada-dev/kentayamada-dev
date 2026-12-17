@@ -21,15 +21,16 @@ interface Wording {
 
 const styles = {
     body: "flex flex-col min-block-full",
-    html: "antialiased block-full",
+    // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
+    html: `
+      bg-zinc-50 antialiased block-full
+      dark:bg-black
+    `,
     link: `
       text-zinc-700 underline
       dark:text-zinc-300
     `,
-    main: `
-      flex flex-1 flex-col items-center justify-center gap-6 bg-zinc-50 font-sans
-      dark:bg-black
-    `,
+    main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
     title: `
       text-3xl/10 font-semibold tracking-tight text-black
       dark:text-zinc-50
