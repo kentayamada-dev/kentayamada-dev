@@ -84,6 +84,7 @@ const cardStyle =
 // タグを変えるときは、package.json の test:embed の --grep も合わせる
 test.describe("img で埋め込んだカードが、インラインと同じ", { tag: "@embed" }, (): void => {
   // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
+  // https://github.com/kentayamada-dev/kentayamada-dev/pull/380
   for (const { screenshot, svg, title } of scenes) {
     test(title, async ({ page }, { config, project }): Promise<void> => {
       const { [config.updateSnapshots]: form } = placements;
@@ -103,6 +104,7 @@ test.describe("img で埋め込んだカードが、インラインと同じ", {
 // タグを変えるときは、package.json の test:visual の --grep も合わせる
 test.describe("カードの空の絵が、どのブラウザでも同じ", { tag: "@visual" }, (): void => {
   // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
+  // https://github.com/kentayamada-dev/kentayamada-dev/pull/380
   for (const { screenshot, size, svg, title, viewport } of views) {
     test(title, async ({ page }): Promise<void> => {
       await page.setViewportSize(viewport);
