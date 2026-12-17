@@ -52,6 +52,11 @@ subdomain=${|ask SUBDOMAIN ' (e.g. n8n)' plain;}
 domain_name=${|ask DOMAIN_NAME ' (e.g. example.com)' plain;}
 
 # 秘密の値が入るため、ほかのユーザーには読ませない
+# umask はファイルを作るときにしか効かず、ある .env を上書きすると元の権限が残るため、書く前に絞る
+# https://pubs.opengroup.org/onlinepubs/9799919799/functions/open.html
+if [[ -e ${env_file} ]]; then
+  chmod 600 "${env_file}"
+fi
 (
   umask 077
   printf '%s=%s\n' \
