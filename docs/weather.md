@@ -135,7 +135,7 @@ PR に `weather-preview` のラベルを付けると、ワークフローが PR 
 
 ## 検査とテスト
 
-PR では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、整形・lint・型・Knip・テスト・ビルドを検査する。
+PR では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、整形・lint・型・Knip・テスト・ビルド・ブラウザでの描かれ方を検査する。
 検査は、weather の Dev Container と同じイメージで動かす。
 検査に使うスクリプトは、[`weather/package.json`](../weather/package.json) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 
@@ -153,9 +153,34 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 - 都道府県ごとに、受け持つ予報区の電文から読むこと
 - 気象庁に届かないときと、届かなくなったあとも、残した予報で描くこと
 
+## ブラウザでの描かれ方を検査する
+
+画像は SVG で、同じ SVG でもブラウザや埋め込み方で描かれ方が変わる。
+そのため、Playwright でデスクトップとスマートフォンのブラウザに描かせ、撮った画面を比べる。
+テストは [`weather/e2e/`](../weather/e2e/) にある。
+比べる画像はリポジトリに置かず、検査のたびに撮る。
+
+- 描く場面は、天気と時間帯の組み合わせすべて。時刻と気温は決めた値にする。Worker は起動せず、気象庁にも問い合わせない
+- 雲・雨・雪・星の動きは、テストが SVG に足すスタイルで止めて撮る
+- `test:embed`: SVG をインラインで描いた画面と、`img` で埋め込んだ画面を、同じブラウザで比べる。README は `img` で埋め込む。文字も比べ、縮めずに端末の解像度で撮る
+- `test:embed` は、違う画素が少しだけなら同じとみなす。WebKit は、ぼやけていなくても数画素だけ違えて描くため
+- `test:visual`: Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる。字形の細部はブラウザごとに違うため、文字は消して撮り、空の絵だけを比べる
+- `test:visual` も、違う画素の割合が小さければ同じとみなす。ブラウザごとに、雪やみぞれを数画素だけ違えて描くため
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物（artifact）に上げる。成果物の名前は `playwright-embed-report` と `playwright-visual-report`
+
+ブラウザは、テストを動かす weather のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `weather-playwright` のサービスで動かす。
+このサービスは Playwright の公式イメージを使い、イメージの版は Renovate が `@playwright/test` と同じ PR で上げる。
+手元で検査するときは、CI と同じく、先にこのサービスを起動しておく。
+
+```bash
+docker compose up --detach --wait weather-playwright
+docker compose run --rm weather pnpm test:embed
+docker compose run --rm weather pnpm test:visual
+```
+
 ## portfolio から写した設定
 
-oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd は portfolio と weather を分けて検査するため、あいだにある重複は報告しない。分け方は [CI](ci.md) にある。
+oxlint・Knip・wrangler・pnpm の設定と、Dev Container・Terraform の定義は、portfolio のものを写し、weather で使わないものを除いた。 Playwright の設定も、同じように写した。 portfolio と weather のどちらかをなくしても、もう一方が動くよう、ルートにまとめず別々に持つ。 oxlint のプラグインは、設定ファイルのあるディレクトリから探されるため、ルートにまとめると、アプリごとの `node_modules` にあるプラグインを読めない。 jscpd は portfolio と weather を分けて検査するため、あいだにある重複は報告しない。分け方は [CI](ci.md) にある。
 
 ## pnpm の版
 
