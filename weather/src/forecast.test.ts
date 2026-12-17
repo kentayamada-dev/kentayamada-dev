@@ -153,6 +153,7 @@ describe("府県天気予報の 3 時間ごとの天気", (): void => {
       "2026-12-15T00:00:00+09:00",
       "2026-12-15T02:59:59+09:00",
     ]);
+
     expect
       .soft(weathers)
       .toStrictEqual(["clear", "clear", "cloudy", "rain", "sleet", "snow", "snow"]);
