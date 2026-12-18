@@ -11,7 +11,8 @@ Claude Code で開発するための設定は、[`.claude/`](../.claude/) にあ
 | --- | --- | --- |
 | [`/merge-dependency-pr`](../.claude/skills/merge-dependency-pr/SKILL.md) | 自動マージしない Renovate の PR をマージする | PR へのコメントの投稿と書き換え |
 | [`/catchup-dependency-prs`](../.claude/skills/catchup-dependency-prs/SKILL.md) | 自動マージを予約した PR が main に遅れて止まっている | PR のブランチの更新・Renovate のワークフローの実行 |
-| [`/prune-leftovers`](../.claude/skills/prune-leftovers/SKILL.md) | PR のないリモートのブランチと、マージしなかったブランチなどの実行を片付ける | リモートのブランチと実行の削除 |
+| [`/prune-remote-leftovers`](../.claude/skills/prune-remote-leftovers/SKILL.md) | PR のないリモートのブランチと、マージしなかったブランチなどの実行を片付ける | リモートのブランチ・リモート追跡ブランチ・実行の削除 |
+| [`/prune-local-leftovers`](../.claude/skills/prune-local-leftovers/SKILL.md) | 手元に残ったブランチと、使い終わった worktree、過去のセッションの一時ファイルを片付ける | 手元のブランチと一時ファイルの削除 |
 | [`/review-comments`](../.claude/skills/review-comments/SKILL.md) | 古くなったコメントを探す | なし |
 
 どのスキルも、マージ・push・PR のクローズ・ファイル修正は、選択肢を示して選ばれたものだけをする。
