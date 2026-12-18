@@ -99,7 +99,19 @@ Claude Code の一時ファイルは、環境変数 `CLAUDE_CODE_TMPDIR` のデ�
 - このセッションのもの: 名前に環境変数 `CLAUDE_CODE_SESSION_ID` の値を含むものと、このセッションの scratchpad がある `s/<数字>`
 - `bash-edit-diff` と `plugin-tool-staging`: サンドボックスが書き込みを禁じるため、消せない
 
-`CLAUDE_CODE_TMPDIR` か `CLAUDE_CODE_SESSION_ID` が空なら、自分のものを見分けられないので、この手順を飛ばして手順 4 で伝える。
+次のどちらかに当たるときは、この手順を飛ばして手順 4 で伝える。
+
+- `CLAUDE_CODE_SESSION_ID` が空。自分のものを見分けられないため
+- `CLAUDE_CODE_TMPDIR` のフォルダー名が `claude-<ユーザー ID>` でない。値が空のときも当たる。ほかのアプリと共有する場所を消すおそれがあるため
+
+フォルダー名は、次のコマンドが成功するかで確認する。
+
+```bash
+[[ "$(basename "${CLAUDE_CODE_TMPDIR}")" == "claude-$(id -u)" ]]
+```
+
+[ドキュメント](https://code.claude.com/docs/en/env-vars) では、`CLAUDE_CODE_TMPDIR` はユーザーが設定する場所になっている。 Claude Code は、その下の `claude-<ユーザー ID>` を一時ディレクトリにする。 Bash に入る値は、`claude-<ユーザー ID>` まで足したものだった。
+ユーザーの設定した値が、そのまま入る場合もあるかは未確認。
 
 `<数字>` には、システムプロンプトにある Scratchpad directory のパスで、`s/` に続く部分を入れる。
 
@@ -123,6 +135,7 @@ find "${CLAUDE_CODE_TMPDIR}/s" -mindepth 1 -maxdepth 1 ! -name <数字> -exec rm
 - 残したブランチと、その理由
 - 削除に失敗したブランチと、そのエラー
 - 一時ファイルを削除したことと、削除できなかったもの・そのエラー
+- 手順 3 を飛ばしたときは、その理由
 - 間違えて削除したブランチの作り直し方
 - 手順 2 で作った、worktree を外すコマンド
 - `.git/config` にブランチの設定が残ったときは、その消し方
