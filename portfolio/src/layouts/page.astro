@@ -1,10 +1,11 @@
 ---
 import "@/styles/global.css";
-import { Font } from "astro:assets";
+import { Image as AstroImage, Font } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
-import ThemeScript from "@/components/theme-script.astro";
-import ThemeToggle from "@/components/theme-toggle.astro";
+import avatar from "@/assets/avatar.png";
+import ThemeScript from "@/components/theme/script.astro";
+import ThemeToggle from "@/components/theme/toggle.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
 
@@ -13,24 +14,36 @@ interface Props {
 }
 
 interface Wording {
+  avatar: string;
   description: string;
+  name: string;
   other: { label: string; locale: Locale };
-  // 変えるときは、src/components/theme-toggle.astro のボタンの最小の幅に収まるか確かめる
+  // 変えるときは、src/components/theme/toggle.astro のボタンの最小の幅に収まるか確かめる
   toggle: string;
 }
 
 const styles = {
+    avatar: `
+      rounded-full border border-zinc-300
+      dark:border-zinc-700
+    `,
     body: "flex flex-col min-block-full",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
       dark:bg-black
     `,
+    items: "flex flex-col gap-4",
     link: `
       text-zinc-700 underline
       dark:text-zinc-300
     `,
     main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
+    name: `
+      text-2xl font-semibold text-black
+      dark:text-zinc-50
+    `,
+    row: "flex",
     title: `
       text-3xl/10 font-semibold tracking-tight text-black
       dark:text-zinc-50
@@ -38,12 +51,16 @@ const styles = {
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
+      avatar: "Profile picture",
       description: "A portfolio site built with Astro.",
+      name: "Kenta Yamada",
       other: { label: "日本語", locale: "ja" },
       toggle: "Dark mode",
     },
     ja: {
+      avatar: "プロフィール画像",
       description: "Astro で作ったポートフォリオのサイト。",
+      name: "山田健太",
       other: { label: "English", locale: "en" },
       toggle: "ダークモード",
     },
@@ -78,6 +95,23 @@ const styles = {
   <body class={styles.body}>
     <main class={styles.main}>
       <h1 class={styles.title}>Astro</h1>
+      <div class={styles.row}>
+        <div>
+          <div class={styles.items}>
+            <AstroImage
+              src={avatar}
+              alt={wording.avatar}
+              class={styles.avatar}
+              width={296}
+              height={296}
+              priority
+            />
+            <div class={styles.name}>{wording.name}</div>
+            <div>アイテム 3</div>
+          </div>
+        </div>
+        <div>02</div>
+      </div>
       <ThemeToggle label={wording.toggle} />
       <a class={styles.link} href="https://github.com/kentayamada-dev">
         GitHub

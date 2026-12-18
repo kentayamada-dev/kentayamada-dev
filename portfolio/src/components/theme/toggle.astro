@@ -23,10 +23,10 @@ const styles = {
   {label}
 </button>
 <script>
-  import { themeStorageKey } from "@/theme.ts";
+  import { themeStorageKey } from "@/components/theme/storage-key.ts";
 
-  // 保存した配色は src/components/theme-script.astro が当てるため、このボタンを使うページでは、それも head に置く。
-  // クラス名の dark・light を変えるときは、src/components/theme-script.astro と src/styles/global.css の dark の variant も合わせる
+  // 保存した配色は src/components/theme/script.astro が当てるため、このボタンを使うページでは、それも head に置く。
+  // クラス名の dark・light を変えるときは、src/components/theme/script.astro と src/styles/global.css の dark の variant も合わせる
   const { documentElement: root } = document,
     system = matchMedia("(prefers-color-scheme: dark)"),
     // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるボタンをまとめて扱う

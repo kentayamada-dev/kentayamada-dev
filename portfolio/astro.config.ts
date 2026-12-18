@@ -30,9 +30,10 @@ const bodyFontWeight = 400,
   config: Config = defineConfig({
     // / だけをリクエストごとに描き、選んだ言語かブラウザの言語で振り分けるため
     adapter: cloudflare({
-      // 画像を変換しないため、既定の Cloudflare Images の binding を作らせない
-      // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L127
-      imageService: "passthrough",
+      // 既定の cloudflare-binding が使う Cloudflare Images の binding を使わずに、ビルド時に作るページの画像を、ビルドのときに手元で変換させる。
+      // リクエストごとに描くページの画像は変換しないため、そこに画像を置くときは見直す
+      // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L128
+      imageService: "compile",
     }),
     // OS とブラウザごとに選ばれる日本語のフォントが違い、文字の幅も変わるため、どの環境でもサイトから配信する Noto Sans JP で描く。
     // ファイルは、ビルドで外部に取りに行かないよう、インストールした @fontsource/noto-sans-jp から local のプロバイダーで読む。
