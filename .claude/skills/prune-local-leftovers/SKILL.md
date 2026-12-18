@@ -117,12 +117,14 @@ Claude Code の一時ファイルは、環境変数 `CLAUDE_CODE_TMPDIR` のデ�
 
 ```bash
 find "${CLAUDE_CODE_TMPDIR}" -mindepth 1 -maxdepth 1 ! -name s ! -name '-*' ! -name bash-edit-diff ! -name plugin-tool-staging ! -name "*${CLAUDE_CODE_SESSION_ID}*" -exec rm -rf {} +
-find "${CLAUDE_CODE_TMPDIR}" -mindepth 2 -maxdepth 2 -path "${CLAUDE_CODE_TMPDIR}/-*/*" ! -name "${CLAUDE_CODE_SESSION_ID}" -exec rm -rf {} +
+find "${CLAUDE_CODE_TMPDIR}" -mindepth 1 -maxdepth 2 ! -path "${CLAUDE_CODE_TMPDIR}/-*" -prune -o -path "${CLAUDE_CODE_TMPDIR}/-*/*" ! -name "${CLAUDE_CODE_SESSION_ID}" -exec rm -rf {} +
 find "${CLAUDE_CODE_TMPDIR}" -mindepth 1 -maxdepth 1 -name '-*' -type d -empty -delete
 find "${CLAUDE_CODE_TMPDIR}/s" -mindepth 1 -maxdepth 1 ! -name <数字> -exec rm -rf {} +
 ```
 
 1 行目は、直下にあるファイルとフォルダーを消す。 `-` で始まるフォルダーは作業したディレクトリごとにあり、2 行目でセッションごとの中身を消し、3 行目で空になったものを消す。 4 行目は、ほかのセッションが使う scratchpad を消す。
+
+2 行目は、`-` で始まらないフォルダーに入らない。 サンドボックスが `bash-edit-diff` の読み取りも禁じ、なかを開くとエラーで終わるため。
 
 削除できなかったものは飛ばして、エラーを手順 4 で報告する。
 
