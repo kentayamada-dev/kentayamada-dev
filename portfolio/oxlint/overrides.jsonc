@@ -38,6 +38,15 @@
       "env": { "node": true }
     },
     {
+      // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
+      "files": ["scripts/**"],
+      "rules": {
+        "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
+        // 検査する .astro を、最上位で同期で集めて読むため
+        "node/no-sync": ["error", { "allowAtRootLevel": true }]
+      }
+    },
+    {
       // ブラウザで動く src/ の TypeScript で使う document などを、eslint/no-undef に未定義と判定させないため
       "files": ["src/**/*.ts"],
       "env": { "browser": true }

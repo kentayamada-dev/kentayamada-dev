@@ -118,7 +118,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
-自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
+自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。
+理由は [検査のスクリプト](../portfolio/scripts/template-classes.mts) のコメントにある。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。

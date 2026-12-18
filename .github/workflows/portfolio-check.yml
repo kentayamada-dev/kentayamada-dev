@@ -91,6 +91,7 @@ jobs:
       - run: "chmod a+w portfolio portfolio/e2e"
       - run: "docker compose run --rm portfolio pnpm fmt:check"
       - run: "docker compose run --rm portfolio pnpm lint"
+      - run: "docker compose run --rm portfolio pnpm test:unit"
       # astro build は型を検査せず、型の誤りがあってもビルドが通るため、別のステップで検査する
       # https://docs.astro.build/en/guides/typescript/#type-checking
       - run: "docker compose run --rm portfolio pnpm typecheck"
