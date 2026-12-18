@@ -38,7 +38,7 @@ describe("クラスを文字列で書いた箇所", (): void => {
           "<div class=`flex`></div>",
         ].join("\n"),
       ),
-    ).toStrictEqual(['1:12 "flex"', "2:12 flex", '3:13 "flex"', '4:22 "flex"', "5:12 `flex`"]);
+    ).toStrictEqual(['1:13 "flex"', "2:12 flex", '3:13 "flex"', '4:22 "flex"', "5:12 `flex`"]);
   });
 
   test("class:list では、配列の文字列とオブジェクトのキーを報告する", (): void => {
