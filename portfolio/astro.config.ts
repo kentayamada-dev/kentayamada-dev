@@ -35,12 +35,6 @@ const bodyFontWeight = 400,
       // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L128
       imageService: "compile",
     }),
-    // CSS をファイルで送ると、読み終えるまで描画が止まり、最初の描画（FCP）が遅れるため、HTML に埋め込む。
-    // どのページにも同じ CSS を埋め込み、ブラウザのキャッシュも効かないため、CSS が大きくなったら見直す
-    // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/types/public/config.ts#L1516-L1537
-    build: {
-      inlineStylesheets: "always",
-    },
     // OS とブラウザごとに選ばれる日本語のフォントが違い、文字の幅も変わるため、どの環境でもサイトから配信する Noto Sans JP で描く。
     // ファイルは、ビルドで外部に取りに行かないよう、インストールした @fontsource/noto-sans-jp から local のプロバイダーで読む。
     // Fonts API の npm のプロバイダーは、remote: false にすると Astro が file:// の URL を読めずにビルドが止まり、既定では jsDelivr から取るため使わない
