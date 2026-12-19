@@ -40,23 +40,38 @@ jobs:
           project: "portfolio"
       # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・Lighthouse の結果を作れるようにする
       - run: "chmod a+w portfolio"
-      - run: "docker compose run --rm portfolio pnpm build"
+      # 検証用: 同じランナーで、CSS を埋め込む（always）とファイルで送る（auto）を交互にビルドして計測し、回ごとの結果をログに出す
       - env:
-          form_factor: "${{ matrix.form-factor }}"
           preset: "${{ matrix.preset }}"
-        id: "lighthouse"
         run: |
-          args=(--upload.outputDir="lighthouse-report/${form_factor}")
+          config=portfolio/astro.config.ts
+          grep -q 'inlineStylesheets: "always"' "${config}"
+          args=()
           if [[ -n ${preset} ]]; then
             args+=(--collect.settings.preset="${preset}")
           fi
-          docker compose run --rm lighthouse "${args[@]}"
-      # 通ったときも点数と配信サイズを見られるよう、成否によらずレポートを上げる
-      - if: "${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}"
-        uses: "actions/upload-artifact@v7.0.2"
-        with:
-          name: "lighthouse-report-${{ matrix.form-factor }}"
-          path: "portfolio/lighthouse-report/"
+          printf 'RESULT\tmode\tround\tlighthouse\tpath\tperformance\tlcp_ms\tfcp_ms\tstylesheets\trender_blocking\n'
+          for round in 1 2 3 4 5; do
+            if (( round % 2 == 1 )); then order="always auto"; else order="auto always"; fi
+            for mode in ${order}; do
+              sed -i -E "s/inlineStylesheets: \"(always|auto)\"/inlineStylesheets: \"${mode}\"/" "${config}"
+              grep -n 'inlineStylesheets' "${config}"
+              docker compose run --rm portfolio pnpm build
+              out="lighthouse-report/${mode}-${round}"
+              docker compose run --rm lighthouse "${args[@]}" --upload.outputDir="${out}" || true
+              for report in portfolio/"${out}"/*.report.json; do
+                jq -r --arg mode "${mode}" --arg round "${round}" '[
+                  "RESULT", $mode, $round, .lighthouseVersion,
+                  (.finalDisplayedUrl | sub("^https?://[^/]+"; "")),
+                  .categories.performance.score,
+                  (.audits["largest-contentful-paint"].numericValue | round),
+                  (.audits["first-contentful-paint"].numericValue | round),
+                  ([.audits["network-requests"].details.items[] | select(.resourceType == "Stylesheet")] | length),
+                  ([.audits["render-blocking-insight"].details.items[]?] | length)
+                ] | @tsv' "${report}"
+              done
+            done
+          done
     strategy:
       # モバイルで失敗しても、デスクトップの結果も見られるよう、もう一方の計測を取り消させない
       fail-fast: false
@@ -65,7 +80,7 @@ jobs:
           - form-factor: "mobile"
           - form-factor: "desktop"
             preset: "desktop"
-    timeout-minutes: 15
+    timeout-minutes: 45
   portfolio-lint-test:
     name: "portfolio-lint-test"
     permissions:
