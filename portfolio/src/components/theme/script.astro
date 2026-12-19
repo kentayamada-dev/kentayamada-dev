@@ -1,10 +1,10 @@
 ---
-import { themeStorageKey } from "@/theme.ts";
+import { themeStorageKey } from "@/components/theme/storage-key.ts";
 ---
 
 {/*
-  src/components/theme-toggle.astro の script は Astro が type="module" にし、ページを読み終えるまで動かないため、それまで OS の配色で表示されないよう、保存した配色は処理させずに、head に置いたこの script で先に当てる。
-  クラス名を変えるときは、src/components/theme-toggle.astro の script と src/styles/global.css の dark の variant も合わせる
+  src/components/theme/toggle.astro の script は Astro が type="module" にし、ページを読み終えるまで動かないため、それまで OS の配色で表示されないよう、保存した配色は処理させずに、head に置いたこの script で先に当てる。
+  クラス名を変えるときは、src/components/theme/toggle.astro の script と src/styles/global.css の dark の variant も合わせる
   https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
   Astro は define:vars の script を関数で包むが、oxlint は包む前の中身を import のないスクリプトとして読み、最上位の const をグローバル変数と報告するため、ブロックに入れる
   https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14

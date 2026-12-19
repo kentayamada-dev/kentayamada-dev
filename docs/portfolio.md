@@ -118,7 +118,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 配色の切り替えボタンは、別のテストで、キーボードだけで操作できることと、選んだ配色を次に開いたときも使うことを確認する。
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
-自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。
+自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。
+理由は [`portfolio/scripts/template-classes.mts`](../portfolio/scripts/template-classes.mts) のコメントにある。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
@@ -156,6 +157,7 @@ docker compose run --rm lighthouse --collect.settings.preset=desktop
 - すべてのページを、ライトとダークの配色で撮る。画面の大きさは、デスクトップとスマートフォンに合わせて 2 とおりにし、どのブラウザでも同じにする
 - Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
 - 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
+- 画像も、ブラウザによって画素が違うため、塗りつぶして撮り、位置と大きさだけを比べる。 `alt` が空の画像は塗りつぶさない
 - 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
 
 手元で確認するときも、先にブラウザのサービスを起動しておく。

@@ -5,8 +5,9 @@ paths:
 
 ## Tailwind のクラスを書くとき
 
-`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。 oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは lint で検査されない。
+`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。 oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは Tailwind の規則で検査されない。
 根拠は [`portfolio/oxlint/tailwind.jsonc`](../../portfolio/oxlint/tailwind.jsonc) のコメントにある。
+直接書くと、lint で止まる。
 
 クラスは frontmatter や `.ts` の変数に書き、テンプレートからはその変数を参照する。
 
