@@ -43,7 +43,10 @@ const styles = {
       text-2xl font-semibold text-black
       dark:text-zinc-50
     `,
-    row: "flex",
+    row: `
+      flex text-black
+      dark:text-zinc-50
+    `,
     title: `
       text-3xl/10 font-semibold tracking-tight text-black
       dark:text-zinc-50
@@ -98,12 +101,18 @@ const styles = {
       <div class={styles.row}>
         <div>
           <div class={styles.items}>
+            {/*
+              画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
+              画像を差し替えるときは、表示する幅に densities の最大の倍率を掛けた大きさ以上にする
+              https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/audits/image-size-responsive.js#L119-L122
+            */}
             <AstroImage
               src={avatar}
               alt={wording.avatar}
               class={styles.avatar}
               width={296}
               height={296}
+              densities={[1, 2]}
               priority
             />
             <div class={styles.name}>{wording.name}</div>
