@@ -40,33 +40,39 @@ jobs:
           project: "portfolio"
       # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・Lighthouse の結果を作れるようにする
       - run: "chmod a+w portfolio"
-      # 検証用: いまの設定（CSS を埋め込む）で回数を増やして計測し、観測した LCP より前に読み終えたリクエストを回ごとにログに出す
+      # 検証用: 同じビルドを、いまの lhci 0.16.1 と、lhci 0.17.0 に替えたあとで 15 回ずつ計測し、回ごとの結果をログに出す
       - run: |
           grep -n 'inlineStylesheets: "always"' portfolio/astro.config.ts
           docker compose run --rm portfolio pnpm build
-          out="lighthouse-report/always"
-          docker compose run --rm lighthouse --upload.outputDir="${out}" --collect.numberOfRuns=15 || true
-          printf 'RUN\tpath\tperformance\tlcp_ms\tfcp_ms\tobserved_lcp_ms\tincluded\tincluded_fonts\tincluded_bytes\tfavicon_included\texcluded\n'
-          for report in portfolio/"${out}"/*.report.json; do
-            jq -r '
-              (.audits.metrics.details.items[0].observedLargestContentfulPaint) as $lcp |
-              [.audits["network-requests"].details.items[] | select(.resourceType != "Document")] as $requests |
-              [$requests[] | select(.networkRequestTime <= $lcp and .networkEndTime <= $lcp)] as $included |
-              [$requests[] | select((.networkRequestTime <= $lcp and .networkEndTime <= $lcp) | not)] as $excluded |
-              [
-                "RUN",
-                (.finalDisplayedUrl | sub("^https?://[^/]+"; "")),
-                .categories.performance.score,
-                (.audits["largest-contentful-paint"].numericValue | round),
-                (.audits["first-contentful-paint"].numericValue | round),
-                $lcp,
-                ($included | length),
-                ([$included[] | select(.resourceType == "Font")] | length),
-                ([$included[].transferSize] | add),
-                ([$included[] | select(.url | endswith("/favicon.ico"))] | length),
-                ([$excluded[] | "\(.url | split("/") | last | .[0:8]):\(.networkEndTime | floor)"] | join(","))
-              ] | @tsv' "${report}"
-          done
+          measure() {
+            local label="$1"
+            local out="lighthouse-report/${label}"
+            docker compose run --rm lighthouse --upload.outputDir="${out}" --collect.numberOfRuns=15 || true
+            for report in portfolio/"${out}"/*.report.json; do
+              jq -r --arg label "${label}" '
+                (.audits.metrics.details.items[0].observedLargestContentfulPaint) as $lcp |
+                [.audits["network-requests"].details.items[] | select(.resourceType != "Document")] as $requests |
+                [$requests[] | select(.networkRequestTime <= $lcp and .networkEndTime <= $lcp)] as $included |
+                [
+                  "RUN", $label, .lighthouseVersion,
+                  (.finalDisplayedUrl | sub("^https?://[^/]+"; "")),
+                  .categories.performance.score,
+                  (.audits["largest-contentful-paint"].numericValue | round),
+                  (.audits["first-contentful-paint"].numericValue | round),
+                  $lcp,
+                  ($included | length),
+                  ([$included[] | select(.resourceType == "Font")] | length),
+                  ([$included[].transferSize] | add)
+                ] | @tsv' "${report}"
+            done
+          }
+          printf 'RUN\tlabel\tlighthouse\tpath\tperformance\tlcp_ms\tfcp_ms\tobserved_lcp_ms\tincluded\tincluded_fonts\tincluded_bytes\n'
+          measure lhci-0.16.1
+          chmod a+w portfolio/package.json portfolio/pnpm-lock.yaml
+          docker compose run --rm portfolio pnpm add --save-dev @lhci/cli@0.17.0
+          git diff --stat -- portfolio/package.json portfolio/pnpm-lock.yaml
+          grep -n '"@lhci/cli"' portfolio/package.json
+          measure lhci-0.17.0
     strategy:
       fail-fast: false
       matrix:
