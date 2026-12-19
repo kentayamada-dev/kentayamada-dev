@@ -255,7 +255,7 @@ test.describe("ページの見た目", { tag: "@visual" }, (): void => {
         await tab.addStyleTag({ content: hideText });
 
         // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
-        // alt が空の画像は役割が img にならず塗りつぶされないため、そうした画像を置くときは見直す
+        // 役割が img にならない、alt が空の画像は塗りつぶされないため、そうした画像を置くときは見直す
         // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123
         await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
           fullPage: true,
