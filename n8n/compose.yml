@@ -10,7 +10,7 @@ services:
   n8n:
     # 作り直しやイメージの取り直しで確認していない版が入らないよう、版を固定する。n8n は版が上がると動かなくなる変更がある
     # https://docs.n8n.io/release-notes/v20-breaking-changes
-    image: "n8nio/n8n:2.50.6@sha256:ef1beab04097e3200cc9a595b23ae98aa8922da6b1ee63908482eaae139ab0df"
+    image: "n8nio/n8n:2.50.7@sha256:33bb79c41ffa1a0ed1bdb54a8b477ded52ff5c379ece151906c6b03defee93fd"
     # container_name を変えるときは、cloudflare.tf のトンネルの転送先のホスト名も合わせる
     container_name: "n8n"
     restart: "unless-stopped"

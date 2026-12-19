@@ -1,4 +1,4 @@
-FROM node:26.13.1-trixie@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996
+FROM node:26.14.0-trixie@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a
 
 LABEL org.opencontainers.image.title="weather" \
   org.opencontainers.image.description="weather の Dev Container" \
@@ -10,7 +10,7 @@ LABEL org.opencontainers.image.title="weather" \
 # https://github.com/renovatebot/renovate/blob/44.246.3/lib/workers/repository/updates/branchify.ts#L45-L50 https://github.com/renovatebot/renovate/blob/44.246.3/lib/modules/manager/npm/post-update/utils.ts#L15-L31
 # Renovate の customManagers:dockerfileVersions は、renovate: のコメントのすぐ次の行の ARG しか読まないため、間に行を入れない
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.26.0
+ARG PNPM_VERSION=12.27.0
 # Takumi Guard のレジストリから取得する。入れるときにパッケージのコードを動かさないため、install スクリプトを止める。止めても、bin が Node.js を通して同じネイティブのバイナリを起動する
 # 端末で実行すると、Node.js を通して動いている旨の警告が出る https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/npm/pnpm/install.js#L1-L8 https://github.com/pnpm/pnpm/blob/v12.21.0/pnpm/npm/pnpm/pnpm#L23-L26
 RUN npm install --global --ignore-scripts --registry=https://npm.flatt.tech/ "pnpm@${PNPM_VERSION}"
