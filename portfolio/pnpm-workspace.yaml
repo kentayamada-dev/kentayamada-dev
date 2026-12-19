@@ -1,5 +1,5 @@
 ---
-# storeDir・allowBuilds・trustPolicyExclude・overrides のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
+# storeDir・allowBuilds・trustPolicyExclude のほかは .github/textlint/pnpm-workspace.yaml と同じ設定にする。それぞれの理由は、そちらのコメントにある
 # vnu-jar のインストールスクリプトは、Java がないと Java を取得する。Java は compose.yaml の html-checker のイメージのものを使うため、動かさない
 # https://github.com/validator/validator/blob/14c5cc7f0d6f8cc140d31c73a0b3ee4e80408d2d/vnu-java-downloader.js#L268-L287 https://pnpm.io/settings/build#allowbuilds
 allowBuilds:
@@ -15,11 +15,6 @@ lockfile:
   includeResolutionSettings: true
 minimumReleaseAge: 4320
 minimumReleaseAgeIgnoreMissingTime: false
-# @lhci/cli は chrome-launcher を ^0.13.4 で指定し、その依存の rimraf 3・glob 7・inflight が非推奨の警告を出すため、rimraf に依存しない 1.x にする。
-# @lhci/cli が使うのは Launcher.getInstallations だけで、1.x にもある。1.x は ESM だが、トップレベルの await がないので、Node は require で読める。@lhci/cli を上げたら、この上書きが要るか確かめる
-# https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/utils.js#L10 https://nodejs.org/docs/v26.13.0/api/modules.html#loading-ecmascript-modules-using-require
-overrides:
-  "@lhci/cli>chrome-launcher": "^1.2.3"
 registries:
   https://gh.invalid/:
     prefix: "gh"

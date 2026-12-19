@@ -28,7 +28,7 @@
     "@astrojs/sitemap": "3.7.7",
     "@axe-core/playwright": "4.14.1",
     "@fontsource/noto-sans-jp": "5.3.1",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.11",
