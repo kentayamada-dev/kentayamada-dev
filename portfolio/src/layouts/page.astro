@@ -29,7 +29,7 @@ const styles = {
       dark:border-zinc-700
     `,
     body: "flex flex-col min-block-full",
-    domain: "flex items-center gap-2",
+    domain: "flex inline-fit items-center gap-2",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
@@ -41,7 +41,7 @@ const styles = {
       dark:text-zinc-300
     `,
     // 線は拡大縮小しない太さで、src/assets/ky.svg の viewBox の余白にはみ出しを収めているため、小さくするときは上下左右が切れないか確かめる
-    logo: "h-8 w-auto",
+    logo: "block-8 inline-auto",
     main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
     name: `
       text-2xl font-semibold text-black
@@ -100,10 +100,10 @@ const styles = {
     <main class={styles.main}>
       <div class={styles.row}>
         <div>
-          <div class={styles.domain}>
+          <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
             <Logo class={styles.logo} aria-hidden="true" />
             {domain}
-          </div>
+          </a>
           <div class={styles.items}>
             {/*
               画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、

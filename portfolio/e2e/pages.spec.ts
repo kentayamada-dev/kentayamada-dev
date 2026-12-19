@@ -255,7 +255,7 @@ test.describe("ページの見た目", { tag: "@visual" }, (): void => {
         await tab.addStyleTag({ content: hideText });
 
         // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
-        // aria-hidden を付けた SVG も役割は img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img にならず塗りつぶされないため、そうした画像を置くときは見直す
+        // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img にならず塗りつぶされないため、そうした画像を置くときは見直す
         // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
         // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
         await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
