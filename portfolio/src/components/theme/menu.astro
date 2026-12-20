@@ -136,7 +136,7 @@ const {
         markChecked = (): void => {
           const choice = readChoice();
           for (const item of items) {
-            item.ariaChecked = String(item.dataset.themeChoice === choice);
+            item.ariaChecked = String(item.dataset["themeChoice"] === choice);
           }
         },
         show = (index: number): void => {
@@ -170,7 +170,7 @@ const {
       });
       for (const [index, item] of items.entries()) {
         item.addEventListener("click", (): void => {
-          saveChoice(item.dataset.themeChoice);
+          saveChoice(item.dataset["themeChoice"]);
           markChecked();
           hide(true);
         });
