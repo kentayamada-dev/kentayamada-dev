@@ -210,7 +210,7 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
             colorScheme,
             path,
             // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-            // 閉じたメニューは e2e/theme-menu.spec.ts と e2e/locale-menu.spec.ts で開いて検査し、アイコンはもう一方の配色で検査される。隠す要素を足すときも、表示した状態を検査してから外す
+            // 閉じたメニューは e2e/menus.spec.ts で開いて検査し、アイコンはもう一方の配色で検査される。隠す要素を足すときも、表示した状態を検査してから外す
             // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
             result: await new AxeBuilder({ page: tab })
               .exclude("[role=menu]")

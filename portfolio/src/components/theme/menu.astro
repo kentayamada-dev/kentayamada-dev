@@ -34,7 +34,7 @@ const {
   };
 ---
 
-<Menu items={choices} label={label} name="theme">
+<Menu items={choices} kind="theme" label={label}>
   <Fragment slot="icon">
     <Sun class={styles.sun} data-testid="theme-light-icon" />
     <Moon class={styles.moon} data-testid="theme-dark-icon" />

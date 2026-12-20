@@ -9,15 +9,41 @@ interface Item {
   readonly value: string;
 }
 
+interface Option {
+  readonly attributes: {
+    readonly "aria-checked": boolean;
+    readonly "data-value": string;
+    readonly lang: string | undefined;
+    readonly role: "menuitemradio";
+    readonly tabindex: string;
+  };
+  readonly href: string | undefined;
+  readonly text: string;
+}
+
 interface Props {
   items: readonly Item[];
+  kind: string;
   label: string;
-  name: string;
 }
 
 const {
-    props: { items, label, name },
+    props: { items, kind, label },
   } = Astro,
+  // 項目は、リンクなら a、そうでなければ button にし、どちらにも同じ属性を付ける。
+  // aria-checked は、真偽値の属性と違って、false も省かずに "false" と書き出される
+  // https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L122-L133 https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L204-L209
+  options = items.map(({ checked, href, lang, text, value }): Option => ({
+    attributes: {
+      "aria-checked": checked,
+      "data-value": value,
+      lang,
+      role: "menuitemradio",
+      tabindex: "-1",
+    },
+    href,
+    text,
+  })),
   styles = {
     button: `
       rounded-md p-2 text-zinc-700
@@ -46,36 +72,20 @@ const {
   };
 ---
 
-<div class={styles.container} data-menu={name}>
+<div class={styles.container} data-menu={kind}>
   <button class={styles.button} type="button" aria-haspopup="menu" aria-expanded="false">
     <slot name="icon" />
     <span class={styles.label}>{label}</span>
   </button>
   <div class={styles.menu} role="menu" aria-label={label} hidden>
-    {items.map(({ checked, href, lang, text, value }) =>
+    {options.map(({ attributes, href, text }) =>
       href === undefined ? (
-        <button
-          class={styles.item}
-          type="button"
-          role="menuitemradio"
-          aria-checked={String(checked)}
-          tabindex="-1"
-          lang={lang}
-          data-value={value}
-        >
+        <button class={styles.item} type="button" {...attributes}>
           {text}
           <Check class={styles.check} size={16} />
         </button>
       ) : (
-        <a
-          class={styles.item}
-          href={href}
-          role="menuitemradio"
-          aria-checked={String(checked)}
-          tabindex="-1"
-          lang={lang}
-          data-value={value}
-        >
+        <a class={styles.item} href={href} {...attributes}>
           {text}
           <Check class={styles.check} size={16} />
         </a>
@@ -84,10 +94,6 @@ const {
   </div>
 </div>
 <script>
-  const first = 0,
-    last = -1,
-    step = 1;
-
   // 読み上げとキーボードの操作は、WAI-ARIA の menu button の型に合わせる。
   // 開け閉めは、広く使える（widely）Baseline になっていない Popover API に任せず、hidden 属性で切り替える
   // https://github.com/w3c/aria-practices/blob/457f47a33e274b84c9965cd79615975d4282438a/content/patterns/menu-button/menu-button-pattern.html#L39-L67
@@ -96,8 +102,11 @@ const {
   // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
   for (const container of document.querySelectorAll("[data-menu]")) {
     const button = container.querySelector("[aria-haspopup=menu]"),
+      first = 0,
       items = [...container.querySelectorAll<HTMLElement>("[role=menuitemradio]")],
-      menu = container.querySelector("[role=menu]");
+      last = -1,
+      menu = container.querySelector("[role=menu]"),
+      step = 1;
 
     if (button instanceof HTMLElement && menu instanceof HTMLElement) {
       const focusItem = (index: number): void => {

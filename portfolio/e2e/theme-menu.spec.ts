@@ -1,7 +1,4 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-
-import { axeRules } from "./axe-rules.ts";
 
 // ダークの bg-black の計算値。ライトの bg-zinc-50 は oklch() で返るので、ダークかどうかをこの値で見分ける。
 // 背景は html に付けるので、html を指す getByRole("document") で見る（Playwright は html の暗黙のロールを document にする）
@@ -220,25 +217,5 @@ test.describe("ボタンのアイコン", { tag: "@theme" }, (): void => {
 
     await expect.soft(light).toBeHidden();
     await expect.soft(dark).toBeVisible();
-  });
-});
-
-// 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts で閉じたメニューを検査から外すのも見直す
-test.describe("開いたメニューのアクセシビリティ", { tag: "@theme" }, (): void => {
-  test("ライトとダークの配色で開いても、違反がない", async ({ page }): Promise<void> => {
-    // 選んでいない項目のチェックは隠してあり、hidden-content が要確認に出すため外す。どの項目でも同じアイコンで、選んだ項目のものは検査される
-    const axe = new AxeBuilder({ page })
-      .include("[data-menu=theme] [role=menu]")
-      .exclude("[aria-checked=false] svg")
-      .options({ rules: axeRules });
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto("/ja/");
-    await page.getByRole("button", { name: "テーマ" }).click();
-
-    expect.soft(await axe.analyze(), "ライト").toMatchObject({ incomplete: [], violations: [] });
-
-    await page.emulateMedia({ colorScheme: "dark" });
-
-    expect.soft(await axe.analyze(), "ダーク").toMatchObject({ incomplete: [], violations: [] });
   });
 });

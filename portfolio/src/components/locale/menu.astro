@@ -2,6 +2,7 @@
 // パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
 // https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
 import Languages from "@lucide/astro/icons/languages";
+import type { ComponentProps } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 import Menu from "@/components/menu.astro";
@@ -13,21 +14,26 @@ interface Props {
   locale: Locale;
 }
 
+type Item = ComponentProps<typeof Menu>["items"][number];
+
 const {
     props: { label, locale },
   } = Astro,
   // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
   names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
-  options = locales.map((choice) => ({
-    checked: choice === locale,
-    href: getRelativeLocaleUrl(choice),
-    lang: choice,
-    text: names[choice],
-    value: choice,
-  }));
+  options = locales.map((choice): Item => {
+    const { [choice]: text } = names;
+    return {
+      checked: choice === locale,
+      href: getRelativeLocaleUrl(choice),
+      lang: choice,
+      text,
+      value: choice,
+    };
+  });
 ---
 
-<Menu items={options} label={label} name="locale">
+<Menu items={options} kind="locale" label={label}>
   <Languages slot="icon" />
 </Menu>
 <script>
