@@ -9,7 +9,7 @@ interface Item {
   readonly value: string;
 }
 
-interface Option {
+interface Entry {
   readonly attributes: {
     readonly "aria-checked": boolean;
     readonly "data-value": string;
@@ -31,9 +31,9 @@ const {
     props: { items, kind, label },
   } = Astro,
   // 項目は、リンクなら a、そうでなければ button にし、どちらにも同じ属性を付ける。
-  // aria-checked は、真偽値の属性と違って、false も省かずに "false" と書き出される
+  // 真偽値の属性と違って、aria-checked は false も省かずに "false" と書き出される
   // https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L122-L133 https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L204-L209
-  options = items.map(({ checked, href, lang, text, value }): Option => ({
+  entries = items.map(({ checked, href, lang, text, value }): Entry => ({
     attributes: {
       "aria-checked": checked,
       "data-value": value,
@@ -78,7 +78,7 @@ const {
     <span class={styles.label}>{label}</span>
   </button>
   <div class={styles.menu} role="menu" aria-label={label} hidden>
-    {options.map(({ attributes, href, text }) =>
+    {entries.map(({ attributes, href, text }) =>
       href === undefined ? (
         <button class={styles.item} type="button" {...attributes}>
           {text}
