@@ -9,15 +9,8 @@ interface Placement {
 }
 
 // どちらもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-// 名前の文字が合うボタンを押し、ほかのタスクを待たずに、フォーカスのある要素の文字を返す
-const clickAndReadFocus = (name: string): string => {
-    const { document: doc } = globalThis,
-      buttons = [...doc.querySelectorAll("button")];
-    buttons.find((button): boolean => button.textContent.trim() === name)?.click();
-    return doc.activeElement?.textContent.trim() ?? "";
-  },
-  // 開いているメニューの左上の角が、それを開いたボタンの左下の角から、右と下にどれだけ離れているかを返す。位置は小数になるため、四捨五入する
-  readPlacement = (): Placement => {
+// 開いているメニューの左上の角が、それを開いたボタンの左下の角から、右と下にどれだけ離れているかを返す。位置は小数になるため、四捨五入する
+const readPlacement = (): Placement => {
     const { document: doc } = globalThis,
       button = doc.querySelector("[aria-expanded=true]") ?? doc.documentElement,
       menu = doc.querySelector("[role=menu]:popover-open") ?? doc.documentElement,
@@ -27,6 +20,14 @@ const clickAndReadFocus = (name: string): string => {
       below: `${String(Math.round(menuTop - buttonBottom))}px`,
       right: `${String(Math.round(menuLeft - buttonLeft))}px`,
     };
+  },
+  // ページに届いた click のイベントの最後に、フォーカスのある要素の文字を html に記録する。ボタンの既定の動作は、イベントのあとで動く
+  recordFocusOnClick = (): void => {
+    const { document: doc } = globalThis;
+    globalThis.addEventListener("click", (): void => {
+      const focused = doc.activeElement ?? doc.body;
+      doc.documentElement.dataset.focusOnClick = focused.textContent.trim();
+    });
   };
 
 // 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts でメニューを検査から外すのもやめる
@@ -99,12 +100,17 @@ test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
   });
 });
 
-// 開いてから別のタスクで項目に移すと、そのあいだに押したキーがボタンに届くため、押したその場で移ることを見る
+// 開いてから別のタスクで項目に移すと、そのあいだに押したキーがボタンに届くため、押した click のイベントのうちに移ることを見る
 test.describe("開いたメニューへのフォーカス", { tag: "@pages" }, (): void => {
   test("ボタンを押すと、その場で最初の項目に移る", async ({ page }): Promise<void> => {
+    const html = page.getByRole("document");
     await page.goto("/ja/");
+    await page.evaluate(recordFocusOnClick);
 
-    expect.soft(await page.evaluate(clickAndReadFocus, "テーマ")).toBe("ライトテーマ");
-    expect.soft(await page.evaluate(clickAndReadFocus, "言語")).toBe("日本語");
+    await page.getByRole("button", { name: "言語" }).click();
+    await expect.soft(html).toHaveAttribute("data-focus-on-click", "日本語");
+
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await expect.soft(html).toHaveAttribute("data-focus-on-click", "ライトテーマ");
   });
 });
