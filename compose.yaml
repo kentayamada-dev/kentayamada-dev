@@ -144,10 +144,8 @@ services:
       - "--also-check-svg"
       # Tailwind が出す CSS の @property と margin-trim は CSS の仕様にあるが、vnu の CSS の検査が知らずに誤りとするため、この 2 つのメッセージを除く
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern-regexp https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
-      # SVG の vector-effect は SVG 2 でどの要素にも書けるが、vnu は SVG のファイルを SVG 1.1 の schema で検査し、HTML のなかの SVG でしか許さないため、このメッセージも除く
-      # https://www.w3.org/TR/SVG2/styling.html#PresentationAttributes https://github.com/validator/validator/blob/26.11.20/schema/.drivers/svg-xhtml5-rdf-mathml.rnc#L8 https://github.com/validator/validator/blob/26.11.20/schema/.drivers/html5-svg-mathml.rnc#L42-L58
       - "--filterpattern"
-      - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*|.*Attribute “vector-effect” not allowed on element.*"
+      - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
       - "dist"
     working_dir: *portfolio-dir
     volumes:

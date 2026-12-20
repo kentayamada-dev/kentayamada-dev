@@ -11,7 +11,7 @@ import { defaultLocale, locales } from "./src/locales.ts";
 
 type Config = AstroUserConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>;
 
-// 配信する Noto Sans JP の太さ。本文は 400、見出しの font-semibold は 600。ほかの太さのクラスを使うときは、ここにも足す
+// 配信する Noto Sans JP の太さ。本文は 400、font-semibold は 600。ほかの太さのクラスを使うときは、ここにも足す
 const bodyFontWeight = 400,
   boldFontWeight = 600,
   // 範囲は .browserslistrc から読む。ブラウザごとに最も古い版を選ぶのは Vite に任せる
