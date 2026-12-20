@@ -33,3 +33,15 @@
     }
   }
 }
+
+/*
+ * ブラウザの既定の枠（outline-style: auto）は、描き方がブラウザに任され、太さの指定も効かないため、実線を指定してどのブラウザでもそろえる。
+ * box-shadow で描く枠は Windows の強制カラーで消えるため、outline で描く
+ * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}

@@ -32,9 +32,11 @@ const {
       group-aria-checked:visible
     `,
     container: "relative",
+    // 項目はメニューの左右いっぱいに並ぶため、フォーカスの枠を外側に描くとメニューからはみ出す。内側に描く
     item: `
       group flex items-center justify-between gap-6 px-4 py-2
       hover:bg-zinc-100
+      focus-visible:-outline-offset-2
       dark:hover:bg-zinc-800
     `,
     label: "sr-only",
