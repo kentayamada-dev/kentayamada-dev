@@ -10,21 +10,21 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@pages
   }): Promise<void> => {
     // 開いているメニューだけを検査する。選んでいない項目のチェックは隠してあり、hidden-content が要確認に出すため外す。どの項目でも同じアイコンで、選んだ項目のものは検査される
     const axe = new AxeBuilder({ page })
-      .include("[role=menu]:not([hidden])")
-      .exclude("[aria-checked=false] svg")
-      .options({ rules: axeRules });
-    await page.emulateMedia({ colorScheme: "light" });
+        .include("[role=menu]:not([hidden])")
+        .exclude("[aria-checked=false] svg")
+        .options({ rules: axeRules }),
+      inspect = async (colorScheme: "dark" | "light"): ReturnType<AxeBuilder["analyze"]> => {
+        await page.emulateMedia({ colorScheme });
+        return axe.analyze();
+      };
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
 
     expect
-      .soft(await axe.analyze(), "テーマ・ライト")
+      .soft(await inspect("light"), "テーマ・ライト")
       .toMatchObject({ incomplete: [], violations: [] });
-
-    await page.emulateMedia({ colorScheme: "dark" });
-
     expect
-      .soft(await axe.analyze(), "テーマ・ダーク")
+      .soft(await inspect("dark"), "テーマ・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
 
     // 開いたテーマのメニューが言語のボタンに重なるため、閉じてから押す
@@ -32,13 +32,10 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@pages
     await page.getByRole("button", { name: "言語" }).click();
 
     expect
-      .soft(await axe.analyze(), "言語・ダーク")
+      .soft(await inspect("light"), "言語・ライト")
       .toMatchObject({ incomplete: [], violations: [] });
-
-    await page.emulateMedia({ colorScheme: "light" });
-
     expect
-      .soft(await axe.analyze(), "言語・ライト")
+      .soft(await inspect("dark"), "言語・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
   });
 });
