@@ -88,12 +88,16 @@ test.describe("メニューのなかの移動", { tag: "@theme" }, (): void => {
 test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (): void => {
   test.use({ colorScheme: "light" });
 
-  test("キーの Escape で、選ばずにボタンに戻る", async ({ page }): Promise<void> => {
-    const button = page.getByRole("button", { name: "テーマ" });
+  test("下の矢印キーで開き、Escape で選ばずに閉じる", async ({ page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" }),
+      dark = page.getByRole("menuitemradio", { name: "ダークテーマ" });
     await page.goto("/ja/");
     await button.focus();
-    await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+
+    await expect.soft(dark).toBeFocused();
+
     await page.keyboard.press("Escape");
 
     await expect.soft(page.getByRole("menu")).toBeHidden();
@@ -221,21 +225,16 @@ test.describe("ボタンのアイコン", { tag: "@theme" }, (): void => {
 
 // 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する
 test.describe("開いたメニューのアクセシビリティ", { tag: "@theme" }, (): void => {
-  test("ライトの配色で開いても、違反がない", async ({ page }): Promise<void> => {
+  test("ライトとダークの配色で開いても、違反がない", async ({ page }): Promise<void> => {
     const axe = new AxeBuilder({ page }).include("[role=menu]").options({ rules: axeRules });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
 
-    expect.soft(await axe.analyze()).toMatchObject({ incomplete: [], violations: [] });
-  });
+    expect.soft(await axe.analyze(), "ライト").toMatchObject({ incomplete: [], violations: [] });
 
-  test("ダークの配色で開いても、違反がない", async ({ page }): Promise<void> => {
-    const axe = new AxeBuilder({ page }).include("[role=menu]").options({ rules: axeRules });
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/ja/");
-    await page.getByRole("button", { name: "テーマ" }).click();
 
-    expect.soft(await axe.analyze()).toMatchObject({ incomplete: [], violations: [] });
+    expect.soft(await axe.analyze(), "ダーク").toMatchObject({ incomplete: [], violations: [] });
   });
 });
