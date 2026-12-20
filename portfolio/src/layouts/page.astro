@@ -31,8 +31,11 @@ const styles = {
       dark:border-zinc-700
     `,
     body: "flex flex-col min-block-full",
+    // 幅を中身で決めると、ドメインの文字幅がブラウザごとに 1px 未満違って中央に寄せた位置がずれ、見た目の比較が失敗するため、幅を決めておく。
+    // ドメインかボタンを変えるときは、この幅に収まるか確かめる
+    column: "inline-85",
     domain: "flex items-center gap-2 inline-fit",
-    header: "flex items-center justify-between gap-4",
+    header: "flex items-center justify-between gap-2",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
@@ -101,7 +104,7 @@ const styles = {
   <body class={styles.body}>
     <main class={styles.main}>
       <div class={styles.row}>
-        <div>
+        <div class={styles.column}>
           <div class={styles.header}>
             <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
               <Logo class={styles.logo} aria-hidden="true" />
