@@ -10,8 +10,8 @@ interface PageAlts {
 // 読み上げで読まれる画像の alt を返す。
 // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
 const readAlts = (): string[] =>
-  [...globalThis.document.querySelectorAll("img[alt]:not([aria-hidden])")].map(
-    (image): string => image.getAttribute("alt") ?? "",
+  [...globalThis.document.querySelectorAll<HTMLImageElement>("img[alt]:not([aria-hidden])")].map(
+    ({ alt }): string => alt,
   );
 
 // 読み上げは画像だと伝えるので、alt に画像だと示す語があると重ねて読まれる。Astro の開発ツールバーはこれを指摘するが、CI では動かず、axe-core にも同じ規則がない。
