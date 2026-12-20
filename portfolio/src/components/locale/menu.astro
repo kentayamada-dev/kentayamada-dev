@@ -34,7 +34,10 @@ const {
 ---
 
 <Menu items={options} kind="locale" label={label}>
-  <Languages slot="icon" />
+  {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
+  <Fragment slot="icon">
+    <Languages />
+  </Fragment>
 </Menu>
 <script>
   import { localeCookie } from "@/i18n.ts";
