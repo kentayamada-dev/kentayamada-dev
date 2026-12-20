@@ -44,6 +44,7 @@ const {
     href,
     text,
   })),
+  id = `${kind}-menu`,
   styles = {
     button: `
       rounded-md p-2 text-zinc-700
@@ -55,7 +56,6 @@ const {
       invisible
       group-aria-checked:visible
     `,
-    container: "relative",
     // 項目どうしは隙間なく並び、メニューの縁との余白も狭いため、フォーカスの枠を外側に描くと、となりの項目に重なり、縁に接する。内側に描く
     item: `
       group flex items-center justify-between gap-6 rounded-sm px-4 py-2
@@ -64,20 +64,28 @@ const {
       dark:hover:bg-zinc-800
     `,
     label: "sr-only",
+    // 開いていないときは、ブラウザの既定の display: none で隠れるため、display は開いたときだけ変える
     menu: `
-      absolute inset-s-0 inset-bs-full z-10 mbs-2 flex flex-col rounded-md border border-zinc-300
-      bg-white p-1 whitespace-nowrap text-zinc-900 shadow-md
+      absolute inset-s-(--menu-x) inset-bs-(--menu-y) mbs-2 flex-col rounded-md border
+      border-zinc-300 bg-white p-1 whitespace-nowrap text-zinc-900 shadow-md
+      open:flex
       dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50
     `,
   };
 ---
 
-<div class={styles.container} data-menu={kind}>
-  <button class={styles.button} type="button" aria-haspopup="menu" aria-expanded="false">
+<div data-menu={kind}>
+  <button
+    class={styles.button}
+    type="button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    popovertarget={id}
+  >
     <slot name="icon" />
     <span class={styles.label}>{label}</span>
   </button>
-  <div class={styles.menu} role="menu" aria-label={label} hidden>
+  <div class={styles.menu} id={id} role="menu" aria-label={label} popover="auto">
     {entries.map(({ attributes, href, text }) =>
       href === undefined ? (
         <button class={styles.item} type="button" {...attributes}>
@@ -94,10 +102,8 @@ const {
   </div>
 </div>
 <script>
-  // 読み上げとキーボードの操作は、WAI-ARIA の menu button の型に合わせる。
-  // 開け閉めは、広く使える（widely）Baseline になっていない Popover API に任せず、hidden 属性で切り替える
+  // 読み上げとキーボードの操作は、WAI-ARIA の menu button の型に合わせる
   // https://github.com/w3c/aria-practices/blob/457f47a33e274b84c9965cd79615975d4282438a/content/patterns/menu-button/menu-button-pattern.html#L39-L67
-  // https://github.com/web-platform-dx/web-features/blob/6b5dca23ab4a0fb3e3067e198c893f7f94757015/features/popover.yml.dist#L4-L6
   // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるメニューをまとめて扱う
   // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
   for (const container of document.querySelectorAll("[data-menu]")) {
@@ -115,24 +121,35 @@ const {
             item.focus();
           }
         },
-        hide = (focusButton: boolean): void => {
-          menu.hidden = true;
-          button.ariaExpanded = "false";
-          if (focusButton) {
-            button.focus();
-          }
+        hide = (): void => {
+          menu.hidePopover();
+          button.focus();
         },
-        show = (index: number): void => {
-          menu.hidden = false;
-          button.ariaExpanded = "true";
-          focusItem(index);
+        // 開いたメニューは最上位のレイヤーに出て、ページ全体を包むブロックを基準に置かれ、CSS のアンカー配置も広く使える（widely）Baseline でないため、ボタンの位置をページの座標で渡す。
+        // ページは左から右に書くため、ボタンの左端をメニューの書き始めにそろえる
+        // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
+        // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
+        place = (): void => {
+          const { bottom, left } = button.getBoundingClientRect();
+          menu.style.setProperty("--menu-x", `${left + globalThis.scrollX}px`);
+          menu.style.setProperty("--menu-y", `${bottom + globalThis.scrollY}px`);
         };
 
-      button.addEventListener("click", (): void => {
-        if (menu.hidden) {
-          show(first);
-        } else {
-          hide(true);
+      menu.addEventListener("beforetoggle", ({ newState }: ToggleEvent): void => {
+        button.ariaExpanded = String(newState === "open");
+        if (newState === "open") {
+          place();
+        }
+      });
+      // ボタンを押して開いたときは、開いてから最初の項目に移る。矢印キーで開いたときは、移った項目のままにする
+      menu.addEventListener("toggle", ({ newState }: ToggleEvent): void => {
+        if (newState === "open" && !menu.contains(document.activeElement)) {
+          focusItem(first);
+        }
+      });
+      globalThis.addEventListener("resize", (): void => {
+        if (menu.matches(":popover-open")) {
+          place();
         }
       });
       button.addEventListener("keydown", (pressed: KeyboardEvent): void => {
@@ -142,17 +159,13 @@ const {
         ]).get(pressed.key);
         if (typeof opening === "number") {
           pressed.preventDefault();
-          show(opening);
-        }
-      });
-      document.addEventListener("pointerdown", ({ target }: PointerEvent): void => {
-        if (!menu.hidden && target instanceof Node && !container.contains(target)) {
-          hide(false);
+          menu.showPopover();
+          focusItem(opening);
         }
       });
       for (const [index, item] of items.entries()) {
         item.addEventListener("click", (): void => {
-          hide(true);
+          hide();
         });
         item.addEventListener("keydown", (pressed: KeyboardEvent): void => {
           // 上下の矢印キーは、端の項目で反対の端に回る
@@ -174,7 +187,7 @@ const {
           }
           // Tab で閉じるときも、フォーカスをボタンに戻してから既定の動作に任せ、隠した項目ではなくボタンの次の要素に移らせる
           if (pressed.key === "Escape" || pressed.key === "Tab") {
-            hide(true);
+            hide();
           }
         });
       }
