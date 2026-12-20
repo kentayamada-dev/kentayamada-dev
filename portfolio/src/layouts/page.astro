@@ -35,6 +35,9 @@ const styles = {
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる
     column: "inline-85",
     domain: "flex items-center gap-2 inline-fit",
+    // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がロゴの中央に来るよう上げる。
+    // フォントを変えるときは、ずれを測り直す
+    domainText: "-translate-y-[0.16em]",
     header: "flex items-center justify-between gap-2",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
@@ -108,7 +111,7 @@ const styles = {
           <div class={styles.header}>
             <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
               <Logo class={styles.logo} aria-hidden="true" />
-              {domain}
+              <span class={styles.domainText}>{domain}</span>
             </a>
             <div class={styles.actions}>
               <GitHubLink />
