@@ -8,17 +8,17 @@ interface Placement {
   readonly right: string;
 }
 
-// どちらもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-// 開いているメニューの左上の角が、それを開いたボタンの左下の角から、右と下にどれだけ離れているかを返す。位置は小数になるため、四捨五入する
+// どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// 開いているメニューの右上の角が、それを開いたボタンの右下の角から、右と下にどれだけ離れているかを返す。位置は小数になるため、四捨五入する
 const readPlacement = (): Placement => {
     const { document: doc } = globalThis,
-      button = doc.querySelector("[aria-expanded=true]") ?? doc.documentElement,
       menu = doc.querySelector("[role=menu]:popover-open") ?? doc.documentElement,
-      { bottom: buttonBottom, left: buttonLeft } = button.getBoundingClientRect(),
-      { left: menuLeft, top: menuTop } = menu.getBoundingClientRect();
+      opener = doc.querySelector(`[popovertarget="${menu.id}"]`) ?? doc.documentElement,
+      { right: menuRight, top: menuTop } = menu.getBoundingClientRect(),
+      { bottom: openerBottom, right: openerRight } = opener.getBoundingClientRect();
     return {
-      below: `${String(Math.round(menuTop - buttonBottom))}px`,
-      right: `${String(Math.round(menuLeft - buttonLeft))}px`,
+      below: `${String(Math.round(menuTop - openerBottom))}px`,
+      right: `${String(Math.round(menuRight - openerRight))}px`,
     };
   },
   // ページに届いた click のイベントの最後に、フォーカスのある要素の文字を html に記録する。ボタンの既定の動作は、イベントのあとで動く
@@ -28,6 +28,10 @@ const readPlacement = (): Placement => {
       const focused = doc.activeElement ?? doc.body;
       doc.documentElement.dataset["focusOnClick"] = focused.textContent.trim();
     });
+  },
+  scrollToEnd = (): void => {
+    const { document: doc } = globalThis;
+    globalThis.scrollTo({ top: doc.documentElement.scrollHeight });
   };
 
 // 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts でメニューを検査から外すのもやめる
@@ -54,8 +58,6 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@pages
       .soft(await inspect("dark"), "テーマ・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
 
-    // 開いたテーマのメニューが言語のボタンに重なるため、閉じてから押す
-    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "言語" }).click();
 
     expect
@@ -68,16 +70,23 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@pages
 });
 
 test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
-  test("ボタンのすぐ下に開き、窓の大きさが変わってもボタンについていく", async ({
-    page,
-  }): Promise<void> => {
+  test("ボタンのすぐ下に、右端をボタンにそろえて開く", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
 
     expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
+  });
 
-    await page.setViewportSize(devices["iPad Mini"].viewport);
+  test("ページを動かしたあとで窓の大きさが変わっても、ボタンについていく", async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(devices["iPhone SE landscape"].viewport);
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "言語" }).click();
+    await page.evaluate(scrollToEnd);
+    await page.setViewportSize(devices["Galaxy S9+ landscape"].viewport);
 
+    await expect.soft(page.getByRole("link", { name: "kentayamada.dev" })).not.toBeInViewport();
     // 窓の大きさが変わると、メニューの位置は resize のイベントで直す。そのイベントは次に描くときに送られるため、合うまで読み直す
     // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L125126-L125181
     await expect
@@ -86,17 +95,6 @@ test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
         return placement;
       })
       .toStrictEqual({ below: "8px", right: "0px" });
-  });
-
-  test("画面が低く、ページを動かしてから開いても、ボタンのすぐ下に出る", async ({
-    page,
-  }): Promise<void> => {
-    await page.setViewportSize(devices["iPhone SE landscape"].viewport);
-    await page.goto("/ja/");
-    await page.getByRole("button", { name: "言語" }).click();
-
-    await expect.soft(page.getByRole("link", { name: "kentayamada.dev" })).not.toBeInViewport();
-    expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
   });
 });
 

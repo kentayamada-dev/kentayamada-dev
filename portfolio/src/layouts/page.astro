@@ -5,12 +5,14 @@ import { Image as AstroImage, Font } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import avatar from "@/assets/avatar.png";
+import GitHubMark from "@/assets/github.svg";
 import Logo from "@/assets/ky.svg";
 import LocaleMenu from "@/components/locale/menu.astro";
 import ThemeMenu from "@/components/theme/menu.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
   locale: Locale;
@@ -24,22 +26,22 @@ interface Wording {
 }
 
 const styles = {
+    actions: "flex items-center gap-2",
     avatar: `
       rounded-full border border-zinc-300
       dark:border-zinc-700
     `,
     body: "flex flex-col min-block-full",
     domain: "flex items-center gap-2 inline-fit",
+    github: iconButton,
+    header: "flex items-center justify-between gap-4",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
       dark:bg-black
     `,
     items: "flex flex-col gap-4",
-    link: `
-      text-zinc-700 underline
-      dark:text-zinc-300
-    `,
+    label: "sr-only",
     // 線は拡大縮小しない太さで、src/assets/ky.svg の viewBox の余白にはみ出しを収めているため、小さくするときは上下左右が切れないか確かめる
     logo: "block-8 inline-auto",
     main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
@@ -103,10 +105,20 @@ const styles = {
     <main class={styles.main}>
       <div class={styles.row}>
         <div>
-          <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
-            <Logo class={styles.logo} aria-hidden="true" />
-            {domain}
-          </a>
+          <div class={styles.header}>
+            <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
+              <Logo class={styles.logo} aria-hidden="true" />
+              {domain}
+            </a>
+            <div class={styles.actions}>
+              <a class={styles.github} href="https://github.com/kentayamada-dev">
+                <GitHubMark aria-hidden="true" />
+                <span class={styles.label}>GitHub</span>
+              </a>
+              <ThemeMenu {...wording.theme} />
+              <LocaleMenu label={wording.language} locale={locale} />
+            </div>
+          </div>
           <div class={styles.items}>
             {/*
               画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
@@ -129,11 +141,6 @@ const styles = {
         </div>
         <div>02</div>
       </div>
-      <ThemeMenu {...wording.theme} />
-      <a class={styles.link} href="https://github.com/kentayamada-dev">
-        GitHub
-      </a>
-      <LocaleMenu label={wording.language} locale={locale} />
     </main>
   </body>
 </html>

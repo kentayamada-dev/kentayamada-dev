@@ -108,7 +108,7 @@ test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (
     await page.keyboard.press("Tab");
 
     await expect.soft(page.getByRole("menu")).toBeHidden();
-    await expect.soft(page.getByRole("link", { name: "GitHub" })).toBeFocused();
+    await expect.soft(page.getByRole("button", { name: "言語" })).toBeFocused();
   });
 
   test("メニューの外を押すと閉じる", async ({ page }): Promise<void> => {

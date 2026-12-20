@@ -40,11 +40,11 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
 
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "テーマ" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "GitHub" });
 
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "GitHub" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "テーマ" });
 
     await page.keyboard.press("Tab");
 
