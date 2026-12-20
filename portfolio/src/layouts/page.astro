@@ -105,7 +105,9 @@ const styles = {
       <div class={styles.row}>
         <div class={styles.column}>
           <div class={styles.header}>
-            <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>{domain}</a>
+            <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
+              {domain}
+            </a>
             <div class={styles.actions}>
               <ThemeMenu {...wording.theme} />
               <LocaleMenu label={wording.language} locale={locale} />
