@@ -40,7 +40,7 @@
     "eslint-plugin-jsdoc": "65.7.2",
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-security": "4.2.1",
-    "knip": "6.51.1",
+    "knip": "6.52.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",

@@ -1,6 +1,6 @@
 # terraform init がプロバイダーとモジュールの取得に使う CA 証明書と git が入っており、apt で入れずに済むため（apt で入れると hadolint が版の固定を求める）
 # https://github.com/docker-library/buildpack-deps/blob/1f4fe499c668d9a2e1578aa8db4f0b2d14482cf5/debian/trixie/scm/Dockerfile
-FROM buildpack-deps:trixie-scm@sha256:339ef7ab855d289956f8f36f3ca23c5aaa061f732552920c1811d634177c3555
+FROM buildpack-deps:trixie-scm@sha256:89616a31658cb4824ce7265ae639c9240d91662ac28a88538e644b5ae277e02f
 
 LABEL org.opencontainers.image.title="infra" \
   org.opencontainers.image.description="infra の Dev Container" \
