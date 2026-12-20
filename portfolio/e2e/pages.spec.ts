@@ -43,10 +43,12 @@ interface PageIcons {
 type Link = readonly [href: string | null, base: string];
 
 const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
-  // 配色ごとに、テーマのボタンが隠すアイコン。src/components/theme/menu.astro でアイコンの出し分けを変えるときは、ここも合わせる
-  hiddenIcons: Readonly<Record<Target["colorScheme"], string>> = {
-    dark: "[data-testid=theme-light-icon]",
-    light: "[data-testid=theme-dark-icon]",
+  // 配色ごとに、テーマのボタンが隠すアイコンを返す。src/components/theme/menu.astro でアイコンの出し分けを変えるときは、ここも合わせる
+  hiddenIcon = (colorScheme: Target["colorScheme"]): string => {
+    if (colorScheme === "dark") {
+      return "[data-testid=theme-light-icon]";
+    }
+    return "[data-testid=theme-dark-icon]";
   },
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
@@ -210,7 +212,7 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
             // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
             result: await new AxeBuilder({ page: tab })
               .exclude("[role=menu]")
-              .exclude(hiddenIcons[colorScheme])
+              .exclude(hiddenIcon(colorScheme))
               .options({ rules: axeRules })
               .analyze(),
           };
