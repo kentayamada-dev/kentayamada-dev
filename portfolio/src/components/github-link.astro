@@ -1,0 +1,14 @@
+---
+import GitHubMark from "@/assets/github.svg";
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+const styles = {
+  label: "sr-only",
+  link: iconButton,
+};
+---
+
+<a class={styles.link} href="https://github.com/kentayamada-dev">
+  <GitHubMark aria-hidden="true" />
+  <span class={styles.label}>GitHub</span>
+</a>

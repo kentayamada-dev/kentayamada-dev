@@ -129,8 +129,10 @@ const {
         // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
         // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
         place = (): void => {
-          const { bottom, right } = button.getBoundingClientRect(),
-            { clientWidth } = document.documentElement;
+          const {
+              documentElement: { clientWidth },
+            } = document,
+            { bottom, right } = button.getBoundingClientRect();
           menu.style.setProperty("--menu-x", `${clientWidth - right - globalThis.scrollX}px`);
           menu.style.setProperty("--menu-y", `${bottom + globalThis.scrollY}px`);
         };
