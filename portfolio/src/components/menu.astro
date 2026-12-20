@@ -75,6 +75,10 @@ const {
 ---
 
 <div data-menu={kind}>
+  {/*
+    開け閉めは script で行うが、popovertarget は残す。メニューの外を押して閉じる判定がボタンをメニューの一部として扱い、開いたままボタンを押したときに、閉じてから開き直さないようにするため
+    https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L95040-L95055
+  */}
   <button
     class={styles.button}
     type="button"
@@ -141,15 +145,21 @@ const {
           place();
         }
       });
-      // ボタンを押して開いたときは、開いてから最初の項目に移る。矢印キーで開いたときは、移った項目のままにする
-      menu.addEventListener("toggle", ({ newState }: ToggleEvent): void => {
-        if (newState === "open" && !menu.contains(document.activeElement)) {
-          focusItem(first);
-        }
-      });
       globalThis.addEventListener("resize", (): void => {
         if (menu.matches(":popover-open")) {
           place();
+        }
+      });
+      // ボタンの既定の開け閉めでは、項目に移せる toggle のイベントが、開いたあとの別のタスクで送られ、それまでに押したキーがボタンに届く。
+      // そのため既定の動作を止めてここで開け閉めし、開いてすぐ最初の項目に移す
+      // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L94131-L94132
+      button.addEventListener("click", (clicked: MouseEvent): void => {
+        clicked.preventDefault();
+        if (menu.matches(":popover-open")) {
+          hide();
+        } else {
+          menu.showPopover();
+          focusItem(first);
         }
       });
       button.addEventListener("keydown", (pressed: KeyboardEvent): void => {
