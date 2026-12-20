@@ -1,0 +1,65 @@
+---
+// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
+// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
+import Languages from "@lucide/astro/icons/languages";
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import Menu from "@/components/menu.astro";
+import type { Locale } from "@/locales.ts";
+import { locales } from "@/locales.ts";
+
+interface Props {
+  label: string;
+  locale: Locale;
+}
+
+const {
+    props: { label, locale },
+  } = Astro,
+  // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
+  names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
+  options = locales.map((choice) => ({
+    checked: choice === locale,
+    href: getRelativeLocaleUrl(choice),
+    lang: choice,
+    text: names[choice],
+    value: choice,
+  }));
+---
+
+<Menu items={options} label={label} name="locale">
+  <Languages slot="icon" />
+</Menu>
+<script>
+  import { localeCookie } from "@/i18n.ts";
+
+  const items = document.querySelectorAll<HTMLElement>("[data-menu=locale] [role=menuitemradio]");
+
+  // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
+  for (const item of items) {
+    item.addEventListener("click", (clicked: MouseEvent): void => {
+      // Cookie Store API は、広く使える（widely）Baseline になっていないため、document.cookie に書く
+      // https://github.com/web-platform-dx/web-features/blob/21d9b8ea048734277a5a7b30054b81450c9743f7/features/cookie-store.yml.dist#L12-L13
+      // oxlint-disable-next-line unicorn/no-document-cookie
+      document.cookie = [
+        `${localeCookie}=${item.lang}`,
+        // 省くと、/ja/ で書いた Cookie のパスが /ja になり、/ のリクエストに送られないため
+        // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1093-L1106
+        "Path=/",
+        // 名前に __Host- の接頭辞があると、ブラウザは Secure のない Cookie を保存しないため
+        // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1821-L1830
+        "Secure",
+        // 7 日。Safari は document.cookie で書いた Cookie の期限を 7 日に縮めるため、ブラウザによって覚える期間が変わらないよう、ほかのブラウザもそろえる
+        // https://webkit.org/blog/8613/intelligent-tracking-prevention-2-1/
+        "Max-Age=604800",
+        // Strict にすると、ほかのサイトのリンクから / を開いたときに送られず、選んだ言語で開かないため
+        // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1562-L1575
+        "SameSite=Lax",
+      ].join("; ");
+      // いまの言語を選んだときは、同じページを読み込み直さず、メニューを閉じるだけにする
+      if (item.ariaChecked === "true") {
+        clicked.preventDefault();
+      }
+    });
+  }
+</script>

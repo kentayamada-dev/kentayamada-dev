@@ -6,6 +6,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import avatar from "@/assets/avatar.png";
 import Logo from "@/assets/ky.svg";
+import LocaleMenu from "@/components/locale/menu.astro";
 import ThemeMenu from "@/components/theme/menu.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import type { Locale } from "@/locales.ts";
@@ -17,8 +18,8 @@ interface Props {
 
 interface Wording {
   description: string;
+  language: string;
   name: string;
-  other: { label: string; locale: Locale };
   theme: ComponentProps<typeof ThemeMenu>;
 }
 
@@ -54,14 +55,14 @@ const styles = {
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description: "A portfolio site built with Astro.",
+      language: "Language",
       name: "Kenta Yamada",
-      other: { label: "日本語", locale: "ja" },
       theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
     },
     ja: {
       description: "Astro で作ったポートフォリオのサイト。",
+      language: "言語",
       name: "山田健太",
-      other: { label: "English", locale: "en" },
       theme: {
         dark: "ダークテーマ",
         label: "テーマ",
@@ -132,44 +133,7 @@ const styles = {
       <a class={styles.link} href="https://github.com/kentayamada-dev">
         GitHub
       </a>
-      <a
-        class={styles.link}
-        href={getRelativeLocaleUrl(wording.other.locale)}
-        hreflang={wording.other.locale}
-        lang={wording.other.locale}
-        data-locale-switch
-      >
-        {wording.other.label}
-      </a>
+      <LocaleMenu label={wording.language} locale={locale} />
     </main>
-    <script>
-      import { localeCookie } from "@/i18n.ts";
-
-      const link = document.querySelector("[data-locale-switch]");
-
-      // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
-      if (link instanceof HTMLAnchorElement) {
-        link.addEventListener("click", (): void => {
-          // Cookie Store API は、広く使える（widely）Baseline になっていないため、document.cookie に書く
-          // https://github.com/web-platform-dx/web-features/blob/21d9b8ea048734277a5a7b30054b81450c9743f7/features/cookie-store.yml.dist#L12-L13
-          // oxlint-disable-next-line unicorn/no-document-cookie
-          document.cookie = [
-            `${localeCookie}=${link.hreflang}`,
-            // 省くと、/ja/ で書いた Cookie のパスが /ja になり、/ のリクエストに送られないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1093-L1106
-            "Path=/",
-            // 名前に __Host- の接頭辞があると、ブラウザは Secure のない Cookie を保存しないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1821-L1830
-            "Secure",
-            // 7 日。Safari は document.cookie で書いた Cookie の期限を 7 日に縮めるため、ブラウザによって覚える期間が変わらないよう、ほかのブラウザもそろえる
-            // https://webkit.org/blog/8613/intelligent-tracking-prevention-2-1/
-            "Max-Age=604800",
-            // Strict にすると、ほかのサイトのリンクから / を開いたときに送られず、選んだ言語で開かないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1562-L1575
-            "SameSite=Lax",
-          ].join("; ");
-        });
-      }
-    </script>
   </body>
 </html>

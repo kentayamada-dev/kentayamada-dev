@@ -223,12 +223,12 @@ test.describe("ボタンのアイコン", { tag: "@theme" }, (): void => {
   });
 });
 
-// 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts でメニューを検査から外すのもやめる
+// 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts で閉じたメニューを検査から外すのも見直す
 test.describe("開いたメニューのアクセシビリティ", { tag: "@theme" }, (): void => {
   test("ライトとダークの配色で開いても、違反がない", async ({ page }): Promise<void> => {
     // 選んでいない項目のチェックは隠してあり、hidden-content が要確認に出すため外す。どの項目でも同じアイコンで、選んだ項目のものは検査される
     const axe = new AxeBuilder({ page })
-      .include("[role=menu]")
+      .include("[data-menu=theme] [role=menu]")
       .exclude("[aria-checked=false] svg")
       .options({ rules: axeRules });
     await page.emulateMedia({ colorScheme: "light" });

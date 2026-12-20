@@ -26,7 +26,8 @@ const noRedirects = 0,
   sessionExpires = -1,
   switchToEnglish = async (page: Readonly<Pick<Page, "getByRole" | "goto">>): Promise<void> => {
     await page.goto("/ja/");
-    await page.getByRole("link", { name: "English" }).click();
+    await page.getByRole("button", { name: "言語" }).click();
+    await page.getByRole("menuitemradio", { name: "English" }).click();
   };
 
 // ブラウザの言語は地域つきのタグだけでも、言語の部分で合わせて振り分ける
@@ -159,7 +160,7 @@ test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void
 });
 
 test.describe("言語の切り替え", { tag: "@i18n" }, (): void => {
-  test("リンクで、もう一方の言語のページに移る", async ({ page }): Promise<void> => {
+  test("メニューで、もう一方の言語のページに移る", async ({ page }): Promise<void> => {
     await switchToEnglish(page);
 
     await expect.soft(page).toHaveURL("/en/");
