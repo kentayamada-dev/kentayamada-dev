@@ -229,7 +229,7 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@theme
     // 選んでいない項目のチェックは隠してあり、hidden-content が要確認に出すため外す。どの項目でも同じアイコンで、選んだ項目のものは検査される
     const axe = new AxeBuilder({ page })
       .include("[role=menu]")
-      .exclude("[aria-checked=false] svg")
+      .exclude("[data-verify-none]")
       .options({ rules: axeRules });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/ja/");
