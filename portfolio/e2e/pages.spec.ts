@@ -43,6 +43,11 @@ interface PageIcons {
 type Link = readonly [href: string | null, base: string];
 
 const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
+  // 配色ごとに、テーマのボタンが隠すアイコン。src/components/theme/menu.astro でアイコンの出し分けを変えるときは、ここも合わせる
+  hiddenIcons: Readonly<Record<Target["colorScheme"], string>> = {
+    dark: "[data-testid=theme-light-icon]",
+    light: "[data-testid=theme-dark-icon]",
+  },
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -200,13 +205,20 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
           return {
             colorScheme,
             path,
-            result: await new AxeBuilder({ page: tab }).options({ rules: axeRules }).analyze(),
+            // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
+            // 閉じたメニューは e2e/theme-menu.spec.ts で開いて検査し、アイコンはもう一方の配色で検査される。隠す要素を足すときも、表示した状態を検査してから外す
+            // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
+            result: await new AxeBuilder({ page: tab })
+              .exclude("[role=menu]")
+              .exclude(hiddenIcons[colorScheme])
+              .options({ rules: axeRules })
+              .analyze(),
           };
         }),
       ),
-      // 要確認（incomplete）も違反と同じく失敗にする。失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
+      // 要確認（incomplete）も違反と同じく失敗にする。違反を出さずに要確認だけを出す規則や、失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/API.md?plain=1#L671 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L272-L280
-      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
+      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/visibility/hidden-content-evaluate.js#L12-L31 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
       reports = inspections.map(({ colorScheme, path, result }): Report => ({
         colorScheme,
         incomplete: result.incomplete,
