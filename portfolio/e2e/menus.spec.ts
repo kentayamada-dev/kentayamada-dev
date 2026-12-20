@@ -26,7 +26,7 @@ const readPlacement = (): Placement => {
     const { document: doc } = globalThis;
     globalThis.addEventListener("click", (): void => {
       const focused = doc.activeElement ?? doc.body;
-      doc.documentElement.dataset.focusOnClick = focused.textContent.trim();
+      doc.documentElement.dataset["focusOnClick"] = focused.textContent.trim();
     });
   };
 
@@ -108,9 +108,11 @@ test.describe("開いたメニューへのフォーカス", { tag: "@pages" }, (
     await page.evaluate(recordFocusOnClick);
 
     await page.getByRole("button", { name: "言語" }).click();
+
     await expect.soft(html).toHaveAttribute("data-focus-on-click", "日本語");
 
     await page.getByRole("button", { name: "テーマ" }).click();
+
     await expect.soft(html).toHaveAttribute("data-focus-on-click", "ライトテーマ");
   });
 });
