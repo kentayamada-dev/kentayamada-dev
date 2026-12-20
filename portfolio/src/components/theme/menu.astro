@@ -120,7 +120,13 @@ const {
       menu = container.querySelector("[role=menu]");
 
     if (button instanceof HTMLElement && menu instanceof HTMLElement) {
-      const hide = (focusButton: boolean): void => {
+      const focusItem = (index: number): void => {
+          const item = items.at(index);
+          if (item instanceof HTMLElement) {
+            item.focus();
+          }
+        },
+        hide = (focusButton: boolean): void => {
           menu.hidden = true;
           button.ariaExpanded = "false";
           if (focusButton) {
@@ -136,7 +142,7 @@ const {
         show = (index: number): void => {
           menu.hidden = false;
           button.ariaExpanded = "true";
-          items.at(index)?.focus();
+          focusItem(index);
         };
 
       markChecked();
@@ -178,7 +184,7 @@ const {
           ]).get(pressed.key);
           if (typeof next === "number") {
             pressed.preventDefault();
-            items.at(next)?.focus();
+            focusItem(next);
           }
           // Tab で閉じるときも、フォーカスをボタンに戻してから既定の動作に任せ、隠した項目ではなくボタンの次の要素に移らせる
           if (pressed.key === "Escape" || pressed.key === "Tab") {
