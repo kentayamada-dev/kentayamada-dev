@@ -4,22 +4,28 @@ interface FocusRing {
   readonly focusVisible: boolean;
   readonly inTextColor: boolean;
   readonly style: string;
-  readonly text: string;
   readonly width: string;
+}
+
+interface Focused {
+  readonly ring: FocusRing;
+  readonly text: string;
 }
 
 // フォーカスのある要素の文字と、その枠を返す。キーボードで移したときに枠を出す状態かも、:focus-visible に当たるかで返す。
 // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-const readRing = (): FocusRing => {
+const readFocus = (): Focused => {
   const { document: doc } = globalThis,
     element = doc.activeElement ?? doc.documentElement,
     { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
   return {
-    focusVisible: element.matches(":focus-visible"),
-    inTextColor: outlineColor === color,
-    style: outlineStyle,
+    ring: {
+      focusVisible: element.matches(":focus-visible"),
+      inTextColor: outlineColor === color,
+      style: outlineStyle,
+      width: outlineWidth,
+    },
     text: element.textContent.trim(),
-    width: outlineWidth,
   };
 };
 
@@ -30,19 +36,19 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "kentayamada.dev" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "kentayamada.dev" });
 
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "テーマ" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "テーマ" });
 
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "GitHub" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "GitHub" });
 
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "English" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "English" });
   });
 
   test("メニューの項目にも、同じ枠を付ける", async ({ page }): Promise<void> => {
@@ -51,14 +57,14 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
     await page.getByRole("button", { name: "テーマ" }).focus();
     await page.keyboard.press("Enter");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "ライトテーマ" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "ライトテーマ" });
 
     await page.keyboard.press("ArrowDown");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "ダークテーマ" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "ダークテーマ" });
 
     await page.keyboard.press("ArrowDown");
 
-    expect.soft(await page.evaluate(readRing)).toStrictEqual({ ...ring, text: "システムテーマ" });
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "システムテーマ" });
   });
 });
