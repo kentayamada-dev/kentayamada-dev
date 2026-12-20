@@ -111,6 +111,7 @@ const styles = {
             <div class={styles.actions}>
               <ThemeMenu {...wording.theme} />
               <LocaleMenu label={wording.language} locale={locale} />
+              <GitHubLink />
             </div>
           </div>
           <div class={styles.items}>
@@ -131,7 +132,6 @@ const styles = {
               priority
             />
             <h1 class={styles.name}>{wording.name}</h1>
-            <GitHubLink />
           </div>
         </div>
         <div>02</div>
