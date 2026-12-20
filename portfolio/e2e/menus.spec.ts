@@ -1,36 +1,26 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
-interface Gap {
-  readonly x: number;
-  readonly y: number;
+interface Placement {
+  readonly below: string;
+  readonly right: string;
 }
 
-// 開いたメニューの左上の角が、ボタンの左下の角からどれだけ離れているかを返す。位置は小数になるため、四捨五入して比べる
-const gapBelow = async (page: Readonly<Pick<Page, "getByRole">>, name: string): Promise<Gap> => {
-    const [button, menu] = await Promise.all([
-      page.getByRole("button", { name }).boundingBox(),
-      page.getByRole("menu").boundingBox(),
-    ]);
-    if (button === null || menu === null) {
-      return { x: Number.NaN, y: Number.NaN };
-    }
-    return { x: Math.round(menu.x - button.x), y: Math.round(menu.y - button.y - button.height) };
-  },
-  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-  readScrollY = (): number => globalThis.scrollY,
-  // resize のイベントは、次に描くときに、描く前のコールバックより先に送られるため、1 回描くのを待ってから位置を見る
-  // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L125126-L125181
-  waitForFrame = async (): Promise<void> => {
-    await new Promise<void>((resolve): void => {
-      globalThis.requestAnimationFrame((): void => {
-        resolve();
-      });
-    });
+// 開いているメニューの左上の角が、それを開いたボタンの左下の角から、右と下にどれだけ離れているかを返す。位置は小数になるため、四捨五入する。
+// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+const readPlacement = (): Placement => {
+  const { document: doc } = globalThis,
+    button = doc.querySelector("[aria-expanded=true]") ?? doc.documentElement,
+    menu = doc.querySelector("[role=menu]:popover-open") ?? doc.documentElement,
+    { bottom: buttonBottom, left: buttonLeft } = button.getBoundingClientRect(),
+    { left: menuLeft, top: menuTop } = menu.getBoundingClientRect();
+  return {
+    below: `${String(Math.round(menuTop - buttonBottom))}px`,
+    right: `${String(Math.round(menuLeft - buttonLeft))}px`,
   };
+};
 
 // 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts でメニューを検査から外すのもやめる
 test.describe("開いたメニューのアクセシビリティ", { tag: "@pages" }, (): void => {
@@ -76,24 +66,28 @@ test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
 
-    expect.soft(await gapBelow(page, "テーマ"), "開いたとき").toStrictEqual({ x: 0, y: 8 });
+    expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
 
-    await page.setViewportSize({ height: 500, width: 700 });
-    await page.evaluate(waitForFrame);
+    await page.setViewportSize(devices["iPad Mini"].viewport);
 
-    expect
-      .soft(await gapBelow(page, "テーマ"), "窓の大きさが変わったあと")
-      .toStrictEqual({ x: 0, y: 8 });
+    // 窓の大きさが変わると、メニューの位置は resize のイベントで直す。そのイベントは次に描くときに送られるため、合うまで読み直す
+    // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L125126-L125181
+    await expect
+      .poll(async (): Promise<Placement> => {
+        const placement = await page.evaluate(readPlacement);
+        return placement;
+      })
+      .toStrictEqual({ below: "8px", right: "0px" });
   });
 
   test("画面が低く、ページを動かしてから開いても、ボタンのすぐ下に出る", async ({
     page,
   }): Promise<void> => {
-    await page.setViewportSize({ height: 300, width: 400 });
+    await page.setViewportSize(devices["iPhone SE landscape"].viewport);
     await page.goto("/ja/");
     await page.getByRole("button", { name: "言語" }).click();
 
-    expect.soft(await page.evaluate(readScrollY), "ページを動かした量").toBeGreaterThan(0);
-    expect.soft(await gapBelow(page, "言語"), "開いたとき").toStrictEqual({ x: 0, y: 8 });
+    await expect.soft(page.getByRole("link", { name: "kentayamada.dev" })).not.toBeInViewport();
+    expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
   });
 });
