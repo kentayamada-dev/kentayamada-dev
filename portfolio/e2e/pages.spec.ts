@@ -4,6 +4,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { ViewportSize } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
 
+import { axeRules } from "./axe-rules.ts";
 import type { BuiltPage } from "./built-pages.ts";
 import { pages } from "./built-pages.ts";
 
@@ -41,22 +42,7 @@ interface PageIcons {
 
 type Link = readonly [href: string | null, base: string];
 
-// 既定では動かない WCAG 2.2・AAA・試験中の規則も動かす。deprecated の規則は、axe-core の次の major で消えるため入れない。
-// 依存の axe-core を上げたら、既定で動かない規則が増えていないか確かめる
-// https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md?plain=1#L88-L163
-const axeRules = {
-    "color-contrast-enhanced": { enabled: true },
-    "css-orientation-lock": { enabled: true },
-    "focus-order-semantics": { enabled: true },
-    "hidden-content": { enabled: true },
-    "identical-links-same-purpose": { enabled: true },
-    "meta-refresh-no-exceptions": { enabled: true },
-    "p-as-heading": { enabled: true },
-    "table-fake-caption": { enabled: true },
-    "target-size": { enabled: true },
-    "td-has-header": { enabled: true },
-  },
-  colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
+const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -218,9 +204,9 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
           };
         }),
       ),
-      // 要確認（incomplete）も違反と同じく失敗にする。違反を出さずに要確認だけを出す規則や、失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
+      // 要確認（incomplete）も違反と同じく失敗にする。失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/API.md?plain=1#L671 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L272-L280
-      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/visibility/hidden-content-evaluate.js#L12-L31 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
+      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
       reports = inspections.map(({ colorScheme, path, result }): Report => ({
         colorScheme,
         incomplete: result.incomplete,

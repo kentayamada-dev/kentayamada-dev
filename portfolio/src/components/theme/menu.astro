@@ -1,0 +1,191 @@
+---
+// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
+// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
+import Check from "@lucide/astro/icons/check";
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
+
+interface Props {
+  dark: string;
+  label: string;
+  light: string;
+  system: string;
+}
+
+const {
+    props: { dark, label, light, system },
+  } = Astro,
+  choices = [
+    { text: light, value: "light" },
+    { text: dark, value: "dark" },
+    { text: system, value: "system" },
+  ],
+  styles = {
+    button: `
+      rounded-md p-2 text-zinc-700
+      hover:bg-zinc-200
+      dark:text-zinc-300
+      dark:hover:bg-zinc-800
+    `,
+    check: `
+      invisible
+      group-aria-checked:visible
+    `,
+    container: "relative",
+    item: `
+      group flex items-center justify-between gap-6 px-4 py-2
+      hover:bg-zinc-100
+      dark:hover:bg-zinc-800
+    `,
+    label: "sr-only",
+    menu: `
+      absolute inset-s-0 inset-bs-full z-10 mbs-2 flex flex-col rounded-md border border-zinc-300
+      bg-white py-1 whitespace-nowrap text-zinc-900 shadow-md
+      dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50
+    `,
+    moon: `
+      hidden
+      dark:block
+    `,
+    sun: `
+      block
+      dark:hidden
+    `,
+  };
+---
+
+<div class={styles.container} data-theme-menu>
+  <button class={styles.button} type="button" aria-haspopup="menu" aria-expanded="false">
+    <Sun class={styles.sun} data-testid="theme-light-icon" />
+    <Moon class={styles.moon} data-testid="theme-dark-icon" />
+    <span class={styles.label}>{label}</span>
+  </button>
+  <div class={styles.menu} role="menu" aria-label={label} hidden>
+    {choices.map(({ text, value }) => (
+      <button
+        class={styles.item}
+        type="button"
+        role="menuitemradio"
+        aria-checked="false"
+        tabindex="-1"
+        data-theme-choice={value}
+      >
+        {text}
+        <Check class={styles.check} size={16} />
+      </button>
+    ))}
+  </div>
+</div>
+<script>
+  import { themeStorageKey } from "@/components/theme/storage-key.ts";
+
+  // 保存した配色は src/components/theme/script.astro が当てるため、このメニューを使うページでは、それも head に置く。
+  // 保存する値を変えるときは src/components/theme/script.astro も、クラス名の dark・light を変えるときはそれに加えて src/styles/global.css の dark の variant も合わせる
+  const { documentElement: root } = document,
+    first = 0,
+    last = -1,
+    readChoice = (): string => {
+      const stored = localStorage.getItem(themeStorageKey);
+      if (stored === "true") {
+        return "dark";
+      }
+      if (stored === "false") {
+        return "light";
+      }
+      return "system";
+    },
+    // システムを選んだら、クラスと保存した値を消し、src/styles/global.css の dark の variant に OS の設定を使わせる
+    saveChoice = (choice?: string): void => {
+      const isDark = choice === "dark",
+        isLight = choice === "light";
+      root.classList.toggle("dark", isDark);
+      root.classList.toggle("light", isLight);
+      if (isDark || isLight) {
+        localStorage.setItem(themeStorageKey, String(isDark));
+      } else {
+        localStorage.removeItem(themeStorageKey);
+      }
+    },
+    step = 1;
+
+  // 読み上げとキーボードの操作は、WAI-ARIA の menu button の型に合わせる。
+  // 開け閉めは、広く使える（widely）Baseline になっていない Popover API に任せず、hidden 属性で切り替える
+  // https://github.com/w3c/aria-practices/blob/457f47a33e274b84c9965cd79615975d4282438a/content/patterns/menu-button/menu-button-pattern.html#L39-L67
+  // https://github.com/web-platform-dx/web-features/blob/6b5dca23ab4a0fb3e3067e198c893f7f94757015/features/popover.yml.dist#L4-L6
+  // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるメニューをまとめて扱う
+  // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
+  for (const container of document.querySelectorAll("[data-theme-menu]")) {
+    const button = container.querySelector("[aria-haspopup=menu]"),
+      items = [...container.querySelectorAll<HTMLElement>("[role=menuitemradio]")],
+      menu = container.querySelector("[role=menu]");
+
+    if (button instanceof HTMLElement && menu instanceof HTMLElement) {
+      const hide = (focusButton: boolean): void => {
+          menu.hidden = true;
+          button.ariaExpanded = "false";
+          if (focusButton) {
+            button.focus();
+          }
+        },
+        markChecked = (): void => {
+          const choice = readChoice();
+          for (const item of items) {
+            item.ariaChecked = String(item.dataset.themeChoice === choice);
+          }
+        },
+        show = (index: number): void => {
+          menu.hidden = false;
+          button.ariaExpanded = "true";
+          items.at(index)?.focus();
+        };
+
+      markChecked();
+      button.addEventListener("click", (): void => {
+        if (menu.hidden) {
+          show(first);
+        } else {
+          hide(true);
+        }
+      });
+      button.addEventListener("keydown", (pressed: KeyboardEvent): void => {
+        const opening = new Map([
+          ["ArrowDown", first],
+          ["ArrowUp", last],
+        ]).get(pressed.key);
+        if (typeof opening === "number") {
+          pressed.preventDefault();
+          show(opening);
+        }
+      });
+      document.addEventListener("pointerdown", ({ target }: PointerEvent): void => {
+        if (!menu.hidden && target instanceof Node && !container.contains(target)) {
+          hide(false);
+        }
+      });
+      for (const [index, item] of items.entries()) {
+        item.addEventListener("click", (): void => {
+          saveChoice(item.dataset.themeChoice);
+          markChecked();
+          hide(true);
+        });
+        item.addEventListener("keydown", (pressed: KeyboardEvent): void => {
+          // 上下の矢印キーは、端の項目で反対の端に回る
+          const next = new Map([
+            ["ArrowDown", (index + step) % items.length],
+            ["ArrowUp", index - step],
+            ["End", last],
+            ["Home", first],
+          ]).get(pressed.key);
+          if (typeof next === "number") {
+            pressed.preventDefault();
+            items.at(next)?.focus();
+          }
+          // Tab で閉じるときも、フォーカスをボタンに戻してから既定の動作に任せ、隠した項目ではなくボタンの次の要素に移らせる
+          if (pressed.key === "Escape" || pressed.key === "Tab") {
+            hide(true);
+          }
+        });
+      }
+    }
+  }
+</script>

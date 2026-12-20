@@ -18,6 +18,7 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
+    "@lucide/astro": "1.93.0",
     "astro": "7.4.14",
     "tailwindcss": "4.3.5"
   },

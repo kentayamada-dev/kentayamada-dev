@@ -1,0 +1,241 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import { axeRules } from "./axe-rules.ts";
+
+// ダークの bg-black の計算値。ライトの bg-zinc-50 は oklch() で返るので、ダークかどうかをこの値で見分ける。
+// 背景は html に付けるので、html を指す getByRole("document") で見る（Playwright は html の暗黙のロールを document にする）
+// https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L122
+const black = "rgb(0, 0, 0)",
+  readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
+  // ページの html に初めてクラスが付いた時点で、body がまだないかを記録する。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  recordBeforeBody = (): void => {
+    const { MutationObserver: Observer, document: doc } = globalThis;
+    let done = false;
+    new Observer((records): void => {
+      if (!done && records.some((record): boolean => record.target === doc.documentElement)) {
+        done = true;
+        Reflect.set(globalThis, "beforeBody", !doc.contains(doc.body));
+      }
+    }).observe(doc, { attributeFilter: ["class"], subtree: true });
+  };
+
+test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "light" });
+
+  test("キーの Enter で開き、下の矢印キーで移って選ぶ", async ({ page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" });
+    await page.goto("/ja/");
+    await button.focus();
+    await page.keyboard.press("Enter");
+
+    await expect.soft(page.getByRole("menuitemradio", { name: "ライトテーマ" })).toBeFocused();
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+    await expect.soft(page.getByRole("menu")).toBeHidden();
+    await expect.soft(button).toBeFocused();
+  });
+
+  test("キーの Space でも開いて選べる", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Space");
+
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+  });
+});
+
+test.describe("メニューのなかの移動", { tag: "@theme" }, (): void => {
+  test("上の矢印キーで開き、端で反対の端に回る", async ({ page }): Promise<void> => {
+    const light = page.getByRole("menuitemradio", { name: "ライトテーマ" }),
+      system = page.getByRole("menuitemradio", { name: "システムテーマ" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).focus();
+    await page.keyboard.press("ArrowUp");
+
+    await expect.soft(system).toBeFocused();
+
+    await page.keyboard.press("ArrowDown");
+
+    await expect.soft(light).toBeFocused();
+
+    await page.keyboard.press("ArrowUp");
+
+    await expect.soft(system).toBeFocused();
+  });
+
+  test("キーの Home と End で最初と最後に移る", async ({ page }): Promise<void> => {
+    const light = page.getByRole("menuitemradio", { name: "ライトテーマ" }),
+      system = page.getByRole("menuitemradio", { name: "システムテーマ" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.keyboard.press("End");
+
+    await expect.soft(system).toBeFocused();
+
+    await page.keyboard.press("Home");
+
+    await expect.soft(light).toBeFocused();
+  });
+});
+
+test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "light" });
+
+  test("キーの Escape で、選ばずにボタンに戻る", async ({ page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" });
+    await page.goto("/ja/");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+
+    await expect.soft(page.getByRole("menu")).toBeHidden();
+    await expect.soft(button).toBeFocused();
+    await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", black);
+  });
+
+  test("キーの Tab で閉じて、ボタンの次の要素に移る", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.keyboard.press("Tab");
+
+    await expect.soft(page.getByRole("menu")).toBeHidden();
+    await expect.soft(page.getByRole("link", { name: "GitHub" })).toBeFocused();
+  });
+
+  test("メニューの外を押すと閉じる", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.getByRole("heading", { name: "山田健太" }).click();
+
+    await expect.soft(page.getByRole("menu")).toBeHidden();
+  });
+});
+
+test.describe("選んだ配色を覚える（OS はライト）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "light" });
+
+  test("選んだダークを、次に開いたときも使う", async ({ page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" }),
+      checked = page.getByRole("menuitemradio", { checked: true });
+    await page.goto("/ja/");
+    await button.click();
+    await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await page.reload();
+
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+
+    await button.click();
+
+    await expect.soft(checked).toHaveAccessibleName("ダークテーマ");
+  });
+
+  test("システムを選ぶと、選んだ配色をやめて OS に従う", async ({ page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" }),
+      root = page.getByRole("document");
+    await page.goto("/ja/");
+    await button.click();
+    await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await button.click();
+    await page.getByRole("menuitemradio", { name: "システムテーマ" }).click();
+
+    await expect.soft(root).not.toHaveCSS("background-color", black);
+
+    await page.reload();
+
+    await expect.soft(root).not.toHaveCSS("background-color", black);
+  });
+});
+
+// 本文を読み込んでから配色を当てると、そのあいだ OS の配色で表示されるため、html にクラスが付いた時点で body がまだないことを見る。
+// OS と違う配色を選んだときに当てる処理は、ダークとライトで別なので、両方の向きを見る
+test.describe("選んだ配色が OS と違うとき", { tag: "@theme" }, (): void => {
+  test("選んだダークを、開き直すと本文より先に当てる", async ({ page }): Promise<void> => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await page.addInitScript(recordBeforeBody);
+    await page.reload();
+
+    expect.soft(await page.evaluate(readBeforeBody)).toBe(true);
+  });
+
+  test("選んだライトを、開き直すと本文より先に当てる", async ({ page }): Promise<void> => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.getByRole("menuitemradio", { name: "ライトテーマ" }).click();
+    await page.addInitScript(recordBeforeBody);
+    await page.reload();
+
+    expect.soft(await page.evaluate(readBeforeBody)).toBe(true);
+  });
+});
+
+test.describe("選んでいないとき（OS はダーク）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "dark" });
+
+  test("選んでいなければ OS に従い、選んだライトを覚える", async ({ page }): Promise<void> => {
+    const checked = page.getByRole("menuitemradio", { checked: true }),
+      root = page.getByRole("document");
+    await page.goto("/ja/");
+
+    await expect.soft(root).toHaveCSS("background-color", black);
+
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    await expect.soft(checked).toHaveAccessibleName("システムテーマ");
+
+    await page.getByRole("menuitemradio", { name: "ライトテーマ" }).click();
+    await page.reload();
+
+    await expect.soft(root).not.toHaveCSS("background-color", black);
+  });
+});
+
+// 選んでいないあいだは、開いたまま OS の設定が変わると配色も変わるため、アイコンもそれに合わせて変わるかを見る
+test.describe("ボタンのアイコン", { tag: "@theme" }, (): void => {
+  test("明るい配色では太陽、暗い配色では月を出す", async ({ page }): Promise<void> => {
+    const dark = page.getByTestId("theme-dark-icon"),
+      light = page.getByTestId("theme-light-icon");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/ja/");
+
+    await expect.soft(light).toBeVisible();
+    await expect.soft(dark).toBeHidden();
+
+    await page.emulateMedia({ colorScheme: "dark" });
+
+    await expect.soft(light).toBeHidden();
+    await expect.soft(dark).toBeVisible();
+  });
+});
+
+// 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する
+test.describe("開いたメニューのアクセシビリティ", { tag: "@theme" }, (): void => {
+  test("ライトの配色で開いても、違反がない", async ({ page }): Promise<void> => {
+    const axe = new AxeBuilder({ page }).include("[role=menu]").options({ rules: axeRules });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    expect.soft(await axe.analyze()).toMatchObject({ incomplete: [], violations: [] });
+  });
+
+  test("ダークの配色で開いても、違反がない", async ({ page }): Promise<void> => {
+    const axe = new AxeBuilder({ page }).include("[role=menu]").options({ rules: axeRules });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    expect.soft(await axe.analyze()).toMatchObject({ incomplete: [], violations: [] });
+  });
+});

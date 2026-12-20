@@ -189,6 +189,9 @@ importers:
 
   .:
     dependencies:
+      '@lucide/astro':
+        specifier: 1.93.0
+        version: 1.93.0(astro@7.4.14(@types/node@26.6.11)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       astro:
         specifier: 7.4.14
         version: 7.4.14(@types/node@26.6.11)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -1313,6 +1316,11 @@ packages:
   '@lhci/utils@0.17.0':
     resolution: {integrity: sha512-1egANLV4RewL6w31sWtiBTattSSvjp+GlPz5TMaB10ZR+LyyVAYk9xeyBEV9AVfBvBPkIT9GYyALOrNAYkYbmw==}
     engines: {node: '>=22.19.0'}
+
+  '@lucide/astro@1.93.0':
+    resolution: {integrity: sha512-xx6JThXuBxQGQX+9pMUkY5ZDYTVssKEWjweUL86iHeezgqe0nIyCWE/IQLprHH/+d6MiZ1tUHE8qi4zo4ntcrA==}
+    peerDependencies:
+      astro: ^4 || ^5 || ^6 || ^7
 
   '@napi-rs/wasm-runtime@1.2.7':
     resolution: {integrity: sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==}
@@ -5778,6 +5786,10 @@ snapshots:
       - supports-color
       - utf-8-validate
       - yauzl
+
+  '@lucide/astro@1.93.0(astro@7.4.14(@types/node@26.6.11)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.4.14(@types/node@26.6.11)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:

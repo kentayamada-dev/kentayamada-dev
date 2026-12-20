@@ -1,12 +1,13 @@
 ---
 import "@/styles/global.css";
+import type { ComponentProps } from "astro/types";
 import { Image as AstroImage, Font } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import avatar from "@/assets/avatar.png";
 import Logo from "@/assets/ky.svg";
+import ThemeMenu from "@/components/theme/menu.astro";
 import ThemeScript from "@/components/theme/script.astro";
-import ThemeToggle from "@/components/theme/toggle.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
 
@@ -19,8 +20,7 @@ interface Wording {
   description: string;
   name: string;
   other: { label: string; locale: Locale };
-  // 変えるときは、src/components/theme/toggle.astro のボタンの最小の幅に収まるか確かめる
-  toggle: string;
+  theme: ComponentProps<typeof ThemeMenu>;
 }
 
 const styles = {
@@ -58,14 +58,19 @@ const styles = {
       description: "A portfolio site built with Astro.",
       name: "Kenta Yamada",
       other: { label: "日本語", locale: "ja" },
-      toggle: "Dark mode",
+      theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
     },
     ja: {
       avatar: "プロフィール画像",
       description: "Astro で作ったポートフォリオのサイト。",
       name: "山田健太",
       other: { label: "English", locale: "en" },
-      toggle: "ダークモード",
+      theme: {
+        dark: "ダークテーマ",
+        label: "テーマ",
+        light: "ライトテーマ",
+        system: "システムテーマ",
+      },
     },
   },
   {
@@ -124,7 +129,7 @@ const styles = {
         </div>
         <div>02</div>
       </div>
-      <ThemeToggle label={wording.toggle} />
+      <ThemeMenu {...wording.theme} />
       <a class={styles.link} href="https://github.com/kentayamada-dev">
         GitHub
       </a>
