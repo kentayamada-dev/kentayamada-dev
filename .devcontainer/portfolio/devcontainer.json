@@ -20,6 +20,9 @@
         "js/ts.tsdk.path": "./node_modules/typescript/lib",
         "editor.defaultFormatter": "oxc.oxc-vscode",
         "editor.codeActionsOnSave": { "source.format.oxc": "always" },
+        // VS Code の既定の CSS の言語モードは、Tailwind の @theme などの at-rule と、@import に付ける source() を知らず、警告と誤りを出すため、.css を Tailwind の拡張機能の言語モードで開く
+        // https://github.com/tailwindlabs/tailwindcss-intellisense/blob/v0.16.0/packages/vscode-tailwindcss/README.md?plain=1#L35-L49 https://github.com/microsoft/vscode-css-languageservice/blob/v7.0.0-next.4/src/parser/cssParser.ts#L703-L742
+        "files.associations": { "*.css": "tailwindcss" },
         // 既定では属性に直接書いたクラスしか補完されず、クラスは oxlint に検査させるため styles に書くので、styles = { から最初の } までにある文字列を補完の対象にする。
         // クラスを書く変数の名前や形を変えるときは、この正規表現も合わせる
         // https://github.com/tailwindlabs/tailwindcss-intellisense/blob/v0.16.0/packages/tailwindcss-language-service/src/util/find.ts#L161-L165 https://github.com/tailwindlabs/tailwindcss-intellisense/blob/v0.16.0/packages/tailwindcss-language-service/src/util/classes.ts#L16-L17
