@@ -22,10 +22,9 @@ const narrowestViewports: readonly ViewportSize[] = [
     const {
       document: { documentElement, fonts },
     } = globalThis;
-    // load のあとも、Noto Sans JP に切り替わるまでは代わりのフォントで描かれ、文字の幅が違うため、フォントを読み終えてから測る
+    // Noto Sans JP に切り替わるまでは、load のあとも代わりのフォントで描かれ、文字の幅が違うため、フォントを読み終えてから測る
     await fonts.ready;
-    const { clientWidth, scrollWidth } = documentElement;
-    return `${String(scrollWidth - clientWidth)}px`;
+    return `${String(documentElement.scrollWidth - documentElement.clientWidth)}px`;
   };
 
 // はみ出しは配色で変わらないため、配色ごとには分けない
