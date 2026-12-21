@@ -19,8 +19,11 @@ const narrowestViewports: readonly ViewportSize[] = [
   // ページが窓より横に何ピクセル広いかを返す。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
   readOverflow = (): string => {
-    const { document: doc } = globalThis,
-      { clientWidth, scrollWidth } = doc.documentElement;
+    const {
+      document: {
+        documentElement: { clientWidth, scrollWidth },
+      },
+    } = globalThis;
     return `${String(scrollWidth - clientWidth)}px`;
   };
 
