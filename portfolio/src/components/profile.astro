@@ -1,0 +1,115 @@
+---
+import CloseIcon from "@lucide/astro/icons/x";
+import { Image as AstroImage } from "astro:assets";
+
+import avatar from "@/assets/avatar.png";
+import type { Locale } from "@/locales.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+interface Props {
+  id: string;
+  locale: Locale;
+}
+
+interface Wording {
+  close: string;
+  jobTitle: string;
+  name: string;
+}
+
+const styles = {
+    avatar: `
+      rounded-full border border-zinc-300
+      dark:border-zinc-700
+    `,
+    close: `
+      hidden self-end
+      group-open:block
+    `,
+    // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。
+    // 画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
+    drawer: `
+      group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
+      border-zinc-300 bg-zinc-50 p-6 text-black block-dvh inline-72
+      backdrop:bg-black/40
+      open:translate-x-0
+      motion-safe:transition-transform
+      md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
+      dark:border-zinc-700 dark:bg-black dark:text-zinc-50
+    `,
+    items: "flex items-center gap-4 pbs-4",
+    jobTitle: `
+      text-sm text-zinc-600
+      dark:text-zinc-400
+    `,
+    label: "sr-only",
+    name: `
+      text-2xl font-semibold text-black
+      dark:text-zinc-50
+    `,
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      close: "Close",
+      jobTitle: "Software Engineer",
+      name: "Kenta Yamada",
+    },
+    ja: {
+      close: "閉じる",
+      jobTitle: "ソフトウェアエンジニア",
+      name: "山田健太",
+    },
+  },
+  {
+    props: { id, locale },
+  } = Astro,
+  { [locale]: wording } = wordings;
+---
+
+<div class={styles.drawer} id={id} popover="auto" data-drawer>
+  <button
+    class:list={[iconButton, styles.close]}
+    type="button"
+    popovertarget={id}
+    popovertargetaction="hide"
+    autofocus
+  >
+    <CloseIcon />
+    <span class={styles.label}>{wording.close}</span>
+  </button>
+  <div class={styles.items}>
+    {/*
+      画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
+      画像を差し替えるときは、表示する幅に densities の最大の倍率を掛けた大きさ以上にする
+      https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/audits/image-size-responsive.js#L119-L122
+      名前の見出しと並べるので、alt を空にして飾りにする（alt にも名前を入れると、読み上げで 2 回読まれる）。見出しから離して置くときは、alt に名前を入れる
+      https://github.com/w3c/wai-tutorials/blob/e9bd241df7109fd2908c611152c62c87773090fa/content/images/decorative.md?plain=1#L138-L140
+    */}
+    <AstroImage
+      src={avatar}
+      alt=""
+      class={styles.avatar}
+      width={64}
+      height={64}
+      densities={[1, 2]}
+      priority
+    />
+    <hgroup>
+      <h1 class={styles.name}>{wording.name}</h1>
+      <p class={styles.jobTitle}>{wording.jobTitle}</p>
+    </hgroup>
+  </div>
+</div>
+
+<script>
+  // 開いたドロワーは最上位のレイヤーに残り、サイドバーの見た目に戻らないため、画面が md 以上に広がったら閉じる。
+  // ブレークポイントの md（src/styles/global.css の --breakpoint-md）を変えるときは、ここの幅も合わせる
+  globalThis
+    .matchMedia("(width >= 48rem)")
+    .addEventListener("change", ({ matches }: MediaQueryListEvent): void => {
+      const drawer = document.querySelector("[data-drawer]");
+      if (matches && drawer instanceof HTMLElement && drawer.matches(":popover-open")) {
+        drawer.hidePopover();
+      }
+    });
+</script>

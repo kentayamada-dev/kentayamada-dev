@@ -2,14 +2,12 @@
 // パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
 // https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
 import MenuIcon from "@lucide/astro/icons/menu";
-import CloseIcon from "@lucide/astro/icons/x";
 import type { ComponentProps } from "astro/types";
-import { Image as AstroImage } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-import avatar from "@/assets/avatar.png";
 import GitHubLink from "@/components/github-link.astro";
 import LocaleMenu from "@/components/locale/menu.astro";
+import Profile from "@/components/profile.astro";
 import ThemeMenu from "@/components/theme/menu.astro";
 import type { Locale } from "@/locales.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
@@ -19,10 +17,7 @@ interface Props {
 }
 
 interface Wording {
-  close: string;
-  jobTitle: string;
   language: string;
-  name: string;
   profile: string;
   theme: ComponentProps<typeof ThemeMenu>;
 }
@@ -35,34 +30,15 @@ const drawerId = "profile",
       ms-auto flex items-center gap-1
       md:gap-2
     `,
-    avatar: `
-      rounded-full border border-zinc-300
-      dark:border-zinc-700
-    `,
-    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（items）と同じ幅になるようにする。
+    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（src/components/profile.astro の items）と同じ幅になるようにする。
     // ボタンの余白か items の余白を変えるときは、合わせる
     bar: `
       flex items-center gap-1 border-be border-zinc-300 pbe-2
       dark:border-zinc-700
     `,
-    close: `
-      hidden self-end
-      group-open:block
-    `,
     // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
     // フォントを変えるときは、ずれを測り直す
     domain: "translate-y-[-0.16em] text-lg font-semibold",
-    // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。
-    // 画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
-    drawer: `
-      group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
-      border-zinc-300 bg-zinc-50 p-6 text-black block-dvh inline-72
-      backdrop:bg-black/40
-      open:translate-x-0
-      motion-safe:transition-transform
-      md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
-      dark:border-zinc-700 dark:bg-black dark:text-zinc-50
-    `,
     // 画面が md より狭いときは、左右の余白を年表と同じにして端をそろえる。src/layouts/page.astro の main の余白を変えるときは、合わせる。
     // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる
@@ -70,16 +46,7 @@ const drawerId = "profile",
       px-4 pbs-4
       md:shrink-0 md:px-0 md:pbs-0 md:inline-85
     `,
-    items: "flex items-center gap-4 pbs-4",
-    jobTitle: `
-      text-sm text-zinc-600
-      dark:text-zinc-400
-    `,
     label: "sr-only",
-    name: `
-      text-2xl font-semibold text-black
-      dark:text-zinc-50
-    `,
     // アイコンを下の年表の文字の左端にそろえるため、ボタンの余白の分だけ左に出す。src/styles/icon-button.ts の余白を変えるときは、合わせる
     open: `
       -ms-2
@@ -89,18 +56,12 @@ const drawerId = "profile",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
-      close: "Close",
-      jobTitle: "Software Engineer",
       language: "Language",
-      name: "Kenta Yamada",
       profile: "Profile",
       theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
     },
     ja: {
-      close: "閉じる",
-      jobTitle: "ソフトウェアエンジニア",
       language: "言語",
-      name: "山田健太",
       profile: "プロフィール",
       theme: {
         dark: "ダークテーマ",
@@ -133,52 +94,6 @@ const drawerId = "profile",
         <GitHubLink />
       </div>
     </div>
-    <div class={styles.drawer} id={drawerId} popover="auto" data-drawer>
-      <button
-        class:list={[iconButton, styles.close]}
-        type="button"
-        popovertarget={drawerId}
-        popovertargetaction="hide"
-        autofocus
-      >
-        <CloseIcon />
-        <span class={styles.label}>{wording.close}</span>
-      </button>
-      <div class={styles.items}>
-        {/*
-          画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
-          画像を差し替えるときは、表示する幅に densities の最大の倍率を掛けた大きさ以上にする
-          https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/audits/image-size-responsive.js#L119-L122
-          名前の見出しと並べるので、alt を空にして飾りにする（alt にも名前を入れると、読み上げで 2 回読まれる）。見出しから離して置くときは、alt に名前を入れる
-          https://github.com/w3c/wai-tutorials/blob/e9bd241df7109fd2908c611152c62c87773090fa/content/images/decorative.md?plain=1#L138-L140
-        */}
-        <AstroImage
-          src={avatar}
-          alt=""
-          class={styles.avatar}
-          width={64}
-          height={64}
-          densities={[1, 2]}
-          priority
-        />
-        <hgroup>
-          <h1 class={styles.name}>{wording.name}</h1>
-          <p class={styles.jobTitle}>{wording.jobTitle}</p>
-        </hgroup>
-      </div>
-    </div>
+    <Profile id={drawerId} locale={locale} />
   </div>
 </header>
-
-<script>
-  // 開いたドロワーは最上位のレイヤーに残り、サイドバーの見た目に戻らないため、画面が md 以上に広がったら閉じる。
-  // ブレークポイントの md（src/styles/global.css の --breakpoint-md）を変えるときは、ここの幅も合わせる
-  globalThis
-    .matchMedia("(width >= 48rem)")
-    .addEventListener("change", ({ matches }: MediaQueryListEvent): void => {
-      const drawer = document.querySelector("[data-drawer]");
-      if (matches && drawer instanceof HTMLElement && drawer.matches(":popover-open")) {
-        drawer.hidePopover();
-      }
-    });
-</script>

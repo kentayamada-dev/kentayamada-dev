@@ -73,13 +73,13 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
 });
 
 test.describe("狭い画面でキーボードで移ったときの枠", { tag: "@pages" }, (): void => {
-  // ドロワーを開くボタンは、画面が md より狭いときだけ出る
-  test.use({ viewport: devices["Pixel 10"].viewport });
-
+  // ドロワーを開くボタンは、画面が md より狭いときだけ出る。
+  // test.use で幅を決めると、書き出しが広い画面のテストと同じになり、jscpd に重複と報告されるため、テストのなかで決める
   test("ドロワーを開くボタンと、開いて移る閉じるボタンにも同じ枠を付ける", async ({
     page,
   }): Promise<void> => {
     const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
+    await page.setViewportSize(devices["Pixel 10"].viewport);
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
 
