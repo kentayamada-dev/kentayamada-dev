@@ -2,8 +2,8 @@
 import type { ComponentProps } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-import GbFlag from "@/assets/flags/gb.svg";
-import JpFlag from "@/assets/flags/jp.svg";
+import EnIcon from "@/assets/languages/en.svg";
+import JaIcon from "@/assets/languages/ja.svg";
 import Menu from "@/components/menu.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
@@ -15,25 +15,11 @@ interface Props {
 
 type Item = ComponentProps<typeof Menu>["items"][number];
 
-interface FlagIcon {
-  attributes: Readonly<Record<string, string>>;
-  component: typeof JpFlag;
-}
-
 const {
     props: { label, locale },
   } = Astro,
-  // 日本の国旗のファイルは viewBox がなく、小さく描くと絵が縮まずに左上だけが映るため、ファイルの width・height と同じ範囲を viewBox に渡す
-  flags: Readonly<Record<Locale, FlagIcon>> = {
-    en: { attributes: {}, component: GbFlag },
-    ja: {
-      attributes: { viewBox: `0 0 ${String(JpFlag.width)} ${String(JpFlag.height)}` },
-      component: JpFlag,
-    },
-  },
-  {
-    [locale]: { attributes, component: Flag },
-  } = flags,
+  icons: Readonly<Record<Locale, typeof JaIcon>> = { en: EnIcon, ja: JaIcon },
+  { [locale]: Icon } = icons,
   // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
   names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
   options = locales.map((choice): Item => {
@@ -47,21 +33,16 @@ const {
     };
   }),
   styles = {
-    // 国旗はほかのアイコンより低く、言語ごとに縦横比も違うため、ほかのアイコンと同じ大きさの箱の中央に置き、ボタンの大きさをそろえる
-    box: "flex items-center block-6 inline-6",
-    // 日本の国旗の白がライトの背景に、イギリスの国旗の紺がダークの背景に溶けないよう、縁取りを付ける。
-    // ファイルにある height の属性が高さにならないよう、高さは幅と縦横比から決めさせる
-    flag: `
-      rounded-xs ring-1 ring-zinc-300 block-auto inline-6
-      dark:ring-zinc-700
-    `,
+    // アイコンのファイルは塗りの色を書いておらず、黒で描かれるため、文字の色で塗る
+    icon: "fill-current block-6 inline-6",
   };
 ---
 
 <Menu items={options} kind="locale" label={label}>
-  <span slot="icon" class={styles.box}>
-    <Flag {...attributes} class={styles.flag} aria-hidden="true" />
-  </span>
+  {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
+  <Fragment slot="icon">
+    <Icon class={styles.icon} aria-hidden="true" />
+  </Fragment>
 </Menu>
 <script>
   import { localeCookie } from "@/i18n.ts";
