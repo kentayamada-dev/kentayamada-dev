@@ -62,6 +62,7 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     "*, ::before, ::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }",
   // 窓が狭いほど、行に並べた中身の余りが減ってはみ出しやすいため、レイアウトが変わる md と xl で分けた幅の範囲ごとに、いちばん狭い幅で見る
   narrowestViewports: readonly ViewportSize[] = [
+    devices["iPhone SE"].viewport,
     devices["Pixel 10"].viewport,
     devices["iPad Mini"].viewport,
     devices["Desktop Chrome"].viewport,
