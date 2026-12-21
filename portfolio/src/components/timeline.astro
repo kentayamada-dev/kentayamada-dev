@@ -38,8 +38,11 @@ const {
       font-mono text-sm/6 text-zinc-600
       dark:text-zinc-400
     `,
-    // 空いた幅に合わせて縮んで説明を折り返し、広い画面では説明の 1 行が長くなりすぎないよう、上限を決める
-    root: "flex flex-col gap-4 max-inline-xl",
+    // 画面が xl より狭いときは、右に空きを残さないよう幅いっぱいに広げ、xl 以上では、説明の 1 行が長くなりすぎないよう上限を決める
+    root: `
+      flex flex-col gap-4
+      xl:max-inline-xl
+    `,
     title: "font-semibold",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
