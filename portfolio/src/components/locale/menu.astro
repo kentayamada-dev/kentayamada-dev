@@ -1,7 +1,4 @@
 ---
-// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
-// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
-import Languages from "@lucide/astro/icons/languages";
 import type { ComponentProps } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
@@ -19,6 +16,7 @@ type Item = ComponentProps<typeof Menu>["items"][number];
 const {
     props: { label, locale },
   } = Astro,
+  code = locale.toUpperCase(),
   // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
   names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
   options = locales.map((choice): Item => {
@@ -34,10 +32,27 @@ const {
 ---
 
 <Menu items={options} kind="locale" label={label}>
-  {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
-  <Fragment slot="icon">
-    <Languages />
-  </Fragment>
+  {/* 字は font-family を書かずにページのフォントで描き、ブラウザごとに字の形と幅が変わらないようにする。太さを変えるときは、astro.config.ts で配信する太さも合わせる */}
+  <svg
+    slot="icon"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <rect
+      x="2"
+      y="4"
+      width="20"
+      height="16"
+      rx="3"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    />
+    <text x="12" y="15.5" font-size="10" font-weight="600" text-anchor="middle">{code}</text>
+  </svg>
 </Menu>
 <script>
   import { localeCookie } from "@/i18n.ts";
