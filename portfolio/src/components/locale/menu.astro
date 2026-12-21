@@ -2,6 +2,8 @@
 import type { ComponentProps } from "astro/types";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
+import GbFlag from "@/assets/flags/gb.svg";
+import JpFlag from "@/assets/flags/jp.svg";
 import Menu from "@/components/menu.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
@@ -16,7 +18,8 @@ type Item = ComponentProps<typeof Menu>["items"][number];
 const {
     props: { label, locale },
   } = Astro,
-  code = locale.toUpperCase(),
+  flags: Readonly<Record<Locale, typeof JpFlag>> = { en: GbFlag, ja: JpFlag },
+  { [locale]: Flag } = flags,
   // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
   names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
   options = locales.map((choice): Item => {
@@ -28,31 +31,22 @@ const {
       text,
       value: choice,
     };
-  });
+  }),
+  styles = {
+    // 日本の国旗の白がライトの背景に、イギリスの国旗の紺がダークの背景に溶けないよう、縁取りを付ける。
+    // 国旗は 4:3 で、ほかのアイコンより低いため、上下に余白を足して、ボタンの大きさをほかのボタンにそろえる
+    flag: `
+      my-0.75 rounded-xs ring-1 ring-zinc-300 block-4.5 inline-6
+      dark:ring-zinc-700
+    `,
+  };
 ---
 
 <Menu items={options} kind="locale" label={label}>
-  {/* 字は font-family を書かずにページのフォントで描き、ブラウザごとに字の形と幅が変わらないようにする。太さを変えるときは、astro.config.ts で配信する太さも合わせる */}
-  <svg
-    slot="icon"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <rect
-      x="2"
-      y="4"
-      width="20"
-      height="16"
-      rx="3"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-    />
-    <text x="12" y="15.5" font-size="10" font-weight="600" text-anchor="middle">{code}</text>
-  </svg>
+  {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
+  <Fragment slot="icon">
+    <Flag class={styles.flag} aria-hidden="true" />
+  </Fragment>
 </Menu>
 <script>
   import { localeCookie } from "@/i18n.ts";

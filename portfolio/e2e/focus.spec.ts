@@ -17,16 +17,7 @@ interface Focused {
 const readFocus = (): Focused => {
   const { document: doc } = globalThis,
     element = doc.activeElement ?? doc.documentElement,
-    { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element),
-    // アイコンの SVG に字を書いても、aria-hidden で読み上げから外した中身は要素の名前にならないため、その文字は含めない
-    text = [...element.childNodes]
-      .filter(
-        (child) =>
-          !(child instanceof globalThis.Element && child.getAttribute("aria-hidden") === "true"),
-      )
-      .map((child) => child.textContent)
-      .join("")
-      .trim();
+    { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
   return {
     ring: {
       focusVisible: element.matches(":focus-visible"),
@@ -34,7 +25,7 @@ const readFocus = (): Focused => {
       style: outlineStyle,
       width: outlineWidth,
     },
-    text,
+    text: element.textContent.trim(),
   };
 };
 
