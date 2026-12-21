@@ -47,3 +47,14 @@
     outline-offset: 2px;
   }
 }
+
+/*
+ * Tailwind v4 はボタンのカーソルをブラウザの既定の矢印にしたが、項目がリンクのメニューと項目がボタンのメニューでカーソルがそろうよう、ボタンも指の形にする
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/aa6ad9050773dcf5cc0dfc41234bae881a1c11ff/src/docs/upgrade-guide.mdx?plain=1#L555-L569
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

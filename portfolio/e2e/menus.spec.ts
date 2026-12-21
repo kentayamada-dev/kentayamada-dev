@@ -84,7 +84,8 @@ test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
     await page.goto("/ja/");
     await page.getByRole("button", { name: "言語" }).click();
     await page.evaluate(scrollToEnd);
-    await page.setViewportSize(devices["Galaxy S9+ landscape"].viewport);
+    // 窓を広げると、年表の折り返しが減ってページが短くなり、動かした位置が戻ってしまうため、狭める
+    await page.setViewportSize(devices["Nokia Lumia 520 landscape"].viewport);
 
     await expect.soft(page.getByRole("link", { name: "kentayamada.dev" })).not.toBeInViewport();
     // 窓の大きさが変わると、メニューの位置は resize のイベントで直す。そのイベントは次に描くときに送られるため、合うまで読み直す

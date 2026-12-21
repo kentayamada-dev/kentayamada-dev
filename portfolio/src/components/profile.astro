@@ -30,11 +30,11 @@ const styles = {
       group-open:flex
     `,
     close: iconButton,
-    // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。
-    // 画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
+    // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
+    // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
     drawer: `
       group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
-      border-zinc-300 bg-zinc-50 p-6 text-black block-dvh inline-72
+      border-zinc-300 bg-zinc-50 px-6 pbs-4 pbe-6 text-black block-dvh inline-72
       backdrop:bg-black/40
       open:translate-x-0
       motion-safe:transition-transform
