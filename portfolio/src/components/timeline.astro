@@ -38,11 +38,11 @@ const {
       font-mono text-sm/6 text-zinc-600
       dark:text-zinc-400
     `,
-    // 幅を中身で決めると、説明の文の長さで幅が変わり、中央に寄せた位置もずれるため、幅を決めておく。
-    // 幅を変えるときは、page.astro にあるプロフィールの列の幅と並べる間隔と足して、md の画面の幅に収まるか確かめる
+    // md より狭い画面では、上にあるプロフィールの列と端をそろえるため、列と同じ幅にする（page.astro の列の幅を変えるときは合わせる）。
+    // md 以上では空いた幅に合わせて縮んで説明を折り返し、広い画面では説明の 1 行の長さまで広がらないよう上限を決める
     root: `
       flex flex-col gap-4 inline-85
-      md:inline-96
+      md:inline-auto md:max-inline-xl
     `,
     title: "font-semibold",
   },

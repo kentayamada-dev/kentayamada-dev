@@ -32,9 +32,9 @@ const styles = {
       dark:border-zinc-700
     `,
     body: "flex flex-col min-block-full",
-    // 幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、中央に寄せた位置が 1px 未満ずれて見た目の比較が失敗するため、幅を決めておく。
+    // 幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、中央に寄せた位置が 1px 未満ずれて見た目の比較が失敗するため、幅を決め、隣の年表に押されても縮ませない。
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる
-    column: "inline-85",
+    column: "shrink-0 inline-85",
     // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
     // フォントを変えるときは、ずれを測り直す
     domain: "translate-y-[-0.16em] text-lg font-semibold",
@@ -54,15 +54,16 @@ const styles = {
       text-sm text-zinc-600
       dark:text-zinc-400
     `,
-    main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
+    main: "flex flex-1 flex-col items-center gap-6 py-16 font-sans",
     name: `
       text-2xl font-semibold text-black
       dark:text-zinc-50
     `,
-    // 間隔か列の幅を変えるときは、年表（timeline.astro）の幅と足して、md の画面の幅に収まるか確かめる
+    // md 以上では年表が空いた幅いっぱいまで広がり、文字が画面の端に付くため、左右に余白を取る。
+    // 間隔・列の幅・余白を変えるときは、md の画面の幅で年表の幅がどれだけ残るか確かめる
     row: `
       flex flex-col gap-10 text-black
-      md:flex-row
+      md:flex-row md:px-6
       dark:text-zinc-50
     `,
   },
