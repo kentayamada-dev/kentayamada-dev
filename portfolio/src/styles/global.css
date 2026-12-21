@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/*
+ * Tailwind は既定で作業ディレクトリの下のファイルをすべて文字として読み、テストのコメントや設定ファイルの語からも使わないクラスを作るため、クラスを書く src/ だけを読ませる。
+ * src/ の外のファイルにクラスを書くときは、@source でそのパスを足す
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/aa6ad9050773dcf5cc0dfc41234bae881a1c11ff/src/docs/detecting-classes-in-source-files.mdx?plain=1#L133-L170
+ */
+@import "tailwindcss" source("../");
 
 /*
  * 変数は Tailwind ではなく src/layouts/page.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
