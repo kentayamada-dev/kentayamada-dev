@@ -4,6 +4,7 @@ import { Font } from "astro:assets";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
 import Header from "@/components/header.astro";
+import StructuredData from "@/components/structured-data.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import Timeline from "@/components/timeline.astro";
 import type { Locale } from "@/locales.ts";
@@ -77,6 +78,7 @@ const styles = {
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <StructuredData locale={locale} />
     <meta name="generator" content={Astro.generator} />
     <title>{`${fullName} | ${jobTitle}`}</title>
     <Font cssVariable="--font-noto-sans-jp" />

@@ -1,5 +1,6 @@
 ---
 import GitHubMark from "@/assets/github.svg";
+import { githubUrl } from "@/person.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
 const styles = {
@@ -13,7 +14,7 @@ const styles = {
 };
 ---
 
-<a class={styles.link} href="https://github.com/kentayamada-dev">
+<a class={styles.link} href={githubUrl}>
   <GitHubMark class={styles.mark} aria-hidden="true" />
   <span class={styles.label}>GitHub</span>
 </a>

@@ -10,6 +10,7 @@
 サイトマップには、言語で振り分けるだけの `/` を載せない。
 どのページにも、ページ自身の URL を正規の URL（`canonical`）として書く。
 どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
+言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -127,6 +128,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ページ自身を指す `canonical` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
 ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
+構造化データも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 
