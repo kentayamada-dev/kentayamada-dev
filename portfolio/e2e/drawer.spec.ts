@@ -4,7 +4,7 @@ import { devices, expect, test } from "@playwright/test";
 import { axeRules } from "./axe-rules.ts";
 
 // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-// ドロワーで動いているアニメーションの状態を返す。終わった transition は含まれないため、動きが終わると空になる
+// ドロワーで動いているアニメーションの状態を返す。終わったアニメーションは含まれないため、動きが終わると空になる
 const readDrawerAnimations = (): string[] => {
   const { document: doc } = globalThis,
     drawer = doc.querySelector("#profile") ?? doc.documentElement;
