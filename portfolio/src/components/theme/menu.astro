@@ -1,0 +1,86 @@
+---
+// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
+// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
+
+import Menu from "@/components/menu.astro";
+
+interface Props {
+  dark: string;
+  label: string;
+  light: string;
+  system: string;
+}
+
+const {
+    props: { dark, label, light, system },
+  } = Astro,
+  // 選んだ配色は、ページを開いたあとに script がチェックを付ける
+  choices = [
+    { checked: false, text: light, value: "light" },
+    { checked: false, text: dark, value: "dark" },
+    { checked: false, text: system, value: "system" },
+  ],
+  styles = {
+    moon: `
+      hidden
+      dark:block
+    `,
+    sun: `
+      block
+      dark:hidden
+    `,
+  };
+---
+
+<Menu items={choices} kind="theme" label={label}>
+  <Fragment slot="icon">
+    <Sun class={styles.sun} data-testid="theme-light-icon" />
+    <Moon class={styles.moon} data-testid="theme-dark-icon" />
+  </Fragment>
+</Menu>
+<script>
+  import { themeStorageKey } from "@/components/theme/storage-key.ts";
+
+  // 保存した配色は src/components/theme/script.astro が当てるため、このメニューを使うページでは、それも head に置く。
+  // 保存する値を変えるときは src/components/theme/script.astro も、クラス名の dark・light を変えるときはそれに加えて src/styles/global.css の dark の variant も合わせる
+  const { documentElement: root } = document,
+    items = [...document.querySelectorAll<HTMLElement>("[data-menu=theme] [role=menuitemradio]")],
+    readChoice = (): string => {
+      const stored = localStorage.getItem(themeStorageKey);
+      if (stored === "true") {
+        return "dark";
+      }
+      if (stored === "false") {
+        return "light";
+      }
+      return "system";
+    },
+    // システムを選んだら、クラスと保存した値を消し、src/styles/global.css の dark の variant に OS の設定を使わせる
+    saveChoice = (choice?: string): void => {
+      const isDark = choice === "dark",
+        isLight = choice === "light";
+      root.classList.toggle("dark", isDark);
+      root.classList.toggle("light", isLight);
+      if (isDark || isLight) {
+        localStorage.setItem(themeStorageKey, String(isDark));
+      } else {
+        localStorage.removeItem(themeStorageKey);
+      }
+    },
+    updateChecks = (): void => {
+      const choice = readChoice();
+      for (const item of items) {
+        item.ariaChecked = String(item.dataset["value"] === choice);
+      }
+    };
+
+  updateChecks();
+  for (const item of items) {
+    item.addEventListener("click", (): void => {
+      saveChoice(item.dataset["value"]);
+      updateChecks();
+    });
+  }
+</script>

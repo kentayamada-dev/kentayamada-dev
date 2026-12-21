@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/*
+ * Tailwind は既定で作業ディレクトリの下のファイルをすべて文字として読み、テストのコメントや設定ファイルの語からも使わないクラスを作るため、クラスを書く src/ だけを読ませる。
+ * src/ の外のファイルにクラスを書くときは、@source でそのパスを足す
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/aa6ad9050773dcf5cc0dfc41234bae881a1c11ff/src/docs/detecting-classes-in-source-files.mdx?plain=1#L133-L170
+ */
+@import "tailwindcss" source("../");
 
 /*
  * 変数は Tailwind ではなく src/layouts/page.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
@@ -10,8 +15,20 @@
 }
 
 /*
- * ボタンで選んだ配色（html の dark・light のクラス）を優先し、選んでいなければ OS の設定に従う。JS が動く前の表示も OS の設定に合わせるため、メディアクエリを使う。
- * クラス名を変えるときは、src/components/theme-script.astro と src/components/theme-toggle.astro の script も合わせる
+ * 表示を切り替える幅を、ここで決めたものだけにするため、既定のほかのブレークポイントを消す。残すものの値は既定と同じにする
+ * ブレークポイントを変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅と、e2e/pages.spec.ts で見た目を比べる画面の大きさも合わせる
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/responsive-design.mdx?plain=1#L333-L362
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L328-L330
+ */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-xl: 80rem;
+}
+
+/*
+ * メニューで選んだ配色（html の dark・light のクラス）を優先し、選んでいなければ OS の設定に従う。JS が動く前の表示も OS の設定に合わせるため、メディアクエリを使う。
+ * クラス名を変えるときは、src/components/theme/script.astro と src/components/theme/menu.astro の script も合わせる
  */
 @custom-variant dark {
   &:where(.dark, .dark *) {
@@ -22,5 +39,28 @@
     &:where(:root:not(.light), :root:not(.light) *) {
       @slot;
     }
+  }
+}
+
+/*
+ * ブラウザの既定の枠（outline-style: auto）は、描き方がブラウザに任され、太さの指定も効かないため、実線を指定してどのブラウザでもそろえる。
+ * box-shadow で描く枠は Windows の強制カラーで消えるため、outline で描く
+ * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Tailwind v4 はボタンのカーソルをブラウザの既定の矢印にしたが、項目がリンクのメニューと項目がボタンのメニューでカーソルがそろうよう、ボタンも指の形にする
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/aa6ad9050773dcf5cc0dfc41234bae881a1c11ff/src/docs/upgrade-guide.mdx?plain=1#L555-L569
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }

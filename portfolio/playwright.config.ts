@@ -27,6 +27,7 @@ const baseURL = "https://127.0.0.1:4321",
       { name: "webkit", use: devices["Desktop Safari"] },
       // Playwright の端末の定義に Firefox のスマートフォンはないため、Android の Chrome と iOS の Safari だけをまねる
       // https://github.com/microsoft/playwright/blob/v1.65.1/packages/isomorphic/deviceDescriptorsSource.json
+      // いちばん幅の狭い端末を変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅も合わせる
       {
         name: "mobile-chrome",
         use: Object.assign(structuredClone(devices["Pixel 10"]), {

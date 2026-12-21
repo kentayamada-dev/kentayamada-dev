@@ -4,6 +4,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { ViewportSize } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
 
+import { axeRules } from "./axe-rules.ts";
 import type { BuiltPage } from "./built-pages.ts";
 import { pages } from "./built-pages.ts";
 
@@ -41,22 +42,14 @@ interface PageIcons {
 
 type Link = readonly [href: string | null, base: string];
 
-// 既定では動かない WCAG 2.2・AAA・試験中の規則も動かす。deprecated の規則は、axe-core の次の major で消えるため入れない。
-// 依存の axe-core を上げたら、既定で動かない規則が増えていないか確かめる
-// https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md?plain=1#L88-L163
-const axeRules = {
-    "color-contrast-enhanced": { enabled: true },
-    "css-orientation-lock": { enabled: true },
-    "focus-order-semantics": { enabled: true },
-    "hidden-content": { enabled: true },
-    "identical-links-same-purpose": { enabled: true },
-    "meta-refresh-no-exceptions": { enabled: true },
-    "p-as-heading": { enabled: true },
-    "table-fake-caption": { enabled: true },
-    "target-size": { enabled: true },
-    "td-has-header": { enabled: true },
+const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
+  // 配色ごとに、テーマのボタンが隠すアイコンを返す。src/components/theme/menu.astro でアイコンの出し分けを変えるときは、ここも合わせる
+  hiddenIcon = (colorScheme: Target["colorScheme"]): string => {
+    if (colorScheme === "dark") {
+      return "[data-testid=theme-light-icon]";
+    }
+    return "[data-testid=theme-dark-icon]";
   },
-  colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -86,9 +79,10 @@ const axeRules = {
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
-  // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
+  // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
   viewports: readonly (readonly [string, ViewportSize])[] = [
     ["desktop", devices["Desktop Chrome"].viewport],
+    ["tablet", devices["iPad Mini landscape"].viewport],
     ["mobile", devices["Pixel 10"].viewport],
   ],
   views: readonly View[] = pages.flatMap(({ path, screenshot }: BuiltPage): View[] =>
@@ -111,8 +105,10 @@ test.describe("サイト内のリンク", { tag: "@pages" }, (): void => {
         pages.map(async ({ path }): Promise<Link[]> => {
           const tab = await context.newPage();
           await tab.goto(path);
+          // メニューの項目にしたリンクは、役割が link ではなく menuitemradio になるため、それも集める。リンクでない項目は、開いたページ自身を指す
           return tab
             .getByRole("link", { includeHidden: true })
+            .or(tab.getByRole("menuitemradio", { includeHidden: true }))
             .evaluateAll((elements): Link[] =>
               elements.map((element): Link => [element.getAttribute("href"), element.baseURI]),
             );
@@ -214,7 +210,17 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
           return {
             colorScheme,
             path,
-            result: await new AxeBuilder({ page: tab }).options({ rules: axeRules }).analyze(),
+            // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
+            // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行は e2e/drawer.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+            // 隠す要素を足すときも、表示した状態を検査してから外す
+            // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
+            result: await new AxeBuilder({ page: tab })
+              .exclude("[role=menu]")
+              .exclude("[popovertarget=profile]")
+              .exclude("[data-testid=drawer-bar]")
+              .exclude(hiddenIcon(colorScheme))
+              .options({ rules: axeRules })
+              .analyze(),
           };
         }),
       ),
@@ -254,8 +260,13 @@ test.describe("ページの見た目", { tag: "@visual" }, (): void => {
         await tab.goto(path);
         await tab.addStyleTag({ content: hideText });
 
+        // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
+        // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
+        // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
+        // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
         await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
           fullPage: true,
+          mask: [tab.getByRole("img", { includeHidden: true }), tab.getByRole("presentation")],
         });
       }),
     );

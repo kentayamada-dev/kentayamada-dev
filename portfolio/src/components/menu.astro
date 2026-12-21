@@ -1,0 +1,203 @@
+---
+import Check from "@lucide/astro/icons/check";
+
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+interface Item {
+  readonly checked: boolean;
+  readonly href?: string;
+  readonly lang?: string;
+  readonly text: string;
+  readonly value: string;
+}
+
+interface Entry {
+  readonly attributes: {
+    readonly "aria-checked": boolean;
+    readonly "data-value": string;
+    readonly lang: string | undefined;
+    readonly role: "menuitemradio";
+    readonly tabindex: string;
+  };
+  readonly href: string | undefined;
+  readonly text: string;
+}
+
+interface Props {
+  items: readonly Item[];
+  kind: string;
+  label: string;
+}
+
+const {
+    props: { items, kind, label },
+  } = Astro,
+  // 項目は、リンクなら a、そうでなければ button にし、どちらにも同じ属性を付ける。
+  // 真偽値の属性と違って、aria-checked は false も省かずに "false" と書き出される
+  // https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L122-L133 https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L204-L209
+  entries = items.map(({ checked, href, lang, text, value }): Entry => ({
+    attributes: {
+      "aria-checked": checked,
+      "data-value": value,
+      lang,
+      role: "menuitemradio",
+      tabindex: "-1",
+    },
+    href,
+    text,
+  })),
+  id = `${kind}-menu`,
+  styles = {
+    button: iconButton,
+    check: `
+      invisible
+      group-aria-checked:visible
+    `,
+    // 項目どうしは隙間なく並び、メニューの縁との余白も狭いため、フォーカスの枠を外側に描くと、となりの項目に重なり、縁に接する。内側に描く
+    item: `
+      group flex items-center justify-between gap-6 rounded-sm px-4 py-2
+      hover:bg-zinc-100
+      focus-visible:-outline-offset-2
+      dark:hover:bg-zinc-800
+    `,
+    label: "sr-only",
+    // 開いていないときは、ブラウザの既定の display: none で隠れるため、display は開いたときだけ変える。
+    // 既定の inset: 0 で左も決まったままだと、左から右に書くページでは右の位置が無視されるため、左を auto に戻す
+    // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L155671-L155682
+    menu: `
+      absolute inset-s-auto inset-e-(--menu-x) inset-bs-(--menu-y) mbs-2 flex-col rounded-md border
+      border-zinc-300 bg-white p-1 whitespace-nowrap text-zinc-900 shadow-md
+      open:flex
+      dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50
+    `,
+  };
+---
+
+<div data-menu={kind}>
+  {/*
+    開け閉めは script で行うが、popovertarget は残す。メニューの外を押して閉じる判定がボタンをメニューの一部として扱い、開いたままボタンを押したときに、閉じてから開き直さないようにするため
+    開いているかは、ブラウザが popovertarget から読み上げに渡すため、aria-expanded は付けない。付けると、HTML の検査で誤りになる
+    https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L95040-L95055
+    https://github.com/w3c/html-aam/blob/b0b0913f994f87fa95a13fca94d6ce137dc3f614/index.html#L13970-L13983 https://github.com/validator/validator/blob/26.11.20/src/nu/validator/checker/schematronequiv/Assertions.java#L5220-L5225
+  */}
+  <button class={styles.button} type="button" aria-haspopup="menu" popovertarget={id}>
+    <slot name="icon" />
+    <span class={styles.label}>{label}</span>
+  </button>
+  <div class={styles.menu} id={id} role="menu" aria-label={label} popover="auto">
+    {entries.map(({ attributes, href, text }) =>
+      href === undefined ? (
+        <button class={styles.item} type="button" {...attributes}>
+          {text}
+          <Check class={styles.check} size={16} />
+        </button>
+      ) : (
+        <a class={styles.item} href={href} {...attributes}>
+          {text}
+          <Check class={styles.check} size={16} />
+        </a>
+      ),
+    )}
+  </div>
+</div>
+<script>
+  // 読み上げとキーボードの操作は、WAI-ARIA の menu button の型に合わせる
+  // https://github.com/w3c/aria-practices/blob/457f47a33e274b84c9965cd79615975d4282438a/content/patterns/menu-button/menu-button-pattern.html#L39-L67
+  // Astro はこの script を、コンポーネントをいくつ置いてもページに 1 回だけ入れるため、ページにあるメニューをまとめて扱う
+  // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L47
+  for (const container of document.querySelectorAll("[data-menu]")) {
+    const button = container.querySelector("[aria-haspopup=menu]"),
+      first = 0,
+      items = [...container.querySelectorAll<HTMLElement>("[role=menuitemradio]")],
+      last = -1,
+      menu = container.querySelector("[role=menu]"),
+      step = 1;
+
+    if (button instanceof HTMLElement && menu instanceof HTMLElement) {
+      const focusItem = (index: number): void => {
+          const item = items.at(index);
+          if (item instanceof HTMLElement) {
+            item.focus();
+          }
+        },
+        hide = (): void => {
+          menu.hidePopover();
+          button.focus();
+        },
+        // 開いたメニューは最上位のレイヤーに出て、ページ全体を包むブロックを基準に置かれ、CSS のアンカー配置も広く使える（widely）Baseline でないため、ボタンの位置をページの座標で渡す。
+        // ページは左から右に書く。ボタンが画面の右に寄っていてもはみ出さないよう、メニューの右端をボタンの右端にそろえ、ブロックの右端からの距離を渡す
+        // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
+        // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
+        place = (): void => {
+          const {
+              documentElement: { clientWidth },
+            } = document,
+            { bottom, right } = button.getBoundingClientRect();
+          menu.style.setProperty("--menu-x", `${clientWidth - right - globalThis.scrollX}px`);
+          menu.style.setProperty("--menu-y", `${bottom + globalThis.scrollY}px`);
+        };
+
+      menu.addEventListener("beforetoggle", ({ newState }: ToggleEvent): void => {
+        if (newState === "open") {
+          place();
+        }
+      });
+      globalThis.addEventListener("resize", (): void => {
+        if (menu.matches(":popover-open")) {
+          place();
+        }
+      });
+      // ボタンの既定の開け閉めでは、項目に移せる toggle のイベントが、開いたあとの別のタスクで送られ、それまでに押したキーがボタンに届く。
+      // そのため既定の動作を止めてここで開け閉めし、開いてすぐ最初の項目に移す
+      // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L94131-L94132
+      button.addEventListener("click", (clicked: MouseEvent): void => {
+        clicked.preventDefault();
+        if (menu.matches(":popover-open")) {
+          hide();
+        } else {
+          menu.showPopover();
+          focusItem(first);
+        }
+      });
+      button.addEventListener("keydown", (pressed: KeyboardEvent): void => {
+        const opening = new Map([
+          ["ArrowDown", first],
+          ["ArrowUp", last],
+        ]).get(pressed.key);
+        if (typeof opening === "number") {
+          pressed.preventDefault();
+          menu.showPopover();
+          focusItem(opening);
+        }
+      });
+      for (const [index, item] of items.entries()) {
+        item.addEventListener("click", (): void => {
+          hide();
+        });
+        item.addEventListener("keydown", (pressed: KeyboardEvent): void => {
+          // 上下の矢印キーは、端の項目で反対の端に回る
+          const next = new Map([
+            ["ArrowDown", (index + step) % items.length],
+            ["ArrowUp", index - step],
+            ["End", last],
+            ["Home", first],
+          ]).get(pressed.key);
+          if (typeof next === "number") {
+            pressed.preventDefault();
+            focusItem(next);
+          }
+          // リンクは Space では開かないため、WAI-ARIA の例に合わせて、リンクの項目は Space でも選べるようにする
+          // https://github.com/w3c/aria-practices/blob/457f47a33e274b84c9965cd79615975d4282438a/content/patterns/menu-button/examples/js/menu-button-links.js#L252-L253
+          if (pressed.key === " " && item instanceof HTMLAnchorElement) {
+            pressed.preventDefault();
+            item.click();
+          }
+          // Tab で閉じるときも、フォーカスをボタンに戻してから既定の動作に任せ、隠した項目ではなくボタンの次の要素に移らせる
+          if (pressed.key === "Escape" || pressed.key === "Tab") {
+            hide();
+          }
+        });
+      }
+    }
+  }
+</script>

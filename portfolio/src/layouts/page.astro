@@ -1,10 +1,11 @@
 ---
 import "@/styles/global.css";
 import { Font } from "astro:assets";
-import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import { getAbsoluteLocaleUrl } from "astro:i18n";
 
-import ThemeScript from "@/components/theme-script.astro";
-import ThemeToggle from "@/components/theme-toggle.astro";
+import Header from "@/components/header.astro";
+import ThemeScript from "@/components/theme/script.astro";
+import Timeline from "@/components/timeline.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
 
@@ -14,38 +15,33 @@ interface Props {
 
 interface Wording {
   description: string;
-  other: { label: string; locale: Locale };
-  // 変えるときは、src/components/theme-toggle.astro のボタンの最小の幅に収まるか確かめる
-  toggle: string;
 }
 
 const styles = {
-    body: "flex flex-col min-block-full",
+    // 画面が xl 以上のときは、右が大きく空いて中身が左に寄って見えないよう、サイドバーと年表をまとめて中央に寄せる。
+    // サイドバーか年表の幅を変えるときは、この幅のなかで年表が上限まで広がるか確かめる
+    body: `
+      flex flex-col font-sans text-black min-block-full
+      md:flex-row md:gap-12 md:px-6
+      xl:mx-auto xl:max-inline-5xl
+      dark:text-zinc-50
+    `,
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
       dark:bg-black
     `,
-    link: `
-      text-zinc-700 underline
-      dark:text-zinc-300
-    `,
-    main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
-    title: `
-      text-3xl/10 font-semibold tracking-tight text-black
-      dark:text-zinc-50
+    main: `
+      flex-1 px-4 py-8
+      md:px-0 md:py-4
     `,
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description: "A portfolio site built with Astro.",
-      other: { label: "日本語", locale: "ja" },
-      toggle: "Dark mode",
     },
     ja: {
       description: "Astro で作ったポートフォリオのサイト。",
-      other: { label: "English", locale: "en" },
-      toggle: "ダークモード",
     },
   },
   {
@@ -76,50 +72,9 @@ const styles = {
     <ThemeScript />
   </head>
   <body class={styles.body}>
+    <Header locale={locale} />
     <main class={styles.main}>
-      <h1 class={styles.title}>Astro</h1>
-      <ThemeToggle label={wording.toggle} />
-      <a class={styles.link} href="https://github.com/kentayamada-dev">
-        GitHub
-      </a>
-      <a
-        class={styles.link}
-        href={getRelativeLocaleUrl(wording.other.locale)}
-        hreflang={wording.other.locale}
-        lang={wording.other.locale}
-        data-locale-switch
-      >
-        {wording.other.label}
-      </a>
+      <Timeline locale={locale} />
     </main>
-    <script>
-      import { localeCookie } from "@/i18n.ts";
-
-      const link = document.querySelector("[data-locale-switch]");
-
-      // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
-      if (link instanceof HTMLAnchorElement) {
-        link.addEventListener("click", (): void => {
-          // Cookie Store API は、広く使える（widely）Baseline になっていないため、document.cookie に書く
-          // https://github.com/web-platform-dx/web-features/blob/21d9b8ea048734277a5a7b30054b81450c9743f7/features/cookie-store.yml.dist#L12-L13
-          // oxlint-disable-next-line unicorn/no-document-cookie
-          document.cookie = [
-            `${localeCookie}=${link.hreflang}`,
-            // 省くと、/ja/ で書いた Cookie のパスが /ja になり、/ のリクエストに送られないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1093-L1106
-            "Path=/",
-            // 名前に __Host- の接頭辞があると、ブラウザは Secure のない Cookie を保存しないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1821-L1830
-            "Secure",
-            // 7 日。Safari は document.cookie で書いた Cookie の期限を 7 日に縮めるため、ブラウザによって覚える期間が変わらないよう、ほかのブラウザもそろえる
-            // https://webkit.org/blog/8613/intelligent-tracking-prevention-2-1/
-            "Max-Age=604800",
-            // Strict にすると、ほかのサイトのリンクから / を開いたときに送られず、選んだ言語で開かないため
-            // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L1562-L1575
-            "SameSite=Lax",
-          ].join("; ");
-        });
-      }
-    </script>
   </body>
 </html>

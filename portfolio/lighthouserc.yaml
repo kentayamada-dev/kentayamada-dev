@@ -21,9 +21,11 @@ ci:
       "categories:seo":
         - "error"
         - minScore: 1
+      # Noto Sans JP は字の範囲ごとにファイルが分かれ、日本語のページは使う漢字と太さの分だけファイルを読むため、日本語の文を足すと増える。
+      # 超えたら、増えた分が足した文によるものかを確かめてから上げる
       "resource-summary:font:size":
         - "error"
-        - maxNumericValue: 102400 # 100 KiB
+        - maxNumericValue: 409600 # 400 KiB
       "resource-summary:image:size":
         - "error"
         - maxNumericValue: 307200 # 300 KiB

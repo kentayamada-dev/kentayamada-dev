@@ -1,0 +1,93 @@
+---
+// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
+// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
+import MenuIcon from "@lucide/astro/icons/menu";
+import type { ComponentProps } from "astro/types";
+
+import DomainLink from "@/components/domain-link.astro";
+import GitHubLink from "@/components/github-link.astro";
+import LocaleMenu from "@/components/locale/menu.astro";
+import Profile from "@/components/profile.astro";
+import ThemeMenu from "@/components/theme/menu.astro";
+import type { Locale } from "@/locales.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+interface Wording {
+  language: string;
+  profile: string;
+  theme: ComponentProps<typeof ThemeMenu>;
+}
+
+const drawerId = "profile",
+  styles = {
+    // 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める
+    actions: `
+      ms-auto flex items-center gap-1
+      md:gap-2
+    `,
+    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（src/components/profile.astro の items）と同じ幅になるようにする。
+    // ボタンの余白か items の余白を変えるときは、合わせる
+    bar: `
+      flex items-center gap-1 border-be border-zinc-300 pbe-2
+      dark:border-zinc-700
+    `,
+    // 画面が md より狭いときは、左右の余白を年表と同じにして端をそろえる。src/layouts/page.astro の main の余白を変えるときは、合わせる。
+    // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
+    // ドメインかボタンを変えるときは、この幅に収まるか確かめる
+    header: `
+      px-4 pbs-4
+      md:shrink-0 md:px-0 md:pbs-0 md:inline-85
+    `,
+    label: "sr-only",
+    // アイコンを下の年表の文字の左端にそろえるため、ボタンの余白の分だけ左に出す。src/styles/icon-button.ts の余白を変えるときは、合わせる
+    open: `
+      -ms-2
+      md:hidden
+    `,
+    // 画面が md 以上のときは、ドメインの行と年表の見出しの高さをそろえるため、上の余白を年表と同じにする。src/layouts/page.astro の main の余白を変えるときは、合わせる
+    sidebar: "md:sticky md:inset-bs-0 md:py-4",
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      language: "Language",
+      profile: "Profile",
+      theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
+    },
+    ja: {
+      language: "言語",
+      profile: "プロフィール",
+      theme: {
+        dark: "ダークテーマ",
+        label: "テーマ",
+        light: "ライトテーマ",
+        system: "システムテーマ",
+      },
+    },
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: wording } = wordings;
+---
+
+<header class={styles.header}>
+  <div class={styles.sidebar}>
+    <div class={styles.bar}>
+      <button class:list={[iconButton, styles.open]} type="button" popovertarget={drawerId}>
+        <MenuIcon />
+        <span class={styles.label}>{wording.profile}</span>
+      </button>
+      <DomainLink locale={locale} />
+      <div class={styles.actions}>
+        <ThemeMenu {...wording.theme} />
+        <LocaleMenu label={wording.language} locale={locale} />
+        <GitHubLink />
+      </div>
+    </div>
+    <Profile id={drawerId} locale={locale} />
+  </div>
+</header>

@@ -5,8 +5,9 @@ paths:
 
 ## Tailwind のクラスを書くとき
 
-`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。 oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは lint で検査されない。
+`.astro` のテンプレートでは、`class` 属性にクラスを直接書かない。 oxlint は `.astro` のテンプレートを読まないので、直接書いたクラスは Tailwind の規則で検査されない。
 根拠は [`portfolio/oxlint/tailwind.jsonc`](../../portfolio/oxlint/tailwind.jsonc) のコメントにある。
+直接書くと、lint で止まる。
 
 クラスは frontmatter や `.ts` の変数に書き、テンプレートからはその変数を参照する。
 
@@ -40,8 +41,8 @@ const styles = {
 
 次の書き方は使わない。
 
-- `.astro` の `<style>`: oxlint は CSS を読まないので、検査されない。`is:global` を付けても同じ
-- `style` 属性と `define:vars`: lint で検査されない
+- `.astro` の `<style>`: oxlint は CSS を読まないので、検査されない。`is:global` や `define:vars` を付けても同じ。書くと、lint で止まる
+- `style` 属性: lint で検査されない。書くと、lint で止まる
 - `public/` の CSS を `<link>` で読むこと: Astro の処理を通らないので、ベンダープレフィックスが付かず、縮小されない。Knip も使われていないファイルと報告する
 - Sass・Less などのプリプロセッサ: Tailwind と Vite による CSS の処理で足りている
 

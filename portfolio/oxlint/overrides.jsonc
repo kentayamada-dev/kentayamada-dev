@@ -19,9 +19,9 @@
     },
     {
       // Astro は define:vars に渡した値を script のなかで const で宣言するが、oxlint は宣言を足す前の中身を検査するため、eslint/no-undef に未定義と判定させない。
-      // 名前を変えるときは、src/components/theme-script.astro の define:vars も合わせる
+      // 名前を変えるときは、src/components/theme/script.astro の define:vars も合わせる
       // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14 https://github.com/withastro/astro/blob/astro%407.4.13/packages/runtime/src/internal/server/render/util.ts#L68-L76
-      "files": ["src/components/theme-script.astro"],
+      "files": ["src/components/theme/script.astro"],
       "globals": { "storageKey": "readonly" }
     },
     {
@@ -36,6 +36,15 @@
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/apps/oxlint/src-js/generated/envs.ts#L2237-L2320
       "files": ["astro.config.ts", "playwright.config.ts"],
       "env": { "node": true }
+    },
+    {
+      // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
+      "files": ["scripts/**"],
+      "rules": {
+        "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
+        // 検査する .astro を、最上位で同期で集めて読むため
+        "node/no-sync": ["error", { "allowAtRootLevel": true }]
+      }
     },
     {
       // ブラウザで動く src/ の TypeScript で使う document などを、eslint/no-undef に未定義と判定させないため

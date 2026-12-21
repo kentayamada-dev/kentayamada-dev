@@ -8,15 +8,17 @@
     "preview": "wrangler dev --local-protocol https --ip 127.0.0.1 --port 4321",
     "astro": "astro",
     "typecheck": "astro check --minimumFailingSeverity hint",
-    "lint": "astro sync && oxlint",
+    "lint": "astro sync && oxlint && node scripts/check-templates.mts",
     "knip": "knip",
     "knip:strict": "knip --strict",
+    "test:unit": "vitest run --dir scripts",
     "test:e2e": "astro build && playwright test --grep-invert @visual",
     "test:visual": "astro build && playwright test --grep @visual --project chromium --update-snapshots=all && playwright test --grep @visual --update-snapshots=none",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
+    "@lucide/astro": "1.93.0",
     "astro": "7.4.14",
     "tailwindcss": "4.3.5"
   },
@@ -27,7 +29,7 @@
     "@astrojs/sitemap": "3.7.7",
     "@axe-core/playwright": "4.14.1",
     "@fontsource/noto-sans-jp": "5.3.2",
-    "@lhci/cli": "0.16.1",
+    "@lhci/cli": "0.17.0",
     "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.11",
@@ -45,6 +47,7 @@
     "playwright-core": "1.65.2",
     "typescript": "6.0.3",
     "vite": "8.4.1",
+    "vitest": "5.1.2",
     "vnu-jar": "26.11.28",
     "wrangler": "4.171.1"
   },
