@@ -5,6 +5,7 @@ import { Image as AstroImage } from "astro:assets";
 import avatar from "@/assets/avatar.png";
 import DomainLink from "@/components/domain-link.astro";
 import type { Locale } from "@/locales.ts";
+import { person } from "@/person.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
@@ -14,8 +15,6 @@ interface Props {
 
 interface Wording {
   close: string;
-  jobTitle: string;
-  name: string;
 }
 
 const styles = {
@@ -55,19 +54,18 @@ const styles = {
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       close: "Close",
-      jobTitle: "Software Engineer",
-      name: "Kenta Yamada",
     },
     ja: {
       close: "閉じる",
-      jobTitle: "ソフトウェアエンジニア",
-      name: "山田健太",
     },
   },
   {
     props: { id, locale },
   } = Astro,
-  { [locale]: wording } = wordings;
+  { [locale]: wording } = wordings,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person;
 ---
 
 <div class={styles.drawer} id={id} popover="auto" data-drawer>
@@ -102,8 +100,8 @@ const styles = {
       priority
     />
     <hgroup>
-      <h1 class={styles.name}>{wording.name}</h1>
-      <p class={styles.jobTitle}>{wording.jobTitle}</p>
+      <h1 class={styles.name}>{fullName}</h1>
+      <p class={styles.jobTitle}>{jobTitle}</p>
     </hgroup>
   </div>
 </div>

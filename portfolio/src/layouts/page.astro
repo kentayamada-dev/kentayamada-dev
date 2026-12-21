@@ -8,6 +8,7 @@ import ThemeScript from "@/components/theme/script.astro";
 import Timeline from "@/components/timeline.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
+import { person } from "@/person.ts";
 
 interface Props {
   locale: Locale;
@@ -38,16 +39,21 @@ const styles = {
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
-      description: "A portfolio site built with Astro.",
+      description:
+        "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
     },
     ja: {
-      description: "Astro で作ったポートフォリオのサイト。",
+      description:
+        "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
     },
   },
   {
     props: { locale },
   } = Astro,
-  { [locale]: wording } = wordings;
+  { [locale]: wording } = wordings,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person;
 ---
 
 <html lang={locale} class={styles.html}>
@@ -66,8 +72,13 @@ const styles = {
       <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate)} />
     ))}
     <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site).href} />
+    {/*
+      /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
+      https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
+    */}
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
+    <title>{`${fullName} | ${jobTitle}`}</title>
     <Font cssVariable="--font-noto-sans-jp" />
     <ThemeScript />
   </head>

@@ -40,6 +40,11 @@ interface PageIcons {
   readonly path: string;
 }
 
+interface PageCanonicals {
+  readonly canonicals: readonly string[];
+  readonly path: string;
+}
+
 type Link = readonly [href: string | null, base: string];
 
 const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
@@ -54,6 +59,14 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
     "*, ::before, ::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }",
+  // ページが指す正規の URL を返す。<link> は Playwright の link の role を持たないため、ページのなかで読む。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  readCanonicals = (): string[] => {
+    const { document: doc } = globalThis;
+    return [...doc.querySelectorAll<HTMLLinkElement>("link[rel=canonical]")].map(
+      ({ href }): string => href,
+    );
+  },
   // ページが指す favicon と apple-touch-icon を、このブラウザで画像として読めるかと合わせて返す。<link> の並びに左右されないよう、rel の順に並べる。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
   readIcons = async (): Promise<Icon[]> => {
@@ -159,6 +172,29 @@ test.describe("favicon と apple-touch-icon", { tag: "@pages" }, (): void => {
           { decoded: true, path: "/apple-touch-icon.png", rel: "apple-touch-icon", square: true },
           { decoded: true, path: "/favicon.ico", rel: "icon", square: true },
         ],
+        path,
+      })),
+    );
+  });
+});
+
+// 相対の URL は Lighthouse が受け付けないため、本番のドメインつきの URL を指すことを見る
+// https://github.com/GoogleChrome/lighthouse/blob/v13.8.0/core/audits/seo/canonical.js#L134-L140
+test.describe("正規の URL（canonical）", { tag: "@pages" }, (): void => {
+  test("どのページも、本番のドメインつきの自身の URL を 1 つだけ指す", async ({
+    context,
+  }): Promise<void> => {
+    const found = await Promise.all(
+      pages.map(async ({ path }): Promise<PageCanonicals> => {
+        const tab = await context.newPage();
+        await tab.goto(path);
+        return { canonicals: await tab.evaluate(readCanonicals), path };
+      }),
+    );
+
+    expect.soft(found).toStrictEqual(
+      pages.map(({ path }): PageCanonicals => ({
+        canonicals: [new URL(path, "https://kentayamada.dev").href],
         path,
       })),
     );
