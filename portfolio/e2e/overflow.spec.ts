@@ -17,12 +17,13 @@ const narrowestViewports: readonly ViewportSize[] = [
   ],
   // ページが窓より横に何ピクセル広いかを返す。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-  readOverflow = (): string => {
+  readOverflow = async (): Promise<string> => {
     const {
-      document: {
-        documentElement: { clientWidth, scrollWidth },
-      },
+      document: { documentElement, fonts },
     } = globalThis;
+    // load のあとも、Noto Sans JP に切り替わるまでは代わりのフォントで描かれ、文字の幅が違うため、フォントを読み終えてから測る
+    await fonts.ready;
+    const { clientWidth, scrollWidth } = documentElement;
     return `${String(scrollWidth - clientWidth)}px`;
   };
 
