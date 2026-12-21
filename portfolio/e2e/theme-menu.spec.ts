@@ -4,6 +4,8 @@ import { expect, test } from "@playwright/test";
 // 背景は html に付けるので、html を指す getByRole("document") で見る（Playwright は html の暗黙のロールを document にする）
 // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L122
 const black = "rgb(0, 0, 0)",
+  // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていることがあるため、メニューの外はページの左上の角を押す
+  pageCorner = 0,
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
   // ページの html に初めてクラスが付いた時点で、body がまだないかを記録する。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
@@ -114,8 +116,7 @@ test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (
   test("メニューの外を押すと閉じる", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
-    // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていて押せないことがあるため、ページの左上の角を押す
-    await page.getByRole("document").click({ position: { x: 0, y: 0 } });
+    await page.mouse.click(pageCorner, pageCorner);
 
     await expect.soft(page.getByRole("menu")).toBeHidden();
   });

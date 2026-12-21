@@ -1,31 +1,39 @@
 ---
+import type { Locale } from "@/locales.ts";
+
 interface Link {
   readonly href: string;
   readonly text: string;
 }
 
-interface Event {
+interface Milestone {
   readonly description: readonly (Link | string)[];
   readonly period: string;
   readonly title: string;
 }
 
+interface Wording {
+  readonly heading: string;
+  readonly milestones: readonly Milestone[];
+  readonly separator: string;
+}
+
 interface Props {
-  events: readonly Event[];
-  heading: string;
-  separator: string;
+  locale: Locale;
 }
 
 const {
-    props: { events, heading, separator },
+    props: { locale },
   } = Astro,
+  extensions = "https://marketplace.visualstudio.com/publishers/kentayamada",
+  repository = "https://github.com/kentayamada-dev/kentayamada-dev",
   styles = {
-    // 期間の列の幅を中身で決めると、期間の文字の幅がブラウザごとに違い、説明の折り返しが変わって見た目の比較が失敗しうるため（推測）、幅を決めておく。
-    // 期間の文言を長くするときは、この幅に収まるか確かめる
-    event: "grid grid-cols-[5.5rem_1fr] gap-x-4",
     heading: "text-lg font-semibold",
     link: "font-semibold whitespace-nowrap underline underline-offset-4",
     list: "flex flex-col gap-4",
+    // 期間の列の幅を中身で決めると、期間の文字の幅がブラウザごとに違い、説明の折り返しが変わって見た目の比較が失敗しうるため（推測）、幅を決めておく。
+    // 期間の文言を長くするときは、この幅に収まるか確かめる
+    milestone: "grid grid-cols-[5.5rem_1fr] gap-x-4",
     period: `
       font-mono text-sm/6 text-zinc-600
       dark:text-zinc-400
@@ -37,18 +45,80 @@ const {
       md:inline-96
     `,
     title: "font-semibold",
-  };
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      heading: "A brief timeline",
+      milestones: [
+        {
+          description: [
+            "Language school in Toronto, then computer science at the University of Toronto.",
+          ],
+          period: "2017–2022",
+          title: "Studied abroad",
+        },
+        {
+          description: [
+            "Built a work management app for real estate appraisers at a North American proptech company, using React, Next.js, and TypeScript.",
+          ],
+          period: "2022–2025",
+          title: "Frontend engineer",
+        },
+        {
+          description: [
+            "Building ",
+            { href: extensions, text: "two VS Code extensions" },
+            " and this site (",
+            { href: repository, text: "source code" },
+            ").",
+          ],
+          period: "2025–now",
+          title: "Personal projects",
+        },
+      ],
+      separator: ": ",
+    },
+    ja: {
+      heading: "略歴",
+      milestones: [
+        {
+          description: ["トロントの語学学校を経て、トロント大学でコンピュータサイエンスを専攻。"],
+          period: "2017–2022",
+          title: "留学",
+        },
+        {
+          description: [
+            "北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを React・Next.js・TypeScript で開発。",
+          ],
+          period: "2022–2025",
+          title: "フロントエンドエンジニア",
+        },
+        {
+          description: [
+            { href: extensions, text: "VS Code の拡張機能 2 件" },
+            "と、このサイト（",
+            { href: repository, text: "ソースコード" },
+            "）を開発・公開。",
+          ],
+          period: "2025–現在",
+          title: "個人開発",
+        },
+      ],
+      separator: "：",
+    },
+  },
+  { [locale]: wording } = wordings;
 ---
 
 <section class={styles.root}>
-  <h2 class={styles.heading}>{heading}</h2>
+  <h2 class={styles.heading}>{wording.heading}</h2>
   <dl class={styles.list}>
-    {events.map(({ description, period, title }) => (
-      <div class={styles.event}>
+    {wording.milestones.map(({ description, period, title }) => (
+      <div class={styles.milestone}>
         <dt class={styles.period}>{period}</dt>
         <dd>
           <span class={styles.title}>{title}</span>
-          {separator}
+          {wording.separator}
           {description.map((part) =>
             typeof part === "string" ? (
               part

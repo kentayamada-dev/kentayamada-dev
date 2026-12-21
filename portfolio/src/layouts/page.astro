@@ -23,7 +23,6 @@ interface Wording {
   language: string;
   name: string;
   theme: ComponentProps<typeof ThemeMenu>;
-  timeline: ComponentProps<typeof Timeline>;
 }
 
 const styles = {
@@ -38,7 +37,7 @@ const styles = {
     column: "inline-85",
     // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
     // フォントを変えるときは、ずれを測り直す
-    domain: "translate-y-[-0.16em] font-semibold",
+    domain: "translate-y-[-0.16em] text-lg font-semibold",
     // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（items）と同じ幅になるようにする。
     // ボタンの余白か items の余白を変えるときは、合わせる
     header: `
@@ -74,40 +73,6 @@ const styles = {
       language: "Language",
       name: "Kenta Yamada",
       theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
-      timeline: {
-        events: [
-          {
-            description: [
-              "Language school in Toronto, then computer science at the University of Toronto.",
-            ],
-            period: "2017–2022",
-            title: "Studied abroad",
-          },
-          {
-            description: [
-              "Built a work management app for real estate appraisers at a North American proptech company, using React, Next.js, and TypeScript.",
-            ],
-            period: "2022–2025",
-            title: "Frontend engineer",
-          },
-          {
-            description: [
-              "Building ",
-              {
-                href: "https://marketplace.visualstudio.com/publishers/kentayamada",
-                text: "two VS Code extensions",
-              },
-              " and this site (",
-              { href: "https://github.com/kentayamada-dev/kentayamada-dev", text: "source code" },
-              ").",
-            ],
-            period: "2025–now",
-            title: "Personal projects",
-          },
-        ],
-        heading: "A brief timeline",
-        separator: ": ",
-      },
     },
     ja: {
       description: "Astro で作ったポートフォリオのサイト。",
@@ -119,37 +84,6 @@ const styles = {
         label: "テーマ",
         light: "ライトテーマ",
         system: "システムテーマ",
-      },
-      timeline: {
-        events: [
-          {
-            description: ["トロントの語学学校を経て、トロント大学でコンピュータサイエンスを専攻。"],
-            period: "2017–2022",
-            title: "留学",
-          },
-          {
-            description: [
-              "北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを React・Next.js・TypeScript で開発。",
-            ],
-            period: "2022–2025",
-            title: "フロントエンドエンジニア",
-          },
-          {
-            description: [
-              {
-                href: "https://marketplace.visualstudio.com/publishers/kentayamada",
-                text: "VS Code の拡張機能 2 件",
-              },
-              "と、このサイト（",
-              { href: "https://github.com/kentayamada-dev/kentayamada-dev", text: "ソースコード" },
-              "）を開発・公開。",
-            ],
-            period: "2025–現在",
-            title: "個人開発",
-          },
-        ],
-        heading: "略歴",
-        separator: "：",
       },
     },
   },
@@ -218,7 +152,7 @@ const styles = {
             </hgroup>
           </div>
         </div>
-        <Timeline {...wording.timeline} />
+        <Timeline locale={locale} />
       </div>
     </main>
   </body>
