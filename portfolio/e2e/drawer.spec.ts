@@ -3,14 +3,14 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
-// ドロワーは画面が md より狭いときだけ使うため、どのプロジェクトでも狭い画面で動かす
-test.describe("プロフィールのドロワー", { tag: "@drawer" }, (): void => {
+// ドロワーは画面が md より狭いときだけ使うため、このファイルのテストは、どのプロジェクトでも狭い画面で動かす
+test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
   test("閉じているあいだは名前を画面の外に置き、開くと画面に入れる", async ({
     page,
   }): Promise<void> => {
-    const name = page.getByRole("heading", { level: 1, name: "山田健太" });
+    const name = page.getByRole("heading", { name: "山田健太" });
     await page.goto("/ja/");
 
     await expect.soft(name).not.toBeInViewport();
@@ -31,9 +31,13 @@ test.describe("プロフィールのドロワー", { tag: "@drawer" }, (): void 
 
     await expect.soft(close).toBeHidden();
   });
+});
 
-  // 開くボタンは広い画面で、閉じるボタンは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
-  // 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンを検査から外すのもやめる
+// 開くボタンは広い画面で、閉じるボタンは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンを検査から外すのもやめる
+test.describe("ドロワーのボタンのアクセシビリティ", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
   test("開くボタンと閉じるボタンは、ライトとダークの配色で、違反がない", async ({
     page,
   }): Promise<void> => {

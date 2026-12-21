@@ -32,9 +32,10 @@ const readFocus = (): Focused => {
 // ブラウザの既定の枠は、描き方がブラウザごとに違うため、どのブラウザでも同じ実線になるかを見る
 test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): void => {
   // 画面が md より狭いときは、ドメインの前にドロワーを開くボタンが入るため、広い画面で確かめる
+  test.use({ viewport: devices["Desktop Chrome"].viewport });
+
   test("リンクとボタンに、文字と同じ色の 2px の実線を付ける", async ({ page }): Promise<void> => {
     const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
-    await page.setViewportSize(devices["Desktop Chrome"].viewport);
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
 
@@ -53,21 +54,6 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "GitHub" });
   });
 
-  test("狭い画面では、ドロワーを開くボタンと、開いて移る閉じるボタンにも付ける", async ({
-    page,
-  }): Promise<void> => {
-    const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
-    await page.setViewportSize(devices["Pixel 10"].viewport);
-    await page.goto("/ja/");
-    await page.keyboard.press("Tab");
-
-    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "プロフィール" });
-
-    await page.keyboard.press("Enter");
-
-    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "閉じる" });
-  });
-
   test("メニューの項目にも、同じ枠を付ける", async ({ page }): Promise<void> => {
     const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
     await page.goto("/ja/");
@@ -83,5 +69,24 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
     await page.keyboard.press("ArrowDown");
 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "システムテーマ" });
+  });
+});
+
+test.describe("狭い画面でキーボードで移ったときの枠", { tag: "@pages" }, (): void => {
+  // ドロワーを開くボタンは、画面が md より狭いときだけ出る
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
+  test("ドロワーを開くボタンと、開いて移る閉じるボタンにも同じ枠を付ける", async ({
+    page,
+  }): Promise<void> => {
+    const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
+    await page.goto("/ja/");
+    await page.keyboard.press("Tab");
+
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "プロフィール" });
+
+    await page.keyboard.press("Enter");
+
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "閉じる" });
   });
 });
