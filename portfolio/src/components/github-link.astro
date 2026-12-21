@@ -5,10 +5,15 @@ import { classes as iconButton } from "@/styles/icon-button.ts";
 const styles = {
   label: "sr-only",
   link: iconButton,
+  // GitHub のマークは図形の塗りを黒と書いているため、ダークの背景でも見えるよう、中の図形まで文字の色で塗る
+  mark: `
+    block-6 inline-6
+    **:fill-current
+  `,
 };
 ---
 
 <a class={styles.link} href="https://github.com/kentayamada-dev">
-  <GitHubMark aria-hidden="true" />
+  <GitHubMark class={styles.mark} aria-hidden="true" />
   <span class={styles.label}>GitHub</span>
 </a>

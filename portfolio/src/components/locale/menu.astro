@@ -15,11 +15,25 @@ interface Props {
 
 type Item = ComponentProps<typeof Menu>["items"][number];
 
+interface FlagIcon {
+  attributes: Readonly<Record<string, string>>;
+  component: typeof JpFlag;
+}
+
 const {
     props: { label, locale },
   } = Astro,
-  flags: Readonly<Record<Locale, typeof JpFlag>> = { en: GbFlag, ja: JpFlag },
-  { [locale]: Flag } = flags,
+  // jp.svg は viewBox がなく、小さく描くと絵が縮まずに左上だけが映るため、ファイルの width・height と同じ範囲を viewBox に渡す
+  flags: Readonly<Record<Locale, FlagIcon>> = {
+    en: { attributes: {}, component: GbFlag },
+    ja: {
+      attributes: { viewBox: `0 0 ${String(JpFlag.width)} ${String(JpFlag.height)}` },
+      component: JpFlag,
+    },
+  },
+  {
+    [locale]: { attributes, component: Flag },
+  } = flags,
   // 読めない言語のページからでも自分の言語を見つけられるよう、どのページでも、言語の名前はその言語で書く
   names: Readonly<Record<Locale, string>> = { en: "English", ja: "日本語" },
   options = locales.map((choice): Item => {
@@ -33,20 +47,21 @@ const {
     };
   }),
   styles = {
+    // 国旗はほかのアイコンより低く、言語ごとに縦横比も違うため、ほかのアイコンと同じ大きさの箱の中央に置き、ボタンの大きさをそろえる
+    box: "flex items-center block-6 inline-6",
     // 日本の国旗の白がライトの背景に、イギリスの国旗の紺がダークの背景に溶けないよう、縁取りを付ける。
-    // 国旗は 4:3 で、ほかのアイコンより低いため、上下に余白を足して、ボタンの大きさをほかのボタンにそろえる
+    // ファイルにある height の属性が高さにならないよう、高さは幅と縦横比から決めさせる
     flag: `
-      my-0.75 rounded-xs ring-1 ring-zinc-300 block-4.5 inline-6
+      rounded-xs ring-1 ring-zinc-300 block-auto inline-6
       dark:ring-zinc-700
     `,
   };
 ---
 
 <Menu items={options} kind="locale" label={label}>
-  {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
-  <Fragment slot="icon">
-    <Flag class={styles.flag} aria-hidden="true" />
-  </Fragment>
+  <span slot="icon" class={styles.box}>
+    <Flag {...attributes} class={styles.flag} aria-hidden="true" />
+  </span>
 </Menu>
 <script>
   import { localeCookie } from "@/i18n.ts";
