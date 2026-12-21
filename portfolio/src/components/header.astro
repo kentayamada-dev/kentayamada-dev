@@ -3,8 +3,8 @@
 // https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
 import MenuIcon from "@lucide/astro/icons/menu";
 import type { ComponentProps } from "astro/types";
-import { getRelativeLocaleUrl } from "astro:i18n";
 
+import DomainLink from "@/components/domain-link.astro";
 import GitHubLink from "@/components/github-link.astro";
 import LocaleMenu from "@/components/locale/menu.astro";
 import Profile from "@/components/profile.astro";
@@ -36,9 +36,6 @@ const drawerId = "profile",
       flex items-center gap-1 border-be border-zinc-300 pbe-2
       dark:border-zinc-700
     `,
-    // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
-    // フォントを変えるときは、ずれを測り直す
-    domain: "translate-y-[-0.16em] text-lg font-semibold",
     // 画面が md より狭いときは、左右の余白を年表と同じにして端をそろえる。src/layouts/page.astro の main の余白を変えるときは、合わせる。
     // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる
@@ -74,8 +71,7 @@ const drawerId = "profile",
   {
     props: { locale },
   } = Astro,
-  { [locale]: wording } = wordings,
-  { hostname: domain } = new URL("/", Astro.site);
+  { [locale]: wording } = wordings;
 ---
 
 <header class={styles.header}>
@@ -85,9 +81,7 @@ const drawerId = "profile",
         <MenuIcon />
         <span class={styles.label}>{wording.profile}</span>
       </button>
-      <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
-        {domain}
-      </a>
+      <DomainLink locale={locale} />
       <div class={styles.actions}>
         <ThemeMenu {...wording.theme} />
         <LocaleMenu label={wording.language} locale={locale} />

@@ -3,6 +3,7 @@ import CloseIcon from "@lucide/astro/icons/x";
 import { Image as AstroImage } from "astro:assets";
 
 import avatar from "@/assets/avatar.png";
+import DomainLink from "@/components/domain-link.astro";
 import type { Locale } from "@/locales.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
@@ -22,10 +23,13 @@ const styles = {
       rounded-full border border-zinc-300
       dark:border-zinc-700
     `,
-    close: `
-      hidden self-end
-      group-open:block
+    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクとボタンに移らないよう、開いたときだけ出す。
+    // 画面が md 以上ではドロワーを開かないため、サイドバーにはドメインが 2 つ並ばない
+    bar: `
+      hidden items-center justify-between
+      group-open:flex
     `,
+    close: iconButton,
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。
     // 画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
     drawer: `
@@ -67,16 +71,19 @@ const styles = {
 ---
 
 <div class={styles.drawer} id={id} popover="auto" data-drawer>
-  <button
-    class:list={[iconButton, styles.close]}
-    type="button"
-    popovertarget={id}
-    popovertargetaction="hide"
-    autofocus
-  >
-    <CloseIcon />
-    <span class={styles.label}>{wording.close}</span>
-  </button>
+  <div class={styles.bar} data-testid="drawer-bar">
+    <DomainLink locale={locale} />
+    <button
+      class={styles.close}
+      type="button"
+      popovertarget={id}
+      popovertargetaction="hide"
+      autofocus
+    >
+      <CloseIcon />
+      <span class={styles.label}>{wording.close}</span>
+    </button>
+  </div>
   <div class={styles.items}>
     {/*
       画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
