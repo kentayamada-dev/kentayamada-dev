@@ -36,13 +36,18 @@ const styles = {
     // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
     // フォントを変えるときは、ずれを測り直す
     domain: "translate-y-[-0.16em] font-semibold",
-    header: "flex items-center justify-between gap-2",
+    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（items）と同じ幅になるようにする。
+    // ボタンの余白か items の余白を変えるときは、合わせる
+    header: `
+      flex items-center justify-between gap-2 border-be border-zinc-300 pbe-2
+      dark:border-zinc-700
+    `,
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
       bg-zinc-50 antialiased block-full
       dark:bg-black
     `,
-    items: "flex flex-col gap-4",
+    items: "flex flex-col gap-4 pbs-4",
     main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
     name: `
       text-2xl font-semibold text-black
