@@ -32,18 +32,18 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await expect.soft(close).toBeHidden();
   });
 
-  test("開くと閉じるボタンの行にもドメインを出し、広い画面のサイドバーには 1 つだけ出す", async ({
+  test("開くと閉じるボタンの行にドメインを出し、広い画面のサイドバーには出さない", async ({
     page,
   }): Promise<void> => {
-    const domains = page.getByRole("link", { name: "kentayamada.dev" });
+    const domain = page.getByTestId("drawer-bar").getByRole("link", { name: "kentayamada.dev" });
     await page.goto("/ja/");
     await page.getByRole("button", { name: "プロフィール" }).click();
 
-    await expect.soft(domains).toHaveCount(2);
+    await expect.soft(domain).toBeVisible();
 
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
 
-    await expect.soft(domains).toHaveCount(1);
+    await expect.soft(domain).toBeHidden();
   });
 });
 
