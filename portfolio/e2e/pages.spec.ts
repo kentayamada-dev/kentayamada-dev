@@ -232,11 +232,13 @@ test.describe("横のはみ出し", { tag: "@pages" }, (): void => {
       ),
     );
 
-    expect.soft(overflows).toStrictEqual(
-      pages.flatMap(({ path }): Overflow[] =>
-        narrowestViewports.map(({ width }): Overflow => ({ overflow: "0px", path, width })),
-      ),
-    );
+    expect
+      .soft(overflows)
+      .toStrictEqual(
+        pages.flatMap(({ path }): Overflow[] =>
+          narrowestViewports.map(({ width }): Overflow => ({ overflow: "0px", path, width })),
+        ),
+      );
   });
 });
 
