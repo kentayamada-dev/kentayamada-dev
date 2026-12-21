@@ -1,4 +1,4 @@
-![A sky that follows the forecast in Tokyo, with a line and today's low and high](https://weather.kentayamada.dev/tokyo.svg)
+![A sky that follows the forecast in Tokyo, with a line and today's high and low](https://weather.kentayamada.dev/tokyo.svg)
 
 <details>
 <summary>Credits</summary>
