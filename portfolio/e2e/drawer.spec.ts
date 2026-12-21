@@ -82,6 +82,7 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
       .toMatchObject({ incomplete: [], violations: [] });
 
     await page.getByRole("button", { name: "プロフィール" }).click();
+
     // 滑って出てくる途中で検査すると、axe が動いているドロワーの重なりを読み違え、背景色を決められないと報告するため、動きが終わるのを待つ
     await expect
       .poll(async (): Promise<string[]> => {
