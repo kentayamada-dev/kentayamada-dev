@@ -24,8 +24,7 @@ interface Wording {
 
 const drawerId = "profile",
   styles = {
-    // 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める。
-    // ドメインかボタンを変えるときは、playwright.config.ts でいちばん幅の狭い端末の画面で、横にはみ出さないか確かめる
+    // 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める
     actions: `
       ms-auto flex items-center gap-1
       md:gap-2

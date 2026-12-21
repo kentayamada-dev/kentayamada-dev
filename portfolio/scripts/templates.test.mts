@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { templateClasses } from "./template-classes.mts";
+import { templateClasses, templateStyles } from "./templates.mts";
 
 describe("報告しない書き方", (): void => {
   test("変数や props で渡したクラスと、class 以外の属性は報告しない", (): void => {
@@ -21,8 +21,24 @@ describe("報告しない書き方", (): void => {
     ).toStrictEqual([]);
   });
 
+  test("クラスで書いたスタイルと、<script> の define:vars は報告しない", (): void => {
+    expect(
+      templateStyles(
+        [
+          "---",
+          'const styles = { row: "flex" };',
+          "---",
+          '<div class={styles.row} data-style="compact"></div>',
+          "<script is:inline define:vars={{ key }}>localStorage.getItem(key);</script>",
+          '<script>document.body.style.color = "red";</script>',
+        ].join("\n"),
+      ),
+    ).toStrictEqual([]);
+  });
+
   test("空のファイルは何も報告しない", (): void => {
     expect(templateClasses("")).toStrictEqual([]);
+    expect(templateStyles("")).toStrictEqual([]);
   });
 });
 
@@ -45,6 +61,42 @@ describe("クラスを文字列で書いた箇所", (): void => {
     expect(
       templateClasses('<div class:list={["flex", { active: isActive }]}></div>'),
     ).toStrictEqual(['1:19 "flex"', "1:29 active"]);
+  });
+});
+
+describe("スタイルを書いた箇所", (): void => {
+  test("<style> は、属性を付けても、SVG のなかでも報告する", (): void => {
+    expect(
+      templateStyles(
+        [
+          "<style>p { color: red; }</style>",
+          "<style is:global>p { color: red; }</style>",
+          "<style define:vars={{ color }}>p { color: var(--color); }</style>",
+          "<svg><style>circle { fill: red; }</style></svg>",
+        ].join("\n"),
+      ),
+    ).toStrictEqual([
+      "1:1 <style>",
+      "2:1 <style is:global>",
+      "3:1 <style define:vars={{ color }}>",
+      "4:6 <style>",
+    ]);
+  });
+
+  test("style 属性は、文字列でもオブジェクトでも、コンポーネントに渡しても報告する", (): void => {
+    expect(
+      templateStyles(
+        [
+          '<div style="color: red"></div>',
+          '<div style={{ color: "red" }}></div>',
+          '<Toggle style="color: red" />',
+        ].join("\n"),
+      ),
+    ).toStrictEqual([
+      '1:6 style="color: red"',
+      '2:6 style={{ color: "red" }}',
+      '3:9 style="color: red"',
+    ]);
   });
 });
 

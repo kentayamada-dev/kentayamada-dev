@@ -8,7 +8,7 @@
     "preview": "wrangler dev --local-protocol https --ip 127.0.0.1 --port 4321",
     "astro": "astro",
     "typecheck": "astro check --minimumFailingSeverity hint",
-    "lint": "astro sync && oxlint && node scripts/check-template-classes.mts",
+    "lint": "astro sync && oxlint && node scripts/check-templates.mts",
     "knip": "knip",
     "knip:strict": "knip --strict",
     "test:unit": "vitest run --dir scripts",

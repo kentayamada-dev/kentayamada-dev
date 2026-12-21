@@ -44,29 +44,49 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
     }
     return [...fields.values()].flatMap((child): unknown[] => literalsInClassAttributes(child));
   },
+  // ノードを書いた箇所を「行:列 書いた文字列」で返す。位置は UTF-16 の単位に直して返るため、文字列の添字として使える
+  // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_napi/src/lib.rs#L524-L529
+  placeOf = (source: string, node: unknown): string => {
+    const beginning = 0,
+      fields = fieldsOf(node),
+      start = Number(fields.get("start")),
+      { length: startLine } = source.slice(beginning, start).split("\n"),
+      startColumn = start - source.lastIndexOf("\n", start),
+      text = source.slice(start, Number(fields.get("end")));
+    return `${String(startLine)}:${String(startColumn)} ${text}`;
+  },
+  // <style> の開始タグと style 属性を集める。<style> は、中身を JSX ではなく文字として読む要素として、名前が style の JSX の要素になる
+  // https://github.com/withastro/oxc/blob/e5e100abf1afb9a79ae22f97de32befe4b925d5d/crates/oxc_parser/src/astro/jsx.rs#L782-L787
+  stylesIn = (node: unknown): unknown[] => {
+    const fields = fieldsOf(node),
+      type = fields.get("type");
+    if (
+      (type === "JSXOpeningElement" || type === "JSXAttribute") &&
+      fieldsOf(fields.get("name")).get("name") === "style"
+    ) {
+      return [node];
+    }
+    return [...fields.values()].flatMap((child): unknown[] => stylesIn(child));
+  },
   // .astro のテンプレートで、class・class:list の値にクラスを文字列で書いた箇所を「行:列 書いた文字列」で返す。構文に誤りがあれば、そのメッセージも返す。
   // テンプレートは oxlint が読まず、そこに書いたクラスを Tailwind の規則で検査できないため、クラスは frontmatter の変数に書かせる
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
   templateClasses = (source: string): string[] => {
     const { ast, diagnostics } = parse(source),
-      beginning = 0,
-      errors: readonly Diagnostic[] = diagnostics,
-      // 位置は UTF-16 の単位に直して返るため、文字列の添字として使える
-      // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_napi/src/lib.rs#L524-L529
-      places = literalsInClassAttributes(ast).map((node): string => {
-        const fields = fieldsOf(node),
-          start = Number(fields.get("start")),
-          { length: startLine } = source.slice(beginning, start).split("\n"),
-          startColumn = start - source.lastIndexOf("\n", start),
-          text = source.slice(start, Number(fields.get("end")));
-        return `${String(startLine)}:${String(startColumn)} ${text}`;
-      });
+      errors: readonly Diagnostic[] = diagnostics;
     return [
       ...errors
         .filter(({ severity }): boolean => severity === "error")
         .map(({ text }): string => text),
-      ...places,
+      ...literalsInClassAttributes(ast).map((node): string => placeOf(source, node)),
     ];
+  },
+  // .astro のテンプレートで、<style> と style 属性を書いた箇所を「行:列 書いた文字列」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
+  // oxlint は <style> の CSS も style 属性も読まず、検査できないため、スタイルは Tailwind のクラスで書かせる
+  // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
+  templateStyles = (source: string): string[] => {
+    const { ast } = parse(source);
+    return stylesIn(ast).map((node): string => placeOf(source, node));
   };
 
-export { templateClasses };
+export { templateClasses, templateStyles };
