@@ -126,7 +126,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
 ページ自身を指す `canonical` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
-ページの `title` と `description` も、言語ごとにその言語で書いているかを確かめる。
+ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 

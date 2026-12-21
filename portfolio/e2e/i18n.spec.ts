@@ -16,8 +16,9 @@ interface Summary {
   readonly title: string;
 }
 
-interface PageSummary extends Summary {
+interface PageSummary {
   readonly path: string;
+  readonly summary: Summary;
 }
 
 // 移す先を追わずに、/ の応答そのものの Location と Vary を見るため
@@ -186,25 +187,28 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         paths.map(async (path): Promise<PageSummary> => {
           const tab = await context.newPage();
           await tab.goto(path);
-          const { descriptions, title } = await tab.evaluate(readSummary);
-          return { descriptions, path, title };
+          return { path, summary: await tab.evaluate(readSummary) };
         }),
       );
 
     expect.soft(reports).toStrictEqual([
       {
-        descriptions: [
-          "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
-        ],
         path: "/ja/",
-        title: "山田健太 | ソフトウェアエンジニア",
+        summary: {
+          descriptions: [
+            "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
+          ],
+          title: "山田健太 | ソフトウェアエンジニア",
+        },
       },
       {
-        descriptions: [
-          "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
-        ],
         path: "/en/",
-        title: "Kenta Yamada | Software Engineer",
+        summary: {
+          descriptions: [
+            "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
+          ],
+          title: "Kenta Yamada | Software Engineer",
+        },
       },
     ]);
   });
