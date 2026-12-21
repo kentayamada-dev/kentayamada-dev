@@ -18,6 +18,7 @@ interface Props {
 
 interface Wording {
   description: string;
+  jobTitle: string;
   language: string;
   name: string;
   theme: ComponentProps<typeof ThemeMenu>;
@@ -47,7 +48,11 @@ const styles = {
       bg-zinc-50 antialiased block-full
       dark:bg-black
     `,
-    items: "flex flex-col gap-4 pbs-4",
+    items: "flex items-center gap-4 pbs-4",
+    jobTitle: `
+      text-sm text-zinc-600
+      dark:text-zinc-400
+    `,
     main: "flex flex-1 flex-col items-center justify-center gap-6 font-sans",
     name: `
       text-2xl font-semibold text-black
@@ -61,12 +66,14 @@ const styles = {
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description: "A portfolio site built with Astro.",
+      jobTitle: "Software Engineer",
       language: "Language",
       name: "Kenta Yamada",
       theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
     },
     ja: {
       description: "Astro で作ったポートフォリオのサイト。",
+      jobTitle: "ソフトウェアエンジニア",
       language: "言語",
       name: "山田健太",
       theme: {
@@ -131,12 +138,15 @@ const styles = {
               src={avatar}
               alt=""
               class={styles.avatar}
-              width={296}
-              height={296}
+              width={64}
+              height={64}
               densities={[1, 2]}
               priority
             />
-            <h1 class={styles.name}>{wording.name}</h1>
+            <hgroup>
+              <h1 class={styles.name}>{wording.name}</h1>
+              <p class={styles.jobTitle}>{wording.jobTitle}</p>
+            </hgroup>
           </div>
         </div>
         <div>02</div>
