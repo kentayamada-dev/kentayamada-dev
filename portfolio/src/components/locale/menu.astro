@@ -23,7 +23,7 @@ interface FlagIcon {
 const {
     props: { label, locale },
   } = Astro,
-  // jp.svg は viewBox がなく、小さく描くと絵が縮まずに左上だけが映るため、ファイルの width・height と同じ範囲を viewBox に渡す
+  // 日本の国旗のファイルは viewBox がなく、小さく描くと絵が縮まずに左上だけが映るため、ファイルの width・height と同じ範囲を viewBox に渡す
   flags: Readonly<Record<Locale, FlagIcon>> = {
     en: { attributes: {}, component: GbFlag },
     ja: {
