@@ -44,6 +44,10 @@ const bodyFontWeight = 400,
         // 変えるときは、src/layouts/page.astro の Font と src/styles/global.css の --font-sans も合わせる
         cssVariable: "--font-noto-sans-jp",
         name: "Noto Sans JP",
+        // Astro は代わりの Arial の size-adjust を Noto Sans JP の 1 つのファイルで測った文字の幅から決め、ここでは 197% になる。
+        // 読み込むまで文字が約 2 倍で描かれ、横にはみ出すため、拡大しない sans-serif で描かせる
+        // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/core/collect-component-data.ts#L47-L63 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/core/optimize-fallbacks.ts#L145 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/infra/capsize-font-metrics-resolver.ts#L50-L51 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/infra/capsize-font-metrics-resolver.ts#L72-L78
+        optimizedFallbacks: false,
         options: { variants: notoSansJpVariants([bodyFontWeight, boldFontWeight]) },
         provider: fontProviders.local(),
       },
