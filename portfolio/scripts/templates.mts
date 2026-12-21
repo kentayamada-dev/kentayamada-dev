@@ -82,7 +82,7 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
     ];
   },
   // .astro のテンプレートで、<style> と style 属性を書いた箇所を「行:列 書いた文字列」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
-  // oxlint は <style> の CSS も style 属性も読まず、検査できないため、スタイルは Tailwind のクラスで書かせる
+  // <style> の CSS と style 属性は oxlint が読まず、検査できないため、スタイルは Tailwind のクラスで書かせる
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
   templateStyles = (source: string): string[] => {
     const { ast } = parse(source);

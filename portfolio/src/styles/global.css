@@ -16,7 +16,7 @@
 
 /*
  * 表示を切り替える幅を、ここで決めたものだけにするため、既定のほかのブレークポイントを消す。残すものの値は既定と同じにする
- * ブレークポイントを変えるときは、e2e/pages.spec.ts で横のはみ出しを見る幅と、見た目を比べる画面の大きさも合わせる
+ * ブレークポイントを変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅と、e2e/pages.spec.ts で見た目を比べる画面の大きさも合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/responsive-design.mdx?plain=1#L333-L362
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L328-L330
  */
