@@ -1,0 +1,65 @@
+---
+interface Link {
+  readonly href: string;
+  readonly text: string;
+}
+
+interface Event {
+  readonly description: readonly (Link | string)[];
+  readonly period: string;
+  readonly title: string;
+}
+
+interface Props {
+  events: readonly Event[];
+  heading: string;
+  separator: string;
+}
+
+const {
+    props: { events, heading, separator },
+  } = Astro,
+  styles = {
+    // 期間の列の幅を中身で決めると、期間の文字の幅がブラウザごとに違い、説明の折り返しが変わって見た目の比較が失敗しうるため（推測）、幅を決めておく。
+    // 期間の文言を長くするときは、この幅に収まるか確かめる
+    event: "grid grid-cols-[5.5rem_1fr] gap-x-4",
+    heading: "text-lg font-semibold",
+    link: "font-semibold whitespace-nowrap underline underline-offset-4",
+    list: "flex flex-col gap-4",
+    period: `
+      font-mono text-sm/6 text-zinc-600
+      dark:text-zinc-400
+    `,
+    // 幅を中身で決めると、説明の文の長さで幅が変わり、中央に寄せた位置もずれるため、幅を決めておく。
+    // 幅を変えるときは、page.astro にあるプロフィールの列の幅と並べる間隔と足して、md の画面の幅に収まるか確かめる
+    root: `
+      flex flex-col gap-4 inline-85
+      md:inline-96
+    `,
+    title: "font-semibold",
+  };
+---
+
+<section class={styles.root}>
+  <h2 class={styles.heading}>{heading}</h2>
+  <dl class={styles.list}>
+    {events.map(({ description, period, title }) => (
+      <div class={styles.event}>
+        <dt class={styles.period}>{period}</dt>
+        <dd>
+          <span class={styles.title}>{title}</span>
+          {separator}
+          {description.map((part) =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <a class={styles.link} href={part.href}>
+                {part.text}
+              </a>
+            ),
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

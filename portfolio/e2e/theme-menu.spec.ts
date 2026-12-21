@@ -114,7 +114,8 @@ test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (
   test("メニューの外を押すと閉じる", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
-    await page.getByRole("heading", { name: "山田健太" }).click();
+    // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていて押せないことがあるため、ページの左上の角を押す
+    await page.getByRole("document").click({ position: { x: 0, y: 0 } });
 
     await expect.soft(page.getByRole("menu")).toBeHidden();
   });
