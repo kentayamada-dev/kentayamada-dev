@@ -1,3 +1,4 @@
+import { parse } from "@astrojs/compiler-rs";
 import { describe, expect, test } from "vitest";
 
 import { templateClasses } from "./template-classes.mts";
@@ -69,5 +70,23 @@ describe("報告する位置と構文の誤り", (): void => {
     expect(
       templateClasses(["---", "const x =", "---", "<div>test</div>"].join("\n")),
     ).not.toStrictEqual([]);
+  });
+});
+
+describe("検証用", (): void => {
+  test("キーを文字列で書いた参照も報告する", (): void => {
+    expect(templateClasses('<div class={styles["row"]}></div>')).toStrictEqual(['1:20 "row"']);
+  });
+
+  test("class= の直後に > があっても、誤りを返さない", (): void => {
+    expect(templateClasses("<div class=></div>")).toStrictEqual([]);
+  });
+
+  test("= と > のあいだに空白があれば、誤りを返す", (): void => {
+    expect(templateClasses("<div class= ></div>")).not.toStrictEqual([]);
+  });
+
+  test("class=> は、名前が = の属性を含む構文木になる", (): void => {
+    expect(JSON.stringify(parse("<div class=></div>").ast)).toContain('"name":"="');
   });
 });
