@@ -3,6 +3,14 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
+// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// ドロワーで動いているアニメーションの状態を返す。終わった transition は含まれないため、動きが終わると空になる
+const readDrawerAnimations = (): string[] => {
+  const { document: doc } = globalThis,
+    drawer = doc.querySelector("#profile") ?? doc.documentElement;
+  return drawer.getAnimations().map(({ playState }): string => playState);
+};
+
 // ドロワーは画面が md より狭いときだけ使うため、このファイルのテストは、どのプロジェクトでも狭い画面で動かす
 test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
@@ -74,6 +82,13 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
       .toMatchObject({ incomplete: [], violations: [] });
 
     await page.getByRole("button", { name: "プロフィール" }).click();
+    // 滑って出てくる途中で検査すると、axe が動いているドロワーの重なりを読み違え、背景色を決められないと報告するため、動きが終わるのを待つ
+    await expect
+      .poll(async (): Promise<string[]> => {
+        const states = await page.evaluate(readDrawerAnimations);
+        return states;
+      })
+      .toStrictEqual([]);
 
     expect
       .soft(await inspect(bar, "light"), "行・ライト")
