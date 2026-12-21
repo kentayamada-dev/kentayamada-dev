@@ -186,7 +186,8 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         paths.map(async (path): Promise<PageSummary> => {
           const tab = await context.newPage();
           await tab.goto(path);
-          return { ...(await tab.evaluate(readSummary)), path };
+          const { descriptions, title } = await tab.evaluate(readSummary);
+          return { descriptions, path, title };
         }),
       );
 
