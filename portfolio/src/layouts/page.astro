@@ -1,5 +1,9 @@
 ---
 import "@/styles/global.css";
+// パッケージの入り口は、使わないものも含めたすべてのアイコンのモジュールを読み込むため、使うアイコンだけを、アイコンごとのパスから読む
+// https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/package.json#L30-L40 https://github.com/lucide-icons/lucide/blob/1.93.0/packages/astro/src/lucide-astro.ts#L1
+import MenuIcon from "@lucide/astro/icons/menu";
+import CloseIcon from "@lucide/astro/icons/x";
 import type { ComponentProps } from "astro/types";
 import { Image as AstroImage, Font } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
@@ -12,37 +16,71 @@ import ThemeScript from "@/components/theme/script.astro";
 import Timeline from "@/components/timeline.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
   locale: Locale;
 }
 
 interface Wording {
+  close: string;
   description: string;
   jobTitle: string;
   language: string;
   name: string;
+  profile: string;
   theme: ComponentProps<typeof ThemeMenu>;
 }
 
-const styles = {
-    actions: "flex items-center gap-2",
+const drawerId = "profile",
+  styles = {
+    // 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める。
+    // ドメインかボタンを変えるときは、playwright.config.ts でいちばん幅の狭い端末の画面で、横にはみ出さないか確かめる
+    actions: `
+      ms-auto flex items-center gap-1
+      md:gap-2
+    `,
     avatar: `
       rounded-full border border-zinc-300
       dark:border-zinc-700
     `,
-    body: "flex flex-col min-block-full",
-    // 幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、中央に寄せた位置が 1px 未満ずれて見た目の比較が失敗するため、幅を決め、隣の年表に押されても縮ませない。
-    // ドメインかボタンを変えるときは、この幅に収まるか確かめる
-    column: "shrink-0 inline-85",
+    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（items）と同じ幅になるようにする。
+    // ボタンの余白か items の余白を変えるときは、合わせる
+    bar: `
+      flex items-center gap-1 border-be border-zinc-300 pbe-2
+      dark:border-zinc-700
+    `,
+    // 画面が xl 以上のときは、右が大きく空いて中身が左に寄って見えないよう、サイドバーと年表をまとめて中央に寄せる。
+    // サイドバーか年表の幅を変えるときは、この幅のなかで年表が上限まで広がるか確かめる
+    body: `
+      flex flex-col font-sans text-black min-block-full
+      md:flex-row md:gap-12 md:px-6
+      xl:mx-auto xl:max-inline-5xl
+      dark:text-zinc-50
+    `,
+    close: `
+      hidden self-end
+      group-open:block
+    `,
     // Noto Sans JP は文字の上の余白が下より広く、ラテン文字が箱の中央より下に描かれるため、小文字の中央がボタンのアイコンの中央に来るよう上げる。
     // フォントを変えるときは、ずれを測り直す
     domain: "translate-y-[-0.16em] text-lg font-semibold",
-    // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（items）と同じ幅になるようにする。
-    // ボタンの余白か items の余白を変えるときは、合わせる
+    // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前の見出しを読み上げに残す。
+    // 画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
+    drawer: `
+      group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
+      border-zinc-300 bg-zinc-50 p-6 text-black block-dvh inline-72
+      backdrop:bg-black/40
+      open:translate-x-0
+      motion-safe:transition-transform
+      md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
+      dark:border-zinc-700 dark:bg-black dark:text-zinc-50
+    `,
+    // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
+    // ドメインかボタンを変えるときは、この幅に収まるか確かめる
     header: `
-      flex items-center justify-between gap-2 border-be border-zinc-300 pbe-2
-      dark:border-zinc-700
+      px-4 pbs-4
+      md:shrink-0 md:px-0 md:pbs-0 md:inline-85
     `,
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
     html: `
@@ -54,32 +92,39 @@ const styles = {
       text-sm text-zinc-600
       dark:text-zinc-400
     `,
-    main: "flex flex-1 flex-col items-center gap-6 py-16 font-sans",
+    label: "sr-only",
+    main: `
+      flex-1 px-4 py-8
+      md:px-0 md:py-16
+    `,
     name: `
       text-2xl font-semibold text-black
       dark:text-zinc-50
     `,
-    // 画面が md 以上のときは年表が空いた幅いっぱいまで広がり、文字が画面の端に付くため、左右に余白を取る。
-    // 間隔・列の幅・余白を変えるときは、md の画面の幅で年表の幅がどれだけ残るか確かめる
-    row: `
-      flex flex-col gap-10 text-black
-      md:flex-row md:px-6
-      dark:text-zinc-50
+    // アイコンを下の年表の文字の左端にそろえるため、ボタンの余白の分だけ左に出す。src/styles/icon-button.ts の余白を変えるときは、合わせる
+    open: `
+      -ms-2
+      md:hidden
     `,
+    sidebar: "md:sticky md:inset-bs-0 md:py-16",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
+      close: "Close",
       description: "A portfolio site built with Astro.",
       jobTitle: "Software Engineer",
       language: "Language",
       name: "Kenta Yamada",
+      profile: "Profile",
       theme: { dark: "Dark", label: "Theme", light: "Light", system: "System" },
     },
     ja: {
+      close: "閉じる",
       description: "Astro で作ったポートフォリオのサイト。",
       jobTitle: "ソフトウェアエンジニア",
       language: "言語",
       name: "山田健太",
+      profile: "プロフィール",
       theme: {
         dark: "ダークテーマ",
         label: "テーマ",
@@ -117,19 +162,33 @@ const styles = {
     <ThemeScript />
   </head>
   <body class={styles.body}>
-    <main class={styles.main}>
-      <div class={styles.row}>
-        <div class={styles.column}>
-          <div class={styles.header}>
-            <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
-              {domain}
-            </a>
-            <div class={styles.actions}>
-              <ThemeMenu {...wording.theme} />
-              <LocaleMenu label={wording.language} locale={locale} />
-              <GitHubLink />
-            </div>
+    <header class={styles.header}>
+      <div class={styles.sidebar}>
+        <div class={styles.bar}>
+          <button class:list={[iconButton, styles.open]} type="button" popovertarget={drawerId}>
+            <MenuIcon />
+            <span class={styles.label}>{wording.profile}</span>
+          </button>
+          <a class={styles.domain} href={getRelativeLocaleUrl(locale)}>
+            {domain}
+          </a>
+          <div class={styles.actions}>
+            <ThemeMenu {...wording.theme} />
+            <LocaleMenu label={wording.language} locale={locale} />
+            <GitHubLink />
           </div>
+        </div>
+        <div class={styles.drawer} id={drawerId} popover="auto" data-drawer>
+          <button
+            class:list={[iconButton, styles.close]}
+            type="button"
+            popovertarget={drawerId}
+            popovertargetaction="hide"
+            autofocus
+          >
+            <CloseIcon />
+            <span class={styles.label}>{wording.close}</span>
+          </button>
           <div class={styles.items}>
             {/*
               画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
@@ -153,8 +212,22 @@ const styles = {
             </hgroup>
           </div>
         </div>
-        <Timeline locale={locale} />
       </div>
+    </header>
+    <main class={styles.main}>
+      <Timeline locale={locale} />
     </main>
+    <script>
+      // 開いたドロワーは最上位のレイヤーに残り、サイドバーの見た目に戻らないため、画面が md 以上に広がったら閉じる。
+      // md の幅（src/styles/global.css の --breakpoint-md）を変えるときは、ここも合わせる
+      globalThis
+        .matchMedia("(width >= 48rem)")
+        .addEventListener("change", ({ matches }: MediaQueryListEvent): void => {
+          const drawer = document.querySelector("[data-drawer]");
+          if (matches && drawer instanceof HTMLElement && drawer.matches(":popover-open")) {
+            drawer.hidePopover();
+          }
+        });
+    </script>
   </body>
 </html>

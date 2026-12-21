@@ -10,12 +10,14 @@
 }
 
 /*
- * スマホとそれ以外の表示を 1 か所だけで切り替えるため、既定のほかのブレークポイントを消す
+ * 表示を切り替える幅を、ここで決めたものだけにするため、既定のほかのブレークポイントを消す。残すものの値は既定と同じにする
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/responsive-design.mdx?plain=1#L333-L362
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L328-L330
  */
 @theme {
   --breakpoint-*: initial;
   --breakpoint-md: 48rem;
+  --breakpoint-xl: 80rem;
 }
 
 /*
