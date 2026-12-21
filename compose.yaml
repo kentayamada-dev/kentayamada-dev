@@ -146,7 +146,8 @@ services:
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern-regexp https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
       - "--filterpattern"
       - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
-      - "dist"
+      # 配信するのは dist/client のファイルで、dist/server はサーバーで動くコードのため、dist/client だけを渡す
+      - "dist/client"
     working_dir: *portfolio-dir
     volumes:
       # イメージは root で動き、検査するだけでファイルを書かないため、読み取り専用でつなぐ
