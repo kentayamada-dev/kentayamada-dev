@@ -97,17 +97,21 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
     const { ast } = parse(source);
     return stylesIn(ast).map((node): string => placeOf(source, node));
   },
-  // .astro の <script> に書いた JS・TypeScript を 1 つずつ返す。行と列が元のファイルとずれないよう、<script> より前は、改行を残して空白に置き換える
+  // .astro の <script> に書いた JS・TypeScript を 1 つずつ返す。行と列が元のファイルとずれないよう、<script> より前は、改行を残して空白に置き換える。
+  // set:html で中身を渡す空の <script> は、ESLint が型の情報を付けて検査できるファイルの数の上限に数えられるため、返さない
+  // https://github.com/typescript-eslint/typescript-eslint/blob/v8.76.0/docs/packages/Parser.mdx?plain=1#L486-L488
   templateScripts = (source: string): string[] => {
     const { ast } = parse(source);
-    return scriptsIn(ast).map((node): string => {
-      const beginning = 0,
-        fields = fieldsOf(node),
-        start = Number(fieldsOf(fields.get("openingElement")).get("end")),
-        end = Number(fieldsOf(fields.get("closingElement")).get("start")),
-        blank = source.slice(beginning, start).replaceAll(/[^\n]/gv, " ");
-      return `${blank}${source.slice(start, end)}`;
-    });
+    return scriptsIn(ast)
+      .map((node): string => {
+        const beginning = 0,
+          fields = fieldsOf(node),
+          start = Number(fieldsOf(fields.get("openingElement")).get("end")),
+          end = Number(fieldsOf(fields.get("closingElement")).get("start")),
+          blank = source.slice(beginning, start).replaceAll(/[^\n]/gv, " ");
+        return `${blank}${source.slice(start, end)}`;
+      })
+      .filter((script): boolean => script.trim() !== "");
   };
 
 export { templateClasses, templateScripts, templateStyles };
