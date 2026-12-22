@@ -9,7 +9,7 @@ jobs:
     # Cloudflare のトークンは environment のシークレットに置き、デプロイできるブランチの制限を通ったジョブだけに渡す。名前を変えるときは、environments.json も合わせる
     # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
     environment:
-      name: "production"
+      name: "weather-production"
       # デプロイの一覧から画像を開けるよう、URL を記録する。変えるときは、infra/weather の terraform.tfvars の hostname と、README.md の画像の URL も合わせる
       url: "https://weather.kentayamada.dev/tokyo.svg"
     name: "weather-deploy"

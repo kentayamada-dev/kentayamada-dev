@@ -52,7 +52,7 @@ environment は、このスクリプトで作る。
 - `immutable_releases`: 公開したリリースのタグとアセットを、あとから変えられないようにする。有効にする前のリリースには効かないため、リリースを作る前から有効にしておく
 - `require-lockfile` の `exclude`: ロックファイルを求める対象から、OSV-Scanner のワークフローを外す。呼び出している再利用ワークフローの側にロックファイルがなく、対象にすると実行が止まるため。根拠は [GitHub のドキュメント](https://docs.github.com/en/actions/how-tos/administer/enforce-workflow-lockfiles) にある
 - `restrict-events` の `allowed_events`: ワークフローを動かせるイベントは、使っているものだけに絞る。ベースブランチの権限やシークレットで動く `pull_request_target` などが、誤って足されても動かないようにするため
-- `production`・`renovate`・`settings-drift` の `branch_policies`: デプロイできるブランチを main だけにする。これらを使うジョブは main でしか動かさないため、ほかのブランチで動いたワークフローからは、シークレットを使えないようにする
+- `portfolio-production`・`renovate`・`settings-drift`・`weather-production` の `branch_policies`: デプロイできるブランチを main だけにする。これらを使うジョブは main でしか動かさないため、ほかのブランチで動いたワークフローからは、シークレットを使えないようにする
 - `portfolio-preview`・`weather-preview` の `deployment_branch_policy`: ブランチを限らない。プレビューのジョブは、PR のブランチで動くため
 
 ## Renovate の GitHub App を作る

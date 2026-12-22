@@ -30,7 +30,7 @@ main に `weather/` の変更が入ると、ワークフローがデプロイす
 ドメインを付けるまでは、[`README.md`](../README.md) の画像は表示されない。
 
 1. 「Terraform を実行する」の手順で、`terraform apply -target=cloudflare_worker.weather` を実行し、Worker だけを作る
-2. 「デプロイのトークン」に従い、トークンでデプロイできる Worker へ weather を足す
+2. 「デプロイのトークン」に従い、トークンでデプロイできる Worker へ weather を足し、environment にシークレットを登録する
 3. デプロイのワークフローを、Actions の画面から手動で動かす
 4. もう一度 `terraform apply` を実行して、ドメインを付ける
 
@@ -49,11 +49,12 @@ Terraform は Worker の入れ物とドメインを管理し、コードはワ�
 ## デプロイのトークン
 
 ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
-本番のデプロイは environment `production` の、プレビューは environment `weather-preview` のシークレットを使う。 `production` は portfolio と同じ environment で、portfolio をデプロイするために登録したシークレットがあれば、登録し直さなくてよい。 `weather-preview` は weather だけが使う。
-プレビューの environment は、portfolio と分けている。
-同じ environment だと、後から成功したデプロイが、前のデプロイを inactive にする（[`auto_inactive`](https://docs.github.com/en/rest/deployments/statuses#create-a-deployment-status)）。
+本番のデプロイは environment `weather-production` の、プレビューは environment `weather-preview` のシークレットを使う。
+本番の environment は、デプロイの一覧と履歴がアプリごとに分かれるよう、portfolio と分けている。
+プレビューの environment も、portfolio と分けている。
+プレビューが同じ environment だと、後から成功したデプロイが、前のデプロイを inactive にする（[`auto_inactive`](https://docs.github.com/en/rest/deployments/statuses#create-a-deployment-status)）。
 そのままでは、同じ PR に片方の URL しか残らない。
-シークレットがない environment には、次の 2 つを登録する。
+どちらの environment にも、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare のアカウント ID。`terraform.tfvars` の `cloudflare_account_id` と同じ値
@@ -61,18 +62,21 @@ Terraform は Worker の入れ物とドメインを管理し、コードはワ�
 権限ポリシーは、次のとおりにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたもの。 portfolio と同じトークンなら、portfolio の Worker に並べて足す。 environment `weather-preview` のトークンには、weather の Worker だけを選ぶ
+- Worker: [`weather/wrangler.jsonc`](../weather/wrangler.jsonc) で `name` に書いたもの。 environment `weather-production` のトークンは portfolio の本番と同じものなので、portfolio の Worker に並べて足す。 environment `weather-preview` のトークンには、weather の Worker だけを選ぶ
 - 役割: `Editor`
 
 選べるのは今ある Worker だけなので、Worker を Terraform で作ってから足す。
 トークンを作る場所と、`Editor` でできることは、[portfolio](portfolio.md) にある。
 
+本番のトークンは、`portfolio-production` と `weather-production` の両方に同じ値を登録する。
+登録した値は GitHub から読み出せないため、控えがなければトークンを作り直し、両方に登録し直す。
+
 environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設定を定義に合わせる」の手順で作っておく。 environment がないと、シークレットを登録できない。
 次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
 
 ```bash
-gh secret set CLOUDFLARE_API_TOKEN --env production
-gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env weather-production
+gh secret set CLOUDFLARE_ACCOUNT_ID --env weather-production
 ```
 
 プレビューのシークレットも、同じように登録する。
