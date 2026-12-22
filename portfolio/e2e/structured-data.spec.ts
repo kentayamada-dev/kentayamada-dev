@@ -1,8 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+interface Wording {
+  readonly alternateName: string;
+  readonly jobTitle: string;
+  readonly name: string;
+  readonly school: string;
+}
+
 interface Found {
   readonly decoded: readonly boolean[];
-  readonly items: readonly unknown[];
+  readonly items: unknown;
 }
 
 interface PageFound {
@@ -10,38 +17,51 @@ interface PageFound {
   readonly path: string;
 }
 
-// ページが書く構造化データと、そのなかの画像をこのブラウザで読めるかを返す。<script> は Playwright の role を持たないため、ページのなかで読む。
-// 画像は本番のドメインつきの URL で書くため、テストのサーバーからはパスで読む。読めない画像では decode() が拒否される。
-// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-const readStructuredData = async (): Promise<Found> => {
-  const { URL: Address, document: doc } = globalThis,
-    images: string[] = [],
-    items = [...doc.querySelectorAll<HTMLScriptElement>("script[type='application/ld+json']")].map(
-      ({ text }): unknown =>
-        JSON.parse(text, (key, value: unknown): unknown => {
-          if (key === "image" && typeof value === "string") {
-            images.push(new Address(value).pathname);
-          }
-          return value;
+// 言語で変わる文に、どの言語でも同じ項目を足して、ページが書くはずの構造化データを返す。
+// 画像のファイル名にはビルドで決まるハッシュが入るため、本番のドメインつきの URL であることだけを見る
+const pageOf = ({ alternateName, jobTitle, name, school }: Wording): Record<string, unknown> => ({
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      alternateName: [alternateName],
+      alumniOf: { "@type": "CollegeOrUniversity", name: school },
+      image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/./v),
+      jobTitle,
+      knowsAbout: ["React", "Next.js", "TypeScript"],
+      name,
+      sameAs: [
+        "https://github.com/kentayamada-dev",
+        "https://marketplace.visualstudio.com/publishers/kentayamada",
+      ],
+    },
+  }),
+  // ページが書く構造化データと、そのなかの画像をこのブラウザで読めるかを返す。<script> は Playwright の role を持たないため、ページのなかで読む。
+  // 画像は本番のドメインつきの URL で書くため、テストのサーバーからはパスで読む。読めない画像では decode() が拒否される。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  readStructuredData = async (): Promise<Found> => {
+    const { URL: Address, document: doc } = globalThis,
+      elements = doc.querySelectorAll<HTMLScriptElement>("script[type='application/ld+json']"),
+      json = [...elements].map(({ text }): string => text),
+      matches = [...json.join("\n").matchAll(/"image":"(?<url>[^"]+)"/gv)],
+      settled = await Promise.allSettled(
+        matches.map(async ({ groups: { url = "" } = {} }): Promise<void> => {
+          const { pathname } = new Address(url);
+          await Object.assign(doc.createElement("img"), { src: pathname }).decode();
         }),
-    ),
-    decodings = await Promise.allSettled(
-      images.map(async (path): Promise<void> => {
-        await Object.assign(doc.createElement("img"), { src: path }).decode();
-      }),
-    );
-  return {
-    decoded: decodings.map(({ status }): boolean => status === "fulfilled"),
-    items,
+      );
+    return {
+      decoded: settled.map(({ status }): boolean => status === "fulfilled"),
+      items: JSON.parse(`[${json.join(",")}]`),
+    };
   };
-};
 
 test.describe("構造化データ", { tag: "@pages" }, (): void => {
-  test("言語ごとのページは、その言語で書いた本人の情報と、このブラウザで読める画像を指す", async ({
+  test("どの言語のページも、その言語で書いた本人の情報と、このブラウザで読める画像を指す", async ({
     context,
   }): Promise<void> => {
     const paths = ["/ja/", "/en/"],
-      found = await Promise.all(
+      reports = await Promise.all(
         paths.map(async (path): Promise<PageFound> => {
           const tab = await context.newPage();
           await tab.goto(path);
@@ -49,29 +69,17 @@ test.describe("構造化データ", { tag: "@pages" }, (): void => {
         }),
       );
 
-    // 画像のファイル名にはビルドごとに変わるハッシュが入るため、本番のドメインつきの URL であることだけを見る
-    expect.soft(found).toStrictEqual([
+    expect.soft(reports).toStrictEqual([
       {
         found: {
           decoded: [true],
           items: [
-            {
-              "@context": "https://schema.org",
-              "@type": "ProfilePage",
-              mainEntity: {
-                "@type": "Person",
-                alternateName: ["Kenta Yamada"],
-                alumniOf: { "@type": "CollegeOrUniversity", name: "トロント大学" },
-                image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/./v),
-                jobTitle: "ソフトウェアエンジニア",
-                knowsAbout: ["React", "Next.js", "TypeScript"],
-                name: "山田健太",
-                sameAs: [
-                  "https://github.com/kentayamada-dev",
-                  "https://marketplace.visualstudio.com/publishers/kentayamada",
-                ],
-              },
-            },
+            pageOf({
+              alternateName: "Kenta Yamada",
+              jobTitle: "ソフトウェアエンジニア",
+              name: "山田健太",
+              school: "トロント大学",
+            }),
           ],
         },
         path: "/ja/",
@@ -80,23 +88,12 @@ test.describe("構造化データ", { tag: "@pages" }, (): void => {
         found: {
           decoded: [true],
           items: [
-            {
-              "@context": "https://schema.org",
-              "@type": "ProfilePage",
-              mainEntity: {
-                "@type": "Person",
-                alternateName: ["山田健太"],
-                alumniOf: { "@type": "CollegeOrUniversity", name: "University of Toronto" },
-                image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/./v),
-                jobTitle: "Software Engineer",
-                knowsAbout: ["React", "Next.js", "TypeScript"],
-                name: "Kenta Yamada",
-                sameAs: [
-                  "https://github.com/kentayamada-dev",
-                  "https://marketplace.visualstudio.com/publishers/kentayamada",
-                ],
-              },
-            },
+            pageOf({
+              alternateName: "山田健太",
+              jobTitle: "Software Engineer",
+              name: "Kenta Yamada",
+              school: "University of Toronto",
+            }),
           ],
         },
         path: "/en/",
