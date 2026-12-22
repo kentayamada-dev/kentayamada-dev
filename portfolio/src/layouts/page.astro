@@ -1,10 +1,9 @@
 ---
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
-import Header from "@/components/header.astro";
 import StructuredData from "@/components/structured-data.astro";
 import Timeline from "@/components/timeline.astro";
-import Base from "@/layouts/base.astro";
+import Sidebar from "@/layouts/sidebar.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
 import { person } from "@/person.ts";
@@ -17,20 +16,7 @@ interface Wording {
   description: string;
 }
 
-const styles = {
-    // 画面が xl 以上のときは、右が大きく空いて中身が左に寄って見えないよう、サイドバーと年表をまとめて中央に寄せる。
-    // サイドバーか年表の幅を変えるときは、この幅のなかで年表が上限まで広がるか確かめる
-    body: `
-      flex flex-col
-      md:flex-row md:gap-12 md:px-6
-      xl:mx-auto xl:max-inline-5xl
-    `,
-    main: `
-      flex-1 px-4 py-8
-      md:px-0 md:py-4
-    `,
-  },
-  wordings: Readonly<Record<Locale, Wording>> = {
+const wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description:
         "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
@@ -49,12 +35,7 @@ const styles = {
   } = person;
 ---
 
-<Base
-  class={styles.body}
-  description={wording.description}
-  locale={locale}
-  title={`${fullName} | ${jobTitle}`}
->
+<Sidebar description={wording.description} locale={locale} title={`${fullName} | ${jobTitle}`}>
   <Fragment slot="head">
     {/*
       どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため。
@@ -72,8 +53,5 @@ const styles = {
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <StructuredData locale={locale} />
   </Fragment>
-  <Header locale={locale} />
-  <main class={styles.main}>
-    <Timeline locale={locale} />
-  </main>
-</Base>
+  <Timeline locale={locale} />
+</Sidebar>

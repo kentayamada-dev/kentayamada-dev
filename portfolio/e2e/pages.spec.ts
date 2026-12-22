@@ -6,7 +6,7 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 import type { BuiltPage } from "./built-pages.ts";
-import { pages } from "./built-pages.ts";
+import { pages, pagesWithNotFound } from "./built-pages.ts";
 
 interface Target {
   readonly colorScheme: "dark" | "light";
@@ -58,6 +58,10 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
     "*, ::before, ::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }",
+  inColorSchemes = (opened: readonly BuiltPage[]): Target[] =>
+    opened.flatMap(({ path }): Target[] =>
+      colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
+    ),
   // ページが指す favicon と apple-touch-icon を、このブラウザで画像として読めるかと合わせて返す。<link> の並びに左右されないよう、rel の順に並べる。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
   readIcons = async (): Promise<Icon[]> => {
@@ -80,9 +84,7 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       );
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
-  targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
-    colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
-  ),
+  targets: readonly Target[] = inColorSchemes(pagesWithNotFound),
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
   viewports: readonly Viewport[] = [
     {
@@ -101,7 +103,7 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       viewport: devices["Pixel 10"].viewport,
     },
   ],
-  views: readonly View[] = pages.flatMap(({ path, screenshot }: BuiltPage): View[] =>
+  views: readonly View[] = pagesWithNotFound.flatMap(({ path, screenshot }: BuiltPage): View[] =>
     colorSchemes.map((colorScheme): View => ({ colorScheme, path, screenshot })),
   );
 
@@ -174,9 +176,10 @@ test.describe("favicon と apple-touch-icon", { tag: "@pages" }, (): void => {
 });
 
 test.describe("ページの表示", { tag: "@pages" }, (): void => {
+  // 404 のページは、ページ自身のステータスがエラーになるため、ここでは開かず、e2e/not-found.spec.ts で見る
   test("どの配色でも、エラーを出さずに表示できる", async ({ context }): Promise<void> => {
     const errors = await Promise.all(
-      targets.map(async ({ colorScheme, path }): Promise<string[]> => {
+      inColorSchemes(pages).map(async ({ colorScheme, path }): Promise<string[]> => {
         const found: string[] = [],
           tab = await context.newPage();
         tab.on("pageerror", (error): void => {

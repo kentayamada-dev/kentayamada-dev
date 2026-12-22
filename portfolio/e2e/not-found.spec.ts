@@ -1,3 +1,5 @@
+import { URL } from "node:url";
+
 import { expect, test } from "@playwright/test";
 
 interface Attempt {
@@ -52,5 +54,21 @@ test.describe("存在しない URL", { tag: "@i18n" }, (): void => {
       { status: "404", titles: ["404 Page not found"], vary: "Accept-Language, Cookie" },
       { status: "404", titles: ["404 ページが見つかりません"], vary: "Accept-Language, Cookie" },
     ]);
+  });
+
+  // ヘッダーの画像は、ビルドしたページでは変換したファイルから、404 のページでは Worker から届き、届け方が違うため、404 のページでも見る
+  test("404 のページ自身のほかに、読み込めないファイルがない", async ({ page }): Promise<void> => {
+    const failed: string[] = [];
+    page.on("response", (response): void => {
+      if (!response.ok()) {
+        failed.push(`${String(response.status())} ${new URL(response.url()).pathname}`);
+      }
+    });
+    page.on("requestfailed", (request): void => {
+      failed.push(`読み込めない: ${request.url()}`);
+    });
+    await page.goto("/ja/no-such-page");
+
+    expect.soft(failed).toStrictEqual(["404 /ja/no-such-page"]);
   });
 });

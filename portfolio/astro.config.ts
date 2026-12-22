@@ -31,7 +31,7 @@ const bodyFontWeight = 400,
     // / と 404 のページをリクエストごとに描き、選んだ言語かブラウザの言語に合わせるため
     adapter: cloudflare({
       // 既定の cloudflare-binding が使う Cloudflare Images の binding を使わずに、ビルド時に作るページの画像を、ビルドのときに手元で変換させる。
-      // リクエストごとに描くページの画像は変換しないため、そこに画像を置くときは見直す
+      // リクエストごとに描く 404 のページの画像は変換されず、元のファイルのまま届くため、src/assets/avatar.png を差し替えるときは、ファイルの大きさにも気を付ける
       // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L128
       imageService: "compile",
     }),

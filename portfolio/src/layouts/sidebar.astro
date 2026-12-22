@@ -1,0 +1,36 @@
+---
+import Header from "@/components/header.astro";
+import Base from "@/layouts/base.astro";
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  description: string;
+  locale: Locale;
+  title: string;
+}
+
+const styles = {
+    // 画面が xl 以上のときは、右が大きく空いて中身が左に寄って見えないよう、サイドバーと年表をまとめて中央に寄せる。
+    // サイドバーか年表の幅を変えるときは、この幅のなかで年表が上限まで広がるか確かめる
+    body: `
+      flex flex-col
+      md:flex-row md:gap-12 md:px-6
+      xl:mx-auto xl:max-inline-5xl
+    `,
+    main: `
+      flex-1 px-4 py-8
+      md:px-0 md:py-4
+    `,
+  },
+  {
+    props: { description, locale, title },
+  } = Astro;
+---
+
+<Base class={styles.body} description={description} locale={locale} title={title}>
+  <slot name="head" slot="head" />
+  <Header locale={locale} />
+  <main class={styles.main}>
+    <slot />
+  </main>
+</Base>

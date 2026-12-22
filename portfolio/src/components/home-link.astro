@@ -1,0 +1,25 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const {
+    props: { locale },
+  } = Astro,
+  styles = {
+    link: "font-semibold underline underline-offset-4",
+  },
+  wordings: Readonly<Record<Locale, string>> = {
+    en: "Go to the home page",
+    ja: "トップページへ",
+  },
+  { [locale]: wording } = wordings;
+---
+
+<a class={styles.link} href={getRelativeLocaleUrl(locale)}>
+  {wording}
+</a>

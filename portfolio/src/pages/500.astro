@@ -1,19 +1,55 @@
 ---
-import ErrorPage from "@/layouts/error.astro";
-import { locales } from "@/locales.ts";
+import HomeLink from "@/components/home-link.astro";
+import Base from "@/layouts/base.astro";
+import type { Locale } from "@/locales.ts";
+import { defaultLocale, locales } from "@/locales.ts";
+
+interface Wording {
+  readonly heading: string;
+  readonly message: string;
+}
 
 // 言語を選ぶ処理が失敗したときにも表示できるよう、リクエストごとに言語を選ばず、ビルド時に作って、すべての言語の文を並べる
-const wordings = {
-  en: {
-    heading: "Something went wrong",
-    message: "The server had a problem and could not show this page. Please try again later.",
+const code = "500",
+  styles = {
+    body: "flex flex-col items-center justify-center",
+    heading: "text-lg font-semibold",
+    // 幅を中身で決めると、文字の幅がブラウザごとにわずかに違い、中央に寄せた位置もブラウザごとにずれるため、幅を決めておく
+    main: "flex flex-col gap-8 px-4 py-8 inline-full max-inline-xl",
+    message: `
+      text-zinc-600
+      dark:text-zinc-400
+    `,
+    section: "flex flex-col items-start gap-2",
+    status: "text-6xl font-semibold",
   },
-  ja: {
-    heading: "エラーが発生しました",
-    message:
-      "サーバーで問題が起きて、ページを表示できませんでした。時間をおいて、もう一度開いてください。",
-  },
-};
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      heading: "Something went wrong",
+      message: "The server had a problem and could not show this page. Please try again later.",
+    },
+    ja: {
+      heading: "エラーが発生しました",
+      message:
+        "サーバーで問題が起きて、ページを表示できませんでした。時間をおいて、もう一度開いてください。",
+    },
+  };
 ---
 
-<ErrorPage locales={locales} status="500" wordings={wordings} />
+<Base
+  class={styles.body}
+  description={locales.map((locale) => wordings[locale].message).join(" ")}
+  locale={defaultLocale}
+  title={`${code} ${locales.map((locale) => wordings[locale].heading).join(" / ")}`}
+>
+  <main class={styles.main}>
+    <h1 class={styles.status}>{code}</h1>
+    {locales.map((locale) => (
+      <section class={styles.section} lang={locale}>
+        <h2 class={styles.heading}>{wordings[locale].heading}</h2>
+        <p class={styles.message}>{wordings[locale].message}</p>
+        <HomeLink locale={locale} />
+      </section>
+    ))}
+  </main>
+</Base>

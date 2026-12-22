@@ -1,22 +1,33 @@
 ---
+import HomeLink from "@/components/home-link.astro";
 import { localeCookie, localeVary, pickLocale } from "@/i18n.ts";
-import ErrorPage from "@/layouts/error.astro";
+import Sidebar from "@/layouts/sidebar.astro";
 
 // URL の言語（/en/… なら en）、メニューで選んだ言語、ブラウザの言語の順に選ぶ
 const acceptLanguage = Astro.request.headers.get("accept-language") ?? "",
   [, directory = ""] = Astro.url.pathname.split("/"),
   { value: chosen } = Astro.cookies.get(localeCookie) ?? { value: "" },
+  code = "404",
   locale = pickLocale([directory, chosen], acceptLanguage),
+  styles = {
+    message: `
+      text-zinc-600
+      dark:text-zinc-400
+    `,
+    root: "flex flex-col items-center gap-4",
+    status: "text-6xl font-semibold",
+  },
   wordings = {
     en: {
-      heading: "Page not found",
-      message: "The URL may be wrong, or the page may have been moved or deleted.",
+      description: "The URL may be wrong, or the page may have been moved or deleted.",
+      title: "Page not found",
     },
     ja: {
-      heading: "ページが見つかりません",
-      message: "URL が間違っているか、ページが移動または削除された可能性があります。",
+      description: "URL が間違っているか、ページが移動または削除された可能性があります。",
+      title: "ページが見つかりません",
     },
-  };
+  },
+  { [locale]: wording } = wordings;
 
 Astro.response.headers.set("Vary", localeVary);
 
@@ -27,4 +38,10 @@ Astro.response.headers.set("Vary", localeVary);
 export const prerender = false;
 ---
 
-<ErrorPage locales={[locale]} status="404" wordings={wordings} />
+<Sidebar description={wording.description} locale={locale} title={`${code} ${wording.title}`}>
+  <div class={styles.root}>
+    <h2 class={styles.status}>{code}</h2>
+    <p class={styles.message}>{wording.title}</p>
+    <HomeLink locale={locale} />
+  </div>
+</Sidebar>

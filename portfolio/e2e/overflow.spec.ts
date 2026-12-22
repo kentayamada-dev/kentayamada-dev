@@ -1,7 +1,7 @@
 import type { ViewportSize } from "@playwright/test";
 import { devices, expect, test } from "@playwright/test";
 
-import { pages } from "./built-pages.ts";
+import { pagesWithNotFound } from "./built-pages.ts";
 
 interface Overflow {
   readonly overflow: string;
@@ -30,7 +30,7 @@ const narrowestViewports: readonly ViewportSize[] = [
 test.describe("横のはみ出し", { tag: "@pages" }, (): void => {
   test("どのページも、いちばん狭い窓で横に広がらない", async ({ context }): Promise<void> => {
     const overflows = await Promise.all(
-      pages.flatMap(({ path }): Promise<Overflow>[] =>
+      pagesWithNotFound.flatMap(({ path }): Promise<Overflow>[] =>
         narrowestViewports.map(async (viewport): Promise<Overflow> => {
           const tab = await context.newPage();
           await tab.setViewportSize(viewport);
@@ -43,7 +43,7 @@ test.describe("横のはみ出し", { tag: "@pages" }, (): void => {
     expect
       .soft(overflows)
       .toStrictEqual(
-        pages.flatMap(({ path }): Overflow[] =>
+        pagesWithNotFound.flatMap(({ path }): Overflow[] =>
           narrowestViewports.map(({ width }): Overflow => ({ overflow: "0px", path, width })),
         ),
       );
