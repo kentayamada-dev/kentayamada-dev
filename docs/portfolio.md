@@ -68,7 +68,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 権限ポリシーは、次の 1 つだけにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `portfolio-production` のトークンは、[weather](weather.md) の本番のデプロイにも使うため、weather の Worker も足す
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `portfolio-production` のトークンは、[weather](weather.md) と共有するため、weather の Worker も足す
 - 役割: `Editor`
 
 `Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。
