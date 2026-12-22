@@ -68,12 +68,13 @@ const degrees = (value: string): string => {
       night: "The night is calm. Welcome.",
     },
   },
-  // 日本時間で今日の気温が、どちらも予報になければ、場所だけを書く
+  // 日本時間で今日の気温が、どちらも予報になければ、場所だけを書く。
+  // 最高・最低のラベルを書かないため、tenki.jp などの天気予報サイトと同じく、最高気温を先に書く
   place = (name: string, { high, low }: Conditions): string => {
     if (high === "" && low === "") {
       return name;
     }
-    return `${name} · ${degrees(low)} / ${degrees(high)}`;
+    return `${name} · ${degrees(high)} / ${degrees(low)}`;
   },
   // 引数の at は UNIX 時間のミリ秒、name は右下に書く場所の名前
   weatherImage = (at: number, name: string, conditions: Conditions): string => {
