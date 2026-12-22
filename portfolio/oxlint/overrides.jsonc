@@ -12,17 +12,10 @@
       "files": ["**/*.astro"],
       "env": { "astro": true, "browser": true },
       // oxlint は frontmatter と <script> を切り出して別々に検査し、import・export のないものをスクリプトと見分けられないと報告する。
-      // Astro は処理する <script> をモジュールにし、is:inline の <script> は処理されず、import・export を書けないクラシックスクリプトのまま配信されるため
+      // Astro は、中身を書いた <script> を処理してモジュールにするため
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/unambiguous.rs#L54-L58
-      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L58-L67
+      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46
       "rules": { "import/unambiguous": "off" }
-    },
-    {
-      // Astro は define:vars に渡した値を script のなかで const で宣言するが、oxlint は宣言を足す前の中身を検査するため、eslint/no-undef に未定義と判定させない。
-      // 名前を変えるときは、src/components/theme/script.astro の define:vars も合わせる
-      // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14 https://github.com/withastro/astro/blob/astro%407.4.13/packages/runtime/src/internal/server/render/util.ts#L68-L76
-      "files": ["src/components/theme/script.astro"],
-      "globals": { "storageKey": "readonly" }
     },
     {
       // Astro・ESLint・Playwright の設定ファイルは、設定を default export で渡す形のため
@@ -53,9 +46,20 @@
       "env": { "browser": true }
     },
     {
-      // ミドルウェアが受け取る APIContext などの型は、Astro が決めていて readonly ではないため、型を書かない引数は対象にしない
-      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60
-      "files": ["src/middleware.ts"],
+      // src では、eslint.config.ts の no-restricted-syntax がオブジェクトの分割代入を禁止するため、配列にだけ分割代入を求める
+      "files": ["src/**/*.{astro,ts}"],
+      "rules": {
+        "eslint/prefer-destructuring": [
+          "error",
+          { "array": true, "object": false },
+          { "enforceForDeclarationWithTypeAnnotation": true }
+        ]
+      }
+    },
+    {
+      // ミドルウェアが受け取る APIContext や、ESLint の processor が受け取る messages の型は、Astro と ESLint が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60 https://github.com/eslint/rewrite/blob/core-v1.2.1/packages/core/src/types.ts#L1121
+      "files": ["eslint.config.ts", "src/middleware.ts"],
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }

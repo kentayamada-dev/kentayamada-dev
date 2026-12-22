@@ -12,7 +12,6 @@
     "./oxlint/node.jsonc",
     "./oxlint/jsdoc.jsonc",
     "./oxlint/security.jsonc",
-    "./oxlint/baseline-js.jsonc",
     "./oxlint/tailwind.jsonc",
     "./oxlint/playwright.jsonc",
     "./oxlint/vitest.jsonc",
@@ -52,7 +51,7 @@
     "typeCheck": true,
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error",
-    // ESLint は CSS の検査にしか使わないため、eslint-disable のコメントでは検査を止めさせず、止めるときは oxlint-disable に限る
+    // ESLint の検査を止める eslint-disable のコメントで、oxlint の検査まで止めないため。oxlint の検査を止めるときは oxlint-disable を使う
     "respectEslintDisableDirectives": false
   }
 }

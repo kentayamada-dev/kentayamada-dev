@@ -111,9 +111,9 @@ const styles = {
   // ブレークポイントの md（src/styles/global.css の --breakpoint-md）を変えるときは、ここの幅も合わせる
   globalThis
     .matchMedia("(width >= 48rem)")
-    .addEventListener("change", ({ matches }: MediaQueryListEvent): void => {
+    .addEventListener("change", (changed: MediaQueryListEvent): void => {
       const drawer = document.querySelector("[data-drawer]");
-      if (matches && drawer instanceof HTMLElement && drawer.matches(":popover-open")) {
+      if (changed.matches && drawer instanceof HTMLElement && drawer.matches(":popover-open")) {
         drawer.hidePopover();
       }
     });

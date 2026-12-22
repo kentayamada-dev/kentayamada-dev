@@ -136,6 +136,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
 構造化データも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
 構造化データが schema.org の定義に合うかは、`schema-dts` の型を付けて、型の検査で確認する。
+ブラウザで動く JS（`src/` の TypeScript と、`.astro` の `<script>`）が、対象のブラウザで使えない機能を使っていないかは、`lint` のなかで ESLint が検査する。
+分割代入で取り出した機能は見逃すため、オブジェクトの分割代入も、同じ範囲で lint で止める。
+理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
 自分で書く CSS は、oxlint が CSS を読まないので、`lint` ではなく、ビルドしたあとに `lint:css` で検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 

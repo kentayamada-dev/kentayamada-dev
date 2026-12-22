@@ -1,26 +1,14 @@
 ---
+import { restoreTheme } from "@/components/theme/restore.ts";
 import { themeStorageKey } from "@/components/theme/storage-key.ts";
+
+const script = `(${restoreTheme.toString()})(${JSON.stringify(themeStorageKey)});`;
 ---
 
 {/*
   src/components/theme/menu.astro の script は Astro が type="module" にし、ページを読み終えるまで動かないため、それまで OS の配色で表示されないよう、保存した配色は処理させずに、head に置いたこの script で先に当てる。
-  保存する値を変えるときは src/components/theme/menu.astro の script も、クラス名を変えるときはそれに加えて src/styles/global.css の dark の variant も合わせる
   https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
-  Astro は define:vars の script を関数で包むが、oxlint は包む前の中身を import のないスクリプトとして読み、最上位の const をグローバル変数と報告するため、ブロックに入れる
-  https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14
-  https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L135 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_span/src/source_type.rs#L319-L323 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/eslint/no_implicit_globals.rs#L97-L98
-  define:vars に渡す名前を変えるときは、oxlint/overrides.jsonc の globals も合わせる
+  is:inline の script は TypeScript から変換されずに配信されるため、TypeScript で書いた関数を、ビルドで変換したあとの文字列にして埋め込む
+  https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L58-L67
 */}
-<script is:inline define:vars={{ storageKey: themeStorageKey }}>
-  {
-    const {
-        documentElement: { classList },
-      } = document,
-      stored = localStorage.getItem(storageKey);
-
-    if (stored === "true" || stored === "false") {
-      classList.toggle("dark", stored === "true");
-      classList.toggle("light", stored === "false");
-    }
-  }
-</script>
+<script is:inline set:html={script} />

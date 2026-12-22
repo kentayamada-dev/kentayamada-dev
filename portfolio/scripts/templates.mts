@@ -68,6 +68,15 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
     }
     return [...fields.values()].flatMap((child): unknown[] => stylesIn(child));
   },
+  // JS か TypeScript を書いた <script> を、is:inline などの属性によらず、すべて集める。JSON を書く <script> は、中身が AstroScript ではなく文字になるため、含まれない
+  scriptsIn = (node: unknown): unknown[] => {
+    const fields = fieldsOf(node),
+      children = [...fieldsOf(fields.get("children")).values()];
+    if (children.some((child): boolean => fieldsOf(child).get("type") === "AstroScript")) {
+      return [node];
+    }
+    return [...fields.values()].flatMap((child): unknown[] => scriptsIn(child));
+  },
   // .astro のテンプレートで、class・class:list の値にクラスを文字列で書いた箇所を「行:列 書いた文字列」で返す。構文に誤りがあれば、そのメッセージも返す。
   // テンプレートは oxlint が読まず、そこに書いたクラスを Tailwind の規則で検査できないため、クラスは frontmatter の変数に書かせる
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
@@ -87,6 +96,18 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
   templateStyles = (source: string): string[] => {
     const { ast } = parse(source);
     return stylesIn(ast).map((node): string => placeOf(source, node));
+  },
+  // .astro の <script> に書いた JS・TypeScript を 1 つずつ返す。行と列が元のファイルとずれないよう、<script> より前は、改行を残して空白に置き換える
+  templateScripts = (source: string): string[] => {
+    const { ast } = parse(source);
+    return scriptsIn(ast).map((node): string => {
+      const beginning = 0,
+        fields = fieldsOf(node),
+        start = Number(fieldsOf(fields.get("openingElement")).get("end")),
+        end = Number(fieldsOf(fields.get("closingElement")).get("start")),
+        blank = source.slice(beginning, start).replaceAll(/[^\n]/gv, " ");
+      return `${blank}${source.slice(start, end)}`;
+    });
   };
 
-export { templateClasses, templateStyles };
+export { templateClasses, templateScripts, templateStyles };
