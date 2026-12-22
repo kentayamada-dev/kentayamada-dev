@@ -1,0 +1,59 @@
+---
+import { getImage } from "astro:assets";
+import type { ProfilePage, WithContext } from "schema-dts";
+
+import avatar from "@/assets/avatar.png";
+import type { Locale } from "@/locales.ts";
+import { githubUrl, marketplaceUrl, person } from "@/person.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+interface Wording {
+  school: string;
+}
+
+const wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      school: "University of Toronto",
+    },
+    ja: {
+      school: "トロント大学",
+    },
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: wording } = wordings,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person,
+  writeProfile = async (): Promise<string> => {
+    // Google は幅と高さを掛けて 5 万画素以上の画像を勧めるため、表示する大きさに縮めず、元の大きさで作る
+    // https://developers.google.com/search/docs/appearance/structured-data/profile-page#profile-target-specification
+    const { src } = await getImage({ src: avatar }),
+      profile: WithContext<ProfilePage> = {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        mainEntity: {
+          "@type": "Person",
+          alternateName: Object.entries(person)
+            .filter(([key]): boolean => key !== locale)
+            .map(([, other]): string => other.fullName),
+          alumniOf: {
+            "@type": "CollegeOrUniversity",
+            name: wording.school,
+          },
+          image: new URL(src, Astro.site).href,
+          jobTitle,
+          knowsAbout: ["React", "Next.js", "TypeScript"],
+          name: fullName,
+          sameAs: [githubUrl, marketplaceUrl],
+        },
+      };
+    return JSON.stringify(profile);
+  };
+---
+
+<script type="application/ld+json" set:html={writeProfile()} />

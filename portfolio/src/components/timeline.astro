@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "@/locales.ts";
+import { marketplaceUrl } from "@/person.ts";
 
 interface Link {
   readonly href: string;
@@ -25,7 +26,6 @@ interface Props {
 const {
     props: { locale },
   } = Astro,
-  extensions = "https://marketplace.visualstudio.com/publishers/kentayamada",
   repository = "https://github.com/kentayamada-dev/kentayamada-dev",
   styles = {
     heading: "text-lg font-semibold",
@@ -45,6 +45,7 @@ const {
     `,
     title: "font-semibold",
   },
+  // 学歴と仕事の経歴を変えるときは、src/layouts/page.astro の description の文と、src/components/structured-data.astro の学校と技術も合わせる
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       heading: "A brief timeline",
@@ -66,7 +67,7 @@ const {
         {
           description: [
             "Building ",
-            { href: extensions, text: "two VS Code extensions" },
+            { href: marketplaceUrl, text: "two VS Code extensions" },
             " and this site (",
             { href: repository, text: "source code" },
             ").",
@@ -94,7 +95,7 @@ const {
         },
         {
           description: [
-            { href: extensions, text: "VS Code の拡張機能 2 件" },
+            { href: marketplaceUrl, text: "VS Code の拡張機能 2 件" },
             "と、このサイト（",
             { href: repository, text: "ソースコード" },
             "）を開発・公開。",

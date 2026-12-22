@@ -8,7 +8,9 @@
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
 サイトマップには、言語で振り分けるだけの `/` を載せない。
+どのページにも、ページ自身の URL を正規の URL（`canonical`）として書く。
 どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
+言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -123,7 +125,11 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 いまの言語にチェックを付けること・いまの言語を選ぶと読み込み直さず閉じること・開いたときにアクセシビリティの違反がないことを見る。
 どちらのメニューも、ボタンのすぐ下に、右端をボタンにそろえて開くことを見る。ページを動かしたあとで窓の大きさが変わっても、ボタンについていくことを確認する。
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
+ページ自身を指す `canonical` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
+ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
+構造化データも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
+構造化データが schema.org の定義に合うかは、`schema-dts` の型を付けて、型の検査で確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 

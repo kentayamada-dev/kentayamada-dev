@@ -11,6 +11,16 @@ interface PageAlternates {
   readonly path: string;
 }
 
+interface Summary {
+  readonly descriptions: readonly string[];
+  readonly title: string;
+}
+
+interface PageSummary {
+  readonly path: string;
+  readonly summary: Summary;
+}
+
 // 移す先を追わずに、/ の応答そのものの Location と Vary を見るため
 const noRedirects = 0,
   // ページが <head> で指す言語ごとのページを、<link> の並びに左右されないよう、hreflang の順に返す。<link> は Playwright の link の role を持たないため、ページのなかで読む。
@@ -20,6 +30,17 @@ const noRedirects = 0,
     return [...doc.querySelectorAll<HTMLLinkElement>("link[rel=alternate][hreflang]")]
       .map(({ href, hreflang }): Alternate => ({ href, hreflang }))
       .toSorted((left, right): number => left.hreflang.localeCompare(right.hreflang));
+  },
+  // 検索結果に出る title と description を返す。<meta> は Playwright の role を持たず、セレクターのロケーターは lint で止まるため、ページのなかで読む。
+  // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+  readSummary = (): Summary => {
+    const { document: doc } = globalThis;
+    return {
+      descriptions: [...doc.querySelectorAll<HTMLMetaElement>("meta[name=description]")].map(
+        ({ content }): string => content,
+      ),
+      title: doc.title,
+    };
   },
   // Playwright が返す Cookie の expires で、ブラウザを閉じると消えるセッションの Cookie を表す値
   // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/webkit/wkBrowser.ts#L261
@@ -156,6 +177,40 @@ test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void
         path,
       })),
     );
+  });
+});
+
+test.describe("言語ごとのページの title と description", { tag: "@i18n" }, (): void => {
+  test("どの言語のページも、その言語の文を書く", async ({ context }): Promise<void> => {
+    const paths = ["/ja/", "/en/"],
+      reports = await Promise.all(
+        paths.map(async (path): Promise<PageSummary> => {
+          const tab = await context.newPage();
+          await tab.goto(path);
+          return { path, summary: await tab.evaluate(readSummary) };
+        }),
+      );
+
+    expect.soft(reports).toStrictEqual([
+      {
+        path: "/ja/",
+        summary: {
+          descriptions: [
+            "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
+          ],
+          title: "山田健太 | ソフトウェアエンジニア",
+        },
+      },
+      {
+        path: "/en/",
+        summary: {
+          descriptions: [
+            "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
+          ],
+          title: "Kenta Yamada | Software Engineer",
+        },
+      },
+    ]);
   });
 });
 
