@@ -154,7 +154,7 @@ PR では、[検査のワークフロー](../.github/workflows/weather-check.yml
 - 都道府県ごとに、受け持つ予報区の電文から読むこと
 - 気象庁に届かないときと、届かなくなったあとも、残した予報で描くこと
 
-URL ごとの振り分けだけは、[`weather/integration/`](../weather/integration/) にあるテストで確認する。 wrangler に付属するサーバーを Node.js で動かし、画像の URL では Worker が動き、ほかの URL には静的な 404 のページが返ることを確かめる。
+URL ごとの振り分けだけは、[`weather/integration/`](../weather/integration/) にあるテストで確認する。 wrangler に付属するサーバーを Node.js で動かし、画像の URL では Worker が動き、ほかの URL には静的な 404 のページが返ることを確認する。
 
 ## ブラウザでの描かれ方を検査する
 
