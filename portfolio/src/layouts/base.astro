@@ -1,0 +1,47 @@
+---
+import "@/styles/global.css";
+import { Font } from "astro:assets";
+
+import ThemeScript from "@/components/theme/script.astro";
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  class: string;
+  description: string;
+  locale: Locale;
+  title: string;
+}
+
+const styles = {
+    body: `
+      font-sans text-black min-block-full
+      dark:text-zinc-50
+    `,
+    // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
+    html: `
+      bg-zinc-50 antialiased block-full
+      dark:bg-black
+    `,
+  },
+  {
+    props: { class: layout, description, locale, title },
+  } = Astro;
+---
+
+<html lang={locale} class={styles.html}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <slot name="head" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <Font cssVariable="--font-noto-sans-jp" />
+    <ThemeScript />
+  </head>
+  <body class:list={[styles.body, layout]}>
+    <slot />
+  </body>
+</html>

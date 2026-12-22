@@ -1,0 +1,41 @@
+---
+import Base from "@/layouts/base.astro";
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  code: string;
+  description: string;
+  home: string;
+  locale: Locale;
+  title: string;
+}
+
+const homeLabels: Readonly<Record<Locale, string>> = {
+    en: "Go to the home page",
+    ja: "トップページへ",
+  },
+  styles = {
+    body: "flex flex-col items-center justify-center",
+    link: "font-semibold underline underline-offset-4",
+    main: "flex flex-col items-center gap-4 px-4 py-8",
+    message: `
+      text-zinc-600
+      dark:text-zinc-400
+    `,
+    status: "text-6xl font-semibold",
+  },
+  {
+    props: { code, description, home, locale, title },
+  } = Astro,
+  { [locale]: homeLabel } = homeLabels;
+---
+
+<Base class={styles.body} description={description} locale={locale} title={`${code} ${title}`}>
+  <main class={styles.main}>
+    <h1 class={styles.status}>{code}</h1>
+    <p class={styles.message}>{title}</p>
+    <a class={styles.link} href={home}>
+      {homeLabel}
+    </a>
+  </main>
+</Base>

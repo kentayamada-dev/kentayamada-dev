@@ -1,0 +1,16 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import ErrorPage from "@/layouts/error.astro";
+
+// リンク先を / にすると、/ の処理が失敗してこのページが出たときに、またこのページに戻るため、ビルド時に作ったページにする
+const home = getRelativeLocaleUrl("en");
+---
+
+<ErrorPage
+  code="500"
+  description="The server had a problem and could not show this page. Please try again later."
+  home={home}
+  locale="en"
+  title="Something went wrong"
+/>

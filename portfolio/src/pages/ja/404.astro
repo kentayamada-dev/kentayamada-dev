@@ -1,0 +1,15 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import ErrorPage from "@/layouts/error.astro";
+
+const home = getRelativeLocaleUrl("ja");
+---
+
+<ErrorPage
+  code="404"
+  description="URL が間違っているか、ページが移動または削除された可能性があります。"
+  home={home}
+  locale="ja"
+  title="ページが見つかりません"
+/>
