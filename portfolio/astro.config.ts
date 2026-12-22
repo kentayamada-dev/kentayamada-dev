@@ -36,7 +36,8 @@ const bodyFontWeight = 400,
       imageService: "compile",
     }),
     build: {
-      // 既定の directory では、言語ごとの 404 のページが <言語>/404/index.html になり、404.html という名前だけを探す Cloudflare に使われないため
+      // 既定の directory では、言語ごとの 404 のページが <言語>/404/index.html になり、404.html という名前だけを探す Cloudflare に使われないため。
+      // ページを足すときは <名前>/index.astro に置く。<名前>.astro に置くと、サイトマップの URL と実際の URL が食い違う
       // https://github.com/cloudflare/cloudflare-docs/blob/39e21a52374c2196806edbebd12ccb8aa4985a87/src/content/docs/workers/static-assets/routing/static-site-generation.mdx?plain=1#L41 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/common.ts#L81-L100
       format: "preserve",
     },
