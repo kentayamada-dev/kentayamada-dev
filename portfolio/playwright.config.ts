@@ -16,7 +16,7 @@ const baseURL = "https://127.0.0.1:4321",
     // テストに test.only が残ると、ほかのテストを動かさないまま通るため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L131-L135
     forbidOnly: true,
-    // tsconfig.playwright-oldest.json が @playwright/test を読み替える古い版には、新しい端末の定義がないため、e2e のテストも含めて、端末の定義は playwright-core から読む
+    // 端末の定義は、e2e のテストも含めて playwright-core から読む。tsconfig.playwright-oldest.json が @playwright/test を読み替える古い版には、新しい端末の定義がないため
     projects: [
       {
         name: "chromium",
