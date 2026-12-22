@@ -90,6 +90,7 @@ gh pr list --state all --limit 1000 --json headRefName,state --jq 'group_by(.hea
 手順 1 のコマンドで得た最新の出力にあるブランチ名は、ブランチが残っているので外す。開いている PR の base として残したものや、削除に失敗したものが当たる。
 
 ブランチ名ごとに、実行の一覧を取る。出力は 3 列で、run_id・ワークフロー名・状態になる。ブランチ名に `/` があっても、そのまま書く。
+全実行の一覧からは探さない。件数が多く、時間がかかるため。
 
 ```bash
 gh api "repos/{owner}/{repo}/actions/runs?branch=<ブランチ名>&per_page=100" --paginate --jq '.workflow_runs[] | [.id, .name, .status] | @tsv'
