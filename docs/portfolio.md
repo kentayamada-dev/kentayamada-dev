@@ -13,7 +13,7 @@
 言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。
 
 存在しない URL を開くと [404 のページ](../portfolio/src/pages/404.astro) を、サーバーでエラーが起きると [500 のページ](../portfolio/src/pages/500.astro) を返す。
-どちらもビルドするときに作り、英語で書く。 `/ja/` の下の存在しない URL には、[日本語の 404 のページ](../portfolio/src/pages/ja/404.astro) を返す。 404 のページは、Worker を動かさずに返す。
+どちらもビルドするときに作り、英語で書く。 `/ja/` で始まる存在しない URL には、[日本語のページ](../portfolio/src/pages/ja/404.astro) を返す。 404 のページは、Worker を動かさずに返す。
 リクエストごとに描くページを足すときは、[`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc) の `run_worker_first` にもパスを足す。足さないと、そのページは 404 になる。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る

@@ -67,7 +67,7 @@ const bodyFontWeight = 400,
         // https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L135 https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L158
         // 言語ごとの 404 のページも、/404 と違って自動では外れないため、外す
         // https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L65-L70 https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L120
-        filter: (page): boolean => !/^\/(?:[^\/]+\/404\/)?$/v.test(new URL(page).pathname),
+        filter: (page): boolean => !/^\/$|\/404\/$/v.test(new URL(page).pathname),
       }),
     ],
     // 既定の warn では、2 つのルートが同じ URL のページを作っても警告だけでビルドが通り、片方が黙って使われなくなるため
