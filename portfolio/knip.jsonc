@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   // 既定と同じパターン（Astro と Tailwind のプラグインが .astro と .css を足す）に、production のモードでだけ scripts/ と、e2e/ にあるテストでないファイルを外すパターンを足す。
-  // scripts/ は astro.config.ts からだけ、e2e/ のテストでないファイルは e2e のテストからだけ使い、production のモードは設定ファイルとテストを検査から外すため、使われていないファイルと報告する。
+  // どちらも設定ファイル・テスト・手元で動かすスクリプトからだけ使い、production のモードはそれらを検査から外すため、使われていないファイルと報告する。
   // e2e/ にテストでないファイルを足すときは、ここにも足す。
   // OG 画像を撮るスクリプトと src/og/ のページも、手元で画像を撮るときにだけ使い、本番のコードからは使わないため外す
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/ConfigurationChief.ts#L43-L48
