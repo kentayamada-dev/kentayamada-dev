@@ -1,9 +1,9 @@
 import css from "@eslint/css";
 import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
 import type { Linter } from "eslint";
+import baselineJs from "eslint-plugin-baseline-js";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
-import baselineJs from "eslint-plugin-baseline-js";
 
 import { templateScripts } from "./scripts/templates.mts";
 
@@ -12,9 +12,10 @@ const baselineYear = 2025,
   astroScripts: Linter.Processor = {
     postprocess: (messages): Linter.LintMessage[] => messages.flat(),
     preprocess: (source): Linter.ProcessorFile[] =>
-      templateScripts(source).map(
-        (text): Linter.ProcessorFile => ({ filename: "script.ts", text }),
-      ),
+      templateScripts(source).map((text): Linter.ProcessorFile => ({
+        filename: "script.ts",
+        text,
+      })),
   },
   config: Config[] = defineConfig(
     { files: ["**/*.astro"], processor: astroScripts },
