@@ -47,6 +47,15 @@ const {
 <script>
   import { localeCookie } from "@/i18n.ts";
 
+  globalThis.console.log(Iterator.concat([1], [2]));
+  globalThis.console.log(new WebTransport("https://example.com/"));
+  globalThis.console.log(globalThis.navigation);
+  globalThis.console.log(navigation.currentEntry);
+  globalThis.console.log(new Map([["a", 1]]).getOrInsert("b", 2));
+  globalThis.console.log(document.startViewTransition().types);
+  globalThis.console.log(globalThis.cookieStore);
+  globalThis.console.log(Promise.try((): number => 1));
+
   const items = document.querySelectorAll<HTMLElement>("[data-menu=locale] [role=menuitemradio]");
 
   // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
