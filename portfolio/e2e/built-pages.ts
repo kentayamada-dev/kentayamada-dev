@@ -20,5 +20,5 @@ export const pages: readonly BuiltPage[] = globSync("**/*.html", { cwd: "dist/cl
   ),
   // 検索に載せるページ。エラーのページは、エラーになった URL の応答として返すもので、自身の URL を検索に載せないため、サイトマップにも載せず、正規の URL も書かない
   searchablePages: readonly BuiltPage[] = pages.filter(
-    ({ path }): boolean => !["/404", "/500"].includes(path),
+    ({ path }): boolean => !/\/(?:404|500)$/v.test(path),
   );

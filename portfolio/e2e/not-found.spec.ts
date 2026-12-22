@@ -1,18 +1,26 @@
 import { expect, test } from "@playwright/test";
 
-interface Answer {
-  readonly path: string;
-  readonly status: string;
-  readonly titles: readonly string[];
+interface Heading {
+  readonly lang: string;
+  readonly title: string;
 }
 
-// ページの <title> の中身。書く文には、HTML でエスケープする文字が入らない
-const pageTitle = /<title>(?<text>[^<]+)<\/title>/gv,
-  readTitles = (html: string): string[] =>
-    [...html.matchAll(pageTitle)].map(({ groups: { text = "" } = {} }): string => text);
+interface Answer {
+  readonly headings: readonly Heading[];
+  readonly path: string;
+  readonly status: string;
+}
+
+// ページの <html> の lang と、<title> の中身。書く文には、HTML でエスケープする文字が入らない
+const heading = /<html lang="(?<lang>[^"]+)".*?<title>(?<title>[^<]+)<\/title>/gsv,
+  readHeadings = (html: string): Heading[] =>
+    [...html.matchAll(heading)].map(({ groups: { lang = "", title = "" } = {} }): Heading => ({
+      lang,
+      title,
+    }));
 
 test.describe("存在しない URL", { tag: "@pages" }, (): void => {
-  test("言語のディレクトリのなかでも外でも、404 のページをステータス 404 で返す", async ({
+  test("/ja/ の下では日本語の、ほかでは英語の 404 のページを、ステータス 404 で返す", async ({
     request,
   }): Promise<void> => {
     const paths = ["/no-such-page", "/ja/no-such-page", "/en/no-such-page"],
@@ -20,17 +28,29 @@ test.describe("存在しない URL", { tag: "@pages" }, (): void => {
         paths.map(async (path): Promise<Answer> => {
           const response = await request.get(path);
           return {
+            headings: readHeadings(await response.text()),
             path,
             status: String(response.status()),
-            titles: readTitles(await response.text()),
           };
         }),
       );
 
     expect.soft(replies).toStrictEqual([
-      { path: "/no-such-page", status: "404", titles: ["404 Page not found"] },
-      { path: "/ja/no-such-page", status: "404", titles: ["404 Page not found"] },
-      { path: "/en/no-such-page", status: "404", titles: ["404 Page not found"] },
+      {
+        headings: [{ lang: "en", title: "404 Page not found" }],
+        path: "/no-such-page",
+        status: "404",
+      },
+      {
+        headings: [{ lang: "ja", title: "404 ページが見つかりません" }],
+        path: "/ja/no-such-page",
+        status: "404",
+      },
+      {
+        headings: [{ lang: "en", title: "404 Page not found" }],
+        path: "/en/no-such-page",
+        status: "404",
+      },
     ]);
   });
 });
