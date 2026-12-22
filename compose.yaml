@@ -79,7 +79,7 @@ services:
       - "-c"
       - >-
         exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
-    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts の connectOptions と、portfolio/package.json の test:oldest も合わせる
+    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts と、portfolio/playwright-oldest.config.ts の connectOptions も合わせる
     environment: &playwright-server-environment
       SERVER_PORT: 3000
     volumes: &playwright-server-volumes
@@ -98,7 +98,7 @@ services:
       start_period: "30s"
       start_interval: "1s"
   # portfolio を、対象のブラウザのうち最も古い版に近いブラウザで検査するときにつなぐ、Playwright のブラウザのサーバー。
-  # サービス名を変えるときは、portfolio/package.json の test:oldest も合わせる
+  # サービス名を変えるときは、portfolio/playwright-oldest.config.ts の connectOptions も合わせる
   playwright-oldest:
     <<: *playwright
     # 付属するブラウザの版は https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright-core/browsers.json にある。版を変えるときは、portfolio/package.json の playwright-oldest も合わせる。
