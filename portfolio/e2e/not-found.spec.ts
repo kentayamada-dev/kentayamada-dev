@@ -55,9 +55,11 @@ test.describe("存在しない URL", { tag: "@i18n" }, (): void => {
       { status: "404", titles: ["404 ページが見つかりません"], vary: "Accept-Language, Cookie" },
     ]);
   });
+});
 
-  // ヘッダーの画像は、ビルドしたページでは変換したファイルから、404 のページでは Worker から届き、届け方が違うため、404 のページでも見る
-  test("404 のページ自身のほかに、読み込めないファイルがない", async ({ page }): Promise<void> => {
+// ヘッダーの画像は、ビルドしたページでは変換したファイルから、404 のページでは Worker から届き、届け方が違うため、404 のページでも見る
+test.describe("404 のページが読み込むファイル", { tag: "@pages" }, (): void => {
+  test("ページ自身のほかに、読み込めないものがない", async ({ page }): Promise<void> => {
     const failed: string[] = [];
     page.on("response", (response): void => {
       if (!response.ok()) {
