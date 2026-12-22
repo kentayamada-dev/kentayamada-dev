@@ -7,9 +7,7 @@ import { defineConfig } from "eslint/config";
 
 import { templateScripts } from "./scripts/templates.mts";
 
-// 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
-const baselineYear = 2025,
-  astroScripts: Linter.Processor = {
+const astroScripts: Linter.Processor = {
     postprocess: (messages): Linter.LintMessage[] => messages.flat(),
     preprocess: (source): Linter.ProcessorFile[] =>
       templateScripts(source).map((text): Linter.ProcessorFile => ({
@@ -17,10 +15,12 @@ const baselineYear = 2025,
         text,
       })),
   },
+  // 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
+  baselineYear = 2025,
   config: Config[] = defineConfig(
     { files: ["**/*.astro"], processor: astroScripts },
     {
-      // oxlint は JS のプラグインに型の情報を渡さず、型がないと見分けられないメソッドやプロパティを見逃すため、ESLint で検査する
+      // 型がないと見分けられないメソッドやプロパティを、oxlint は JS のプラグインに型の情報を渡さずに見逃すため、ESLint で検査する
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/apps/oxlint/src-js/plugins/source_code.ts#L234
       files: ["**/*.ts"],
       languageOptions: {
@@ -37,7 +37,7 @@ const baselineYear = 2025,
       },
       plugins: { "baseline-js": { rules: baselineJs.rules } },
       rules: {
-        // use-baseline の判定によらず、使うと報告させる。これらの機能を使うときは、ここから外す
+        // これらの機能は、use-baseline の判定によらず、使うと報告させる。使うときは、ここから外す
         // https://github.com/3ru/eslint-plugin-baseline-js/blob/v0.7.7/docs/website/content/docs/config.mdx?plain=1#L320-L332
         "baseline-js/no-atomics-pause": "error",
         "baseline-js/no-bigint64array": "error",
@@ -54,7 +54,7 @@ const baselineYear = 2025,
             includeWebApis: { preset: "type-aware" },
           },
         ],
-        // use-baseline は、分割代入で取り出したメソッドやプロパティを検査しないため
+        // 分割代入で取り出したメソッドやプロパティは、use-baseline が検査しないため
         // https://github.com/3ru/eslint-plugin-baseline-js/blob/v0.7.7/src/rules/feature-usage/builder.ts#L93-L104
         "no-restricted-syntax": [
           "error",

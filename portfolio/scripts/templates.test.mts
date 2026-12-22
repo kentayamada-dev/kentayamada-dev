@@ -118,7 +118,7 @@ describe("<script> の取り出し", (): void => {
     ]);
   });
 
-  test("JSON の <script>・空の <script>・コメントや文字列のなかの <script> は返さない", (): void => {
+  test("中身が JSON か空の <script> と、コメントや文字列のなかの <script> は返さない", (): void => {
     expect(
       templateScripts(
         [
