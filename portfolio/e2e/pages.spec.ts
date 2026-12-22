@@ -24,7 +24,11 @@ interface Report extends Target {
 
 interface View extends Target {
   readonly screenshot: readonly string[];
+}
+
+interface Viewport {
   readonly size: string;
+  readonly title: string;
   readonly viewport: ViewportSize;
 }
 
@@ -76,28 +80,29 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       );
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
-  // すべての画面を同時に撮り、ほかの画面の撮影を待つ時間も 1 枚の制限時間に入るため、既定の 5 秒では、画面が増えると間に合わない。テストの制限時間（既定の 30 秒）より短くする
-  // https://github.com/microsoft/playwright/blob/v1.65.2/docs/src/test-timeouts-js.md?plain=1#L8-L11
-  screenshotTimeout = 20_000,
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
-  viewports: readonly (readonly [string, ViewportSize])[] = [
-    ["desktop", devices["Desktop Chrome"].viewport],
-    ["tablet", devices["iPad Mini landscape"].viewport],
-    ["mobile", devices["Pixel 10"].viewport],
+  viewports: readonly Viewport[] = [
+    {
+      size: "desktop",
+      title: "デスクトップの大きさで、どのブラウザでも同じ",
+      viewport: devices["Desktop Chrome"].viewport,
+    },
+    {
+      size: "tablet",
+      title: "タブレットの大きさで、どのブラウザでも同じ",
+      viewport: devices["iPad Mini landscape"].viewport,
+    },
+    {
+      size: "mobile",
+      title: "スマートフォンの大きさで、どのブラウザでも同じ",
+      viewport: devices["Pixel 10"].viewport,
+    },
   ],
   views: readonly View[] = pages.flatMap(({ path, screenshot }: BuiltPage): View[] =>
-    colorSchemes.flatMap((colorScheme): View[] =>
-      viewports.map(([size, viewport]): View => ({
-        colorScheme,
-        path,
-        screenshot,
-        size,
-        viewport,
-      })),
-    ),
+    colorSchemes.map((colorScheme): View => ({ colorScheme, path, screenshot })),
   );
 
 // リンク先は配色で変わらないため、配色ごとには分けない
@@ -251,28 +256,31 @@ test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
 // 基準の画像を Chromium で先に撮ってから比べるため、見た目の比較だけを分けて動かせるよう、タグを付ける。
 // 変えるときは、package.json の test:e2e と test:visual の --grep も合わせる
 test.describe("ページの見た目", { tag: "@visual" }, (): void => {
-  // 撮る画面の数はビルドしたページの数で変わり、比べる expect は画面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
-  // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
-  // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
-  test("どのブラウザでも同じ", async ({ context }): Promise<void> => {
-    await Promise.all(
-      views.map(async ({ colorScheme, path, screenshot, size, viewport }): Promise<void> => {
-        const tab = await context.newPage();
-        await tab.setViewportSize(viewport);
-        await tab.emulateMedia({ colorScheme });
-        await tab.goto(path);
-        await tab.addStyleTag({ content: hideText });
+  // 1 つのテストで同時に撮る画面が増えると、1 枚の撮影が既定の制限時間に間に合わなくなるため、大きさごとにテストを分ける
+  // https://github.com/microsoft/playwright/blob/v1.65.2/docs/src/test-timeouts-js.md?plain=1#L11
+  for (const { size, title, viewport } of viewports) {
+    // 撮る画面の数はビルドしたページの数で変わり、比べる expect は画面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
+    // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
+    // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
+    test(title, async ({ context }): Promise<void> => {
+      await Promise.all(
+        views.map(async ({ colorScheme, path, screenshot }): Promise<void> => {
+          const tab = await context.newPage();
+          await tab.setViewportSize(viewport);
+          await tab.emulateMedia({ colorScheme });
+          await tab.goto(path);
+          await tab.addStyleTag({ content: hideText });
 
-        // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
-        // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
-        // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
-        // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
-        await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
-          fullPage: true,
-          mask: [tab.getByRole("img", { includeHidden: true }), tab.getByRole("presentation")],
-          timeout: screenshotTimeout,
-        });
-      }),
-    );
-  });
+          // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
+          // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
+          // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
+          // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
+          await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
+            fullPage: true,
+            mask: [tab.getByRole("img", { includeHidden: true }), tab.getByRole("presentation")],
+          });
+        }),
+      );
+    });
+  }
 });
