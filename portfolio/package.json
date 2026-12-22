@@ -37,12 +37,12 @@
     "eslint": "10.16.0",
     "eslint-plugin-baseline-js": "0.7.7",
     "eslint-plugin-better-tailwindcss": "4.11.0",
-    "eslint-plugin-jsdoc": "65.7.3",
+    "eslint-plugin-jsdoc": "65.7.4",
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.53.0",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "playwright-core": "1.65.2",
     "typescript": "6.0.3",
@@ -54,7 +54,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.27.0",
+      "version": "12.28.0",
       "onFail": "error"
     }
   }
