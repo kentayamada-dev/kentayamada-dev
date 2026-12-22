@@ -6,7 +6,6 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
-import { moveNotFoundPages } from "./scripts/not-found-pages.mts";
 import type { Locale } from "./src/locales.ts";
 import { defaultLocale, locales } from "./src/locales.ts";
 
@@ -36,6 +35,11 @@ const bodyFontWeight = 400,
       // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L116-L128
       imageService: "compile",
     }),
+    build: {
+      // 既定の directory では、言語ごとの 404 のページが <言語>/404/index.html になり、404.html という名前だけを探す Cloudflare に使われないため
+      // https://github.com/cloudflare/cloudflare-docs/blob/39e21a52374c2196806edbebd12ccb8aa4985a87/src/content/docs/workers/static-assets/routing/static-site-generation.mdx?plain=1#L41 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/common.ts#L81-L100
+      format: "preserve",
+    },
     // OS とブラウザごとに選ばれる日本語のフォントが違い、文字の幅も変わるため、どの環境でもサイトから配信する Noto Sans JP で描く。
     // ファイルは、ビルドで外部に取りに行かないよう、インストールした @fontsource/noto-sans-jp から local のプロバイダーで読む。
     // Fonts API の npm のプロバイダーは、remote: false にすると Astro が file:// の URL を読めずにビルドが止まり、既定では jsDelivr から取るため使わない
@@ -61,7 +65,6 @@ const bodyFontWeight = 400,
       },
     },
     integrations: [
-      { hooks: { "astro:build:done": moveNotFoundPages }, name: "not-found-pages" },
       sitemap({
         // リクエストごとに描く / も、パスが決まったページとして載るため、外す。/ は言語のページへ移すだけで、載せる中身がない
         // https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L135 https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L158
@@ -83,6 +86,9 @@ const bodyFontWeight = 400,
     session: false,
     // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
     site: "https://kentayamada.dev",
+    // build.format が preserve のとき、既定の ignore では hreflang とサイトマップの URL の末尾にスラッシュが付かず、Cloudflare が 307 で移す前の URL を指すため
+    // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/util.ts#L29-L35
+    trailingSlash: "always",
     vite: {
       build: {
         // 既定の cssTarget は build.target と同じで、Astro はクライアント向けの target を esnext に固定するため、指定しないと CSS の縮小がプレフィックスも、oklch() を読めないブラウザ向けの色の代わりの値も足さない。

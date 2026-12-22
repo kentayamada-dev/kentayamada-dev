@@ -41,10 +41,7 @@
       // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
       "files": ["scripts/**"],
       "rules": {
-        "import/no-nodejs-modules": [
-          "error",
-          { "allow": ["node:fs", "node:fs/promises", "node:process", "node:url"] }
-        ],
+        "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
         // 検査する .astro を、最上位で同期で集めて読むため
         "node/no-sync": ["error", { "allowAtRootLevel": true }]
       }
