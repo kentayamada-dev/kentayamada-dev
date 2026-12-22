@@ -13,7 +13,7 @@
 言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。
 
 存在しない URL を開くと、[404 のページ](../portfolio/src/pages/404.astro) を返す。
-サーバーでエラーが起きると、[500 のページ](../portfolio/src/pages/500.astro) を返す。 404 のページは、1 つの言語で書く。言語は、URL（`/en/` で始まるなら英語）・メニューで選んだ言語・ブラウザの言語を、この順に見て決める。 500 のページは、日本語と英語の文を並べて書く。
+サーバーでエラーが起きると、[500 のページ](../portfolio/src/pages/500.astro) を返す。 404 のページは、1 つの言語で書く。言語は、URL（`/en/` 以下なら英語）・選んだ言語・ブラウザの言語を、この順に見て決める。 500 のページは、日本語と英語の文を並べて書く。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
