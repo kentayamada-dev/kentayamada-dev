@@ -76,6 +76,9 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       );
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
+  // すべての画面を同時に撮り、ほかの画面の撮影を待つ時間も 1 枚の制限時間に入るため、既定の 5 秒では、画面が増えると間に合わない。テストの制限時間（既定の 30 秒）より短くする
+  // https://github.com/microsoft/playwright/blob/v1.65.2/docs/src/test-timeouts-js.md?plain=1#L8-L11
+  screenshotTimeout = 20_000,
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
     colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
   ),
@@ -267,6 +270,7 @@ test.describe("ページの見た目", { tag: "@visual" }, (): void => {
         await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
           fullPage: true,
           mask: [tab.getByRole("img", { includeHidden: true }), tab.getByRole("presentation")],
+          timeout: screenshotTimeout,
         });
       }),
     );
