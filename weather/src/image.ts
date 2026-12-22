@@ -74,7 +74,7 @@ const degrees = (value: string): string => {
     if (high === "" && low === "") {
       return name;
     }
-    return `${name} · ${degrees(high)} / ${degrees(low)}`;
+    return `${name} · ${degrees(low)} / ${degrees(high)}`;
   },
   // 引数の at は UNIX 時間のミリ秒、name は右下に書く場所の名前
   weatherImage = (at: number, name: string, conditions: Conditions): string => {
