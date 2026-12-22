@@ -23,4 +23,6 @@
   // 書かないと、デプロイのたびに package.json の依存の名前と版を Cloudflare に送る。send_metrics では止まらない
   // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/deploy/deploy.ts#L431-L437
   "dependencies_instrumentation": { "enabled": false }
+  // assets の not_found_handling は書かない。404 のページは Worker が返し、404-page にすると、ブラウザで / を開いたときも Worker を動かさずに 404 を返して、言語で振り分けられなくなるため
+  // https://github.com/cloudflare/cloudflare-docs/blob/39e21a52374c2196806edbebd12ccb8aa4985a87/src/content/compatibility-flags/assets-navigation-prefers-asset-serving.md?plain=1#L14
 }

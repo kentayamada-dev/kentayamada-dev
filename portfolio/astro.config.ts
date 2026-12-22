@@ -28,7 +28,7 @@ const bodyFontWeight = 400,
     ["safari", "safari"],
   ]).map(({ browser, version }): string => `${browser}${version}`),
   config: Config = defineConfig({
-    // / だけをリクエストごとに描き、選んだ言語かブラウザの言語で振り分けるため
+    // / と 404 のページをリクエストごとに描き、選んだ言語かブラウザの言語に合わせるため
     adapter: cloudflare({
       // 既定の cloudflare-binding が使う Cloudflare Images の binding を使わずに、ビルド時に作るページの画像を、ビルドのときに手元で変換させる。
       // リクエストごとに描くページの画像は変換しないため、そこに画像を置くときは見直す
@@ -41,7 +41,7 @@ const bodyFontWeight = 400,
     // https://github.com/unjs/unifont/blob/v1.0.3/src/providers/npm.ts https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/fonts/infra/cached-font-fetcher.ts#L38-L41
     fonts: [
       {
-        // 変えるときは、src/layouts/page.astro の Font と src/styles/global.css の --font-sans も合わせる
+        // 変えるときは、src/layouts/base.astro の Font と src/styles/global.css の --font-sans も合わせる
         cssVariable: "--font-noto-sans-jp",
         name: "Noto Sans JP",
         // Astro は代わりの Arial の size-adjust を Noto Sans JP の 1 つのファイルで測った文字の幅から決め、ここでは 197% になる。

@@ -1,0 +1,27 @@
+---
+import { localeCookie, localeVary, pickLocale } from "@/i18n.ts";
+import ErrorPage from "@/layouts/error.astro";
+
+// 見る人の言語で書くため、ビルド時には作らず、リクエストごとに描く
+export const prerender = false;
+
+// URL の言語（/en/… なら en）、メニューで選んだ言語、ブラウザの言語の順に選ぶ
+const acceptLanguage = Astro.request.headers.get("accept-language") ?? "",
+  [, directory = ""] = Astro.url.pathname.split("/"),
+  { value: chosen } = Astro.cookies.get(localeCookie) ?? { value: "" },
+  locale = pickLocale([directory, chosen], acceptLanguage),
+  wordings = {
+    en: {
+      heading: "Page not found",
+      message: "The URL may be wrong, or the page may have been moved or deleted.",
+    },
+    ja: {
+      heading: "ページが見つかりません",
+      message: "URL が間違っているか、ページが移動または削除された可能性があります。",
+    },
+  };
+
+Astro.response.headers.set("Vary", localeVary);
+---
+
+<ErrorPage locales={[locale]} status="404" wordings={wordings} />

@@ -1,0 +1,19 @@
+---
+import ErrorPage from "@/layouts/error.astro";
+import { locales } from "@/locales.ts";
+
+// 言語を選ぶ処理が失敗したときにも表示できるよう、リクエストごとに言語を選ばず、ビルド時に作って、すべての言語の文を並べる
+const wordings = {
+  en: {
+    heading: "Something went wrong",
+    message: "The server had a problem and could not show this page. Please try again later.",
+  },
+  ja: {
+    heading: "エラーが発生しました",
+    message:
+      "サーバーで問題が起きて、ページを表示できませんでした。時間をおいて、もう一度開いてください。",
+  },
+};
+---
+
+<ErrorPage locales={locales} status="500" wordings={wordings} />

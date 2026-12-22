@@ -6,8 +6,8 @@
 @import "tailwindcss" source("../");
 
 /*
- * 変数は Tailwind ではなく src/layouts/page.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
- * 変数の名前を変えるときは、astro.config.ts と src/layouts/page.astro も合わせる
+ * 変数は Tailwind ではなく src/layouts/base.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
+ * 変数の名前を変えるときは、astro.config.ts と src/layouts/base.astro も合わせる
  * https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/fonts.mdx?plain=1
  */
 @theme inline {

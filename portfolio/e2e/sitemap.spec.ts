@@ -2,19 +2,21 @@ import { URL } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { pages } from "./built-pages.ts";
+import { searchablePages } from "./built-pages.ts";
 
 // サイトマップの <loc> の中身の URL。載る URL には、XML でエスケープする文字が入らない
 const loc = /<loc>(?<url>[^<]+)<\/loc>/gv,
   readLocs = (xml: string): string[] =>
     [...xml.matchAll(loc)].map(({ groups: { url = "" } = {} }): string => url);
 
-// / はリクエストごとに描き、ビルドで HTML を作らないため、pages に入らない。サイトマップに / が載れば、ここで落ちる
+// / と 404 のページはリクエストごとに描き、ビルドで HTML を作らないため、searchablePages に入らない。サイトマップに載れば、ここで落ちる
 test.describe("サイトマップ", { tag: "@pages" }, (): void => {
-  test("robots.txt が指すサイトマップに、ビルドしたページがすべて載り、/ は載らない", async ({
+  test("robots.txt が指すサイトマップに、500 のページを除いてビルドしたページがすべて載り、/ と 404 のページは載らない", async ({
     request,
   }): Promise<void> => {
-    const built = pages.map(({ path }): string => new URL(path, "https://kentayamada.dev").href),
+    const built = searchablePages.map(
+        ({ path }): string => new URL(path, "https://kentayamada.dev").href,
+      ),
       index = await request.get("/sitemap-index.xml"),
       robots = await request.get("/robots.txt"),
       sitemaps = readLocs(await index.text()),
