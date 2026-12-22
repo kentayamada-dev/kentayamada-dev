@@ -92,7 +92,7 @@ test.describe("img で埋め込んだカードが、インラインと同じ", {
       await page.setContent(documentOf(form(svg), cardStyle));
 
       // 既定では CSS の 1px を 1 画素にして撮り、高精細の画面で粗く描かれても違いが消えるため、端末の画素のまま撮る
-      // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md（screenshot-option-scale-default-css の節）
+      // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/params.md?plain=1#L1413-L1418
       await expect.soft(page.getByTestId("card")).toHaveScreenshot([project.name, ...screenshot], {
         maxDiffPixels: leeway,
         scale: "device",

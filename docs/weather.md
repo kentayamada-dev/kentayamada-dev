@@ -88,7 +88,7 @@ PR に `weather-preview` のラベルを付けると、ワークフローが PR 
 デプロイし直すとき・消すとき・フォークからの PR の扱いは、portfolio のプレビューと同じになる。
 プレビューのしくみと、ラベルを付けるときの注意は、[portfolio](portfolio.md) にある。
 
-- URL は `https://pr-<PR の番号>-weather.<アカウントのサブドメイン>.workers.dev` になる
+- URL は `https://<プレビューの名前>-weather.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
 - PR の画面にあるデプロイ（environment は `weather-preview`）から、東京都の画像を開ける。ほかの都道府県は、URL のパスを書き換えて開く
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
