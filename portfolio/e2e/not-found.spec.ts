@@ -16,7 +16,7 @@ test.describe("存在しない URL", { tag: "@pages" }, (): void => {
     request,
   }): Promise<void> => {
     const paths = ["/no-such-page", "/ja/no-such-page", "/en/no-such-page"],
-      found = await Promise.all(
+      replies = await Promise.all(
         paths.map(async (path): Promise<Answer> => {
           const response = await request.get(path);
           return {
@@ -27,7 +27,7 @@ test.describe("存在しない URL", { tag: "@pages" }, (): void => {
         }),
       );
 
-    expect.soft(found).toStrictEqual([
+    expect.soft(replies).toStrictEqual([
       { path: "/no-such-page", status: "404", titles: ["404 Page not found"] },
       { path: "/ja/no-such-page", status: "404", titles: ["404 Page not found"] },
       { path: "/en/no-such-page", status: "404", titles: ["404 Page not found"] },
