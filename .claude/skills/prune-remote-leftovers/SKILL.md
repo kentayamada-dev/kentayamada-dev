@@ -77,15 +77,21 @@ gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<ブランチ名>"
 
 次の 2 つを合わせたブランチ名で動いた実行を、削除の対象にする。
 
-- 閉じた PR しかないブランチ名
+- 閉じた PR しかなく、実行が残っているブランチ名
 - 手順 1 で「消す: PR がない」になったブランチ名
 
 ブランチ名は、Renovate のように使い回されることがある。
 マージした PR や開いている PR があるブランチ名は、それらの実行まで消さないよう、1 つ目から外す。 1 つ目は、次のコマンドで取る。
 
 ```bash
-gh pr list --state all --limit 1000 --json headRefName,state --jq 'group_by(.headRefName)[] | select(all(.state == "CLOSED")) | .[0].headRefName'
+gh pr list --state all --limit 1000 --json headRefName,state,statusCheckRollup --jq '
+  group_by(.headRefName)[]
+  | select(all(.state == "CLOSED"))
+  | select(any(.[].statusCheckRollup[]?; .workflowName // "" | IN("", "CodeQL") | not))
+  | .[0].headRefName'
 ```
+
+実行が残っているかは、PR の先端コミットに付いた検査の結果で見分ける。実行を削除すると、その検査の結果も消えるため。 CodeQL の実行は、ブランチ名で絞った一覧に出ず、ここでは削除しないので、残っていても数えない。
 
 手順 1 のコマンドで得た最新の出力にあるブランチ名は、ブランチが残っているので外す。開いている PR の base として残したものや、削除に失敗したものが当たる。
 
@@ -96,7 +102,8 @@ gh pr list --state all --limit 1000 --json headRefName,state --jq 'group_by(.hea
 gh api "repos/{owner}/{repo}/actions/runs?branch=<ブランチ名>&per_page=100" --paginate --jq '.workflow_runs[] | [.id, .name, .status] | @tsv'
 ```
 
-状態が `completed` でない実行は、まだ動いているので残す。それ以外を、1 件ずつ削除する。
+状態が `completed` でない実行は、まだ動いているので残す。それ以外を、run_id の小さい（古い）ものから 1 件ずつ削除する。
+先端コミットの実行を先に消すと、途中で止まったときに、残りの実行を次の起動で見つけられないため。
 
 ```bash
 gh api -X DELETE "repos/{owner}/{repo}/actions/runs/<run_id>"
