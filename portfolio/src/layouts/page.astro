@@ -4,6 +4,7 @@ import { Font } from "astro:assets";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
 import Header from "@/components/header.astro";
+import OpenGraph from "@/components/open-graph.astro";
 import StructuredData from "@/components/structured-data.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import Timeline from "@/components/timeline.astro";
@@ -54,7 +55,9 @@ const styles = {
   { [locale]: wording } = wordings,
   {
     [locale]: { fullName, jobTitle },
-  } = person;
+  } = person,
+  { href: url } = new URL(Astro.url.pathname, Astro.site),
+  title = `${fullName} | ${jobTitle}`;
 ---
 
 <html lang={locale} class={styles.html}>
@@ -77,10 +80,11 @@ const styles = {
       /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <link rel="canonical" href={url} />
+    <OpenGraph description={wording.description} locale={locale} title={title} url={url} />
     <StructuredData locale={locale} />
     <meta name="generator" content={Astro.generator} />
-    <title>{`${fullName} | ${jobTitle}`}</title>
+    <title>{title}</title>
     <Font cssVariable="--font-noto-sans-jp" />
     <ThemeScript />
   </head>

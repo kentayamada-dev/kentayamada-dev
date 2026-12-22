@@ -1,6 +1,8 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 import { defineConfig, devices } from "@playwright/test";
 
+import { browserServer } from "./e2e/browser-server.ts";
+
 // Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く。package.json の preview の待ち受ける場所を変えるときは、ここも合わせる
 // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634
 const baseURL = "https://127.0.0.1:4321",
@@ -46,14 +48,7 @@ const baseURL = "https://127.0.0.1:4321",
     testDir: "e2e",
     use: {
       baseURL,
-      // ブラウザは compose.yaml の playwright のサービスで動かすため、そこにつなぐ。
-      // テストを動かすコンテナのループバックで待ち受ける preview のサーバーに、ブラウザから届くようにする
-      // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/class-browsertype.md?plain=1#L124-L138
-      connectOptions: {
-        exposeNetwork: "<loopback>",
-        // つなぐ先の compose.yaml の playwright のサービス名か SERVER_PORT を変えるときは、ここも合わせる
-        wsEndpoint: "ws://playwright:3000/",
-      },
+      connectOptions: browserServer,
       // Miniflare に組み込まれた自己署名の証明書で、preview の wrangler dev が https を受けるため。request のフィクスチャにも効く
       // https://github.com/cloudflare/workers-sdk/blob/wrangler%404.171.0/packages/miniflare/src/http/server.ts#L11-L17 https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/index.ts#L145-L150
       ignoreHTTPSErrors: true,

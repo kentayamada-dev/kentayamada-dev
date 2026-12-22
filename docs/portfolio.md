@@ -10,7 +10,8 @@
 サイトマップには、言語で振り分けるだけの `/` を載せない。
 どのページにも、ページ自身の URL を正規の URL（`canonical`）として書く。
 どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
-言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。
+言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。 SNS などでページを共有したときに出る題名・説明・画像は、OG のタグで書く。
+画像は言語ごとに作り、リポジトリに置く。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -102,6 +103,24 @@ PR に `portfolio-preview` のラベルを付けると、ワークフローが P
 
 プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
 
+## OG 画像を撮り直す
+
+OG 画像には、アバター・名前・職種・ドメインが入る。
+どれかを変えたら、手元で撮り直してコミットする。
+自動では撮り直さず、画像が古いままでも PR の検査は通る。
+
+```bash
+docker compose up --detach --wait playwright
+docker compose run --rm portfolio pnpm og:capture
+```
+
+画像は [`portfolio/src/assets/og/`](../portfolio/src/assets/og/) に、言語ごとに上書きされる。
+デザインは [`portfolio/src/og/card.astro`](../portfolio/src/og/card.astro) にある。
+開発サーバーを起動すると、`/ja/og-image` と `/en/og-image` で開いて確かめられる。
+このページは本番に公開しない。
+
+画像の URL には中身から決まるハッシュが入り、撮り直すと URL も変わる。
+
 ## ページを検査する
 
 PR の検査では、ビルドしたすべてのページを検査する。
@@ -128,7 +147,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ページ自身を指す `canonical` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップにはビルドしたページがすべて載り、`/` は載らないことを見る。
 ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
-構造化データも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
+構造化データと OG のタグも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
 構造化データが schema.org の定義に合うかは、`schema-dts` の型を付けて、型の検査で確認する。
 自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。

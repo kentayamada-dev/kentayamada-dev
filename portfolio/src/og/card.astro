@@ -1,0 +1,44 @@
+---
+import "@/styles/global.css";
+import { Image as AstroImage, Font } from "astro:assets";
+
+import avatar from "@/assets/avatar.png";
+import { defaultLocale, locales } from "@/locales.ts";
+import { person } from "@/person.ts";
+
+const styles = {
+    avatar: "rounded-full border border-zinc-300",
+    body: "flex flex-col p-20 font-sans text-black block-dvh",
+    hostname: "text-3xl font-semibold text-zinc-600",
+    html: "bg-zinc-50 antialiased",
+    jobTitle: "text-5xl text-zinc-600",
+    main: "flex flex-1 items-center gap-16",
+    name: "pbe-6 text-8xl font-semibold",
+  },
+  {
+    params: { locale: requested },
+  } = Astro,
+  locale = locales.find((supported): boolean => supported === requested) ?? defaultLocale,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person,
+  { hostname } = new URL("/", Astro.site);
+---
+
+<html lang={locale} class={styles.html}>
+  <head>
+    <meta charset="utf-8" />
+    <title>{fullName}</title>
+    <Font cssVariable="--font-noto-sans-jp" />
+  </head>
+  <body class={styles.body}>
+    <main class={styles.main}>
+      <AstroImage src={avatar} alt="" class={styles.avatar} width={288} height={288} priority />
+      <hgroup>
+        <h1 class={styles.name}>{fullName}</h1>
+        <p class={styles.jobTitle}>{jobTitle}</p>
+      </hgroup>
+    </main>
+    <p class={styles.hostname}>{hostname}</p>
+  </body>
+</html>

@@ -14,6 +14,7 @@
     "test:unit": "vitest run --dir scripts",
     "test:e2e": "astro build && playwright test --grep-invert @visual",
     "test:visual": "astro build && playwright test --grep @visual --project chromium --update-snapshots=all && playwright test --grep @visual --update-snapshots=none",
+    "og:capture": "node capture-og-images.mts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"
   },

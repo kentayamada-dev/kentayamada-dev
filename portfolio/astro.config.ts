@@ -5,6 +5,7 @@ import type { AstroUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
+import { cardPath } from "./scripts/card-path.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
 import type { Locale } from "./src/locales.ts";
 import { defaultLocale, locales } from "./src/locales.ts";
@@ -60,6 +61,22 @@ const bodyFontWeight = 400,
       },
     },
     integrations: [
+      {
+        hooks: {
+          // OG 画像を撮るためのページを本番に公開しないよう、src/pages/ に置かず、開発サーバーにだけ足す
+          "astro:config:setup": ({ command, injectRoute }): void => {
+            if (command === "dev") {
+              // 場所を変えるときは、knip.jsonc も合わせる
+              injectRoute({
+                entrypoint: "./src/og/card.astro",
+                pattern: cardPath("[locale]"),
+                prerender: false,
+              });
+            }
+          },
+        },
+        name: "og-card",
+      },
       sitemap({
         // リクエストごとに描く / も、パスが決まったページとして載るため、外す。/ は言語のページへ移すだけで、載せる中身がない
         // https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L135 https://github.com/withastro/astro/blob/%40astrojs/sitemap%403.7.7/packages/integrations/sitemap/src/index.ts#L158
