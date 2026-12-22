@@ -11,7 +11,7 @@
 どのページにも、ページ自身の URL を正規の URL（`canonical`）として書く。
 どれも本番のドメインを付けた URL で書き、ドメインは [`portfolio/astro.config.ts`](../portfolio/astro.config.ts) の `site` から取る。
 言語ごとのページには、名前・職種・学歴と、GitHub などのプロフィールへのリンクを、構造化データ（`ProfilePage` の JSON-LD）として書く。 SNS などでページを共有したときに出る題名・説明・画像は、OG のタグで書く。
-画像は言語ごとに作り、リポジトリに置く。
+画像は言語ごとに作って、リポジトリで管理する。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
@@ -114,9 +114,9 @@ docker compose up --detach --wait playwright
 docker compose run --rm portfolio pnpm og:capture
 ```
 
-画像は [`portfolio/src/assets/og/`](../portfolio/src/assets/og/) に、言語ごとに上書きされる。
+画像の置き場所は [`portfolio/src/assets/og/`](../portfolio/src/assets/og/) で、撮り直すたびに上書きされる。
 デザインは [`portfolio/src/og/card.astro`](../portfolio/src/og/card.astro) にある。
-開発サーバーを起動すると、`/ja/og-image` と `/en/og-image` で開いて確かめられる。
+開発サーバーを起動すると、`/ja/og-image` と `/en/og-image` で開いて確認できる。
 このページは本番に公開しない。
 
 画像の URL には中身から決まるハッシュが入り、撮り直すと URL も変わる。

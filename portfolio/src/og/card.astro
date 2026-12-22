@@ -6,7 +6,15 @@ import avatar from "@/assets/avatar.png";
 import { defaultLocale, locales } from "@/locales.ts";
 import { person } from "@/person.ts";
 
-const styles = {
+const {
+    params: { locale: requested },
+  } = Astro,
+  locale = locales.find((supported): boolean => supported === requested) ?? defaultLocale,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person,
+  { hostname } = new URL("/", Astro.site),
+  styles = {
     avatar: "rounded-full border border-zinc-300",
     body: "flex flex-col p-20 font-sans text-black block-dvh",
     hostname: "text-3xl font-semibold text-zinc-600",
@@ -14,15 +22,7 @@ const styles = {
     jobTitle: "text-5xl text-zinc-600",
     main: "flex flex-1 items-center gap-16",
     name: "pbe-6 text-8xl font-semibold",
-  },
-  {
-    params: { locale: requested },
-  } = Astro,
-  locale = locales.find((supported): boolean => supported === requested) ?? defaultLocale,
-  {
-    [locale]: { fullName, jobTitle },
-  } = person,
-  { hostname } = new URL("/", Astro.site);
+  };
 ---
 
 <html lang={locale} class={styles.html}>

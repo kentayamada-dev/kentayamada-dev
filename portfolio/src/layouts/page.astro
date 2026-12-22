@@ -39,6 +39,13 @@ const styles = {
       md:px-0 md:py-4
     `,
   },
+  {
+    props: { locale },
+  } = Astro,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person,
+  title = `${fullName} | ${jobTitle}`,
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description:
@@ -49,15 +56,8 @@ const styles = {
         "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
     },
   },
-  {
-    props: { locale },
-  } = Astro,
   { [locale]: wording } = wordings,
-  {
-    [locale]: { fullName, jobTitle },
-  } = person,
-  { href: url } = new URL(Astro.url.pathname, Astro.site),
-  title = `${fullName} | ${jobTitle}`;
+  { href: url } = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <html lang={locale} class={styles.html}>

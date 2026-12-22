@@ -22,5 +22,15 @@
     "baseline-js/no-function-caller-arguments": "error",
     "baseline-js/no-math-sum-precise": "error",
     "baseline-js/no-temporal": "error"
-  }
+  },
+  // files のパターンは、このファイルの場所ではなく、extends する portfolio/.oxlintrc.jsonc の場所を基準にする
+  // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/oxlintrc.rs#L447-L448
+  "overrides": [
+    {
+      // 手元の Node.js だけで動かし、ブラウザには配信しないため。unicorn/prefer-top-level-await が求める最上位の await を、ブラウザの対応の広さで止めさせない
+      "files": ["capture-og-images.mts"],
+      "jsPlugins": ["eslint-plugin-baseline-js"],
+      "rules": { "baseline-js/use-baseline": "off" }
+    }
+  ]
 }

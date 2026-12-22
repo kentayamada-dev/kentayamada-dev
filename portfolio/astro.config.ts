@@ -64,7 +64,7 @@ const bodyFontWeight = 400,
       {
         hooks: {
           // OG 画像を撮るためのページを本番に公開しないよう、src/pages/ に置かず、開発サーバーにだけ足す
-          "astro:config:setup": ({ command, injectRoute }): void => {
+          "astro:config:setup"({ command, injectRoute }): void {
             if (command === "dev") {
               // 場所を変えるときは、knip.jsonc も合わせる
               injectRoute({
