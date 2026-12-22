@@ -5,6 +5,7 @@
 [`weather/`](../weather/) は、時間帯と天気予報で変わる都道府県ごとの画像を、リクエストごとに描いて返す Cloudflare Worker。 GitHub のプロフィールに表示される [`README.md`](../README.md) の先頭に、東京都の画像を載せる。
 画像は 47 都道府県にあり、URL で都道府県を選ぶ。 選べる名前は [`weather/src/prefectures.ts`](../weather/src/prefectures.ts) にある。
 画像はリクエストごとに描き、README は書き換えない。 portfolio とは別のアプリで、portfolio のコードや Worker を使わない。 portfolio をなくしても、weather だけで動かせる。
+末尾が `.svg` でない URL には、Worker を動かさずに [404 のページ](../weather/public/404.html) を返す。
 
 - [`weather/src/index.ts`](../weather/src/index.ts): Worker の入口
 - [`weather/src/respond.ts`](../weather/src/respond.ts): リクエストに画像を返す
