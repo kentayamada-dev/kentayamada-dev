@@ -52,8 +52,8 @@ const {
   // 選んだ言語を、次に / を開いたときにも使えるよう覚えさせる
   for (const item of items) {
     item.addEventListener("click", (clicked: MouseEvent): void => {
-      // Cookie Store API は、広く使える（widely）Baseline になっていないため、document.cookie に書く
-      // https://github.com/web-platform-dx/web-features/blob/21d9b8ea048734277a5a7b30054b81450c9743f7/features/cookie-store.yml.dist#L12-L13
+      // Cookie Store API の set は書き終わるのを待たずに戻り、リンクで移る前に書き終わるとは限らないため、同期で書ける document.cookie に書く
+      // https://github.com/whatwg/cookiestore/blob/0e66a617ac53406af1c72700a1c712cfcb0ab2ad/index.bs?plain=1#L661-L674
       // oxlint-disable-next-line unicorn/no-document-cookie
       document.cookie = [
         `${localeCookie}=${item.lang}`,

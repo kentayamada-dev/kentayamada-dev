@@ -124,7 +124,7 @@ const {
           menu.hidePopover();
           button.focus();
         },
-        // 開いたメニューは最上位のレイヤーに出て、ページ全体を包むブロックを基準に置かれ、CSS のアンカー配置も広く使える（widely）Baseline でないため、ボタンの位置をページの座標で渡す。
+        // 開いたメニューは最上位のレイヤーに出て、ページ全体を包むブロックを基準に置かれ、CSS のアンカー配置に対応していないブラウザも対象に含むため、ボタンの位置をページの座標で渡す。
         // ページは左から右に書く。ボタンが画面の右に寄っていてもはみ出さないよう、メニューの右端をボタンの右端にそろえ、ブロックの右端からの距離を渡す
         // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
         // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
