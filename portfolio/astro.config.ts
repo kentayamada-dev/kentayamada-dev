@@ -87,7 +87,7 @@ const bodyFontWeight = 400,
     session: false,
     // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
     site: "https://kentayamada.dev",
-    // build.format が preserve のとき、既定の ignore では hreflang とサイトマップの URL の末尾にスラッシュが付かず、Cloudflare が 307 で移す前の URL を指すため
+    // 既定の ignore では、build.format が preserve のとき、hreflang とサイトマップの URL の末尾にスラッシュが付かず、Cloudflare が 307 で移す前の URL を指すため
     // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/util.ts#L29-L35
     trailingSlash: "always",
     vite: {
