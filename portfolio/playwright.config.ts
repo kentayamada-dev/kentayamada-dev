@@ -1,5 +1,7 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
+// tsconfig.playwright-oldest.json は @playwright/test を古い版に読み替え、古い版には新しい端末の定義がないため、e2e のテストも含めて、端末の定義は playwright-core から読む
+import { devices } from "playwright-core";
 
 // Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く。package.json の preview の待ち受ける場所を変えるときは、ここも合わせる
 // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634

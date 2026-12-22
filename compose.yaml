@@ -79,10 +79,10 @@ services:
       - "-c"
       - >-
         exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
-    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts の connectOptions も合わせる
+    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts の connectOptions と、portfolio/package.json の test:oldest も合わせる
     environment: &playwright-server-environment
       SERVER_PORT: 3000
-    volumes:
+    volumes: &playwright-server-volumes
       - type: "volume"
         source: "portfolio-node-modules"
         target: *node-modules-dir
@@ -97,6 +97,23 @@ services:
           curl --fail --silent --output /dev/null "http://127.0.0.1:$$SERVER_PORT/"
       start_period: "30s"
       start_interval: "1s"
+  # portfolio を、対象のブラウザのうち最も古い版に近いブラウザで検査するときにつなぐ、Playwright のブラウザのサーバー。
+  # サービス名を変えるときは、portfolio/package.json の test:oldest も合わせる
+  playwright-oldest:
+    <<: *playwright
+    # 付属するブラウザの版は https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright-core/browsers.json にある。版を変えるときは、portfolio/package.json の playwright-oldest も合わせる。
+    # ダイジェストは、.github/renovate.json5 の customManagers の matchStrings に一致させず、版を上げさせないためにも付ける
+    image: "mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a"
+    # コマンド名が @playwright/test と重なり、pnpm は node_modules/.bin に新しい版のほうを置くため、パッケージのファイルを直接動かす
+    # https://github.com/pnpm/pnpm/blob/v12.28.0/pnpm/crates/cmd-shim/src/link_bins/conflicts.rs#L31-L37
+    command:
+      - "sh"
+      - "-c"
+      - >-
+        exec node node_modules/playwright-oldest/cli.js run-server --port "$$SERVER_PORT" --host 0.0.0.0
+    environment: *playwright-server-environment
+    volumes: *playwright-server-volumes
+    healthcheck: *playwright-server-healthcheck
   # portfolio のビルドしたページを、Lighthouse CI で検査する。docker compose run の引数は、lhci autorun に渡る
   lighthouse:
     <<: *playwright

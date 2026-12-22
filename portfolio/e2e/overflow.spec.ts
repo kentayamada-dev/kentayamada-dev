@@ -1,5 +1,6 @@
 import type { ViewportSize } from "@playwright/test";
-import { devices, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { devices } from "playwright-core";
 
 import { pages } from "./built-pages.ts";
 

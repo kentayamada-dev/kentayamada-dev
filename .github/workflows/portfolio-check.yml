@@ -15,6 +15,7 @@ jobs:
     needs:
       - "portfolio-lighthouse"
       - "portfolio-lint-test"
+      - "portfolio-oldest"
     permissions: {}
     runs-on: "ubuntu-26.04-arm"
     steps:
@@ -119,6 +120,33 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-visual-report"
+          path: "portfolio/playwright-report/"
+    timeout-minutes: 15
+  # 対象のブラウザのうち最も古い版に近いブラウザでも、同じテストを動かす。ほかの検査と並べて動かすため、ジョブを分ける
+  portfolio-oldest:
+    name: "portfolio-oldest"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - uses: "$/.github/actions/setup-pnpm-project"
+        with:
+          project: "portfolio"
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・テストのレポートを作れるようにする
+      - run: "chmod a+w portfolio"
+      # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
+      - run: "docker compose up --detach --wait playwright-oldest"
+      - id: "oldest"
+        run: "docker compose run --rm portfolio pnpm test:oldest"
+      # 失敗したときは、原因を見られるレポートを上げる
+      - if: "failure() && steps.oldest.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
+        with:
+          name: "playwright-oldest-report"
           path: "portfolio/playwright-report/"
     timeout-minutes: 15
 name: "portfolio の型・静的解析・ビルド・ページの検査"

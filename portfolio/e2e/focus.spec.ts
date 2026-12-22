@@ -1,4 +1,5 @@
-import { devices, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { devices } from "playwright-core";
 
 interface FocusRing {
   readonly focusVisible: boolean;

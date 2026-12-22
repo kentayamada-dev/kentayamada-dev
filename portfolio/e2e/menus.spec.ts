@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { devices, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { devices } from "playwright-core";
 
 import { axeRules } from "./axe-rules.ts";
 

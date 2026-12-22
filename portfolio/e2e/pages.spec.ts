@@ -2,7 +2,8 @@ import { URL } from "node:url";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import type { ViewportSize } from "@playwright/test";
-import { devices, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { devices } from "playwright-core";
 
 import { axeRules } from "./axe-rules.ts";
 import type { BuiltPage } from "./built-pages.ts";

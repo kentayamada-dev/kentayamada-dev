@@ -154,6 +154,18 @@ docker compose up --detach --wait playwright
 
 エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
 
+対象のブラウザは、[`portfolio/.browserslistrc`](../portfolio/.browserslistrc) で決めている。
+見た目の比較を除く同じテストを、対象のうち最も古い版に近いブラウザでも動かす。
+ブラウザは、古い版の Playwright のイメージを使う、`compose.yaml` の `playwright-oldest` のサービスで動かす。 Playwright はイメージと同じ版からしかブラウザにつなげないため、テストも `playwright-oldest` という名前で入れた古い版で動かす。 Playwright の 1 つの版には、対象の最も古い版にちょうどそろうブラウザの組がない。そのため、Firefox と WebKit は対象より少し古い版になる。
+
+```bash
+docker compose up --detach --wait playwright-oldest
+docker compose run --rm portfolio pnpm test:oldest
+```
+
+このテストが失敗したときのレポートは、成果物の `playwright-oldest-report` に上げる。
+対象より古い Firefox と WebKit だけで失敗したときは、使った機能に対応した版を調べ、対象の版でも動かないのかを確かめる。
+
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
 どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
 

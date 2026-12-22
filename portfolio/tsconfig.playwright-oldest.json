@@ -1,0 +1,10 @@
+{
+  // package.json の test:oldest で、テストの import を書き換えずに、古い版の Playwright で動かすため。
+  // テストを動かす Playwright と違う版の @playwright/test を読み込むと、エラーで止まる
+  // https://github.com/microsoft/playwright/blob/v1.56.1/packages/playwright/src/index.ts#L44-L54
+  "compilerOptions": {
+    "paths": {
+      "@playwright/test": ["./node_modules/playwright-oldest"]
+    }
+  }
+}
