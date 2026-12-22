@@ -11,7 +11,7 @@ runs:
         # mise は mise.lock に provenance が記録されていると、入れるときに検証し直さず、mise-versions の「attestation がない」という答えも GitHub に確かめないため、どちらもさせる
         # https://github.com/jdx/mise/blob/v2026.11.8/settings.toml#L2218-L2229 https://github.com/jdx/mise/blob/v2026.11.8/docs/paranoid.md?plain=1#L174-L204
         MISE_PARANOID: "provenance"
-      uses: "jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92" # v5.5.0
+      uses: "jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca" # v5.6.0
       with:
         install_args: "${{ inputs.install_args }}"
         # sha256 を渡すと、署名付きの SHASUMS256.txt での mise 本体の照合を飛ばすため、version だけを渡す
