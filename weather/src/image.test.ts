@@ -100,7 +100,7 @@ describe("プロフィールに載せるヘッダーの言葉", (): void => {
 });
 
 describe("プロフィールに載せるヘッダーの場所と気温", (): void => {
-  test("右下に、引数の場所と、予報にある今日の最低・最高気温を書く", (): void => {
+  test("右下に、引数の場所と、予報にある今日の最高・最低気温を書く", (): void => {
     const places = [
       writtenPlace("Tokyo", { high: "10", low: "6", weather: "clear" }),
       writtenPlace("Hokkaido", { high: "0", low: "-3", weather: "clear" }),
@@ -109,9 +109,9 @@ describe("プロフィールに載せるヘッダーの場所と気温", (): voi
     ];
 
     expect(places).toStrictEqual([
-      "Tokyo · 6℃ / 10℃",
-      "Hokkaido · -3℃ / 0℃",
-      "Tokyo · — / 10℃",
+      "Tokyo · 10℃ / 6℃",
+      "Hokkaido · 0℃ / -3℃",
+      "Tokyo · 10℃ / —",
       "Okinawa",
     ]);
   });
