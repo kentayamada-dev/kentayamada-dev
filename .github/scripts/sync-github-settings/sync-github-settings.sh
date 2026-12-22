@@ -9,7 +9,7 @@ if ((BASH_VERSINFO[0] < 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] < 3))); 
   exit 1
 fi
 # jscpd:ignore-end
-# $(...) で関数を呼んだときも、関数のなかの失敗で止める https://git.savannah.gnu.org/cgit/bash.git/tree/NEWS?h=bash-4.4#n119
+# $(...) で関数を呼んだときも、関数のなかの失敗で止める https://cgit.git.savannah.gnu.org/cgit/bash.git/tree/NEWS?h=bash-4.4#n119
 shopt -s inherit_errexit
 # 一致するファイルがないグロブを、パターンの文字列のまま残さず空の配列にし、配列の数で定義の有無を判定する。空の配列を set -u のもとで展開できるのは bash 4.4 から
 # https://www.gnu.org/software/bash/manual/html_node/Filename-Expansion.html https://tiswww.case.edu/php/chet/bash/CHANGES の bash-4.4-rc2 3.a

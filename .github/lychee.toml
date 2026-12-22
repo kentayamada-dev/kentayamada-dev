@@ -37,8 +37,13 @@ exclude = [
   '^https:\/\/github\.com\/someone\/other$',
   # Cloudflare Tunnel の転送先の n8n は、Compose のネットワークのなかのホスト名で、外からは開けないため
   '^http:\/\/n8n:5678\/?$',
-  # 次の 2 つは、TLS 1.2 ではつながるが、min_tls の TLSv1_3 では接続エラーになり、切れていなくても失敗するため
-  # https://github.com/kentayamada-dev/kentayamada-dev/issues/244
+  # 気象庁の電文の URL は電文ごとにでき、リポジトリにはコードが照らし合わせる URL の先頭と、テストのための電文の URL しかない。
+  # 先頭は開くと 404 を返し、テストの URL には開けない電文のものもあるため
+  '^https:\/\/www\.data\.jma\.go\.jp\/developer\/xml\/data\/',
+  # 次の 4 つは、TLS 1.2 ではつながるが、min_tls の TLSv1_3 では接続エラーになり、切れていなくても失敗するため
+  # https://github.com/kentayamada-dev/kentayamada-dev/issues/244 https://github.com/kentayamada-dev/kentayamada-dev/issues/422
   '^https:\/\/html\.spec\.whatwg\.org\/multipage\/scripting\.html#attr-script-async$',
   '^https:\/\/tiswww\.case\.edu\/php\/chet\/bash\/CHANGES$',
+  '^https:\/\/lists\.gnu\.org\/archive\/html\/bug-bash\/2025-07\/msg00005\.html$',
+  '^https:\/\/cgit\.git\.savannah\.gnu\.org\/cgit\/bash\.git\/tree\/NEWS\?h=bash-4\.4#n119$',
 ]
