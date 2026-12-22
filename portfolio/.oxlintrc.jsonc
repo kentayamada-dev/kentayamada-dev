@@ -52,7 +52,7 @@
     "typeCheck": true,
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error",
-    // ESLint は使わないため、eslint-disable のコメントでは検査を止めさせず、止めるときは oxlint-disable に限る
+    // ESLint は CSS の検査にしか使わないため、eslint-disable のコメントでは検査を止めさせず、止めるときは oxlint-disable に限る
     "respectEslintDisableDirectives": false
   }
 }

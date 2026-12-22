@@ -1,5 +1,5 @@
 # 範囲は newly ではなく年で決める。データの版が変わっても、終わった年までに Baseline になった機能の一覧はそろうため
 # 一年前に最新だったブラウザまで対象にするため、年を上げるのは、上げる先の年が終わって一年たってからにする
-# 年を変えるときは、oxlint/baseline-js.jsonc の available が許す機能がその年までに Baseline になっているかと、データがその年の終わりより後に作られた版かを確かめる
+# 年を変えるときは、oxlint/baseline-js.jsonc の available と eslint.config.ts の baselineYear も同じ年に合わせ、データがその年の終わりより後に作られた版かを確かめる
 # https://github.com/browserslist/browserslist/blob/4.29.6/README.md?plain=1#L232
 baseline 2025

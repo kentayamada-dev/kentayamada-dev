@@ -136,7 +136,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ページの `title` と `description` も、言語ごとにその言語で書いているかを確認する。
 構造化データも、言語ごとにその言語で書いていることと、指す画像をブラウザで読めることを確認する。
 構造化データが schema.org の定義に合うかは、`schema-dts` の型を付けて、型の検査で確認する。
-自分で書く CSS は、oxlint が CSS を読まないので、lint では検査しない。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
+oxlint は CSS を読まないので、CSS は `lint` ではなく、ビルドしたあとに `lint:css` で検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
@@ -155,15 +155,17 @@ docker compose up --detach --wait playwright
 エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
 
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
-どちらもビルドした `dist` を読むため、手元では先にビルドしておく。
+CSS の検査も含めて、どれもビルドした `dist` を読むため、手元では先にビルドしておく。
 
 ```bash
 docker compose run --rm portfolio pnpm build
+docker compose run --rm portfolio pnpm lint:css
 docker compose run --rm html-checker
 docker compose run --rm lighthouse
 docker compose run --rm lighthouse --collect.settings.preset=desktop
 ```
 
+- `lint:css`: ESLint で、対象のブラウザがそろって対応している機能だけを使っていることを確認する。 Tailwind がクラスから作る CSS も検査するため、元のファイルではなく、ビルドした CSS を読む
 - `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
 - `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
 
