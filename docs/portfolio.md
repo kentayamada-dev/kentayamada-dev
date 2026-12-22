@@ -23,7 +23,7 @@
 
 main に `portfolio/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
 手動で動かすときは、main を選ぶ。
-デプロイに使う environment `production` は、main からしかデプロイできない。
+デプロイに使う environment `portfolio-production` は、main からしかデプロイできない。
 デプロイには本番の URL を記録するので、GitHub にあるデプロイの一覧からサイトを開ける。
 
 ## 初めて公開する
@@ -56,7 +56,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 ## デプロイのシークレットを登録する
 
 ワークフローは、environment のシークレットにある Cloudflare のトークンとアカウント ID でデプロイする。
-本番のデプロイは environment `production` の、プレビューは environment `portfolio-preview` のシークレットを使う。
+本番のデプロイは environment `portfolio-production` の、プレビューは environment `portfolio-preview` のシークレットを使う。
 どちらの environment にも、次の 2 つを登録する。
 
 - `CLOUDFLARE_API_TOKEN`: デプロイする Worker だけに `Editor` を付けた、アカウントの API トークン
@@ -68,7 +68,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 権限ポリシーは、次の 1 つだけにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `production` のトークンには、同じ environment でデプロイする [weather](weather.md) の Worker も足す
+- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `portfolio-production` のトークンは、[weather](weather.md) と共有するため、weather の Worker も足す
 - 役割: `Editor`
 
 `Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。
@@ -82,8 +82,8 @@ environment は、[`github-setup.md`](github-setup.md) にある「GitHub の設
 次のコマンドを 1 つずつ実行し、値を求められたら貼り付ける。
 
 ```bash
-gh secret set CLOUDFLARE_API_TOKEN --env production
-gh secret set CLOUDFLARE_ACCOUNT_ID --env production
+gh secret set CLOUDFLARE_API_TOKEN --env portfolio-production
+gh secret set CLOUDFLARE_ACCOUNT_ID --env portfolio-production
 gh secret set CLOUDFLARE_API_TOKEN --env portfolio-preview
 gh secret set CLOUDFLARE_ACCOUNT_ID --env portfolio-preview
 ```
