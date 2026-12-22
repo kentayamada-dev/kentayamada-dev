@@ -1,0 +1,32 @@
+---
+import Base from "@/layouts/base.astro";
+
+interface Props {
+  code: string;
+  description: string;
+  home: string;
+  title: string;
+}
+
+const styles = {
+    body: "flex flex-col items-center justify-center",
+    link: "font-semibold underline underline-offset-4",
+    main: "flex flex-col items-center gap-4 px-4 py-8",
+    message: `
+      text-zinc-600
+      dark:text-zinc-400
+    `,
+    status: "text-6xl font-semibold",
+  },
+  {
+    props: { code, description, home, title },
+  } = Astro;
+---
+
+<Base class={styles.body} description={description} locale="en" title={`${code} ${title}`}>
+  <main class={styles.main}>
+    <h1 class={styles.status}>{code}</h1>
+    <p class={styles.message}>{title}</p>
+    <a class={styles.link} href={home}>Go to the home page</a>
+  </main>
+</Base>

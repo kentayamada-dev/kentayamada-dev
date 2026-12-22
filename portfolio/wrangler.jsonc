@@ -22,5 +22,9 @@
   "send_metrics": false,
   // 書かないと、デプロイのたびに package.json の依存の名前と版を Cloudflare に送る。send_metrics では止まらない
   // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/deploy/deploy.ts#L431-L437
-  "dependencies_instrumentation": { "enabled": false }
+  "dependencies_instrumentation": { "enabled": false },
+  // 存在しない URL へのアクセスで Worker のリクエスト数を使わないよう、Worker を動かさずに 404 のページを返す。
+  // run_worker_first に書かないと、リクエストごとに描くページでも Worker が動かず、404 になる。そうしたページを足すときは、ここにパスも足す
+  // https://github.com/cloudflare/cloudflare-docs/blob/39e21a52374c2196806edbebd12ccb8aa4985a87/src/content/compatibility-flags/assets-navigation-prefers-asset-serving.md?plain=1#L14 https://github.com/cloudflare/cloudflare-docs/blob/39e21a52374c2196806edbebd12ccb8aa4985a87/src/content/docs/workers/static-assets/binding.mdx?plain=1#L96-L100
+  "assets": { "not_found_handling": "404-page", "run_worker_first": ["/"] }
 }

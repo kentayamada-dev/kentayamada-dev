@@ -1,12 +1,10 @@
 ---
-import "@/styles/global.css";
-import { Font } from "astro:assets";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
 import Header from "@/components/header.astro";
 import StructuredData from "@/components/structured-data.astro";
-import ThemeScript from "@/components/theme/script.astro";
 import Timeline from "@/components/timeline.astro";
+import Base from "@/layouts/base.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
 import { person } from "@/person.ts";
@@ -23,15 +21,9 @@ const styles = {
     // 画面が xl 以上のときは、右が大きく空いて中身が左に寄って見えないよう、サイドバーと年表をまとめて中央に寄せる。
     // サイドバーか年表の幅を変えるときは、この幅のなかで年表が上限まで広がるか確かめる
     body: `
-      flex flex-col font-sans text-black min-block-full
+      flex flex-col
       md:flex-row md:gap-12 md:px-6
       xl:mx-auto xl:max-inline-5xl
-      dark:text-zinc-50
-    `,
-    // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
-    html: `
-      bg-zinc-50 antialiased block-full
-      dark:bg-black
     `,
     main: `
       flex-1 px-4 py-8
@@ -57,13 +49,13 @@ const styles = {
   } = person;
 ---
 
-<html lang={locale} class={styles.html}>
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={wording.description} />
+<Base
+  class={styles.body}
+  description={wording.description}
+  locale={locale}
+  title={`${fullName} | ${jobTitle}`}
+>
+  <Fragment slot="head">
     {/*
       どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため。
       / は言語で振り分けるだけのページなので、どの言語にも合わない人の行き先（x-default）にする
@@ -79,15 +71,9 @@ const styles = {
     */}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
     <StructuredData locale={locale} />
-    <meta name="generator" content={Astro.generator} />
-    <title>{`${fullName} | ${jobTitle}`}</title>
-    <Font cssVariable="--font-noto-sans-jp" />
-    <ThemeScript />
-  </head>
-  <body class={styles.body}>
-    <Header locale={locale} />
-    <main class={styles.main}>
-      <Timeline locale={locale} />
-    </main>
-  </body>
-</html>
+  </Fragment>
+  <Header locale={locale} />
+  <main class={styles.main}>
+    <Timeline locale={locale} />
+  </main>
+</Base>
