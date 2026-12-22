@@ -9,7 +9,7 @@ interface Preference {
 // 同じドメインのほかのホストや https でないページから、同じ名前の Cookie で選んだ言語を書き換えられないよう、__Host- の接頭辞を付ける
 // https://github.com/httpwg/http-extensions/blob/1623fd3a2b34624d1255c30033b502040e0efdb4/draft-ietf-httpbis-rfc6265bis.md?plain=1#L861-L873
 const localeCookie = "__Host-locale",
-  // pickLocale で選んだ言語によって変わる応答に付ける Vary の値。Cookie とブラウザの言語の値ごとに、キャッシュに分けて残させる
+  // 言語を pickLocale で選んだ応答に付ける Vary の値。Cookie とブラウザの言語の値ごとに、キャッシュに分けて残させる
   localeVary = "Accept-Language, Cookie",
   // Accept-Language の優先度の高い順に、地域を除いた言語（en-US なら en）で locales に合うものを選び、どれも合わなければ既定の言語にする。
   // Astro.preferredLocale は地域つきのタグを言語だけのタグに合わせないため、自分で選ぶ

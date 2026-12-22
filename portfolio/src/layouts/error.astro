@@ -39,7 +39,7 @@ const homes: Readonly<Record<Locale, string>> = {
     status: "text-6xl font-semibold",
   },
   {
-    props: { locales, status, wordings },
+    props: { locales, status: code, wordings },
   } = Astro,
   [pageLocale = defaultLocale] = locales,
   translations = locales.map((locale): Translation => {
@@ -55,10 +55,10 @@ const homes: Readonly<Record<Locale, string>> = {
   class={styles.body}
   description={translations.map(({ message }) => message).join(" ")}
   locale={pageLocale}
-  title={`${status} ${translations.map(({ heading }) => heading).join(" / ")}`}
+  title={`${code} ${translations.map(({ heading }) => heading).join(" / ")}`}
 >
   <main class={styles.main}>
-    <h1 class={styles.status}>{status}</h1>
+    <h1 class={styles.status}>{code}</h1>
     {translations.map(({ heading, home, locale, message }) => (
       <section class={styles.section} lang={locale}>
         <h2 class={styles.heading}>{heading}</h2>

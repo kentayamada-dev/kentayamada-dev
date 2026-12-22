@@ -2,9 +2,6 @@
 import { localeCookie, localeVary, pickLocale } from "@/i18n.ts";
 import ErrorPage from "@/layouts/error.astro";
 
-// 見る人の言語で書くため、ビルド時には作らず、リクエストごとに描く
-export const prerender = false;
-
 // URL の言語（/en/… なら en）、メニューで選んだ言語、ブラウザの言語の順に選ぶ
 const acceptLanguage = Astro.request.headers.get("accept-language") ?? "",
   [, directory = ""] = Astro.url.pathname.split("/"),
@@ -22,6 +19,12 @@ const acceptLanguage = Astro.request.headers.get("accept-language") ?? "",
   };
 
 Astro.response.headers.set("Vary", localeVary);
+
+// 見る人の言語で書くため、ビルド時には作らず、リクエストごとに描く。
+// Astro はこの宣言を正規表現で探して読み取るため、ほかの変数と 1 つの const にまとめずに書く
+// https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/routing/prerender.ts#L7
+// oxlint-disable-next-line one-var
+export const prerender = false;
 ---
 
 <ErrorPage locales={[locale]} status="404" wordings={wordings} />
