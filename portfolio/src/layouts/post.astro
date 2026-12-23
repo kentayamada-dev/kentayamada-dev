@@ -3,6 +3,7 @@ import { render } from "astro:content";
 
 import { blogPath } from "@/blog.ts";
 import PostDate from "@/components/post-date.astro";
+import PostStructuredData from "@/components/post-structured-data.astro";
 import Prose from "@/components/prose.astro";
 import Page from "@/layouts/page.astro";
 import { person } from "@/person.ts";
@@ -40,6 +41,9 @@ const styles = {
   path={`${blogPath}/${slug}`}
   title={`${title} | ${fullName}`}
 >
+  <Fragment slot="head">
+    <PostStructuredData post={Astro.props.post} />
+  </Fragment>
   <article class={styles.root}>
     <div>
       <PostDate date={date} locale={locale} />
