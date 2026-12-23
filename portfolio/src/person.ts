@@ -7,7 +7,7 @@ interface Person {
 
 export const githubUrl = "https://github.com/kentayamada-dev",
   marketplaceUrl = "https://marketplace.visualstudio.com/publishers/kentayamada",
-  // 名前と職種を変えるときは、src/layouts/page.astro の description の文も合わせる
+  // 名前と職種を変えるときは、src/layouts/home.astro と src/layouts/blog.astro の description の文も合わせる
   person: Readonly<Record<Locale, Person>> = {
     en: {
       fullName: "Kenta Yamada",

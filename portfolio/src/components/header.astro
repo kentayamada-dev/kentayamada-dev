@@ -14,6 +14,7 @@ import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
   locale: Locale;
+  path: string;
 }
 
 interface Wording {
@@ -69,7 +70,7 @@ const drawerId = "profile",
     },
   },
   {
-    props: { locale },
+    props: { locale, path },
   } = Astro,
   { [locale]: wording } = wordings;
 ---
@@ -84,10 +85,10 @@ const drawerId = "profile",
       <DomainLink locale={locale} />
       <div class={styles.actions}>
         <ThemeMenu {...wording.theme} />
-        <LocaleMenu label={wording.language} locale={locale} />
+        <LocaleMenu label={wording.language} locale={locale} path={path} />
         <GitHubLink />
       </div>
     </div>
-    <Profile id={drawerId} locale={locale} />
+    <Profile id={drawerId} locale={locale} path={path} />
   </div>
 </header>

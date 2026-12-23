@@ -1,0 +1,25 @@
+---
+import type { GetStaticPathsResult } from "astro";
+
+import PostPage from "@/layouts/post.astro";
+import type { Post } from "@/posts.ts";
+import { getPosts } from "@/posts.ts";
+
+interface Props {
+  post: Post;
+}
+
+export const getStaticPaths = async (): Promise<GetStaticPathsResult> => {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { locale: post.locale, slug: post.slug },
+    props: { post },
+  }));
+};
+
+const {
+  props: { post },
+} = Astro;
+---
+
+<PostPage post={post} />

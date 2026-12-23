@@ -74,6 +74,11 @@ const bodyFontWeight = 400,
         filter: (page): boolean => !/^\/$|\/404\/$/v.test(new URL(page).pathname),
       }),
     ],
+    markdown: {
+      // 既定の github-dark は、コメントなどの文字の色が薄く、アクセシビリティの検査が求めるコントラスト（7:1）に届かないため
+      // https://github.com/withastro/astro/blob/astro%407.4.14/packages/internal-helpers/src/markdown.ts#L195
+      shikiConfig: { theme: "github-dark-high-contrast" },
+    },
     // 既定の warn では、2 つのルートが同じ URL のページを作っても警告だけでビルドが通り、片方が黙って使われなくなるため
     // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/core/config/schemas/defaults.ts#L55
     prerenderConflictBehavior: "error",

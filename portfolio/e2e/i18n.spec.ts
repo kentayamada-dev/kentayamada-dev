@@ -45,8 +45,11 @@ const noRedirects = 0,
   // Playwright が返す Cookie の expires で、ブラウザを閉じると消えるセッションの Cookie を表す値
   // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright-core/src/server/webkit/wkBrowser.ts#L261
   sessionExpires = -1,
-  switchToEnglish = async (page: Readonly<Pick<Page, "getByRole" | "goto">>): Promise<void> => {
-    await page.goto("/ja/");
+  switchToEnglish = async (
+    page: Readonly<Pick<Page, "getByRole" | "goto">>,
+    path: string,
+  ): Promise<void> => {
+    await page.goto(path);
     await page.getByRole("button", { name: "言語" }).click();
     await page.getByRole("menuitemradio", { name: "English" }).click();
   };
@@ -155,10 +158,19 @@ test.describe("リクエストの Cookie", { tag: "@i18n" }, (): void => {
 // 相対の URL は Google も Lighthouse も受け付けないため、本番のドメインつきの URL を指すことを見る
 // https://developers.google.com/search/docs/specialty/international/localized-versions https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/audits/seo/hreflang.js#L96-L98
 test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void => {
-  test("どの言語のページも、すべての言語と x-default を指す", async ({
+  test("どのページも、すべての言語の同じページを指し、トップページは x-default も指す", async ({
     context,
   }): Promise<void> => {
-    const paths = ["/ja/", "/en/"],
+    const blogs = [
+        { href: "https://kentayamada.dev/en/blog/", hreflang: "en" },
+        { href: "https://kentayamada.dev/ja/blog/", hreflang: "ja" },
+      ],
+      homes = [
+        { href: "https://kentayamada.dev/en/", hreflang: "en" },
+        { href: "https://kentayamada.dev/ja/", hreflang: "ja" },
+        { href: "https://kentayamada.dev/", hreflang: "x-default" },
+      ],
+      paths = ["/ja/", "/en/", "/ja/blog/", "/en/blog/"],
       reports = await Promise.all(
         paths.map(async (path): Promise<PageAlternates> => {
           const tab = await context.newPage();
@@ -167,22 +179,18 @@ test.describe("言語ごとのページの hreflang", { tag: "@i18n" }, (): void
         }),
       );
 
-    expect.soft(reports).toStrictEqual(
-      paths.map((path): PageAlternates => ({
-        alternates: [
-          { href: "https://kentayamada.dev/en/", hreflang: "en" },
-          { href: "https://kentayamada.dev/ja/", hreflang: "ja" },
-          { href: "https://kentayamada.dev/", hreflang: "x-default" },
-        ],
-        path,
-      })),
-    );
+    expect.soft(reports).toStrictEqual([
+      { alternates: homes, path: "/ja/" },
+      { alternates: homes, path: "/en/" },
+      { alternates: blogs, path: "/ja/blog/" },
+      { alternates: blogs, path: "/en/blog/" },
+    ]);
   });
 });
 
 test.describe("言語ごとのページの title と description", { tag: "@i18n" }, (): void => {
   test("どの言語のページも、その言語の文を書く", async ({ context }): Promise<void> => {
-    const paths = ["/ja/", "/en/"],
+    const paths = ["/ja/", "/en/", "/ja/blog/", "/en/blog/"],
       reports = await Promise.all(
         paths.map(async (path): Promise<PageSummary> => {
           const tab = await context.newPage();
@@ -210,16 +218,36 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
           title: "Kenta Yamada | Software Engineer",
         },
       },
+      {
+        path: "/ja/blog/",
+        summary: {
+          descriptions: ["ソフトウェアエンジニア山田健太のブログ。"],
+          title: "ブログ | 山田健太",
+        },
+      },
+      {
+        path: "/en/blog/",
+        summary: {
+          descriptions: ["Blog of Kenta Yamada, a software engineer."],
+          title: "Blog | Kenta Yamada",
+        },
+      },
     ]);
   });
 });
 
 test.describe("言語の切り替え", { tag: "@i18n" }, (): void => {
   test("メニューで、もう一方の言語のページに移る", async ({ page }): Promise<void> => {
-    await switchToEnglish(page);
+    await switchToEnglish(page, "/ja/");
 
     await expect.soft(page).toHaveURL("/en/");
     await expect.soft(page.getByRole("document")).toHaveAttribute("lang", "en");
+  });
+
+  test("ブログのページでは、もう一方の言語のブログに移る", async ({ page }): Promise<void> => {
+    await switchToEnglish(page, "/ja/blog/");
+
+    await expect.soft(page).toHaveURL("/en/blog/");
   });
 });
 
@@ -228,7 +256,7 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
   test.use({ locale: "ja-JP" });
 
   test("/ を開くと、選んだ /en/ に移る", async ({ page }): Promise<void> => {
-    await switchToEnglish(page);
+    await switchToEnglish(page, "/ja/");
 
     await expect.soft(page).toHaveURL("/en/");
 
@@ -241,7 +269,7 @@ test.describe("ブラウザの言語が ja-JP で、English を選んだあと",
     context,
     page,
   }): Promise<void> => {
-    await switchToEnglish(page);
+    await switchToEnglish(page, "/ja/");
 
     await expect.soft(page).toHaveURL("/en/");
 

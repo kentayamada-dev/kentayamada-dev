@@ -55,15 +55,15 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
   });
 });
 
-// 開くボタンは広い画面で、ドメインと閉じるボタンの行は閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
-// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行を検査から外すのもやめる
+// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログへのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行とリンクを検査から外すのもやめる
 test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
-  test("開くボタンと、ドメインと閉じるボタンの行は、ライトとダークの配色で、違反がない", async ({
+  test("開くボタンと、開くと出る行とリンクは、ライトとダークの配色で、違反がない", async ({
     page,
   }): Promise<void> => {
-    const bar = "[data-testid=drawer-bar]",
+    const drawerOnly = "[data-testid=drawer-bar], [data-testid=drawer-nav]",
       inspect = async (
         selector: string,
         colorScheme: "dark" | "light",
@@ -92,10 +92,10 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
       .toStrictEqual([]);
 
     expect
-      .soft(await inspect(bar, "light"), "行・ライト")
+      .soft(await inspect(drawerOnly, "light"), "行とリンク・ライト")
       .toMatchObject({ incomplete: [], violations: [] });
     expect
-      .soft(await inspect(bar, "dark"), "行・ダーク")
+      .soft(await inspect(drawerOnly, "dark"), "行とリンク・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
   });
 });

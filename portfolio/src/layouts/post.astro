@@ -1,0 +1,53 @@
+---
+import { render } from "astro:content";
+
+import { blogPath } from "@/blog.ts";
+import PostDate from "@/components/post-date.astro";
+import Page from "@/layouts/page.astro";
+import { person } from "@/person.ts";
+import type { Post } from "@/posts.ts";
+import { classes as markdown } from "@/styles/markdown.ts";
+
+interface Props {
+  post: Post;
+}
+
+const styles = {
+    body: markdown,
+    // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
+    root: `
+      flex flex-col gap-6
+      xl:max-inline-xl
+    `,
+    title: "text-2xl font-semibold wrap-anywhere",
+  },
+  {
+    props: {
+      post: { entry, locale, slug },
+    },
+  } = Astro,
+  {
+    data: { date, description, title },
+  } = entry,
+  {
+    [locale]: { fullName },
+  } = person,
+  { Content } = await render(entry);
+---
+
+<Page
+  description={description}
+  locale={locale}
+  path={`${blogPath}/${slug}`}
+  title={`${title} | ${fullName}`}
+>
+  <article class={styles.root}>
+    <div>
+      <PostDate date={date} locale={locale} />
+      <h1 class={styles.title}>{title}</h1>
+    </div>
+    <div class={styles.body}>
+      <Content />
+    </div>
+  </article>
+</Page>

@@ -1,0 +1,23 @@
+---
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  date: Date;
+  locale: Locale;
+}
+
+const styles = {
+    date: `
+      text-sm text-zinc-600
+      dark:text-zinc-400
+    `,
+  },
+  {
+    props: { date, locale },
+  } = Astro,
+  [day] = date.toISOString().split("T"),
+  // 記事に書いた日付は UTC の 0 時として読まれるため、ビルドする環境のタイムゾーンによって前の日にならないよう、UTC で書く
+  text = date.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" });
+---
+
+<time class={styles.date} datetime={day}>{text}</time>
