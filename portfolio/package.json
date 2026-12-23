@@ -54,7 +54,7 @@
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2",
-    "vnu-jar": "26.11.28",
+    "vnu-jar": "26.12.9",
     "wrangler": "4.172.1"
   },
   "devEngines": {
