@@ -39,12 +39,12 @@
     "browserslist": "4.29.6",
     "eslint": "10.16.0",
     "eslint-plugin-baseline-js": "0.7.7",
-    "eslint-plugin-better-tailwindcss": "4.11.0",
-    "eslint-plugin-jsdoc": "65.7.4",
+    "eslint-plugin-better-tailwindcss": "4.12.0",
+    "eslint-plugin-jsdoc": "65.7.5",
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-security": "4.2.1",
     "jiti": "2.7.0",
-    "knip": "6.53.0",
+    "knip": "6.54.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "playwright-core": "1.65.2",
@@ -54,7 +54,7 @@
     "vite": "8.4.2",
     "vitest": "5.1.2",
     "vnu-jar": "26.11.28",
-    "wrangler": "4.171.1"
+    "wrangler": "4.172.1"
   },
   "devEngines": {
     "packageManager": {
