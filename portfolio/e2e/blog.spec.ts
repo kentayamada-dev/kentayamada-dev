@@ -3,7 +3,7 @@ import { devices, expect, test } from "@playwright/test";
 import { pages } from "./built-pages.ts";
 
 interface PageLinks {
-  readonly links: ReadonlySet<string | null>;
+  readonly links: readonly string[];
   readonly path: string;
 }
 
@@ -12,8 +12,11 @@ const articlesUnder = (blog: string): string[] =>
     pages
       .map(({ path }): string => path)
       .filter((path): boolean => path.startsWith(blog) && path !== blog),
-  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
-    elements.map((element): string | null => element.getAttribute("href"));
+  // 同じ記事が 2 回並んだときも気づけるよう、重複を残して比べる
+  inOrder = (links: readonly string[]): string[] =>
+    links.toSorted((left, right): number => left.localeCompare(right)),
+  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): string[] =>
+    elements.map((element): string => element.getAttribute("href") ?? "");
 
 test.describe("名前の下のブログへのリンク", { tag: "@pages" }, (): void => {
   test("広い画面では、サイドバーから押すとブログに移り、いまのページだと示す", async ({
@@ -58,7 +61,7 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
           const tab = await context.newPage();
           await tab.goto(path);
           return {
-            links: new Set(await tab.getByRole("main").getByRole("link").evaluateAll(readHrefs)),
+            links: inOrder(await tab.getByRole("main").getByRole("link").evaluateAll(readHrefs)),
             path,
           };
         }),
@@ -67,7 +70,7 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
     expect
       .soft(lists)
       .toStrictEqual(
-        blogs.map((path): PageLinks => ({ links: new Set(articlesUnder(path)), path })),
+        blogs.map((path): PageLinks => ({ links: inOrder(articlesUnder(path)), path })),
       );
   });
 
@@ -81,7 +84,7 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
           await tab.goto(path);
           await tab.getByRole("button", { name: "言語" }).click();
           return {
-            links: new Set(await tab.getByRole("menuitemradio").evaluateAll(readHrefs)),
+            links: inOrder(await tab.getByRole("menuitemradio").evaluateAll(readHrefs)),
             path,
           };
         }),
@@ -89,7 +92,7 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
 
     expect.soft(menus).toStrictEqual(
       articles.map((path): PageLinks => ({
-        links: new Set([path, path.replace("/ja/", "/en/")]),
+        links: inOrder([path, path.replace("/ja/", "/en/")]),
         path,
       })),
     );
