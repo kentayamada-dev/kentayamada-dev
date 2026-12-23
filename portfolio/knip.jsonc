@@ -1,7 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Knip は .astro の <script> の src を読まず、そこからだけ使うファイルを、使われていないと報告するため。src で読むファイルを足すときは、ここにも足す
+  // https://github.com/webpro-nl/knip/blob/knip%406.53.0/packages/knip/src/compilers/compilers.ts#L39-L48
+  "entry": [
+    "src/components/menu.ts!",
+    "src/components/profile.ts!",
+    "src/components/locale/menu.ts!",
+    "src/components/theme/menu.ts!"
+  ],
   // 既定と同じパターン（Astro と Tailwind のプラグインが .astro と .css を足す）に、production のモードでだけ scripts/ と、e2e/ にあるテストでないファイルを外すパターンを足す。
-  // scripts/ は astro.config.ts と eslint.config.ts からだけ、e2e/ のテストでないファイルは e2e のテストからだけ使い、production のモードは設定ファイルとテストを検査から外すため、使われていないファイルと報告する。
+  // scripts/ は astro.config.ts からだけ、e2e/ のテストでないファイルは e2e のテストからだけ使い、production のモードは設定ファイルとテストを検査から外すため、使われていないファイルと報告する。
   // e2e/ にテストでないファイルを足すときは、ここにも足す
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/ConfigurationChief.ts#L43-L48
   "project": [

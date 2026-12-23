@@ -101,8 +101,8 @@ describe("スタイルを書いた箇所", (): void => {
   });
 });
 
-describe("<script> の取り出し", (): void => {
-  test("書いた JS を、元のファイルと同じ行と列に置いて、1 つずつ返す", (): void => {
+describe("<script> に直接書いた JS", (): void => {
+  test("処理される <script> と is:inline の <script> の開始タグを報告する", (): void => {
     expect(
       templateScripts(
         [
@@ -111,24 +111,21 @@ describe("<script> の取り出し", (): void => {
           "</script>",
           "<script is:inline>restore();</script>",
         ].join("\n"),
-      ).map((script): string => script.replaceAll(" ", "·")),
-    ).toStrictEqual([
-      ["················", "··start();", ""].join("\n"),
-      ["················", "··········", "·········", "··················restore();"].join("\n"),
-    ]);
+      ),
+    ).toStrictEqual(["1:9 <script>", "4:1 <script is:inline>"]);
   });
 
-  test("中身が JSON か空の <script> と、コメントや文字列のなかの <script> は返さない", (): void => {
+  test("src で読む <script>・中身が JSON か空の <script>・コメントや文字列のなかの <script> は報告しない", (): void => {
     expect(
       templateScripts(
         [
           "---",
           'const example = "<script>start();</script>";',
           "---",
+          '<script src="./menu.ts"></script>',
           '<script type="application/ld+json">{ "name": "山田" }</script>',
           '<script type="application/ld+json" set:html={profile} />',
           "<script is:inline set:html={restore} />",
-          "<script is:inline></script>",
           "{/* <script>start();</script> */}",
         ].join("\n"),
       ),

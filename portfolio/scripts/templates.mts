@@ -55,7 +55,7 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
       text = source.slice(start, Number(fields.get("end")));
     return `${String(startLine)}:${String(startColumn)} ${text}`;
   },
-  // JS か TypeScript を書いた <script> を、is:inline などの属性によらず、すべて集める。JSON を書く <script> は、中身が AstroScript ではなく文字になるため、含まれない
+  // Astro の構文解析は、JSON を書く <script> の中身は文字に、ほかの <script> の中身は、空でも AstroScript にする
   scriptsIn = (node: unknown): unknown[] => {
     const fields = fieldsOf(node);
     if (
@@ -93,21 +93,20 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
       ...literalsInClassAttributes(ast).map((node): string => placeOf(source, node)),
     ];
   },
-  // .astro の <script> に書いた JS・TypeScript を 1 つずつ返す。行と列が元のファイルとずれないよう、<script> より前は、改行を残して空白に置き換える。
-  // 中身を set:html で渡す空の <script> は、ESLint が型の情報を付けて検査できるファイルの数の上限に数えられるため、返さない
-  // https://github.com/typescript-eslint/typescript-eslint/blob/v8.76.0/docs/packages/Parser.mdx?plain=1#L486-L488
+  // .astro の <script> に、JS・TypeScript を直接書いた箇所を「行:列 開始タグ」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
+  // 型を使う oxlint の規則も ESLint も .astro を検査しないため、.ts のファイルに書かせ、src で読ませる
+  // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/crates/oxc_linter/src/tsgolint.rs#L148 https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/crates/oxc_span/src/source_type.rs#L103
   templateScripts = (source: string): string[] => {
     const { ast } = parse(source);
-    return scriptsIn(ast)
-      .map((node): string => {
-        const beginning = 0,
-          fields = fieldsOf(node),
-          from = Number(fieldsOf(fields.get("openingElement")).get("end")),
-          padding = source.slice(beginning, from).replaceAll(/[^\n]/gv, " "),
-          to = Number(fieldsOf(fields.get("closingElement")).get("start"));
-        return `${padding}${source.slice(from, to)}`;
-      })
-      .filter((script): boolean => script.trim() !== "");
+    return scriptsIn(ast).flatMap((node): string[] => {
+      const fields = fieldsOf(node),
+        from = Number(fieldsOf(fields.get("openingElement")).get("end")),
+        to = Number(fieldsOf(fields.get("closingElement")).get("start"));
+      if (source.slice(from, to).trim() === "") {
+        return [];
+      }
+      return [placeOf(source, fields.get("openingElement"))];
+    });
   },
   // .astro のテンプレートで、<style> と style 属性を書いた箇所を「行:列 書いた文字列」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
   // <style> の CSS と style 属性は oxlint が読まず、検査できないため、スタイルは Tailwind のクラスで書かせる

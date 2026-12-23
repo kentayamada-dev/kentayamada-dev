@@ -5,16 +5,15 @@
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/oxlintrc.rs#L447-L448
   "overrides": [
     {
-      // frontmatter で使う Astro グローバルと、<script> で使う document などのブラウザのグローバル変数を、nursery の eslint/no-undef に未定義と判定させないため。
+      // frontmatter で使う Astro グローバルと、URL などのグローバル変数を、nursery の eslint/no-undef に未定義と判定させないため。
       // 既定の環境は ECMAScript のグローバル変数だけ
       // https://docs.astro.build/en/reference/api-reference/ https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/apps/oxlint/src-js/generated/envs.ts#L43-L46
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/env.rs#L65-L68
       "files": ["**/*.astro"],
       "env": { "astro": true, "browser": true },
       // oxlint は frontmatter と <script> を切り出して別々に検査し、import・export のないものをスクリプトと見分けられないと報告する。
-      // Astro は、中身を書いた <script> を処理してモジュールにするため
+      // 中身のない <script> も報告されるため、検査させない
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/unambiguous.rs#L54-L58
-      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46
       "rules": { "import/unambiguous": "off" }
     },
     {
@@ -57,9 +56,15 @@
       }
     },
     {
-      // ミドルウェアが受け取る APIContext や、ESLint の processor が受け取る messages の型は、Astro と ESLint が決めていて readonly ではないため、型を書かない引数は対象にしない
-      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60 https://github.com/eslint/rewrite/blob/core-v1.2.1/packages/core/src/types.ts#L1121
-      "files": ["eslint.config.ts", "src/middleware.ts"],
+      // <script> の src で読むファイルは、Astro がモジュールにするため、import・export がなくてもよい
+      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46
+      "files": ["src/components/**/*.ts"],
+      "rules": { "import/unambiguous": "off" }
+    },
+    {
+      // ミドルウェアが受け取る APIContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60
+      "files": ["src/components/**/*.ts", "src/middleware.ts"],
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }

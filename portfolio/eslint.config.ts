@@ -1,39 +1,19 @@
 import css from "@eslint/css";
 import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
-import type { Linter } from "eslint";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
 
-import { templateScripts } from "./scripts/templates.mts";
-
-const astroScripts: Linter.Processor = {
-    postprocess: (messages): Linter.LintMessage[] => messages.flat(),
-    preprocess: (source): Linter.ProcessorFile[] =>
-      templateScripts(source).map((text): Linter.ProcessorFile => ({
-        filename: "script.ts",
-        text,
-      })),
-  },
-  // 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
-  baselineYear = 2025,
+// 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
+const baselineYear = 2025,
   config: Config[] = defineConfig(
-    { files: ["**/*.astro"], processor: astroScripts },
     {
       // 型がないと見分けられないメソッドやプロパティを、oxlint は JS のプラグインに型の情報を渡さずに見逃すため、ESLint で検査する
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/apps/oxlint/src-js/plugins/source_code.ts#L234
       files: ["**/*.ts"],
       languageOptions: {
         parser: { meta, parse, parseForESLint },
-        parserOptions: {
-          projectService: {
-            // .astro から取り出した <script> は、ディスクになく tsconfig.json の include に入らないため。** は使えないので、深さごとに書く
-            // https://github.com/typescript-eslint/typescript-eslint/blob/v8.76.0/docs/packages/Parser.mdx?plain=1#L433-L447
-            allowDefaultProject: ["src/*/*.astro/*.ts", "src/*/*/*.astro/*.ts"],
-            defaultProject: "tsconfig.json",
-          },
-          tsconfigRootDir: import.meta.dirname,
-        },
+        parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
       },
       plugins: { "baseline-js": { rules: baselineJs.rules } },
       rules: {
