@@ -24,6 +24,11 @@ interface ArticleFound extends Article {
   readonly shown: Shown;
 }
 
+interface ArticleItems {
+  readonly items: unknown;
+  readonly path: string;
+}
+
 interface Wording {
   readonly alternateName: string;
   readonly jobTitle: string;
@@ -44,9 +49,10 @@ interface PageFound {
 // 記事の名前や文をテストに書かずに済むよう、ページに出しているタイトル・日付・説明から、記事のページが書くはずの構造化データを返す
 const articleOf = ({ author, path, shown }: ArticleFound): Record<string, unknown> => {
     const { language, name, url } = author,
-      [datePublished] = shown.dates,
-      [description] = shown.descriptions,
-      [headline] = shown.titles;
+      { dates, descriptions, titles } = shown,
+      [datePublished] = dates,
+      [description] = descriptions,
+      [headline] = titles;
     return {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
@@ -181,7 +187,9 @@ test.describe("記事の構造化データ", { tag: "@pages" }, (): void => {
       );
 
     expect
-      .soft(reports.map(({ shown: { items } }): unknown => items))
-      .toStrictEqual(reports.map((report): unknown => [articleOf(report)]));
+      .soft(reports.map(({ path, shown: { items } }): ArticleItems => ({ items, path })))
+      .toStrictEqual(
+        reports.map((report): ArticleItems => ({ items: [articleOf(report)], path: report.path })),
+      );
   });
 });
