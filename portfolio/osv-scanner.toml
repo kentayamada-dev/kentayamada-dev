@@ -20,3 +20,33 @@ reason = "css-what の修正版 8.1.0 は、svgo 4.1.0 と、svgo が使う css-
 id = "GHSA-4x64-245j-54h4"
 effectiveUntil = 2027-02-01
 reason = "css-what の修正版 8.1.0 は、svgo 4.1.0 と、svgo が使う css-select 6.0.0 の依存の範囲 ^7.0.0 から外れ、css-what 8 系を範囲に含む svgo の版はまだない。parse() がルールの区切り文字を含む名前を受け付け、stringify() がそのエスケープを外すため、出力をスタイルシートに入れるとセレクターの外のルールを変えられる問題で、css-what を使うのは astro 7.4.13 が入れる svgo だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/svg/svgo/blob/v4.1.0/package.json#L96-L98 https://github.com/fb55/css-select/blob/v6.0.0/package.json#L40 https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。深くネストした文書や要素の多い文書のノードを removeSubsets() に多く渡すと、CPU を長く使い続ける問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。項目を深くネストしたフィードを getFeed() に渡すと、メディアの数が掛け合わさって増え、メモリを使い果たす問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。深くネストした文書を findOne()・existsOne()・getElementById() で探すと、呼び出しのスタックを使い果たして例外を投げる問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。深くネストした文書から getText()・textContent()・innerText() で文字を取り出すと、呼び出しのスタックを使い果たして例外を投げる問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。深くネストしたノードの位置を compareDocumentPosition()・uniqueSort() で比べると、深さの 2 乗の時間がかかる問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-02-01
+reason = "domutils の修正版 4.1.0 は、svgo 4.1.0 が使う css-select 6.0.0 の依存の範囲 ^3.2.2 から外れ、domutils 4 系を使う css-select 7 を範囲に含む svgo の版はまだない。深くネストした文書を find()・findAll() で探すと、深さの 2 乗の時間がかかる問題で、domutils を使うのは astro 7.4.14 が入れる svgo の css-select だけ。astro は experimental.svgOptimizer に svgoOptimizer() を渡したときにしか svgo を読み込まないため、astro.config.ts でそれを設定するときは、この除外を見直す。期限が来たら、svgo が css-select 7 に上げたかを https://github.com/svg/svgo/issues/2349 で確かめる https://github.com/fb55/css-select/blob/v6.0.0/package.json#L42 https://github.com/svg/svgo/blob/v4.1.0/package.json#L96 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/svg/svgo.ts#L10"
