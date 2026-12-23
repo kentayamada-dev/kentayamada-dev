@@ -50,7 +50,7 @@
     "vite": "8.4.2",
     "vitest": "5.1.2",
     "vnu-jar": "26.11.28",
-    "wrangler": "4.172.0"
+    "wrangler": "4.172.1"
   },
   "devEngines": {
     "packageManager": {
