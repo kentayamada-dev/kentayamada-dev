@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { templateClasses, templateStyles } from "./templates.mts";
+import { templateClasses, templateScripts, templateStyles } from "./templates.mts";
 
 describe("報告しない書き方", (): void => {
   test("変数や props で渡したクラスと、class 以外の属性は報告しない", (): void => {
@@ -39,6 +39,7 @@ describe("報告しない書き方", (): void => {
   test("空のファイルは何も報告しない", (): void => {
     expect(templateClasses("")).toStrictEqual([]);
     expect(templateStyles("")).toStrictEqual([]);
+    expect(templateScripts("")).toStrictEqual([]);
   });
 });
 
@@ -97,6 +98,38 @@ describe("スタイルを書いた箇所", (): void => {
       '2:6 style={{ color: "red" }}',
       '3:9 style="color: red"',
     ]);
+  });
+});
+
+describe("<script> に直接書いた JS", (): void => {
+  test("処理される <script> と is:inline の <script> の開始タグを報告する", (): void => {
+    expect(
+      templateScripts(
+        [
+          "<p>絵</p><script>",
+          "  start();",
+          "</script>",
+          "<script is:inline>restore();</script>",
+        ].join("\n"),
+      ),
+    ).toStrictEqual(["1:9 <script>", "4:1 <script is:inline>"]);
+  });
+
+  test("src で読む <script>・中身が JSON か空の <script>・コメントや文字列のなかの <script> は報告しない", (): void => {
+    expect(
+      templateScripts(
+        [
+          "---",
+          'const example = "<script>start();</script>";',
+          "---",
+          '<script src="./menu.ts"></script>',
+          '<script type="application/ld+json">{ "name": "山田" }</script>',
+          '<script type="application/ld+json" set:html={profile} />',
+          "<script is:inline set:html={restore} />",
+          "{/* <script>start();</script> */}",
+        ].join("\n"),
+      ),
+    ).toStrictEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import process from "node:process";
 
-import { templateClasses, templateStyles } from "./templates.mts";
+import { templateClasses, templateScripts, templateStyles } from "./templates.mts";
 
 interface Check {
   readonly hint: string;
@@ -16,6 +16,10 @@ const checks: readonly Check[] = [
     {
       hint: "テンプレートに <style> と style 属性を書かない。スタイルは Tailwind のクラスで書く",
       inspect: templateStyles,
+    },
+    {
+      hint: "<script> に JS・TypeScript を直接書かない。.ts のファイルに書いて src で読み、knip.jsonc の entry にも足す",
+      inspect: templateScripts,
     },
   ],
   failed = 1,

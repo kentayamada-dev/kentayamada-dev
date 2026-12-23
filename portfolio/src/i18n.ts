@@ -23,10 +23,10 @@ export const localeCookie = "__Host-locale",
             quality = parameters.find((parameter): boolean => parameter.startsWith("q=")) ?? "q=1";
           return { language, quality: Number(quality.slice("q=".length)) };
         })
-        .filter(({ quality }): boolean => quality > none)
+        .filter((preference): boolean => preference.quality > none)
         .toSorted((left, right): number => right.quality - left.quality)
-        .flatMap(({ language }): Locale[] =>
-          locales.filter((locale): boolean => locale === language),
+        .flatMap((preference): Locale[] =>
+          locales.filter((locale): boolean => locale === preference.language),
         );
     return matched;
   };

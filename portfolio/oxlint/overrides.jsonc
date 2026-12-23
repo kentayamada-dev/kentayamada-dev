@@ -5,30 +5,23 @@
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/oxlintrc.rs#L447-L448
   "overrides": [
     {
-      // frontmatter で使う Astro グローバルと、<script> で使う document などのブラウザのグローバル変数を、nursery の eslint/no-undef に未定義と判定させないため。
+      // frontmatter で使う Astro グローバルと、URL などのグローバル変数を、nursery の eslint/no-undef に未定義と判定させないため。
       // 既定の環境は ECMAScript のグローバル変数だけ
       // https://docs.astro.build/en/reference/api-reference/ https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/apps/oxlint/src-js/generated/envs.ts#L43-L46
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/config/env.rs#L65-L68
       "files": ["**/*.astro"],
       "env": { "astro": true, "browser": true },
       // oxlint は frontmatter と <script> を切り出して別々に検査し、import・export のないものをスクリプトと見分けられないと報告する。
-      // Astro は処理する <script> をモジュールにし、is:inline の <script> は処理されず、import・export を書けないクラシックスクリプトのまま配信されるため
+      // 中身のない <script> も報告されるため、検査させない
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/unambiguous.rs#L54-L58
-      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L58-L67
       "rules": { "import/unambiguous": "off" }
     },
     {
-      // Astro は define:vars に渡した値を script のなかで const で宣言するが、oxlint は宣言を足す前の中身を検査するため、eslint/no-undef に未定義と判定させない。
-      // 名前を変えるときは、src/components/theme/script.astro の define:vars も合わせる
-      // https://github.com/withastro/compiler-rs/blob/v0.5.3/crates/astro_codegen/tests/fixtures/script_define_vars_i.snap#L14 https://github.com/withastro/astro/blob/astro%407.4.13/packages/runtime/src/internal/server/render/util.ts#L68-L76
-      "files": ["src/components/theme/script.astro"],
-      "globals": { "storageKey": "readonly" }
-    },
-    {
-      // Astro と Playwright の設定ファイルは、設定を default export で渡す形のため
+      // Astro・ESLint・Playwright の設定ファイルは、設定を default export で渡す形のため
       // https://docs.astro.build/en/guides/configuring-astro/#the-astro-config-file
+      // https://github.com/eslint/eslint/blob/v10.16.0/docs/src/use/configure/configuration-files.md?plain=1#L795-L805
       // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-configuration-js.md?plain=1#L17
-      "files": ["astro.config.ts", "playwright.config.ts"],
+      "files": ["astro.config.ts", "eslint.config.ts", "playwright.config.ts"],
       "rules": { "import/no-default-export": "off" }
     },
     {
@@ -52,9 +45,26 @@
       "env": { "browser": true }
     },
     {
-      // ミドルウェアが受け取る APIContext などの型は、Astro が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // src では、eslint.config.ts の no-restricted-syntax がオブジェクトの分割代入を禁止するため、配列にだけ分割代入を求める
+      "files": ["src/**/*.{astro,ts}"],
+      "rules": {
+        "eslint/prefer-destructuring": [
+          "error",
+          { "array": true, "object": false },
+          { "enforceForDeclarationWithTypeAnnotation": true }
+        ]
+      }
+    },
+    {
+      // <script> の src で読むファイルは、Astro がモジュールにするため、import・export がなくてもよい
+      // https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46
+      "files": ["src/components/**/*.ts"],
+      "rules": { "import/unambiguous": "off" }
+    },
+    {
+      // ミドルウェアが受け取る APIContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
       // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60
-      "files": ["src/middleware.ts"],
+      "files": ["src/components/**/*.ts", "src/middleware.ts"],
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }

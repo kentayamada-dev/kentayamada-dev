@@ -55,6 +55,18 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
       text = source.slice(start, Number(fields.get("end")));
     return `${String(startLine)}:${String(startColumn)} ${text}`;
   },
+  // Astro の構文解析は、JSON を書く <script> の中身は文字に、ほかの <script> の中身は、空でも AstroScript にする
+  scriptsIn = (node: unknown): unknown[] => {
+    const fields = fieldsOf(node);
+    if (
+      [...fieldsOf(fields.get("children")).values()].some(
+        (child): boolean => fieldsOf(child).get("type") === "AstroScript",
+      )
+    ) {
+      return [node];
+    }
+    return [...fields.values()].flatMap((child): unknown[] => scriptsIn(child));
+  },
   // <style> の開始タグと style 属性を集める。<style> は、中身を JSX ではなく文字として読む要素として、名前が style の JSX の要素になる
   // https://github.com/withastro/oxc/blob/e5e100abf1afb9a79ae22f97de32befe4b925d5d/crates/oxc_parser/src/astro/jsx.rs#L782-L787
   stylesIn = (node: unknown): unknown[] => {
@@ -81,6 +93,21 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
       ...literalsInClassAttributes(ast).map((node): string => placeOf(source, node)),
     ];
   },
+  // .astro の <script> に、JS・TypeScript を直接書いた箇所を「行:列 開始タグ」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
+  // 型を使う oxlint の規則も ESLint も .astro を検査しないため、.ts のファイルに書かせ、src で読ませる
+  // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/crates/oxc_linter/src/tsgolint.rs#L148 https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/crates/oxc_span/src/source_type.rs#L103
+  templateScripts = (source: string): string[] => {
+    const { ast } = parse(source);
+    return scriptsIn(ast).flatMap((node): string[] => {
+      const fields = fieldsOf(node),
+        from = Number(fieldsOf(fields.get("openingElement")).get("end")),
+        to = Number(fieldsOf(fields.get("closingElement")).get("start"));
+      if (source.slice(from, to).trim() === "") {
+        return [];
+      }
+      return [placeOf(source, fields.get("openingElement"))];
+    });
+  },
   // .astro のテンプレートで、<style> と style 属性を書いた箇所を「行:列 書いた文字列」で返す。構文の誤りは、同じファイルに使う templateClasses が返すため、返さない。
   // <style> の CSS と style 属性は oxlint が読まず、検査できないため、スタイルは Tailwind のクラスで書かせる
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
@@ -89,4 +116,4 @@ const classAttributes: ReadonlySet<string> = new Set(["class", "class:list"]),
     return stylesIn(ast).map((node): string => placeOf(source, node));
   };
 
-export { templateClasses, templateStyles };
+export { templateClasses, templateScripts, templateStyles };

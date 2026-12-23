@@ -110,7 +110,8 @@ jobs:
         with:
           name: "playwright-report"
           path: "portfolio/playwright-report/"
-      # HTML の検査は、ビルドし直さずに、テストのステップでビルドした dist を検査する
+      # CSS と HTML の検査は、ビルドし直さずに、テストのステップでビルドした dist を検査する
+      - run: "docker compose run --rm portfolio pnpm lint:css"
       - run: "docker compose run --rm html-checker"
       - id: "visual"
         run: "docker compose run --rm portfolio pnpm test:visual"
