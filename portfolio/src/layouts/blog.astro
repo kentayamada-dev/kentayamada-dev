@@ -17,7 +17,12 @@ interface Wording {
   empty: string;
 }
 
-const styles = {
+const allPosts = await getPosts(),
+  {
+    props: { locale },
+  } = Astro,
+  posts = allPosts.filter((post): boolean => post.locale === locale),
+  styles = {
     empty: `
       text-zinc-600
       dark:text-zinc-400
@@ -42,16 +47,11 @@ const styles = {
       empty: "まだ記事がありません。",
     },
   },
-  {
-    props: { locale },
-  } = Astro,
   { [locale]: wording } = wordings,
   { [locale]: heading } = blogTitle,
   {
     [locale]: { fullName },
-  } = person,
-  allPosts = await getPosts(),
-  posts = allPosts.filter((post) => post.locale === locale);
+  } = person;
 ---
 
 <Page

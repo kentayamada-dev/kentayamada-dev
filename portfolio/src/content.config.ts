@@ -10,11 +10,9 @@ interface Collections {
   readonly blog: ReturnType<typeof defineCollection<PostSchema>>;
 }
 
-const schema: PostSchema = object({ date: date(), description: string(), title: string() });
-
 export const collections: Collections = {
   blog: defineCollection({
     loader: glob({ base: "src/content/blog", pattern: "**/*.md" }),
-    schema,
+    schema: object({ date: date(), description: string(), title: string() }),
   }),
 };

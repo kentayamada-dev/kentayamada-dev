@@ -20,4 +20,6 @@ const styles = {
   text = date.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" });
 ---
 
-<time class={styles.date} datetime={day}>{text}</time>
+<time class={styles.date} datetime={day}>
+  {text}
+</time>

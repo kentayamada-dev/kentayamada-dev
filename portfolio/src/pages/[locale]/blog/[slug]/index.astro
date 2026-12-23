@@ -1,5 +1,5 @@
 ---
-import type { GetStaticPathsResult } from "astro";
+import type { GetStaticPathsItem, GetStaticPathsResult } from "astro";
 
 import PostPage from "@/layouts/post.astro";
 import type { Post } from "@/posts.ts";
@@ -11,15 +11,11 @@ interface Props {
 
 export const getStaticPaths = async (): Promise<GetStaticPathsResult> => {
   const posts = await getPosts();
-  return posts.map((post) => ({
+  return posts.map((post): GetStaticPathsItem => ({
     params: { locale: post.locale, slug: post.slug },
     props: { post },
   }));
 };
-
-const {
-  props: { post },
-} = Astro;
 ---
 
-<PostPage post={post} />
+<PostPage post={Astro.props.post} />

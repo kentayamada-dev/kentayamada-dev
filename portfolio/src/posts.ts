@@ -36,11 +36,11 @@ export const getPosts = async (): Promise<Post[]> => {
       .flatMap((slug): Post[] =>
         locales.map((locale): Post => {
           const id = `${slug}/${locale}`,
-            entry = entries.find((candidate: Identified): boolean => candidate.id === id);
-          if (typeof entry !== "object") {
+            match = entries.find((entry: Identified): boolean => entry.id === id);
+          if (typeof match !== "object") {
             throw new TypeError(`ブログの記事 src/content/blog/${id}.md がありません`);
           }
-          return { entry, locale, slug };
+          return { entry: match, locale, slug };
         }),
       )
       .toSorted(
