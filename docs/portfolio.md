@@ -139,7 +139,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ブラウザで動く JS が、対象のブラウザで使えない機能を使っていないかは、`lint` のなかで ESLint が検査する。
 検査に使うプラグインは、分割代入で取り出した機能を見逃すため、オブジェクトの分割代入も禁止する。
 理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
-CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
+自分で書いた CSS は `lint` で、ビルドした CSS は `lint:css` で検査する。どちらも、CSS を読まない oxlint ではなく、ESLint を使う。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
