@@ -25,10 +25,12 @@ const styles = {
   // 記事に書いた日付は UTC の 0 時として読まれるため、ビルドする環境のタイムゾーンによって前の日にならないよう、UTC で書く
   textOf = (day: Readonly<Date>): string =>
     day.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }),
+  // Astro は要素のあいだの改行を消すため、英語では、日付と括弧のあいだの空白も opening に書く
+  // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/types/public/config.ts#L544
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       closing: ")",
-      opening: "(Updated: ",
+      opening: " (Updated: ",
     },
     ja: {
       closing: "）",
@@ -42,7 +44,9 @@ const styles = {
   <time datetime={dayOf(date)}>{textOf(date)}</time>
   {typeof updated === "object" && (
     <span>
-      {wording.opening}<time datetime={dayOf(updated)}>{textOf(updated)}</time>{wording.closing}
+      {wording.opening}
+      <time datetime={dayOf(updated)}>{textOf(updated)}</time>
+      {wording.closing}
     </span>
   )}
 </p>

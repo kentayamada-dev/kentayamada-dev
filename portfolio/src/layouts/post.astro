@@ -26,9 +26,7 @@ const styles = {
       post: { entry, locale, slug },
     },
   } = Astro,
-  {
-    data: { date, description, title, updated },
-  } = entry,
+  { data } = entry,
   {
     [locale]: { fullName },
   } = person,
@@ -36,18 +34,18 @@ const styles = {
 ---
 
 <Page
-  description={description}
+  description={data.description}
   locale={locale}
   path={`${blogPath}/${slug}`}
-  title={`${title} | ${fullName}`}
+  title={`${data.title} | ${fullName}`}
 >
   <Fragment slot="head">
     <PostStructuredData post={Astro.props.post} />
   </Fragment>
   <article class={styles.root}>
     <div>
-      <PostDate date={date} locale={locale} updated={updated} />
-      <h1 class={styles.title}>{title}</h1>
+      <PostDate date={data.date} locale={locale} updated={data.updated} />
+      <h1 class={styles.title}>{data.title}</h1>
     </div>
     <Prose>
       <Content />
