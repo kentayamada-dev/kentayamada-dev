@@ -275,8 +275,8 @@ importers:
         specifier: 2.1.0
         version: 2.1.0
       tailwind-csstree:
-        specifier: 0.3.3
-        version: 0.3.3(@eslint/css@2.0.1)
+        specifier: 0.4.4
+        version: 0.4.4(@eslint/css@2.0.1)
       tsrs:
         specifier: 7.1.0
         version: 7.1.0
@@ -4325,6 +4325,15 @@ packages:
 
   tailwind-csstree@0.3.3:
     resolution: {integrity: sha512-je9J5UYRsTJqAjYrIBMMlge8T/rreRd44pJxgG5Zx/zeo4kAC/liUKqzztRZrGlYRJLvIf2Cb1DVJMTXSzEShA==}
+    engines: {node: '>=18.18'}
+    peerDependencies:
+      '@eslint/css': '>=1.0.0'
+    peerDependenciesMeta:
+      '@eslint/css':
+        optional: true
+
+  tailwind-csstree@0.4.4:
+    resolution: {integrity: sha512-gRtdjVliiDSplHqd4M5ZwHLE90UNW8vt64ITFNsIO/NuaC8L628u0e5uXR26hFY5uLA4LI2g05m1lv5Rr24uDQ==}
     engines: {node: '>=18.18'}
     peerDependencies:
       '@eslint/css': '>=1.0.0'
@@ -8788,6 +8797,10 @@ snapshots:
   tagged-tag@1.0.0: {}
 
   tailwind-csstree@0.3.3(@eslint/css@2.0.1):
+    optionalDependencies:
+      '@eslint/css': 2.0.1
+
+  tailwind-csstree@0.4.4(@eslint/css@2.0.1):
     optionalDependencies:
       '@eslint/css': 2.0.1
 
