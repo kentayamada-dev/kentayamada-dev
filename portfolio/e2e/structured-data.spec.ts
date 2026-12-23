@@ -50,19 +50,24 @@ interface PageFound {
 const articleOf = ({ author, path, shown }: ArticleFound): Record<string, unknown> => {
     const { language, name, url } = author,
       { dates, descriptions, titles } = shown,
-      [datePublished] = dates,
+      [datePublished, dateModified] = dates,
       [description] = descriptions,
-      [headline] = titles;
-    return {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      author: { "@type": "Person", name, url },
-      datePublished,
-      description,
-      headline,
-      inLanguage: language,
-      url: `https://kentayamada.dev${path}`,
-    };
+      [headline] = titles,
+      article = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        author: { "@type": "Person", name, url },
+        datePublished,
+        description,
+        headline,
+        inLanguage: language,
+        url: `https://kentayamada.dev${path}`,
+      };
+    // 更新日は、記事に書いたときだけページに出る
+    if (typeof dateModified === "string") {
+      return Object.assign(article, { dateModified });
+    }
+    return article;
   },
   authors: readonly Author[] = [
     { language: "ja", name: "山田健太", url: "https://kentayamada.dev/ja/" },

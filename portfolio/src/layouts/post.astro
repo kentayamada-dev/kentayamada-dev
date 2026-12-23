@@ -27,7 +27,7 @@ const styles = {
     },
   } = Astro,
   {
-    data: { date, description, title },
+    data: { date, description, title, updated },
   } = entry,
   {
     [locale]: { fullName },
@@ -46,7 +46,7 @@ const styles = {
   </Fragment>
   <article class={styles.root}>
     <div>
-      <PostDate date={date} locale={locale} />
+      <PostDate date={date} locale={locale} updated={updated} />
       <h1 class={styles.title}>{title}</h1>
     </div>
     <Prose>

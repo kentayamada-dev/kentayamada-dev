@@ -1,25 +1,48 @@
 ---
+import { dayOf } from "@/day.ts";
 import type { Locale } from "@/locales.ts";
 
 interface Props {
   date: Date;
   locale: Locale;
+  updated?: Date | undefined;
+}
+
+interface Wording {
+  closing: string;
+  opening: string;
 }
 
 const styles = {
-    date: `
+    dates: `
       text-sm text-zinc-600
       dark:text-zinc-400
     `,
   },
   {
-    props: { date, locale },
+    props: { date, locale, updated },
   } = Astro,
-  [day] = date.toISOString().split("T"),
   // 記事に書いた日付は UTC の 0 時として読まれるため、ビルドする環境のタイムゾーンによって前の日にならないよう、UTC で書く
-  text = date.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" });
+  textOf = (day: Readonly<Date>): string =>
+    day.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" }),
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      closing: ")",
+      opening: "(Updated: ",
+    },
+    ja: {
+      closing: "）",
+      opening: "（更新日: ",
+    },
+  },
+  { [locale]: wording } = wordings;
 ---
 
-<time class={styles.date} datetime={day}>
-  {text}
-</time>
+<p class={styles.dates}>
+  <time datetime={dayOf(date)}>{textOf(date)}</time>
+  {typeof updated === "object" && (
+    <span>
+      {wording.opening}<time datetime={dayOf(updated)}>{textOf(updated)}</time>{wording.closing}
+    </span>
+  )}
+</p>
