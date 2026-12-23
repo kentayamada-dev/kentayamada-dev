@@ -3,6 +3,7 @@ import { render } from "astro:content";
 
 import { blogPath } from "@/blog.ts";
 import PostDate from "@/components/post-date.astro";
+import Prose from "@/components/prose.astro";
 import Page from "@/layouts/page.astro";
 import { person } from "@/person.ts";
 import type { Post } from "@/posts.ts";
@@ -12,21 +13,6 @@ interface Props {
 }
 
 const styles = {
-    // 配信しているフォントは斜体がなく、太さも 2 種類だけなので、prose が斜体にする引用と、別の太さにする見出しとリンクを、配信しているものに合わせる。
-    // 番号と記号の色は、prose の既定ではライトのコントラストが 7:1 に届かないため、本文にそろえる
-    body: `
-      prose wrap-anywhere prose-zinc max-inline-none
-      marker:text-current
-      dark:prose-invert
-      dark:[&_:not(pre)>code]:bg-zinc-800
-      prose-headings:font-semibold
-      prose-a:font-semibold
-      prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:[quotes:none]
-      prose-code:font-normal
-      prose-code:before:content-none
-      prose-code:after:content-none
-      [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-zinc-200 [&_:not(pre)>code]:px-1
-    `,
     // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
     root: `
       flex flex-col gap-6
@@ -59,8 +45,8 @@ const styles = {
       <PostDate date={date} locale={locale} />
       <h1 class={styles.title}>{title}</h1>
     </div>
-    <div class={styles.body}>
+    <Prose>
       <Content />
-    </div>
+    </Prose>
   </article>
 </Page>
