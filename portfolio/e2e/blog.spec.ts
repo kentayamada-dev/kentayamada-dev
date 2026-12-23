@@ -57,8 +57,10 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
         blogs.map(async (path): Promise<PageLinks> => {
           const tab = await context.newPage();
           await tab.goto(path);
-          const hrefs = await tab.getByRole("main").getByRole("link").evaluateAll(readHrefs);
-          return { links: new Set(hrefs), path };
+          return {
+            links: new Set(await tab.getByRole("main").getByRole("link").evaluateAll(readHrefs)),
+            path,
+          };
         }),
       );
 
@@ -78,8 +80,10 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
           const tab = await context.newPage();
           await tab.goto(path);
           await tab.getByRole("button", { name: "言語" }).click();
-          const hrefs = await tab.getByRole("menuitemradio").evaluateAll(readHrefs);
-          return { links: new Set(hrefs), path };
+          return {
+            links: new Set(await tab.getByRole("menuitemradio").evaluateAll(readHrefs)),
+            path,
+          };
         }),
       );
 

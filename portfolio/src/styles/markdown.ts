@@ -1,11 +1,11 @@
 // Markdown から作る要素にはクラスを付けられないため、囲む要素のクラスから、要素の名前で選んで当てる
 export const classes = `
   flex flex-col gap-4 wrap-anywhere
-  [&_:is(blockquote,hr,pre,td,th)]:border-zinc-300
   dark:[&_:is(blockquote,hr,pre,td,th)]:border-zinc-700
+  dark:[&_:not(pre)>code]:bg-zinc-800
+  [&_:is(blockquote,hr,pre,td,th)]:border-zinc-300
   [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-zinc-200 [&_:not(pre)>code]:px-1
   [&_:not(pre)>code]:text-sm
-  dark:[&_:not(pre)>code]:bg-zinc-800
   [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4
   [&_blockquote]:border-s-4 [&_blockquote]:ps-4
   [&_h2]:mbs-4 [&_h2]:text-xl [&_h2]:font-semibold

@@ -30,7 +30,7 @@ export const getPosts = async (): Promise<Post[]> => {
     );
   return (
     [...slugs]
-      // getCollection が返す順は決まっていないため、同じ日の記事の順がビルドごとに変わらないよう、先に名前の順に並べる
+      // 記事の順は getCollection では決まらないため、同じ日の記事の順がビルドごとに変わらないよう、先に名前の順に並べる
       // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
       .toSorted((left, right): number => left.localeCompare(right))
       .flatMap((slug): Post[] =>
