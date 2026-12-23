@@ -3,10 +3,16 @@ import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
+import { tailwind4 } from "tailwind-csstree";
 
 // 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
 const baselineYear = 2025,
   config: Config[] = defineConfig(
+    {
+      // 既定では、使われていない eslint-disable などのコメントは、警告が出るか何も出ないかで、終了コードが 0 のため
+      // https://github.com/eslint/eslint/blob/v10.16.0/docs/src/use/configure/configuration-files.md?plain=1#L82-L83
+      linterOptions: { reportUnusedDisableDirectives: "error", reportUnusedInlineConfigs: "error" },
+    },
     {
       // 型がないと見分けられないメソッドやプロパティを、oxlint は JS のプラグインに型の情報を渡さずに見逃すため、ESLint で検査する
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/apps/oxlint/src-js/plugins/source_code.ts#L234
@@ -47,7 +53,30 @@ const baselineYear = 2025,
       },
     },
     {
-      files: ["**/*.css"],
+      // 自分で書いた CSS には、すべての規則をかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする
+      extends: [
+        {
+          rules: Object.fromEntries(
+            Object.keys(css.rules).map((name): [string, "error"] => [`css/${name}`, "error"]),
+          ),
+        },
+      ],
+      files: ["src/**/*.css"],
+      language: "css/css",
+      // @theme などの Tailwind の構文を、構文の誤りと報告させないため
+      // https://github.com/eslint/css/blob/css-v2.0.1/README.md?plain=1#L270-L272
+      languageOptions: { customSyntax: tailwind4 },
+      plugins: { css },
+      rules: {
+        "css/use-baseline": ["error", { available: baselineYear }],
+        // Tailwind の @import は読み込む側で層を分けていて、@custom-variant のなかは変種の定義で、どちらも層に入れるものではないため
+        // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/index.css
+        "css/use-layers": "off",
+      },
+    },
+    {
+      // ビルドした CSS は、Tailwind が作る部分を直せないため、対象のブラウザで使えるかだけを検査する
+      files: ["dist/**/*.css"],
       language: "css/css",
       plugins: { css },
       rules: {

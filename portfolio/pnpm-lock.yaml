@@ -274,6 +274,9 @@ importers:
       schema-dts:
         specifier: 2.1.0
         version: 2.1.0
+      tailwind-csstree:
+        specifier: 0.3.3
+        version: 0.3.3(@eslint/css@2.0.1)
       tsrs:
         specifier: 7.1.0
         version: 7.1.0
