@@ -3,7 +3,7 @@ import { devices, expect, test } from "@playwright/test";
 import { pages } from "./built-pages.ts";
 
 interface PageLinks {
-  readonly links: readonly string[];
+  readonly links: readonly (string | null)[];
   readonly path: string;
 }
 
@@ -13,10 +13,10 @@ const articlesUnder = (blog: string): string[] =>
       .map(({ path }): string => path)
       .filter((path): boolean => path.startsWith(blog) && path !== blog),
   // 同じ記事が 2 回並んだときも気づけるよう、重複を残して比べる
-  inOrder = (links: readonly string[]): string[] =>
-    links.toSorted((left, right): number => left.localeCompare(right)),
-  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): string[] =>
-    elements.map((element): string => element.getAttribute("href") ?? "");
+  inOrder = (links: readonly (string | null)[]): (string | null)[] =>
+    links.toSorted((left, right): number => String(left).localeCompare(String(right))),
+  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
+    elements.map((element): string | null => element.getAttribute("href"));
 
 test.describe("名前の下のブログへのリンク", { tag: "@pages" }, (): void => {
   test("広い画面では、サイドバーから押すとブログに移り、いまのページだと示す", async ({
