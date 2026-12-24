@@ -1,0 +1,113 @@
+---
+import RepositoryIcon from "@lucide/astro/icons/book";
+import ForkIcon from "@lucide/astro/icons/git-fork";
+import StarIcon from "@lucide/astro/icons/star";
+import type { CollectionEntry } from "astro:content";
+
+import type { Locale } from "@/locales.ts";
+
+interface Props {
+  locale: Locale;
+  pin: CollectionEntry<"pins">["data"];
+}
+
+interface Wording {
+  forks: string;
+  stars: string;
+  visibility: string;
+}
+
+const {
+    props: { locale, pin },
+  } = Astro,
+  styles = {
+    count: "flex items-center gap-1",
+    description: `
+      text-sm wrap-anywhere text-zinc-600
+      dark:text-zinc-400
+    `,
+    dot: "block-3 inline-3",
+    // 横に並ぶカードは高さがそろい、説明の短いカードでは下が余るため、余りを上に寄せて下の端にそろえる
+    footer: `
+      mbs-auto flex flex-wrap items-center gap-4 text-sm text-zinc-600
+      dark:text-zinc-400
+    `,
+    header: "flex items-center gap-2",
+    icon: `
+      shrink-0 text-zinc-600
+      dark:text-zinc-400
+    `,
+    label: "sr-only",
+    language: "flex items-center gap-1.5",
+    link: `
+      text-blue-800
+      hover:underline hover:underline-offset-4
+      dark:text-blue-400
+    `,
+    root: `
+      flex flex-col gap-3 rounded-md border border-zinc-300 p-4
+      dark:border-zinc-700
+    `,
+    title: "font-semibold wrap-anywhere",
+    visibility: `
+      shrink-0 rounded-full border border-zinc-300 px-2 text-xs/5 text-zinc-600
+      dark:border-zinc-700 dark:text-zinc-400
+    `,
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      forks: "Forks: ",
+      stars: "Stars: ",
+      visibility: "Public",
+    },
+    ja: {
+      forks: "フォーク: ",
+      stars: "スター: ",
+      visibility: "公開",
+    },
+  },
+  { [locale]: wording } = wordings;
+---
+
+<li class={styles.root}>
+  <div class={styles.header}>
+    <RepositoryIcon class={styles.icon} size={16} />
+    <h2 class={styles.title}>
+      <a class={styles.link} href={pin.url}>
+        {pin.name}
+      </a>
+    </h2>
+    <span class={styles.visibility}>{wording.visibility}</span>
+  </div>
+  {/* GitHub に書いた説明は、日本語のページでも英語のまま出すため、lang を付ける。説明を日本語で書くときは、ここも合わせる */}
+  {pin.description !== "" && (
+    <p class={styles.description} lang="en">
+      {pin.description}
+    </p>
+  )}
+  <div class={styles.footer}>
+    {pin.language !== "" && (
+      <span class={styles.language}>
+        <svg class={styles.dot} viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="6" cy="6" r="6" fill={pin.languageColor} />
+        </svg>
+        {pin.language}
+      </span>
+    )}
+    {/* GitHub のカードと同じく、0 のときは出さない */}
+    {pin.stars > 0 && (
+      <span class={styles.count}>
+        <StarIcon class={styles.icon} size={16} />
+        <span class={styles.label}>{wording.stars}</span>
+        {pin.stars}
+      </span>
+    )}
+    {pin.forks > 0 && (
+      <span class={styles.count}>
+        <ForkIcon class={styles.icon} size={16} />
+        <span class={styles.label}>{wording.forks}</span>
+        {pin.forks}
+      </span>
+    )}
+  </div>
+</li>

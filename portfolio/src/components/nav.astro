@@ -1,16 +1,33 @@
 ---
+import ProjectsIcon from "@lucide/astro/icons/folder-git-2";
 import BlogIcon from "@lucide/astro/icons/notebook-pen";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 import { blogPath, blogTitle } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
+import { projectsPath, projectsTitle } from "@/projects.ts";
+
+interface Item {
+  readonly Icon: typeof BlogIcon;
+  readonly label: string;
+  readonly target: string;
+}
 
 interface Props {
   locale: Locale;
   path: string;
 }
 
-const styles = {
+const {
+    props: { locale, path },
+  } = Astro,
+  { [locale]: blogLabel } = blogTitle,
+  { [locale]: projectsLabel } = projectsTitle,
+  items: readonly Item[] = [
+    { Icon: BlogIcon, label: blogLabel, target: blogPath },
+    { Icon: ProjectsIcon, label: projectsLabel, target: projectsPath },
+  ],
+  styles = {
     icon: `
       text-zinc-600
       dark:text-zinc-400
@@ -30,20 +47,18 @@ const styles = {
       md:visible
       dark:border-zinc-700
     `,
-  },
-  {
-    props: { locale, path },
-  } = Astro,
-  { [locale]: blogLabel } = blogTitle;
+  };
 ---
 
 <nav class={styles.root} data-testid="drawer-nav">
-  <a
-    class={styles.link}
-    href={getRelativeLocaleUrl(locale, blogPath)}
-    aria-current={path === blogPath ? "page" : undefined}
-  >
-    <BlogIcon class={styles.icon} size={20} />
-    {blogLabel}
-  </a>
+  {items.map(({ Icon, label, target }) => (
+    <a
+      class={styles.link}
+      href={getRelativeLocaleUrl(locale, target)}
+      aria-current={path === target ? "page" : undefined}
+    >
+      <Icon class={styles.icon} size={20} />
+      {label}
+    </a>
+  ))}
 </nav>

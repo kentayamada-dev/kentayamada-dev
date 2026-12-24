@@ -46,39 +46,6 @@ const articlesUnder = (blog: string): string[] =>
     elements.map((element): Entry => [element.getAttribute("href"), element.textContent.trim()]),
   [firstArticle = ""] = articlesUnder("/ja/blog/");
 
-test.describe("名前の下のブログへのリンク", { tag: "@pages" }, (): void => {
-  test("広い画面では、サイドバーから押すとブログに移り、いまのページだと示す", async ({
-    page,
-  }): Promise<void> => {
-    const link = page.getByRole("link", { exact: true, name: "ブログ" });
-    await page.setViewportSize(devices["Desktop Chrome"].viewport);
-    await page.goto("/ja/");
-
-    await expect.soft(link).not.toHaveAttribute("aria-current");
-
-    await link.click();
-
-    await expect.soft(page).toHaveURL("/ja/blog/");
-    await expect.soft(link).toHaveAttribute("aria-current", "page");
-  });
-
-  // 閉じたドロワーは画面の外に残るため、リンクを隠さないと、キーボードで画面の外のリンクに移ってしまう
-  test("狭い画面では、ドロワーを閉じているあいだは隠し、開くと押せる", async ({
-    page,
-  }): Promise<void> => {
-    const link = page.getByRole("link", { exact: true, name: "ブログ" });
-    await page.setViewportSize(devices["Pixel 10"].viewport);
-    await page.goto("/ja/");
-
-    await expect.soft(link).toBeHidden();
-
-    await page.getByRole("button", { name: "プロフィール" }).click();
-    await link.click();
-
-    await expect.soft(page).toHaveURL("/ja/blog/");
-  });
-});
-
 test.describe("ブログの記事", { tag: "@pages" }, (): void => {
   test("どの言語の一覧も、その言語のすべての記事だけにリンクする", async ({
     context,

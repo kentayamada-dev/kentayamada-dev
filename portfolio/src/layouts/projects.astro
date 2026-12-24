@@ -1,0 +1,62 @@
+---
+import { getCollection } from "astro:content";
+
+import PinCard from "@/components/pin-card.astro";
+import Page from "@/layouts/page.astro";
+import type { Locale } from "@/locales.ts";
+import { person } from "@/person.ts";
+import { projectsPath, projectsTitle } from "@/projects.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const descriptions: Readonly<Record<Locale, string>> = {
+    en: "Projects that software engineer Kenta Yamada has published on GitHub.",
+    ja: "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
+  },
+  entries = await getCollection("pins"),
+  none = 0,
+  // getCollection が返す順は決まっていないため、GitHub で並べたピンの順に並べ直す
+  // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
+  pins = entries.toSorted((left, right): number => left.data.position - right.data.position),
+  styles = {
+    heading: "text-lg font-semibold",
+    list: `
+      grid gap-4
+      xl:grid-cols-2
+    `,
+    root: "flex flex-col gap-4",
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: description } = descriptions,
+  { [locale]: heading } = projectsTitle,
+  {
+    [locale]: { fullName },
+  } = person;
+
+// トークンを渡し忘れたビルドで、中身のないページを公開しないため
+if (pins.length === none) {
+  throw new Error(
+    "GitHub のピンがありません。環境変数 GITHUB_TOKEN を渡しているかと、GitHub のプロフィールで公開のリポジトリをピンしているかを確認してください",
+  );
+}
+---
+
+<Page
+  description={description}
+  locale={locale}
+  path={projectsPath}
+  title={`${heading} | ${fullName}`}
+>
+  <div class={styles.root}>
+    <h1 class={styles.heading}>{heading}</h1>
+    <ul class={styles.list}>
+      {pins.map(({ data }) => (
+        <PinCard locale={locale} pin={data} />
+      ))}
+    </ul>
+  </div>
+</Page>

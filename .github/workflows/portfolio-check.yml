@@ -40,7 +40,10 @@ jobs:
           project: "portfolio"
       # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・Lighthouse の結果を作れるようにする
       - run: "chmod a+w portfolio"
-      - run: "docker compose run --rm portfolio pnpm build"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
       - env:
           form_factor: "${{ matrix.form-factor }}"
           preset: "${{ matrix.preset }}"
@@ -102,8 +105,11 @@ jobs:
       # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
       - run: "docker compose up --detach --wait playwright"
       # テストはビルドし直したページを開くので、ビルドも兼ねる。整形・lint・型の検査が通っても、ビルドでページを事前にレンダリングするときに初めて失敗することもある
-      - id: "e2e"
-        run: "docker compose run --rm portfolio pnpm test:e2e"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        id: "e2e"
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:e2e"
       # 失敗したときは、原因を見られるレポートを上げる
       - if: "failure() && steps.e2e.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"
@@ -113,8 +119,11 @@ jobs:
       # CSS と HTML の検査は、ビルドし直さずに、テストのステップでビルドした dist を検査する
       - run: "docker compose run --rm portfolio pnpm lint:css"
       - run: "docker compose run --rm html-checker"
-      - id: "visual"
-        run: "docker compose run --rm portfolio pnpm test:visual"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        id: "visual"
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:visual"
       # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
       - if: "failure() && steps.visual.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"

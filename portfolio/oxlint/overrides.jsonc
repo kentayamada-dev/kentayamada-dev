@@ -33,10 +33,26 @@
     {
       // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
       "files": ["scripts/**"],
+      // fetch・Response などを、eslint/no-undef に未定義と判定させないため
+      "env": { "node": true },
       "rules": {
         "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
         // 検査する .astro を、最上位で同期で集めて読むため
         "node/no-sync": ["error", { "allowAtRootLevel": true }]
+      }
+    },
+    {
+      // scripts/ と src/ のあいだの import は、親のディレクトリを通すほかに書き方がないため
+      "files": ["scripts/pins.mts", "src/content.config.ts"],
+      "rules": { "import/no-relative-parent-imports": "off" }
+    },
+    {
+      "files": ["scripts/**/*.test.mts"],
+      "rules": {
+        // テストの入力と期待値は、CONTRIBUTING.md の方針で定数にせず、そのまま書くため
+        "eslint/no-magic-numbers": "off",
+        // GitHub の API が、値のない項目に null を返すため
+        "unicorn/no-null": "off"
       }
     },
     {
