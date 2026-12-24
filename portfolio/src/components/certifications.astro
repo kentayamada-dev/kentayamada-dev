@@ -1,0 +1,70 @@
+---
+import { Image as AstroImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+import architectProfessional from "@/assets/certifications/architect-professional.png";
+import associateFoundations from "@/assets/certifications/associate-foundations.png";
+import developerFoundations from "@/assets/certifications/developer-foundations.png";
+import type { Locale } from "@/locales.ts";
+
+interface Certification {
+  readonly badge: ImageMetadata;
+  readonly href: string;
+  readonly name: string;
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const certifications: readonly Certification[] = [
+    {
+      badge: architectProfessional,
+      href: "https://www.credly.com/badges/df26e4c2-0d35-4dc4-a2e8-a414fafa0239",
+      name: "Claude Certified Architect - Professional",
+    },
+    {
+      badge: associateFoundations,
+      href: "https://www.credly.com/badges/feba07ee-d833-48ec-ae1d-eb022a5ff73a",
+      name: "Claude Certified Associate - Foundations",
+    },
+    {
+      badge: developerFoundations,
+      href: "https://www.credly.com/badges/d1e2e249-bede-46e0-820b-16c37c87e41a",
+      name: "Claude Certified Developer - Foundations",
+    },
+  ],
+  headingId = "certifications",
+  headings: Readonly<Record<Locale, string>> = { en: "Certifications", ja: "資格" },
+  styles = {
+    heading: "font-semibold",
+    link: "block rounded-md",
+    list: "flex flex-wrap gap-3",
+    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
+    // 上のブログへのリンクは文字の下にも余白を持つため、線の上の余白はそれと足して、線の下の余白と同じ幅になるようにする。どれかの余白を変えるときは、合わせる
+    root: `
+      invisible mbs-2 flex flex-col gap-3 border-bs border-zinc-300 pbs-4
+      group-open:visible
+      md:visible
+      dark:border-zinc-700
+    `,
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: heading } = headings;
+---
+
+<div class={styles.root} data-testid="drawer-certifications">
+  {/* トップページのほかは、見出し 1 が本文にある。見出し 1 より前に見出し 2 が来ないよう、見出しにせず、一覧の名前にする */}
+  <div class={styles.heading} id={headingId}>{heading}</div>
+  <ul class={styles.list} aria-labelledby={headingId}>
+    {certifications.map(({ badge, href, name }) => (
+      <li>
+        <a class={styles.link} href={href}>
+          <AstroImage src={badge} alt={name} width={64} height={64} densities={[1, 2]} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

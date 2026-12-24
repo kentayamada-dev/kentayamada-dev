@@ -209,7 +209,7 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログへのリンクは e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログへのリンクと、資格の欄は e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
       // 隠す要素を足すときも、表示した状態を検査してから外す
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
       const { incomplete, violations } = await new AxeBuilder({ page })
@@ -217,6 +217,7 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
         .exclude("[popovertarget=profile]")
         .exclude("[data-testid=drawer-bar]")
         .exclude("[data-testid=drawer-nav]")
+        .exclude("[data-testid=drawer-certifications]")
         .exclude("[data-testid=toc]")
         .exclude(hiddenIcon(colorScheme))
         .options({ rules: axeRules })

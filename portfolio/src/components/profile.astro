@@ -6,6 +6,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 
 import avatar from "@/assets/avatar.png";
 import { blogPath, blogTitle } from "@/blog.ts";
+import Certifications from "@/components/certifications.astro";
 import DomainLink from "@/components/domain-link.astro";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
@@ -146,6 +147,7 @@ const styles = {
       {blogLabel}
     </a>
   </nav>
+  <Certifications locale={locale} />
 </div>
 
 <script src="./profile.ts"></script>
