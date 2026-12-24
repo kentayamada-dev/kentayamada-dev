@@ -15,6 +15,7 @@ jobs:
       hadolint_config_file: ".github/hadolint.yaml"
       # 変えるときは、lychee.yml の config_file も合わせる
       lychee_config_file: ".github/lychee.toml"
+      vale_config_file: ".github/vale/vale.ini"
       yamllint_dir: ".github/yamllint"
     name: "lint"
     runs-on: "ubuntu-26.04-arm"
@@ -35,7 +36,7 @@ jobs:
           # bats のテストは gh をスタブに置き換えるが、スクリプトとスタブが使う jq は本物なので入れる
           install_args: >-
             actionlint betterleaks bats editorconfig-checker github:crate-ci/typos github:mvdan/sh
-            github:suzuki-shunsuke/ghalint hadolint jq lychee shellcheck uv zizmor
+            github:suzuki-shunsuke/ghalint github:vale-cli/vale hadolint jq lychee shellcheck uv zizmor
       - run: "uv sync --locked"
         working-directory: "${{ env.check_jsonschema_dir }}"
       - run: "uv sync --locked"
@@ -163,6 +164,17 @@ jobs:
       - if: "${{ !cancelled() }}"
         name: "typos"
         run: "typos --config .github/typos.toml"
+      # vale は、エラーより軽い指摘だけだと 0 で終わるため、指摘が 1 つでもあれば失敗させる https://github.com/vale-cli/vale/blob/v3.31.0/cmd/vale/line.go#L39-L47
+      - if: "${{ !cancelled() }}"
+        name: "vale"
+        run: |
+          shopt -s globstar
+          vale --config "${vale_config_file}" sync
+          alerts=$(vale --config "${vale_config_file}" --no-exit --output line README.md portfolio/src/content/blog/*/en.md portfolio/src/**/*.astro)
+          if [[ -n ${alerts} ]]; then
+            echo "${alerts}" >&2
+            exit 1
+          fi
       - if: "${{ !cancelled() }}"
         name: "yamllint"
         run: >-

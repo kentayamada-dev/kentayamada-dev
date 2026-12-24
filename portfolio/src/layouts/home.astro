@@ -1,0 +1,56 @@
+---
+import Projects from "@/components/projects.astro";
+import StructuredData from "@/components/structured-data.astro";
+import Timeline from "@/components/timeline.astro";
+import Page from "@/layouts/page.astro";
+import type { Locale } from "@/locales.ts";
+import { person } from "@/person.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+interface Wording {
+  description: string;
+}
+
+const styles = {
+    // 画面が xl より狭いときは、右に空きを残さないよう幅いっぱいに広げ、xl 以上では、説明の 1 行が長くなりすぎないよう上限を決める
+    root: `
+      flex flex-col gap-10
+      xl:max-inline-xl
+    `,
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      description:
+        "Portfolio of Kenta Yamada, a software engineer in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
+    },
+    ja: {
+      description:
+        "東京で AI を使ったデータ分析のサービスを作る、ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
+    },
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: wording } = wordings,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person;
+---
+
+<Page description={wording.description} locale={locale} path="" title={`${fullName} | ${jobTitle}`}>
+  <Fragment slot="head">
+    {/*
+      / は言語ごとのトップページに振り分けるだけのページなので、どの言語にも合わない人の行き先（x-default）にする
+      https://developers.google.com/search/docs/specialty/international/localized-versions
+    */}
+    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site).href} />
+    <StructuredData locale={locale} />
+  </Fragment>
+  <div class={styles.root}>
+    <Timeline locale={locale} />
+    <Projects locale={locale} />
+  </div>
+</Page>

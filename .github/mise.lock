@@ -78,6 +78,17 @@ url = "https://github.com/suzuki-shunsuke/ghalint/releases/download/v1.6.0/ghali
 url_api = "https://api.github.com/repos/suzuki-shunsuke/ghalint/releases/assets/694554152"
 provenance = "github-attestations"
 
+[[tools."github:vale-cli/vale"]]
+version = "3.31.0"
+backend = "github:vale-cli/vale"
+specifiers = ["v3.31.0"]
+
+[tools."github:vale-cli/vale"."platforms.linux-arm64"]
+checksum = "sha256:629043e627a97d05001d1a81bf5dde2b8aa338428d126b233c070273a4f61be0"
+url = "https://github.com/vale-cli/vale/releases/download/v3.31.0/vale_3.31.0_Linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/vale-cli/vale/releases/assets/865956522"
+provenance = "github-attestations"
+
 [[tools.hadolint]]
 version = "2.16.1"
 backend = "aqua:hadolint/hadolint"

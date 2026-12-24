@@ -11,24 +11,12 @@ import { pages } from "./built-pages.ts";
 interface Target {
   readonly colorScheme: "dark" | "light";
   readonly path: string;
-}
-
-interface Inspection extends Target {
-  readonly result: Awaited<ReturnType<AxeBuilder["analyze"]>>;
-}
-
-interface Report extends Target {
-  readonly incomplete: Inspection["result"]["incomplete"];
-  readonly violations: Inspection["result"]["violations"];
+  readonly title: string;
 }
 
 interface View extends Target {
   readonly screenshot: readonly string[];
-}
-
-interface Viewport {
   readonly size: string;
-  readonly title: string;
   readonly viewport: ViewportSize;
 }
 
@@ -81,28 +69,32 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     return icons.toSorted((left, right): number => left.rel.localeCompare(right.rel));
   },
   targets: readonly Target[] = pages.flatMap(({ path }): Target[] =>
-    colorSchemes.map((colorScheme): Target => ({ colorScheme, path })),
+    colorSchemes.map((colorScheme): Target => ({
+      colorScheme,
+      path,
+      title: `${colorScheme} ${path}`,
+    })),
   ),
+  // 文字の幅もブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文を折り返さず、はみ出した分を切る。
+  // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
+  unwrapProse = ".prose { overflow: clip !important; white-space: nowrap !important; }",
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
-  viewports: readonly Viewport[] = [
-    {
-      size: "desktop",
-      title: "デスクトップの大きさで、どのブラウザでも同じ",
-      viewport: devices["Desktop Chrome"].viewport,
-    },
-    {
-      size: "tablet",
-      title: "タブレットの大きさで、どのブラウザでも同じ",
-      viewport: devices["iPad Mini landscape"].viewport,
-    },
-    {
-      size: "mobile",
-      title: "スマートフォンの大きさで、どのブラウザでも同じ",
-      viewport: devices["Pixel 10"].viewport,
-    },
+  viewports: readonly (readonly [string, ViewportSize])[] = [
+    ["desktop", devices["Desktop Chrome"].viewport],
+    ["tablet", devices["iPad Mini landscape"].viewport],
+    ["mobile", devices["Pixel 10"].viewport],
   ],
   views: readonly View[] = pages.flatMap(({ path, screenshot }: BuiltPage): View[] =>
-    colorSchemes.map((colorScheme): View => ({ colorScheme, path, screenshot })),
+    viewports.flatMap(([size, viewport]): View[] =>
+      colorSchemes.map((colorScheme): View => ({
+        colorScheme,
+        path,
+        screenshot,
+        size,
+        title: `${size} ${colorScheme} ${path}`,
+        viewport,
+      })),
+    ),
   );
 
 // リンク先は配色で変わらないため、配色ごとには分けない
@@ -208,79 +200,54 @@ test.describe("ページの表示", { tag: "@pages" }, (): void => {
   });
 });
 
-test.describe("アクセシビリティ", { tag: "@pages" }, (): void => {
-  test("どのページもどの配色でも、違反がない", async ({ context }): Promise<void> => {
-    const inspections = await Promise.all(
-        targets.map(async ({ colorScheme, path }): Promise<Inspection> => {
-          const tab = await context.newPage();
-          await tab.emulateMedia({ colorScheme });
-          await tab.goto(path);
-          return {
-            colorScheme,
-            path,
-            // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-            // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行は e2e/drawer.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
-            // 隠す要素を足すときも、表示した状態を検査してから外す
-            // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
-            result: await new AxeBuilder({ page: tab })
-              .exclude("[role=menu]")
-              .exclude("[popovertarget=profile]")
-              .exclude("[data-testid=drawer-bar]")
-              .exclude(hiddenIcon(colorScheme))
-              .options({ rules: axeRules })
-              .analyze(),
-          };
-        }),
-      ),
+test.describe("どの配色でも、アクセシビリティの違反がない", { tag: "@pages" }, (): void => {
+  // 全ページのタブを 1 つのブラウザで同時に開くと、ページが増えるほど遅くなり、Firefox が制限時間に間に合わなくなるため、ページと配色ごとにテストを分ける
+  // https://github.com/microsoft/playwright/blob/v1.65.2/docs/src/test-timeouts-js.md?plain=1#L11
+  for (const { colorScheme, path, title } of targets) {
+    test(title, async ({ page }): Promise<void> => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(path);
+      // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
+      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログへのリンクは e2e/drawer.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+      // 隠す要素を足すときも、表示した状態を検査してから外す
+      // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
+      const { incomplete, violations } = await new AxeBuilder({ page })
+        .exclude("[role=menu]")
+        .exclude("[popovertarget=profile]")
+        .exclude("[data-testid=drawer-bar]")
+        .exclude("[data-testid=drawer-nav]")
+        .exclude(hiddenIcon(colorScheme))
+        .options({ rules: axeRules })
+        .analyze();
+
       // 要確認（incomplete）も違反と同じく失敗にする。違反を出さずに要確認だけを出す規則や、失敗を要確認に回す規則があり、規則の実行時のエラーも要確認に入るため
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/API.md?plain=1#L671 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L272-L280
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/visibility/hidden-content-evaluate.js#L12-L31 https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/audit.js#L667-L681
-      reports = inspections.map(({ colorScheme, path, result }): Report => ({
-        colorScheme,
-        incomplete: result.incomplete,
-        path,
-        violations: result.violations,
-      }));
-
-    expect.soft(reports).toStrictEqual(
-      targets.map(({ colorScheme, path }): Report => ({
-        colorScheme,
-        incomplete: [],
-        path,
-        violations: [],
-      })),
-    );
-  });
+      expect.soft({ incomplete, violations }).toStrictEqual({ incomplete: [], violations: [] });
+    });
+  }
 });
 
 // 基準の画像を Chromium で先に撮ってから比べるため、見た目の比較だけを分けて動かせるよう、タグを付ける。
 // 変えるときは、package.json の test:e2e と test:visual の --grep も合わせる
-test.describe("ページの見た目", { tag: "@visual" }, (): void => {
-  // 1 つのテストで同時に撮る画面が増えると、1 枚の撮影が既定の制限時間に間に合わなくなるため、大きさごとにテストを分ける
+test.describe("ページの見た目が、どのブラウザでも同じ", { tag: "@visual" }, (): void => {
+  // 全ページのタブを 1 つのブラウザで同時に開くと、ページが増えるほど遅くなり、Firefox が制限時間に間に合わなくなるため、画面ごとにテストを分ける
   // https://github.com/microsoft/playwright/blob/v1.65.2/docs/src/test-timeouts-js.md?plain=1#L11
-  for (const { size, title, viewport } of viewports) {
-    // 撮る画面の数はビルドしたページの数で変わり、比べる expect は画面ごとの処理のなかにあるので、テストの最後の文を expect にできないため
-    // https://github.com/mskelton/eslint-plugin-playwright/blob/v2.12.2/src/rules/prefer-ending-with-an-expect.ts#L39-L63
-    // oxlint-disable-next-line playwright/prefer-ending-with-an-expect
-    test(title, async ({ context }): Promise<void> => {
-      await Promise.all(
-        views.map(async ({ colorScheme, path, screenshot }): Promise<void> => {
-          const tab = await context.newPage();
-          await tab.setViewportSize(viewport);
-          await tab.emulateMedia({ colorScheme });
-          await tab.goto(path);
-          await tab.addStyleTag({ content: hideText });
+  for (const { colorScheme, path, screenshot, size, title, viewport } of views) {
+    test(title, async ({ page }): Promise<void> => {
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ colorScheme });
+      await page.goto(path);
+      await page.addStyleTag({ content: `${hideText} ${unwrapProse}` });
 
-          // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
-          // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
-          // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
-          // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
-          await expect.soft(tab).toHaveScreenshot([size, colorScheme, ...screenshot], {
-            fullPage: true,
-            mask: [tab.getByRole("img", { includeHidden: true }), tab.getByRole("presentation")],
-          });
-        }),
-      );
+      // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
+      // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
+      // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L123 https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L166
+      // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleSelectorEngine.ts#L160-L164
+      await expect.soft(page).toHaveScreenshot([size, colorScheme, ...screenshot], {
+        fullPage: true,
+        mask: [page.getByRole("img", { includeHidden: true }), page.getByRole("presentation")],
+      });
     });
   }
 });

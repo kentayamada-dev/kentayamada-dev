@@ -1,0 +1,51 @@
+---
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import type { BlogPosting, WithContext } from "schema-dts";
+
+import { blogPath } from "@/blog.ts";
+import { dayOf } from "@/day.ts";
+import { person } from "@/person.ts";
+import type { Post } from "@/posts.ts";
+
+interface Props {
+  post: Post;
+}
+
+const {
+    props: {
+      post: { entry, locale, slug },
+    },
+  } = Astro,
+  {
+    data: { date, description, title, updated },
+  } = entry,
+  {
+    [locale]: { fullName },
+  } = person,
+  writeArticle = (): string => {
+    // Google は時刻とタイムゾーンも書くよう勧めるが、記事には日付しか書かないため、時刻を作らずに日付だけを書く
+    // https://developers.google.com/search/docs/appearance/structured-data/article
+    const article: WithContext<BlogPosting> = {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      author: {
+        "@type": "Person",
+        name: fullName,
+        url: getAbsoluteLocaleUrl(locale, ""),
+      },
+      datePublished: dayOf(date),
+      description,
+      headline: title,
+      inLanguage: locale,
+      url: getAbsoluteLocaleUrl(locale, `${blogPath}/${slug}`),
+    };
+    if (typeof updated === "object") {
+      article.dateModified = dayOf(updated);
+    }
+    // 記事のタイトルや説明に </script> と書くと、そこで要素が閉じて残りがページに出てしまうため、< をエスケープする
+    // https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements
+    return JSON.stringify(article).replaceAll("<", String.raw`\u003c`);
+  };
+---
+
+<script type="application/ld+json" set:html={writeArticle()} />

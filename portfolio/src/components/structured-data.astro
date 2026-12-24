@@ -11,14 +11,17 @@ interface Props {
 }
 
 interface Wording {
+  description: string;
   school: string;
 }
 
 const wordings: Readonly<Record<Locale, Wording>> = {
     en: {
+      description: "A software engineer in Tokyo building an AI data analysis service.",
       school: "University of Toronto",
     },
     ja: {
+      description: "東京で AI を使ったデータ分析のサービスを作るソフトウェアエンジニア。",
       school: "トロント大学",
     },
   },
@@ -45,6 +48,7 @@ const wordings: Readonly<Record<Locale, Wording>> = {
             "@type": "CollegeOrUniversity",
             name: wording.school,
           },
+          description: wording.description,
           image: new URL(src, Astro.site).href,
           jobTitle,
           knowsAbout: ["React", "Next.js", "TypeScript"],

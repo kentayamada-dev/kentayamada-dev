@@ -3,10 +3,11 @@ extends: "default"
 ignore:
   # pnpm が書き出すファイルで、手で書式を直さないため
   - "pnpm-lock.yaml"
-  # ディレクトリを渡すと、uv sync や pnpm install が作る、git で管理していないファイルまで読むため
+  # ディレクトリを渡すと、uv sync や pnpm install・vale sync が作る、git で管理していないファイルまで読むため
   # https://github.com/adrienverge/yamllint/blob/v1.38.0/yamllint/cli.py#L27-L37
   - ".venv/"
   - "node_modules/"
+  - ".github/vale/styles/"
 rules:
   anchors:
     forbid-duplicated-anchors: true

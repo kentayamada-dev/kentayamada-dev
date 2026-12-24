@@ -1,0 +1,54 @@
+---
+import { render } from "astro:content";
+
+import { blogPath } from "@/blog.ts";
+import PostDate from "@/components/post-date.astro";
+import PostStructuredData from "@/components/post-structured-data.astro";
+import Prose from "@/components/prose.astro";
+import Page from "@/layouts/page.astro";
+import { person } from "@/person.ts";
+import type { Post } from "@/posts.ts";
+
+interface Props {
+  post: Post;
+}
+
+const styles = {
+    // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
+    root: `
+      flex flex-col gap-6
+      xl:max-inline-xl
+    `,
+    title: "text-2xl font-semibold wrap-anywhere",
+  },
+  {
+    props: {
+      post: { entry, locale, slug },
+    },
+  } = Astro,
+  { data } = entry,
+  {
+    [locale]: { fullName },
+  } = person,
+  { Content } = await render(entry);
+---
+
+<Page
+  description={data.description}
+  locale={locale}
+  path={`${blogPath}/${slug}`}
+  title={`${data.title} | ${fullName}`}
+>
+  <Fragment slot="head">
+    <PostStructuredData post={Astro.props.post} />
+  </Fragment>
+  <article class={styles.root}>
+    <div>
+      <PostDate date={data.date} locale={locale} updated={data.updated} />
+      <h1 class={styles.title}>{data.title}</h1>
+    </div>
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</Page>

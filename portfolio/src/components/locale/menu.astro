@@ -11,12 +11,13 @@ import { locales } from "@/locales.ts";
 interface Props {
   label: string;
   locale: Locale;
+  path: string;
 }
 
 type Item = ComponentProps<typeof Menu>["items"][number];
 
 const {
-    props: { label, locale },
+    props: { label, locale, path },
   } = Astro,
   icons: Readonly<Record<Locale, typeof JaIcon>> = { en: EnIcon, ja: JaIcon },
   { [locale]: Icon } = icons,
@@ -26,7 +27,7 @@ const {
     const { [choice]: text } = names;
     return {
       checked: choice === locale,
-      href: getRelativeLocaleUrl(choice),
+      href: getRelativeLocaleUrl(choice, path),
       lang: choice,
       text,
       value: choice,

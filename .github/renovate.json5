@@ -24,6 +24,16 @@
       datasourceTemplate: "npm",
       depNameTemplate: "@playwright/test",
     },
+    // vale.ini のルールのパッケージは、対応するマネージャーがない。URL の版だけを上げると、並べて書いたハッシュと合わずに vale sync が止まるため、リリースのファイルからハッシュも計算し直すデータソースで上げる
+    // https://github.com/renovatebot/renovate/blob/44.260.3/lib/modules/datasource/github-release-attachments/index.ts#L213-L224
+    {
+      customType: "regex",
+      managerFilePatterns: [".github/vale/vale.ini"],
+      matchStrings: [
+        "https://github\\.com/(?<depName>vale-cli/[^/]+)/releases/download/(?<currentValue>[^/]+)/[^/#]+\\.zip#sha256:(?<currentDigest>[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "github-release-attachments",
+    },
   ],
   timezone: "Asia/Tokyo",
   // CONTRIBUTING.md でタイトルを Conventional Commits 形式と定めているため、履歴からの自動判定に任せない https://docs.renovatebot.com/configuration-options/#semanticcommits

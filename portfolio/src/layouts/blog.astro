@@ -1,0 +1,83 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import { blogPath, blogTitle } from "@/blog.ts";
+import PostDate from "@/components/post-date.astro";
+import Page from "@/layouts/page.astro";
+import type { Locale } from "@/locales.ts";
+import { person } from "@/person.ts";
+import { getPosts } from "@/posts.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+interface Wording {
+  description: string;
+  empty: string;
+}
+
+const allPosts = await getPosts(),
+  {
+    props: { locale },
+  } = Astro,
+  posts = allPosts.filter((post): boolean => post.locale === locale),
+  styles = {
+    empty: `
+      text-zinc-600
+      dark:text-zinc-400
+    `,
+    heading: "text-lg font-semibold",
+    link: "underline underline-offset-4",
+    list: "flex flex-col gap-6",
+    // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
+    root: `
+      flex flex-col gap-4
+      xl:max-inline-xl
+    `,
+    title: "font-semibold wrap-anywhere",
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      description: "Blog of Kenta Yamada, a software engineer.",
+      empty: "No posts yet.",
+    },
+    ja: {
+      description: "ソフトウェアエンジニア山田健太のブログ。",
+      empty: "まだ記事がありません。",
+    },
+  },
+  { [locale]: wording } = wordings,
+  { [locale]: heading } = blogTitle,
+  {
+    [locale]: { fullName },
+  } = person;
+---
+
+<Page
+  description={wording.description}
+  locale={locale}
+  path={blogPath}
+  title={`${heading} | ${fullName}`}
+>
+  <section class={styles.root}>
+    <h1 class={styles.heading}>{heading}</h1>
+    {posts.length === 0 ? (
+      <p class={styles.empty}>{wording.empty}</p>
+    ) : (
+      <ul class={styles.list}>
+        {posts.map(({ entry: { data }, slug }) => (
+          <li>
+            <PostDate date={data.date} locale={locale} />
+            <h2 class={styles.title}>
+              <a class={styles.link} href={getRelativeLocaleUrl(locale, `${blogPath}/${slug}`)}>
+                {data.title}
+              </a>
+            </h2>
+            <p>{data.description}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Page>

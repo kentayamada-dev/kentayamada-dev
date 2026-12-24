@@ -2,19 +2,16 @@
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
 import Header from "@/components/header.astro";
-import StructuredData from "@/components/structured-data.astro";
-import Timeline from "@/components/timeline.astro";
 import Base from "@/layouts/base.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
-import { person } from "@/person.ts";
 
 interface Props {
-  locale: Locale;
-}
-
-interface Wording {
   description: string;
+  locale: Locale;
+  // URL のうち、言語の名前のあとに続く部分。言語ごとのトップページでは空にする
+  path: string;
+  title: string;
 }
 
 const styles = {
@@ -25,55 +22,35 @@ const styles = {
       md:flex-row md:gap-12 md:px-6
       xl:mx-auto xl:max-inline-5xl
     `,
+    // 幅の下限をなくさないと、画面が md 以上のときに、折り返さないコードの幅まで広がり、ページが横にはみ出す
     main: `
-      flex-1 px-4 py-8
+      flex-1 px-4 py-8 min-inline-0
       md:px-0 md:py-4
     `,
   },
-  wordings: Readonly<Record<Locale, Wording>> = {
-    en: {
-      description:
-        "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
-    },
-    ja: {
-      description:
-        "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
-    },
-  },
   {
-    props: { locale },
-  } = Astro,
-  { [locale]: wording } = wordings,
-  {
-    [locale]: { fullName, jobTitle },
-  } = person;
+    props: { description, locale, path, title },
+  } = Astro;
 ---
 
-<Base
-  class={styles.body}
-  description={wording.description}
-  locale={locale}
-  title={`${fullName} | ${jobTitle}`}
->
+<Base class={styles.body} description={description} locale={locale} title={title}>
   <Fragment slot="head">
     {/*
-      どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため。
-      / は言語で振り分けるだけのページなので、どの言語にも合わない人の行き先（x-default）にする
+      どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため
       https://developers.google.com/search/docs/specialty/international/localized-versions
     */}
     {locales.map((alternate) => (
-      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate)} />
+      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate, path)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site).href} />
     {/*
       /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
-    <StructuredData locale={locale} />
+    <slot name="head" />
   </Fragment>
-  <Header locale={locale} />
+  <Header locale={locale} path={path} />
   <main class={styles.main}>
-    <Timeline locale={locale} />
+    <slot />
   </main>
 </Base>

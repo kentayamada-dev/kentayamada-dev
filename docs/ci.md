@@ -10,6 +10,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | --- | --- | --- | --- |
 | [文章の表記](../.github/workflows/node-lint.yml) | textlint | ✓ | - |
 | [英単語の綴り](../.github/workflows/lint.yml) | typos | ✓ | - |
+| [英語の文法と言い回し](../.github/workflows/lint.yml) | Vale | ✓ | - |
 | [Markdown の書式](../.github/workflows/lint.yml) | markdownlint-cli2 | ✓ | - |
 | [フォーマット](../.github/workflows/node-lint.yml) | oxfmt | ✓ | - |
 | [文字コード・改行・インデント](../.github/workflows/lint.yml) | editorconfig-checker | ✓ | - |
@@ -59,6 +60,18 @@ PR では、OSV-Scanner で依存関係の脆弱性とライセンスを検査�
 - これまでにない種類のライセンスが依存関係に入ると失敗する。許可するライセンスの一覧は [ワークフロー](../.github/workflows/osv-scanner.yml) にある
 - OSV-Scanner がライセンスを判定できないパッケージは、[`.github/osv-scanner-licenses.toml`](../.github/osv-scanner-licenses.toml) でライセンスを指定する
 - 脆弱性や非推奨の依存をすぐに直せないときは、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外する
+
+### 英語の文法と言い回し
+
+PR では、Vale で英語の文章を検査する。
+検査するのは、[`README.md`](../README.md) と英語の記事に加えて、portfolio で `.astro` に書いた英文。
+設定は [`.github/vale/vale.ini`](../.github/vale/vale.ini) にあり、使わないルールの理由は、そのコメントに書いている。
+
+- ルールは 2 つのパッケージから入れる。文法の誤りは Harper が見つける。受け身や回りくどい言い回しは、Microsoft の基準が見つける
+- 綴りは、Vale に入っている辞書で検査する。続けて 2 回書いた語や、登録した語と大文字・小文字が違う書き方も見つける
+- `.astro` からは、[`Wordings.yml`](../.github/vale/styles/config/views/Wordings.yml) で決めた形の行だけを取り出して検査する。1 行に 2 つ以上の文字列を書くと、検査されない
+- 提案だけの軽い指摘でも失敗する
+- 固有名詞や、指摘された語をそのまま使いたいときは、[`accept.txt`](../.github/vale/styles/config/vocabularies/Site/accept.txt) に足す
 
 ### コードの重複
 

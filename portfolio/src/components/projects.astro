@@ -1,0 +1,85 @@
+---
+import type { Locale } from "@/locales.ts";
+import { marketplaceUrl } from "@/person.ts";
+
+interface Project {
+  readonly description: string;
+  readonly href: string;
+  readonly title: string;
+}
+
+interface Wording {
+  readonly heading: string;
+  readonly projects: readonly Project[];
+  readonly separator: string;
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const {
+    props: { locale },
+  } = Astro,
+  repository = "https://github.com/kentayamada-dev/kentayamada-dev",
+  styles = {
+    heading: "text-lg font-semibold",
+    link: "font-semibold underline underline-offset-4",
+    list: "flex flex-col gap-4",
+    root: "flex flex-col gap-4",
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      heading: "Personal projects",
+      projects: [
+        {
+          description:
+            "Built and published two extensions to make my own development easier. One turns a project into text for AI, and the other adds your own commands to the status bar.",
+          href: marketplaceUrl,
+          title: "VS Code extensions",
+        },
+        {
+          description:
+            "Built with Astro and TypeScript, and released as open source. The site supports Japanese and English, and every change goes through automated checks for speed and layout.",
+          href: repository,
+          title: "Source code of this site",
+        },
+      ],
+      separator: ": ",
+    },
+    ja: {
+      heading: "個人開発",
+      projects: [
+        {
+          description:
+            "自分の開発を楽にするために作り、2 つ公開。1 つはプロジェクトの内容を AI 向けのテキストに変換し、もう 1 つはステータスバーに好きなコマンドを足す。",
+          href: marketplaceUrl,
+          title: "VS Code の拡張機能",
+        },
+        {
+          description:
+            "Astro と TypeScript で制作し、オープンソースで公開。日本語と英語に対応し、表示の速さや見た目の崩れを変更のたびに自動で検査。",
+          href: repository,
+          title: "このサイトのソースコード",
+        },
+      ],
+      separator: "：",
+    },
+  },
+  { [locale]: wording } = wordings;
+---
+
+<section class={styles.root}>
+  <h2 class={styles.heading}>{wording.heading}</h2>
+  <ul class={styles.list}>
+    {wording.projects.map(({ description, href, title }) => (
+      <li>
+        <a class={styles.link} href={href}>
+          {title}
+        </a>
+        {wording.separator}
+        {description}
+      </li>
+    ))}
+  </ul>
+</section>

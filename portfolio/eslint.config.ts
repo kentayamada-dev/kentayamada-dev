@@ -88,7 +88,9 @@ const baselineYear = 2025,
             allowProperties: ["resize"],
             // Tailwind の open: は [open]・:popover-open・:open を :is() に並べ、:open に対応していないブラウザでも残りの 2 つが効くため
             // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/variants.ts#L757
-            allowSelectors: ["open"],
+            // 箇条書きの記号と番号の色を typography が決める ::marker は、Safari 27.3 より前では一部のプロパティだけに対応するが、色は効き、フォントの指定は Firefox にだけ要るため
+            // https://github.com/mdn/browser-compat-data/blob/6f4bc4aa3e618573af636bbf5bda6a273e7e4aed/css/selectors/marker.json
+            allowSelectors: ["marker", "open"],
             available: baselineYear,
           },
         ],

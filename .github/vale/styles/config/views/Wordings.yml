@@ -1,0 +1,21 @@
+# .astro のコードを文章として検査しないよう、英語の文を 1 行に 1 つずつ書いた行だけを取り出す。
+# 英語の文の書き方を変えるときは、この形も合わせる。合わない行は取り出されず、検査されないまま通る
+engine: "textfsm"
+scopes:
+  - expr: "Text"
+    name: "wording"
+template: |
+  Value List Text (.+)
+
+  Start
+    ^\s+en: "${Text}",$
+    ^\s+en: \{$ -> English
+    # 日本語のページでも同じ属性に文を書くため、日本語の文字がある行を先に読み飛ばす
+    ^\s+(?:description|title)=".*[ぁ-ヶ一-龠] -> Next
+    ^\s+(?:description|title)="${Text}"$
+
+  English
+    ^\s+ja: \{$ -> Start
+    # 期間・区切り・かっこは文ではないため、読み飛ばす
+    ^\s+(?:closing|opening|period|separator): -> Next
+    ^\s+(?:\w+: )?"${Text}",$
