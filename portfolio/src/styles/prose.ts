@@ -2,11 +2,13 @@
 // 番号と記号の色は、prose の既定ではライトのコントラストが 7:1 に届かないため、本文にそろえる。
 // Firefox は、フォントを指定していない箇条書きの記号を専用のフォントで描き、その行だけ高くするため、記号にも本文のフォントを指定する
 // https://github.com/mozilla-firefox/firefox/blob/FIREFOX_159_0_RELEASE/servo/components/style/style_adjuster.rs#L807-L822
+// 目次から移った見出しが、窓の上の端に付かないよう、見出しに scroll-margin を付ける
 export const classes = `
   prose wrap-anywhere prose-zinc [font-synthesis:none] max-inline-none
   marker:font-sans marker:text-current
   dark:prose-invert
   dark:[&_:not(pre)>code]:bg-zinc-800
+  prose-headings:scroll-mbs-4
   prose-a:font-semibold
   prose-blockquote:[quotes:none]
   prose-em:font-semibold

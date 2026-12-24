@@ -5,6 +5,7 @@
   "entry": [
     "src/components/menu.ts!",
     "src/components/profile.ts!",
+    "src/components/toc.ts!",
     "src/components/locale/menu.ts!",
     "src/components/theme/menu.ts!"
   ],

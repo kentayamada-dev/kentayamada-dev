@@ -30,11 +30,7 @@ const allPosts = await getPosts(),
     heading: "text-lg font-semibold",
     link: "underline underline-offset-4",
     list: "flex flex-col gap-6",
-    // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
-    root: `
-      flex flex-col gap-4
-      xl:max-inline-xl
-    `,
+    root: "flex flex-col gap-4",
     title: "font-semibold wrap-anywhere",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
