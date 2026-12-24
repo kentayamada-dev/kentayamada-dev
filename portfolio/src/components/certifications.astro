@@ -1,6 +1,6 @@
 ---
-import { Image as AstroImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { Image as AstroImage } from "astro:assets";
 
 import architectProfessional from "@/assets/certifications/architect-professional.png";
 import associateFoundations from "@/assets/certifications/associate-foundations.png";
@@ -57,7 +57,9 @@ const certifications: readonly Certification[] = [
 
 <div class={styles.root} data-testid="drawer-certifications">
   {/* トップページのほかは、見出し 1 が本文にある。見出し 1 より前に見出し 2 が来ないよう、見出しにせず、一覧の名前にする */}
-  <div class={styles.heading} id={headingId}>{heading}</div>
+  <div class={styles.heading} id={headingId}>
+    {heading}
+  </div>
   <ul class={styles.list} aria-labelledby={headingId}>
     {certifications.map(({ badge, href, name }) => (
       <li>
