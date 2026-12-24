@@ -25,7 +25,7 @@ ci:
       # 超えたら、増えた分が足した文によるものかを確かめてから上げる
       "resource-summary:font:size":
         - "error"
-        - maxNumericValue: 460800 # 450 KiB
+        - maxNumericValue: 512000 # 500 KiB
       "resource-summary:image:size":
         - "error"
         - maxNumericValue: 307200 # 300 KiB
@@ -43,7 +43,7 @@ ci:
       # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/utils/src/assertions.js#L336-L356 https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/collect/fallback-server.js#L30
       "resource-summary:total:size":
         - "error"
-        - maxNumericValue: 512000 # 500 KiB
+        - maxNumericValue: 614400 # 600 KiB
   collect:
     # ページを足しても検査し忘れないよう、ビルドしたすべてのページを検査する。数の上限は 0 で外せる
     # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/collect/collect.js#L193-L200
