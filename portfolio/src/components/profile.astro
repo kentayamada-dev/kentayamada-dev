@@ -31,13 +31,14 @@ const styles = {
     close: iconButton,
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
+    // 影は、閉じたドロワーにも付けると画面の左の端にはみ出すため、開いたときだけ付ける
     drawer: `
-      group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
-      border-line bg-page px-6 pbs-4 pbe-6 text-foreground block-dvh inline-72
+      group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto rounded-e-xl
+      border-e border-line bg-page px-6 pbs-4 pbe-6 text-foreground block-dvh inline-72
       backdrop:bg-backdrop
-      open:translate-x-0
+      open:translate-x-0 open:shadow-drawer
       motion-safe:transition-transform
-      md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
+      md:static md:translate-none md:rounded-none md:border-0 md:p-0 md:block-auto md:inline-auto
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: "text-sm text-muted",

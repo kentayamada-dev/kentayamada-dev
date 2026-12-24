@@ -57,6 +57,7 @@
   --color-line: #d1d9e0;
   --color-muted: #515a64;
   --color-page: #fff;
+  --color-shade: rgb(0 0 0 / 25%);
 }
 
 @layer base {
@@ -69,8 +70,17 @@
       --color-line: #3d444db3;
       --color-muted: #9ea6af;
       --color-page: #151b23;
+      --color-shade: rgb(0 0 0 / 60%);
     }
   }
+}
+
+/*
+ * Tailwind の大きい影は、広がりを縮めてあり、画面の高さいっぱいのドロワーの横ではほとんど見えないため、縮めない影を決める
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css
+ */
+@theme {
+  --shadow-drawer: 0 8px 32px var(--color-shade);
 }
 
 /*
