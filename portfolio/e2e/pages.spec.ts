@@ -35,7 +35,7 @@ interface PageIcons {
 type Link = readonly [href: string | null, base: string];
 
 const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
-  // 文字の幅はブラウザごとにわずかに違い、プロジェクトのカードでは、文字のあとに並ぶアイコンとバッジがずれて比較が失敗するため、撮るときは文字の幅を固定し、折り返さない。
+  // 文字の幅はブラウザごとにわずかに違い、プロジェクトのカードでは、文字のあとに並ぶアイコンがずれて比較が失敗するため、撮るときは文字の幅を固定し、折り返さない。
   // カードの行の作り（src/components/pin-card.astro）を変えるときは、ここも合わせる
   fixPins =
     "[data-testid=pin] { overflow: hidden !important; white-space: nowrap !important; } [data-testid=pin] > div > :not(svg) { inline-size: 4rem !important; }",

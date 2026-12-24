@@ -14,7 +14,6 @@ interface Props {
 interface Wording {
   forks: string;
   stars: string;
-  visibility: string;
 }
 
 const {
@@ -49,21 +48,15 @@ const {
       dark:border-zinc-700
     `,
     title: "font-semibold wrap-anywhere",
-    visibility: `
-      shrink-0 rounded-full border border-zinc-300 px-2 text-xs/5 text-zinc-600
-      dark:border-zinc-700 dark:text-zinc-400
-    `,
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       forks: "Forks: ",
       stars: "Stars: ",
-      visibility: "Public",
     },
     ja: {
       forks: "フォーク: ",
       stars: "スター: ",
-      visibility: "公開",
     },
   },
   { [locale]: wording } = wordings;
@@ -77,7 +70,6 @@ const {
         {pin.name}
       </a>
     </h2>
-    <span class={styles.visibility}>{wording.visibility}</span>
   </div>
   {/* GitHub に書いた説明は、日本語のページでも英語のまま出すため、lang を付ける。説明を日本語で書くときは、ここも合わせる */}
   {pin.description !== "" && (
