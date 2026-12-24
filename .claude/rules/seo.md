@@ -16,7 +16,7 @@ paths:
 - 「それ」や `there` などの指示語は、指すものが 1 つに決まるときだけ使う
 
 次のことはしない。 Google が、避けるよう勧めているか、要らないと説明しているため。
-根拠は、Google の [AI 検索](https://developers.google.com/search/docs/appearance/ai-features#mythbusting)・[役に立つ内容](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)・[タイトル](https://developers.google.com/search/docs/appearance/title-link) のガイドにある。
+根拠は、[AI 検索](https://developers.google.com/search/docs/appearance/ai-features#mythbusting)・[役に立つ内容](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)・[タイトル](https://developers.google.com/search/docs/appearance/title-link) のガイドにある。
 
 - 同じ言葉を詰め込む
 - AI のために、文章を細かく分けるか書き換える
@@ -42,11 +42,11 @@ paths:
 
 次のように分ける。
 
-- そろっていない:「トップと評価されている」と `ranks first`（評価の話を、事実として言い切っている）
-- そろっていない:「作って公開した」と `built`（公開したことが抜けている）
-- そろっていない:「会社で、鑑定士が使うアプリを作った」と `Built an app for appraisers at a company`（鑑定士の勤め先とも読める）
-- そろっている:「トップと評価されている」と `has a reputation as the best`
-- そろっている:「よろしくお願いします」と `Thanks for reading.`（直訳ではないが、結びの役割が同じ）
+- そろっていない: `トップと評価されている` と `ranks first`（評価の話を、事実として言い切っている）
+- そろっていない: `作って公開した` と `built`（公開したことが抜けている）
+- そろっていない: `会社で、鑑定士が使うアプリを作った` と `Built an app for appraisers at a company`（鑑定士の勤め先とも読める）
+- そろっている: `トップと評価されている` と `has a reputation as the best`
+- そろっている: `よろしくお願いします` と `Thanks for reading.`（直訳ではないが、結びの役割が同じ）
 
 ## ページを足すとき
 
