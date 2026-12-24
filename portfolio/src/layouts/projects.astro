@@ -17,7 +17,7 @@ const descriptions: Readonly<Record<Locale, string>> = {
   },
   entries = await getCollection("pins"),
   none = 0,
-  // getCollection が返す順は決まっていないため、GitHub で並べたピンの順に並べ直す
+  // コレクションから読む順は決まっていないため、GitHub で並べたピンの順に並べ直す
   // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
   pins = entries.toSorted((left, right): number => left.data.position - right.data.position),
   styles = {

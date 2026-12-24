@@ -33,12 +33,20 @@
     {
       // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
       "files": ["scripts/**"],
-      // fetch・Response などを、eslint/no-undef に未定義と判定させないため
-      "env": { "node": true },
       "rules": {
         "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
         // 検査する .astro を、最上位で同期で集めて読むため
         "node/no-sync": ["error", { "allowAtRootLevel": true }]
+      }
+    },
+    {
+      // eslint/no-undef に未定義と判定させないため。env の node で許すと、node:process から import する process が、eslint/no-shadow に重複と報告される
+      "files": ["scripts/pins.mts", "scripts/pins.test.mts"],
+      "globals": {
+        "AbortSignal": "readonly",
+        "Response": "readonly",
+        "URL": "readonly",
+        "fetch": "readonly"
       }
     },
     {

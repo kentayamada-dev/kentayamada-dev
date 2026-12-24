@@ -2,26 +2,27 @@ import { describe, expect, test, vi } from "vitest";
 
 import { requestPins } from "./pins.mts";
 
+type Json = Readonly<Record<string, unknown>>;
+
 // トークンを渡したことにし、GitHub への fetch を、決めた応答に差し替える
 const answer = (body: unknown, status: number): void => {
     const response = Response.json(body, { status });
     vi.stubEnv("GITHUB_TOKEN", "dummy");
     vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(response));
   },
-  pinned = (nodes: readonly unknown[]): unknown => ({ data: { user: { pinnedItems: { nodes } } } }),
-  repository = (name: string, others: Readonly<Record<string, unknown>>): unknown =>
-    Object.assign(
-      {
-        description: "",
-        forkCount: 0,
-        isPrivate: false,
-        name,
-        primaryLanguage: { color: "#3178c6", name: "TypeScript" },
-        stargazerCount: 0,
-        url: `https://github.com/octocat/${name}`,
-      },
-      others,
-    );
+  pinned = (nodes: readonly Json[]): Json => ({ data: { user: { pinnedItems: { nodes } } } }),
+  repository = (name: string, others: Json): Json => {
+    const defaults = {
+      description: "",
+      forkCount: 0,
+      isPrivate: false,
+      name,
+      primaryLanguage: { color: "#3178c6", name: "TypeScript" },
+      stargazerCount: 0,
+      url: `https://github.com/octocat/${name}`,
+    };
+    return Object.assign(defaults, others);
+  };
 
 describe("ピンしたリポジトリの読み取り", (): void => {
   test("カードに出す項目を、ピンの順に返す", async (): Promise<void> => {
@@ -55,7 +56,7 @@ describe("ピンしたリポジトリの読み取り", (): void => {
   });
 });
 
-describe("GitHub に値がないとき", (): void => {
+describe("項目の値やピンがないとき", (): void => {
   test("説明・言語・言語の色がなくても読める", async (): Promise<void> => {
     const colorless = repository("colorless", { primaryLanguage: { color: null, name: "Text" } }),
       empty = repository("empty", { description: null, primaryLanguage: null });
