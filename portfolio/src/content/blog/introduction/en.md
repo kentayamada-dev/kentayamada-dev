@@ -16,7 +16,7 @@ I worked on a Kanban board in an app for real estate appraisers. The app spread 
 
 I first went through the workflow with the people involved and decided what mattered most. I then worked on the board all the way through testing, and our clients spoke highly of it.
 
-I learned that understanding how people work matters even more than writing the code.
+I learned that understanding people's work matters even more than writing the code.
 
 ### Clear up misunderstandings early
 
@@ -37,7 +37,7 @@ Outside work, I have published two [VS Code extensions](https://marketplace.visu
 
 In the fall of the year I finished high school, I moved to Toronto. After a language school at the University of Toronto, I went on to the university itself.
 
-I chose the university because its computer science program ranks first in Canada. It also covers a wide range, from basic theory to AI and system development.
+I chose the university because its computer science program ranks first in Canada. It also covers everything from basic theory to AI and system development.
 
 ## What I will write about
 
