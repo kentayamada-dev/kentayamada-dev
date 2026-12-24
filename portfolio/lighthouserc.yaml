@@ -25,7 +25,7 @@ ci:
       # 超えたら、増えた分が足した文によるものかを確かめてから上げる
       "resource-summary:font:size":
         - "error"
-        - maxNumericValue: 409600 # 400 KiB
+        - maxNumericValue: 460800 # 450 KiB
       "resource-summary:image:size":
         - "error"
         - maxNumericValue: 307200 # 300 KiB

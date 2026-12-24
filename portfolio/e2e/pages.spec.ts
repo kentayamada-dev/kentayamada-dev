@@ -75,6 +75,9 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       title: `${colorScheme} ${path}`,
     })),
   ),
+  // 文字の幅もブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文を折り返さず、はみ出した分を切る。
+  // src/styles/prose.ts の prose のクラスを変えるときは、ここも合わせる
+  unwrapProse = ".prose { overflow: clip !important; white-space: nowrap !important; }",
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
   viewports: readonly (readonly [string, ViewportSize])[] = [
     ["desktop", devices["Desktop Chrome"].viewport],
@@ -235,7 +238,7 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: hideText });
+      await page.addStyleTag({ content: `${hideText} ${unwrapProse}` });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす
