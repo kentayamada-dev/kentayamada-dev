@@ -23,29 +23,28 @@ const {
     count: "flex items-center gap-1",
     description: `
       text-sm wrap-anywhere text-zinc-600
-      dark:text-zinc-400
+      dark:text-zinc-300
     `,
     dot: "block-3 inline-3",
     // 横に並ぶカードは高さがそろい、説明の短いカードでは下が余るため、余りを上に寄せて下の端にそろえる
     footer: `
       mbs-auto flex flex-wrap items-center gap-4 text-sm text-zinc-600
-      dark:text-zinc-400
+      dark:text-zinc-300
     `,
     header: "flex items-center gap-2",
     icon: `
       shrink-0 text-zinc-600
-      dark:text-zinc-400
+      dark:text-zinc-300
     `,
     label: "sr-only",
     language: "flex items-center gap-1.5",
-    link: `
-      text-blue-800
-      hover:underline hover:underline-offset-4
-      dark:text-blue-400
-    `,
+    // カードを a で囲むと、読み上げで説明までリンクの名前になるため、リンクの ::after を、位置の基準にした root いっぱいに広げて、カードのどこでも押せるようにする
+    link: "after:absolute after:inset-0",
     root: `
-      flex flex-col gap-3 rounded-md border border-zinc-300 p-4
+      relative flex flex-col gap-3 rounded-md border border-zinc-300 p-4
+      hover:bg-zinc-100
       dark:border-zinc-700
+      dark:hover:bg-zinc-700/40
     `,
     title: "font-semibold wrap-anywhere",
   },

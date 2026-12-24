@@ -22,4 +22,22 @@ test.describe("プロジェクトの一覧", { tag: "@pages" }, (): void => {
       .soft(japanese)
       .toContainEqual(expect.stringMatching(/^https:\/\/github\.com\/[^\/]+\/[^\/]+$/v));
   });
+
+  test("カードの余白も、リポジトリへのリンクになる", async ({ page }): Promise<void> => {
+    await page.goto("/ja/projects/");
+    const cards = page.getByTestId("pin"),
+      hrefs = await cards.getByRole("link").evaluateAll(readHrefs),
+      reached = await cards.evaluateAll((elements): string[] =>
+        elements.map((element): string => {
+          element.scrollIntoView();
+          // カードの左上の角から、余白のなかに収まる距離（px）
+          const inside = 8,
+            { left, top } = element.getBoundingClientRect(),
+            target = element.ownerDocument.elementFromPoint(left + inside, top + inside);
+          return target?.closest("a")?.getAttribute("href") ?? "";
+        }),
+      );
+
+    expect.soft(reached).toStrictEqual(hrefs);
+  });
 });

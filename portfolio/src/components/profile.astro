@@ -36,17 +36,17 @@ const styles = {
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
     drawer: `
       group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
-      border-zinc-300 bg-zinc-50 px-6 pbs-4 pbe-6 text-black block-dvh inline-72
+      border-zinc-300 bg-white px-6 pbs-4 pbe-6 text-black block-dvh inline-72
       backdrop:bg-black/40
       open:translate-x-0
       motion-safe:transition-transform
       md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
-      dark:border-zinc-700 dark:bg-black dark:text-zinc-50
+      dark:border-zinc-700 dark:bg-page-dark dark:text-zinc-50
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: `
       text-sm text-zinc-600
-      dark:text-zinc-400
+      dark:text-zinc-300
     `,
     label: "sr-only",
     name: `

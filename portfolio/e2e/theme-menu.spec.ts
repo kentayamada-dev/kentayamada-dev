@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// ダークの bg-black の計算値。ライトの bg-zinc-50 は oklch() で返るので、ダークかどうかをこの値で見分ける。
+// ダークの背景の計算値。ダークかどうかを、この値で見分ける。src/styles/global.css の --color-page-dark を変えるときは、ここも合わせる。
 // 背景は html に付けるので、html を指す getByRole("document") で見る（Playwright は html の暗黙のロールを document にする）
 // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L122
-const black = "rgb(0, 0, 0)",
+const darkBackground = "rgb(21, 27, 35)",
   // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていることがあるため、メニューの外はページの左上の角を押す
   pageCorner = 0,
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
@@ -34,7 +34,7 @@ test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
 
-    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
     await expect.soft(page.getByRole("menu")).toBeHidden();
     await expect.soft(button).toBeFocused();
   });
@@ -46,7 +46,7 @@ test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Space");
 
-    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
   });
 });
 
@@ -101,7 +101,7 @@ test.describe("選ばずに閉じる（OS はライト）", { tag: "@theme" }, (
 
     await expect.soft(page.getByRole("menu")).toBeHidden();
     await expect.soft(button).toBeFocused();
-    await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", black);
+    await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", darkBackground);
   });
 
   test("キーの Tab で閉じて、ボタンの次の要素に移る", async ({ page }): Promise<void> => {
@@ -133,7 +133,7 @@ test.describe("選んだ配色を覚える（OS はライト）", { tag: "@theme
     await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
     await page.reload();
 
-    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", black);
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
 
     await button.click();
 
@@ -149,11 +149,11 @@ test.describe("選んだ配色を覚える（OS はライト）", { tag: "@theme
     await button.click();
     await page.getByRole("menuitemradio", { name: "システムテーマ" }).click();
 
-    await expect.soft(root).not.toHaveCSS("background-color", black);
+    await expect.soft(root).not.toHaveCSS("background-color", darkBackground);
 
     await page.reload();
 
-    await expect.soft(root).not.toHaveCSS("background-color", black);
+    await expect.soft(root).not.toHaveCSS("background-color", darkBackground);
   });
 });
 
@@ -191,7 +191,7 @@ test.describe("選んでいないとき（OS はダーク）", { tag: "@theme" }
       root = page.getByRole("document");
     await page.goto("/ja/");
 
-    await expect.soft(root).toHaveCSS("background-color", black);
+    await expect.soft(root).toHaveCSS("background-color", darkBackground);
 
     await page.getByRole("button", { name: "テーマ" }).click();
 
@@ -200,7 +200,7 @@ test.describe("選んでいないとき（OS はダーク）", { tag: "@theme" }
     await page.getByRole("menuitemradio", { name: "ライトテーマ" }).click();
     await page.reload();
 
-    await expect.soft(root).not.toHaveCSS("background-color", black);
+    await expect.soft(root).not.toHaveCSS("background-color", darkBackground);
   });
 });
 
