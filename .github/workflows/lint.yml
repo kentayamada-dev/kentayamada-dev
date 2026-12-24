@@ -168,8 +168,9 @@ jobs:
       - if: "${{ !cancelled() }}"
         name: "vale"
         run: |
+          shopt -s globstar
           vale --config "${vale_config_file}" sync
-          alerts=$(vale --config "${vale_config_file}" --no-exit --output line README.md portfolio/src/content/blog/*/en.md)
+          alerts=$(vale --config "${vale_config_file}" --no-exit --output line README.md portfolio/src/content/blog/*/en.md portfolio/src/**/*.astro)
           if [[ -n ${alerts} ]]; then
             echo "${alerts}" >&2
             exit 1
