@@ -46,7 +46,7 @@ paths:
 - そろっていない: `作って公開した` と `built`（公開したことが抜けている）
 - そろっていない: `会社で、鑑定士が使うアプリを作った` と `Built an app for appraisers at a company`（鑑定士の勤め先とも読める）
 - そろっている: `トップと評価されている` と `has a reputation as the best`
-- そろっている: `よろしくお願いします` と `Thanks for reading.`（直訳ではないが、結びの役割が同じ）
+- そろっている: 日本語で書いた結びのあいさつと `Thanks for reading.`（直訳ではないが、結びの役割が同じ）
 
 ## ページを足すとき
 
