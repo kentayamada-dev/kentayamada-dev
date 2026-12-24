@@ -48,6 +48,8 @@ ci:
     # ページを足しても検査し忘れないよう、ビルドしたすべてのページを検査する。数の上限は 0 で外せる
     # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/collect/collect.js#L193-L200
     maxAutodiscoverUrls: 0
+    # 日本語の記事の性能は 0.99 と満点のあいだで揺れ、既定の 3 回では、どの回も満点に届かずに失敗することがあるため、回数を増やす
+    numberOfRuns: 5
     settings:
       # コンテナの一般ユーザーで Chromium のサンドボックスを使うには、Docker に専用の seccomp のプロファイルが要るため
       # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md?plain=1#L80

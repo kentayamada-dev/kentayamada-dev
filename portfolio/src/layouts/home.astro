@@ -15,11 +15,7 @@ interface Wording {
 }
 
 const styles = {
-    // 画面が xl より狭いときは、右に空きを残さないよう幅いっぱいに広げ、xl 以上では、説明の 1 行が長くなりすぎないよう上限を決める
-    root: `
-      flex flex-col gap-10
-      xl:max-inline-xl
-    `,
+    root: "flex flex-col gap-10",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {

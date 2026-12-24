@@ -5,6 +5,7 @@ import { blogPath } from "@/blog.ts";
 import PostDate from "@/components/post-date.astro";
 import PostStructuredData from "@/components/post-structured-data.astro";
 import Prose from "@/components/prose.astro";
+import Toc from "@/components/toc.astro";
 import Page from "@/layouts/page.astro";
 import { person } from "@/person.ts";
 import type { Post } from "@/posts.ts";
@@ -13,12 +14,15 @@ interface Props {
   post: Post;
 }
 
-const styles = {
-    // 画面が xl 以上では、1 行が長くなりすぎないよう上限を決める
-    root: `
+const deepest = 3,
+  shallowest = 2,
+  styles = {
+    // 目次のない記事では、右に空きを残さないよう幅いっぱいに広げる。幅の下限をなくさないと、折り返さないコードの幅まで広がり、目次が横にはみ出す
+    article: `
       flex flex-col gap-6
-      xl:max-inline-xl
+      xl:flex-1 xl:min-inline-0
     `,
+    root: "xl:flex xl:gap-12",
     title: "text-2xl font-semibold wrap-anywhere",
   },
   {
@@ -30,7 +34,8 @@ const styles = {
   {
     [locale]: { fullName },
   } = person,
-  { Content } = await render(entry);
+  { Content, headings } = await render(entry),
+  tocEntries = headings.filter(({ depth }): boolean => depth >= shallowest && depth <= deepest);
 ---
 
 <Page
@@ -42,13 +47,16 @@ const styles = {
   <Fragment slot="head">
     <PostStructuredData post={Astro.props.post} />
   </Fragment>
-  <article class={styles.root}>
-    <div>
-      <PostDate date={data.date} locale={locale} updated={data.updated} />
-      <h1 class={styles.title}>{data.title}</h1>
-    </div>
-    <Prose>
-      <Content />
-    </Prose>
-  </article>
+  <div class={styles.root}>
+    <article class={styles.article}>
+      <div>
+        <PostDate date={data.date} locale={locale} updated={data.updated} />
+        <h1 class={styles.title}>{data.title}</h1>
+      </div>
+      <Prose>
+        <Content />
+      </Prose>
+    </article>
+    {tocEntries.length > 0 && <Toc entries={tocEntries} locale={locale} />}
+  </div>
 </Page>
