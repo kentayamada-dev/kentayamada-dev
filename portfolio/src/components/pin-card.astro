@@ -63,11 +63,14 @@ const {
 ---
 
 <li class={styles.root} data-testid="pin">
+  {/* リポジトリの名前は、記号を除くとヘッダーのドメインと同じになることがあり、axe が、名前が同じで移る先の違うリンクと報告するため、GitHub に移ることを読み上げで伝える */}
+  {/* https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/navigation/identical-links-same-purpose-evaluate.js#L8-L16 */}
   <div class={styles.header}>
     <RepositoryIcon class={styles.icon} size={16} />
     <h2 class={styles.title}>
       <a class={styles.link} href={pin.url}>
         {pin.name}
+        <span class={styles.label}>(GitHub)</span>
       </a>
     </h2>
   </div>
