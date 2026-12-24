@@ -30,7 +30,7 @@ Users aren't the only people I need to understand. We often started on a feature
 
 I also worked on speed, because a slow app is hard to use. One screen showed a huge list of properties, and it had become slow to load and scroll. I tested several options and chose virtual scrolling, which draws only the visible rows. The app skips the rows outside the screen, so more data adds almost no extra drawing. The screen rendered faster and used less memory.
 
-When I redesigned screens, I made them easier to read and also easier to change later. I managed the parts of the UI in Storybook so that other screens could reuse them.
+When I redesigned screens, I made them easier to read and easier to change later. I managed the parts of the UI in Storybook so that other screens could reuse them.
 
 ## Building an AI service in Tokyo
 
@@ -50,7 +50,7 @@ I keep building things outside work. Most of the time, I want to make my own dev
 
 One turns a project into text for AI. When I published it in 2024, everyone was copying code and pasting it into chat. It saved me from pasting files one by one, and that was a big help. AI can now read a project on its own, so the extension has outlived its purpose.
 
-The other adds your own commands to the status bar. You can run the commands you use most straight from there. You can also change their text and colors.
+The other adds your own commands to the status bar. From there, you can run the commands you use most. You can also change their text and colors.
 
 As of December 2026, the two extensions have more than 1,200 installs in total.
 
