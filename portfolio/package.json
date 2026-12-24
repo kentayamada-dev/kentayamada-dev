@@ -45,7 +45,7 @@
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-security": "4.2.1",
     "jiti": "2.7.0",
-    "knip": "6.54.0",
+    "knip": "6.55.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "playwright-core": "1.65.2",
@@ -55,7 +55,7 @@
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2",
-    "vnu-jar": "26.11.28",
+    "vnu-jar": "26.12.9",
     "wrangler": "4.172.1"
   },
   "devEngines": {
