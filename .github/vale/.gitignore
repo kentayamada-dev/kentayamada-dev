@@ -1,0 +1,5 @@
+# vale sync が入れるルールは版とハッシュで固定しているため、自分で書く語彙だけを管理する
+/styles/*
+!/styles/config/
+/styles/config/*
+!/styles/config/vocabularies/
