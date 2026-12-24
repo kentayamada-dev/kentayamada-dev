@@ -35,7 +35,7 @@ const deepest = 3,
     [locale]: { fullName },
   } = person,
   { Content, headings } = await render(entry),
-  entries = headings.filter(({ depth }): boolean => depth >= shallowest && depth <= deepest);
+  tocEntries = headings.filter(({ depth }): boolean => depth >= shallowest && depth <= deepest);
 ---
 
 <Page
@@ -57,6 +57,6 @@ const deepest = 3,
         <Content />
       </Prose>
     </article>
-    {entries.length > 0 && <Toc entries={entries} locale={locale} />}
+    {tocEntries.length > 0 && <Toc entries={tocEntries} locale={locale} />}
   </div>
 </Page>

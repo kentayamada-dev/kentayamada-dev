@@ -4,10 +4,7 @@ import { devices, expect, test } from "@playwright/test";
 import { axeRules } from "./axe-rules.ts";
 import { pages } from "./built-pages.ts";
 
-interface Entry {
-  readonly hash: string;
-  readonly text: string;
-}
+type Entry = readonly [href: string | null, text: string];
 
 interface PageEntries {
   readonly entries: readonly Entry[];
@@ -27,17 +24,27 @@ const articlesUnder = (blog: string): string[] =>
   // 同じ記事が 2 回並んだときも気づけるよう、重複を残して比べる
   inOrder = (links: readonly (string | null)[]): (string | null)[] =>
     links.toSorted((left, right): number => String(left).localeCompare(String(right))),
-  readHeadings = (elements: readonly Readonly<Pick<Element, "id" | "textContent">>[]): Entry[] =>
-    elements.map(({ id, textContent }): Entry => ({ hash: `#${id}`, text: textContent.trim() })),
+  readCurrentLinks = (
+    elements: readonly Readonly<Pick<Element, "ariaCurrent" | "textContent">>[],
+  ): string[] =>
+    elements
+      .filter(({ ariaCurrent }): boolean => ariaCurrent === "location")
+      .map(({ textContent }): string => textContent.trim()),
+  readHeadings = (
+    elements: readonly Readonly<Pick<Element, "id" | "tagName" | "textContent">>[],
+  ): Entry[] =>
+    elements
+      .filter(({ tagName }): boolean => tagName === "H2" || tagName === "H3")
+      .map(({ id, textContent }): Entry => [`#${id}`, textContent.trim()]),
   readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
     elements.map((element): string | null => element.getAttribute("href")),
+  readTexts = (elements: readonly Readonly<Pick<Element, "textContent">>[]): string[] =>
+    elements.map(({ textContent }): string => textContent.trim()),
   readTocLinks = (
     elements: readonly Readonly<Pick<Element, "getAttribute" | "textContent">>[],
   ): Entry[] =>
-    elements.map((element): Entry => ({
-      hash: element.getAttribute("href") ?? "",
-      text: element.textContent.trim(),
-    }));
+    elements.map((element): Entry => [element.getAttribute("href"), element.textContent.trim()]),
+  [firstArticle = ""] = articlesUnder("/ja/blog/");
 
 test.describe("名前の下のブログへのリンク", { tag: "@pages" }, (): void => {
   test("広い画面では、サイドバーから押すとブログに移り、いまのページだと示す", async ({
@@ -127,7 +134,8 @@ test.describe("記事の目次", { tag: "@pages" }, (): void => {
     const articles = [...articlesUnder("/ja/blog/"), ...articlesUnder("/en/blog/")],
       found = await Promise.all(
         articles.map(async (path): Promise<readonly [toc: PageEntries, body: PageEntries]> => {
-          const tab = await context.newPage();
+          const tab = await context.newPage(),
+            titles = tab.getByRole("article").getByRole("heading");
           await tab.setViewportSize(devices["Desktop Chrome"].viewport);
           await tab.goto(path);
           return [
@@ -135,10 +143,7 @@ test.describe("記事の目次", { tag: "@pages" }, (): void => {
               entries: await tab.getByTestId("toc").getByRole("link").evaluateAll(readTocLinks),
               path,
             },
-            {
-              entries: await tab.locator("article :is(h2, h3)").evaluateAll(readHeadings),
-              path,
-            },
+            { entries: await titles.evaluateAll(readHeadings), path },
           ];
         }),
       );
@@ -149,41 +154,50 @@ test.describe("記事の目次", { tag: "@pages" }, (): void => {
   });
 
   test("画面が xl より狭いときは隠す", async ({ page }): Promise<void> => {
-    const [article = ""] = articlesUnder("/ja/blog/");
     await page.setViewportSize(devices["iPad Mini landscape"].viewport);
-    await page.goto(article);
+    await page.goto(firstArticle);
 
     await expect.soft(page.getByTestId("toc")).toBeHidden();
   });
+});
 
+test.describe("記事の目次が示す、いまの見出し", { tag: "@pages" }, (): void => {
   // 最後の見出しは、下までスクロールしても窓の上に届かないことがあり、位置だけで決めると前の見出しがいまの見出しになる
   test("最初と最後のどちらの見出しを選んでも、選んだ見出しだけをいまの見出しにする", async ({
     page,
   }): Promise<void> => {
-    const [article = ""] = articlesUnder("/ja/blog/"),
-      links = page.getByTestId("toc").getByRole("link"),
-      current = links.and(page.locator("[aria-current=location]"));
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
-    await page.goto(article);
+    await page.goto(firstArticle);
+    const contents = page.getByTestId("toc"),
+      links = contents.getByRole("link"),
+      names = await links.evaluateAll(readTexts),
+      readCurrent = async (): Promise<string[]> => {
+        const current = await links.evaluateAll(readCurrentLinks);
+        return current;
+      },
+      [first = ""] = names,
+      [last = ""] = names.toReversed();
 
-    await expect.soft(current).toHaveCount(0);
+    await expect.poll(readCurrent).toStrictEqual([]);
 
-    await links.last().click();
+    await contents.getByRole("link", { exact: true, name: last }).click();
 
-    await expect.soft(current).toHaveCount(1);
-    await expect.soft(links.last()).toHaveAttribute("aria-current", "location");
+    await expect.poll(readCurrent).toStrictEqual([last]);
 
-    await links.first().click();
+    await contents.getByRole("link", { exact: true, name: first }).click();
 
-    await expect.soft(current).toHaveCount(1);
-    await expect.soft(links.first()).toHaveAttribute("aria-current", "location");
+    await expect.poll(readCurrent).toStrictEqual([first]);
   });
+});
 
+test.describe("記事の目次のアクセシビリティ", { tag: "@pages" }, (): void => {
   // 狭い画面では隠れていて、ページ全体の検査では調べられないため、見える状態で検査する。このテストをやめるときは、e2e/pages.spec.ts で目次を検査から外すのもやめる
   test("いまの見出しを示した状態で、ライトとダークの配色で、アクセシビリティの違反がない", async ({
     page,
   }): Promise<void> => {
-    const [article = ""] = articlesUnder("/ja/blog/"),
+    await page.setViewportSize(devices["Desktop Chrome"].viewport);
+    await page.goto(firstArticle);
+    const contents = page.getByTestId("toc"),
       inspect = async (colorScheme: "dark" | "light"): ReturnType<AxeBuilder["analyze"]> => {
         await page.emulateMedia({ colorScheme });
         return new AxeBuilder({ page })
@@ -191,9 +205,8 @@ test.describe("記事の目次", { tag: "@pages" }, (): void => {
           .options({ rules: axeRules })
           .analyze();
       },
-      link = page.getByTestId("toc").getByRole("link").first();
-    await page.setViewportSize(devices["Desktop Chrome"].viewport);
-    await page.goto(article);
+      [first = ""] = await contents.getByRole("link").evaluateAll(readTexts),
+      link = contents.getByRole("link", { exact: true, name: first });
     await link.click();
 
     await expect.soft(link).toHaveAttribute("aria-current", "location");

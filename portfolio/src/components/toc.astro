@@ -8,8 +8,7 @@ interface Props {
   locale: Locale;
 }
 
-const topDepth = 2,
-  styles = {
+const styles = {
     // 線の左端に重ねて、いまの見出しの線を描く。リンクは root の縁に接していて、フォーカスの枠を外側に描くと切れるため、内側に描く
     link: `
       -ms-px block border-s border-transparent py-1 text-sm wrap-anywhere text-zinc-600
@@ -36,6 +35,7 @@ const topDepth = 2,
     top: "ps-4",
   },
   titleId = "toc-title",
+  topDepth = 2,
   wordings: Readonly<Record<Locale, string>> = { en: "On this page", ja: "目次" },
   {
     props: { entries, locale },
