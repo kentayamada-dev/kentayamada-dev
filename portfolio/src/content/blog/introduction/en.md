@@ -1,5 +1,5 @@
 ---
-title: "A software engineer's path from Canada to Japan"
+title: "About me, a software engineer who has worked in Canada and Japan"
 description: "An introduction to Kenta Yamada, a software engineer: my years in Toronto, the AI service I'm building in Tokyo, my VS Code extensions, and what this blog is about."
 date: 2026-12-24
 ---
@@ -46,7 +46,7 @@ Some of my teammates work overseas. When Japanese doesn't get the point across, 
 
 ## Building outside work
 
-I keep building things outside work. Most of the time, I want to make my own development easier. If something slows me down, there's always someone else with the same problem. That's how I came to publish two [VS Code extensions](https://marketplace.visualstudio.com/publishers/kentayamada).
+I keep building things outside work. Most of the time, I want to make my own development easier. If something slows me down, there's always someone else with the same problem. That's how I came to publish two VS Code extensions on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/publishers/kentayamada).
 
 One turns a project into text for AI. When I published it in 2024, everyone was copying code and pasting it into chat. It saved me from pasting files one by one, and that was a big help. AI can now read a project on its own, so the extension has outlived its purpose.
 
