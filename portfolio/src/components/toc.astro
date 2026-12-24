@@ -44,7 +44,9 @@ const topDepth = 2,
 ---
 
 <nav class={styles.root} aria-labelledby={titleId} data-testid="toc" data-toc>
-  <p class={styles.title} id={titleId}>{title}</p>
+  <p class={styles.title} id={titleId}>
+    {title}
+  </p>
   <ul class={styles.list}>
     {entries.map(({ depth, slug, text }) => (
       <li>
