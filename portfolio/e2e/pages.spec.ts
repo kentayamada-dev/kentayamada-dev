@@ -76,7 +76,7 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     })),
   ),
   // 文字の幅もブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文を折り返さず、はみ出した分を切る。
-  // src/styles/prose.ts の prose のクラスを変えるときは、ここも合わせる
+  // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
   unwrapProse = ".prose { overflow: clip !important; white-space: nowrap !important; }",
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
   viewports: readonly (readonly [string, ViewportSize])[] = [
