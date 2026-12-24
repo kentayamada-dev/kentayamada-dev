@@ -209,30 +209,32 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         }),
       );
 
-    expect.soft(reports).toStrictEqual([
-      summaryOf(
-        "/ja/",
-        "山田健太 | ソフトウェアエンジニア",
-        "東京で AI を使ったデータ分析のサービスを作る、ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
-      ),
-      summaryOf(
-        "/en/",
-        "Kenta Yamada | Software Engineer",
-        "Portfolio of Kenta Yamada, a software engineer in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
-      ),
-      summaryOf("/ja/blog/", "ブログ | 山田健太", "ソフトウェアエンジニア山田健太のブログ。"),
-      summaryOf("/en/blog/", "Blog | Kenta Yamada", "Blog of Kenta Yamada, a software engineer."),
-      summaryOf(
-        "/ja/projects/",
-        "プロジェクト | 山田健太",
-        "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
-      ),
-      summaryOf(
-        "/en/projects/",
-        "Projects | Kenta Yamada",
-        "Projects that software engineer Kenta Yamada has published on GitHub.",
-      ),
-    ]);
+    expect
+      .soft(reports)
+      .toStrictEqual([
+        summaryOf(
+          "/ja/",
+          "山田健太 | ソフトウェアエンジニア",
+          "東京で AI を使ったデータ分析のサービスを作る、ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
+        ),
+        summaryOf(
+          "/en/",
+          "Kenta Yamada | Software Engineer",
+          "Portfolio of Kenta Yamada, a software engineer in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
+        ),
+        summaryOf("/ja/blog/", "ブログ | 山田健太", "ソフトウェアエンジニア山田健太のブログ。"),
+        summaryOf("/en/blog/", "Blog | Kenta Yamada", "Blog of Kenta Yamada, a software engineer."),
+        summaryOf(
+          "/ja/projects/",
+          "プロジェクト | 山田健太",
+          "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
+        ),
+        summaryOf(
+          "/en/projects/",
+          "Projects | Kenta Yamada",
+          "Projects that software engineer Kenta Yamada has published on GitHub.",
+        ),
+      ]);
   });
 });
 

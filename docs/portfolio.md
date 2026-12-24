@@ -6,7 +6,7 @@
 サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
 どちらの言語にも、トップページ・ブログ・プロジェクトのページがある。ブログとプロジェクトは、名前の下に置いたリンクから開ける。
 プロジェクトのページには、GitHub のプロフィールでピンしたリポジトリを、GitHub のカードに似せた見た目で並べる。
-2 つのリンクの下には、持っている資格のバッジを並べ、それぞれから Credly にある証明のページを開ける。
+ブログとプロジェクトへのリンクの下には、持っている資格のバッジを並べ、それぞれから Credly にある証明のページを開ける。
 言語は、開いているページのまま切り替えられる。切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
@@ -152,18 +152,18 @@ updated: 2026-12-25
 - GitHub からピンを取れないときと、載せるピンが 1 つもないときは、ビルドが失敗する
 
 API を使うには、環境変数 `GITHUB_TOKEN` にトークンを渡す。ワークフローは、GitHub Actions が発行するトークンを渡している。
-トークンはビルドのときだけ使い、公開するファイルにも Worker にも入れない。
+トークンはビルドのときだけ使い、公開するファイルと Worker には入れない。
 
 手元でビルドするときは、権限を足していない fine-grained personal access token を作って渡す。
-fine-grained のトークンは、権限を足さなくても公開のリポジトリを読める（[Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)）。
-次のコマンドを実行してトークンを貼り付けると、履歴に残さずに、そのシェルの環境変数にできる。
+権限を足さなくても、fine-grained のトークンは公開のリポジトリを読める（[Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)）。
+次のコマンドを実行してトークンを貼り付けると、履歴に残さず、そのシェルの環境変数にできる。
 
 ```bash
 read -rs GITHUB_TOKEN && export GITHUB_TOKEN
 ```
 
 トークンを渡さずに `pnpm dev` を動かすと、プロジェクトのページだけがエラーになる。ほかのページは開ける。
-lint・型の検査・ユニットテストには、トークンは要らない。
+トークンは、lint・型の検査・ユニットテストには要らない。
 
 ## ページを検査する
 
