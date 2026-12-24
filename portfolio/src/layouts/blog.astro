@@ -23,10 +23,7 @@ const allPosts = await getPosts(),
   } = Astro,
   posts = allPosts.filter((post): boolean => post.locale === locale),
   styles = {
-    empty: `
-      text-zinc-600
-      dark:text-zinc-300
-    `,
+    empty: "text-muted",
     heading: "text-lg font-semibold",
     link: "underline underline-offset-4",
     list: "flex flex-col gap-6",

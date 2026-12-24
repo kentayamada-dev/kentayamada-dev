@@ -13,15 +13,9 @@ interface Props {
 }
 
 const styles = {
-    body: `
-      font-sans text-black min-block-full
-      dark:text-zinc-50
-    `,
+    body: "font-sans text-foreground min-block-full",
     // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
-    html: `
-      bg-white antialiased block-full
-      dark:bg-page-dark
-    `,
+    html: "bg-page antialiased block-full",
   },
   {
     props: { class: layout, description, locale, title },

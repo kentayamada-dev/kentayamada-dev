@@ -56,9 +56,8 @@ const {
     // 項目どうしは隙間なく並び、メニューの縁との余白も狭いため、フォーカスの枠を外側に描くと、となりの項目に重なり、縁に接する。内側に描く
     item: `
       group flex items-center justify-between gap-6 rounded-sm px-4 py-2
-      hover:bg-zinc-100
+      hover:bg-hover
       focus-visible:-outline-offset-2
-      dark:hover:bg-zinc-700/40
     `,
     label: "sr-only",
     // 開いていないときは、ブラウザの既定の display: none で隠れるため、display は開いたときだけ変える。
@@ -66,9 +65,8 @@ const {
     // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L155671-L155682
     menu: `
       absolute inset-s-auto inset-e-(--menu-x) inset-bs-(--menu-y) mbs-2 flex-col rounded-md border
-      border-zinc-300 bg-white p-1 whitespace-nowrap text-zinc-900 shadow-md
+      border-line bg-page p-1 whitespace-nowrap text-foreground shadow-md
       open:flex
-      dark:border-zinc-700 dark:bg-page-dark dark:text-zinc-50
     `,
   };
 ---

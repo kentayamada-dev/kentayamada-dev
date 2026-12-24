@@ -28,13 +28,6 @@
 }
 
 /*
- * ダークの背景。変えるときは、e2e/theme-menu.spec.ts の値も合わせ、グレーの文字のコントラストと、ホバーの背景が見分けられるかも確かめる
- */
-@theme {
-  --color-page-dark: #151b23;
-}
-
-/*
  * メニューで選んだ配色（html の dark・light のクラス）を優先し、選んでいなければ OS の設定に従う。JS が動く前の表示も OS の設定に合わせるため、メディアクエリを使う。
  * クラス名を変えるときは、src/components/theme/restore.ts と src/components/theme/menu.ts も合わせる
  */
@@ -46,6 +39,36 @@
   @media (prefers-color-scheme: dark) {
     &:where(:root:not(.light), :root:not(.light) *) {
       @slot;
+    }
+  }
+}
+
+/*
+ * サイトで使う色を、役割ごとにここだけで決める。ほかの色で書けないように、Tailwind の既定の色を消す。
+ * 値を変えるときは、foreground と muted のコントラストと、hover と card-hover が page と見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは、e2e/theme-menu.spec.ts の値も合わせる
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/colors.mdx?plain=1#L576-L593
+ */
+@theme {
+  --color-*: initial;
+  --color-backdrop: #c8d1da66;
+  --color-card-hover: #f6f8fa;
+  --color-foreground: #1f2328;
+  --color-hover: #f2f3f4;
+  --color-line: #d1d9e0;
+  --color-muted: #515a64;
+  --color-page: #fff;
+}
+
+@layer base {
+  :root {
+    @variant dark {
+      --color-backdrop: #21283066;
+      --color-card-hover: #656c7626;
+      --color-foreground: #f0f6fc;
+      --color-hover: #656c7626;
+      --color-line: #3d444db3;
+      --color-muted: #9ea6af;
+      --color-page: #151b23;
     }
   }
 }

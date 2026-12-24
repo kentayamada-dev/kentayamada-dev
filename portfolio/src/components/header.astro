@@ -32,10 +32,7 @@ const drawerId = "profile",
     `,
     // ボタンはアイコンの下にも余白を持つため、線の上の余白はそれと足して、線の下の余白（src/components/profile.astro の items）と同じ幅になるようにする。
     // ボタンの余白か items の余白を変えるときは、合わせる
-    bar: `
-      flex items-center gap-1 border-be border-zinc-300 pbe-2
-      dark:border-zinc-700
-    `,
+    bar: "flex items-center gap-1 border-be border-line pbe-2",
     // 画面が md より狭いときは、左右の余白を年表と同じにして端をそろえる。src/layouts/page.astro の main の余白を変えるときは、合わせる。
     // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる

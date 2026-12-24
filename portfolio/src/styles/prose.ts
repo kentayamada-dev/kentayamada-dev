@@ -7,7 +7,6 @@ export const classes = `
   prose wrap-anywhere prose-zinc [font-synthesis:none] max-inline-none
   marker:font-sans marker:text-current
   dark:prose-invert
-  dark:[&_:not(pre)>code]:bg-zinc-700/70
   prose-headings:scroll-mbs-4
   prose-a:font-semibold
   prose-blockquote:[quotes:none]
@@ -15,5 +14,5 @@ export const classes = `
   prose-code:font-normal
   prose-code:before:content-none
   prose-code:after:content-none
-  [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-zinc-200 [&_:not(pre)>code]:px-1
+  [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-hover [&_:not(pre)>code]:px-1
 `;

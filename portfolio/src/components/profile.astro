@@ -21,10 +21,7 @@ interface Wording {
 }
 
 const styles = {
-    avatar: `
-      rounded-full border border-zinc-300
-      dark:border-zinc-700
-    `,
+    avatar: "rounded-full border border-line",
     // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクとボタンに移らないよう、開いたときだけ出す。
     // 画面が md 以上ではドロワーを開かないため、サイドバーにはドメインが 2 つ並ばない
     bar: `
@@ -36,23 +33,16 @@ const styles = {
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
     drawer: `
       group fixed inset-s-0 inset-bs-0 flex -translate-x-full flex-col overflow-y-auto border-e
-      border-zinc-300 bg-white px-6 pbs-4 pbe-6 text-black block-dvh inline-72
-      backdrop:bg-black/40
+      border-line bg-page px-6 pbs-4 pbe-6 text-foreground block-dvh inline-72
+      backdrop:bg-backdrop
       open:translate-x-0
       motion-safe:transition-transform
       md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
-      dark:border-zinc-700 dark:bg-page-dark dark:text-zinc-50
     `,
     items: "flex items-center gap-4 pbs-4",
-    jobTitle: `
-      text-sm text-zinc-600
-      dark:text-zinc-300
-    `,
+    jobTitle: "text-sm text-muted",
     label: "sr-only",
-    name: `
-      text-2xl font-semibold text-black
-      dark:text-zinc-50
-    `,
+    name: "text-2xl font-semibold text-foreground",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
