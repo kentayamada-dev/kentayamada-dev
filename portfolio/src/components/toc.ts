@@ -17,6 +17,9 @@ const last = -1,
   // 拡大した画面などでは位置が小数になり、リンクで移った見出しがちょうどの位置に来ないため、1px のずれを許す
   slack = 1,
   start = 0,
+  // 見出しの位置を調べると、ブラウザがレイアウトをその場で計算し、読み込みが遅くなるため、目次を出す幅のときだけ調べる。
+  // ブレークポイントの xl（src/styles/global.css の --breakpoint-xl）を変えるときは、ここの幅も合わせる
+  tocShown = globalThis.matchMedia("(width >= 80rem)"),
   // リンクで移ったときに止まる位置を、最後に越えた見出しを返す
   trackedSection = (): Section | undefined => {
     const bottom = globalThis.scrollY + globalThis.innerHeight,
@@ -37,6 +40,9 @@ const last = -1,
     return passed.at(last);
   },
   update = (): void => {
+    if (!tocShown.matches) {
+      return;
+    }
     const current = trackedSection();
     for (const section of sections) {
       if (section === current) {

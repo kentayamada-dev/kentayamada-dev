@@ -14,7 +14,9 @@ interface Props {
   post: Post;
 }
 
-const styles = {
+const deepest = 3,
+  shallowest = 2,
+  styles = {
     // 目次のない記事では、右に空きを残さないよう幅いっぱいに広げる。幅の下限をなくさないと、折り返さないコードの幅まで広がり、目次が横にはみ出す
     article: `
       flex flex-col gap-6
@@ -32,7 +34,8 @@ const styles = {
   {
     [locale]: { fullName },
   } = person,
-  { Content, headings } = await render(entry);
+  { Content, headings } = await render(entry),
+  entries = headings.filter(({ depth }): boolean => depth >= shallowest && depth <= deepest);
 ---
 
 <Page
@@ -54,6 +57,6 @@ const styles = {
         <Content />
       </Prose>
     </article>
-    <Toc headings={headings} locale={locale} />
+    {entries.length > 0 && <Toc entries={entries} locale={locale} />}
   </div>
 </Page>

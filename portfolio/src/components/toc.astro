@@ -4,12 +4,11 @@ import type { MarkdownHeading } from "astro";
 import type { Locale } from "@/locales.ts";
 
 interface Props {
-  headings: readonly Readonly<MarkdownHeading>[];
+  entries: readonly Readonly<MarkdownHeading>[];
   locale: Locale;
 }
 
-const deepest = 3,
-  shallowest = 2,
+const topDepth = 2,
   styles = {
     // 線の左端に重ねて、いまの見出しの線を描く。リンクは root の縁に接していて、フォーカスの枠を外側に描くと切れるため、内側に描く
     link: `
@@ -30,8 +29,8 @@ const deepest = 3,
     // 上の位置は src/layouts/page.astro の main の上の余白と同じにし、スクロールしても動かないようにする。main の余白を変えるときは、合わせる
     root: `
       hidden
-      xl:sticky xl:inset-bs-4 xl:block xl:max-block-[calc(100dvh-2rem)] xl:shrink-0
-      xl:self-start xl:overflow-y-auto xl:inline-55
+      xl:sticky xl:inset-bs-4 xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto xl:inline-55
+      xl:max-block-[calc(100dvh-2rem)]
     `,
     title: "pbe-2 text-sm font-semibold",
     top: "ps-4",
@@ -39,28 +38,25 @@ const deepest = 3,
   titleId = "toc-title",
   wordings: Readonly<Record<Locale, string>> = { en: "On this page", ja: "目次" },
   {
-    props: { headings, locale },
+    props: { entries, locale },
   } = Astro,
-  { [locale]: title } = wordings,
-  entries = headings.filter(({ depth }): boolean => depth >= shallowest && depth <= deepest);
+  { [locale]: title } = wordings;
 ---
 
-{entries.length > 0 && (
-  <nav class={styles.root} aria-labelledby={titleId} data-testid="toc" data-toc>
-    <p class={styles.title} id={titleId}>{title}</p>
-    <ul class={styles.list}>
-      {entries.map(({ depth, slug, text }) => (
-        <li>
-          <a
-            class:list={[styles.link, depth === shallowest ? styles.top : styles.nested]}
-            href={`#${slug}`}
-          >
-            {text}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-)}
+<nav class={styles.root} aria-labelledby={titleId} data-testid="toc" data-toc>
+  <p class={styles.title} id={titleId}>{title}</p>
+  <ul class={styles.list}>
+    {entries.map(({ depth, slug, text }) => (
+      <li>
+        <a
+          class:list={[styles.link, depth === topDepth ? styles.top : styles.nested]}
+          href={`#${slug}`}
+        >
+          {text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
 
 <script src="./toc.ts"></script>

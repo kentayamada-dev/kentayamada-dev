@@ -198,9 +198,7 @@ test.describe("記事の目次", { tag: "@pages" }, (): void => {
 
     await expect.soft(link).toHaveAttribute("aria-current", "location");
 
-    expect
-      .soft(await inspect("light"), "ライト")
-      .toMatchObject({ incomplete: [], violations: [] });
+    expect.soft(await inspect("light"), "ライト").toMatchObject({ incomplete: [], violations: [] });
     expect.soft(await inspect("dark"), "ダーク").toMatchObject({ incomplete: [], violations: [] });
   });
 });
