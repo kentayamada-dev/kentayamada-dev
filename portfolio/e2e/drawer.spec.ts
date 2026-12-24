@@ -53,9 +53,13 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
 
     await expect.soft(domain).toBeHidden();
   });
+});
+
+test.describe("資格のバッジ", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
 
   // 閉じたドロワーは画面の外に残るため、バッジを隠さないと、キーボードで画面の外のリンクに移ってしまう
-  test("資格のバッジは、閉じているあいだは隠し、開くと見せる", async ({ page }): Promise<void> => {
+  test("ドロワーを閉じているあいだは隠し、開くと見せる", async ({ page }): Promise<void> => {
     const badge = page.getByRole("link", { name: "Claude Certified Architect - Professional" });
     await page.goto("/ja/");
 
