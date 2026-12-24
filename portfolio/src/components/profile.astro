@@ -1,12 +1,11 @@
 ---
-import BlogIcon from "@lucide/astro/icons/notebook-pen";
 import CloseIcon from "@lucide/astro/icons/x";
 import { Image as AstroImage } from "astro:assets";
-import { getRelativeLocaleUrl } from "astro:i18n";
 
 import avatar from "@/assets/avatar.png";
-import { blogPath, blogTitle } from "@/blog.ts";
+import Certifications from "@/components/certifications.astro";
 import DomainLink from "@/components/domain-link.astro";
+import Nav from "@/components/nav.astro";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
@@ -44,34 +43,15 @@ const styles = {
       md:static md:translate-none md:border-0 md:p-0 md:block-auto md:inline-auto
       dark:border-zinc-700 dark:bg-black dark:text-zinc-50
     `,
-    icon: `
-      text-zinc-600
-      dark:text-zinc-400
-    `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: `
       text-sm text-zinc-600
       dark:text-zinc-400
     `,
     label: "sr-only",
-    link: `
-      flex items-center gap-2 rounded-md p-2
-      hover:bg-zinc-200
-      dark:hover:bg-zinc-800
-      dark:aria-[current=page]:bg-zinc-800
-      aria-[current=page]:bg-zinc-200
-    `,
     name: `
       text-2xl font-semibold text-black
       dark:text-zinc-50
-    `,
-    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
-    // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、合わせる
-    nav: `
-      invisible mbs-4 border-bs border-zinc-300 pbs-2
-      group-open:visible
-      md:visible
-      dark:border-zinc-700
     `,
   },
   wordings: Readonly<Record<Locale, Wording>> = {
@@ -88,8 +68,7 @@ const styles = {
   { [locale]: wording } = wordings,
   {
     [locale]: { fullName, jobTitle },
-  } = person,
-  { [locale]: blogLabel } = blogTitle;
+  } = person;
 ---
 
 <div class={styles.drawer} id={id} popover="auto" data-drawer>
@@ -136,16 +115,8 @@ const styles = {
       </div>
     )}
   </div>
-  <nav class={styles.nav} data-testid="drawer-nav">
-    <a
-      class={styles.link}
-      href={getRelativeLocaleUrl(locale, blogPath)}
-      aria-current={path === blogPath ? "page" : undefined}
-    >
-      <BlogIcon class={styles.icon} size={20} />
-      {blogLabel}
-    </a>
-  </nav>
+  <Nav locale={locale} path={path} />
+  <Certifications locale={locale} />
 </div>
 
 <script src="./profile.ts"></script>
