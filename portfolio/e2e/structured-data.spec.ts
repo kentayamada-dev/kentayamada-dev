@@ -31,6 +31,7 @@ interface ArticleItems {
 
 interface Wording {
   readonly alternateName: string;
+  readonly description: string;
   readonly jobTitle: string;
   readonly name: string;
   readonly school: string;
@@ -75,13 +76,20 @@ const articleOf = ({ author, path, shown }: ArticleFound): Record<string, unknow
   ],
   // 言語で変わる文に、どの言語でも同じ項目を足して、ページが書くはずの構造化データを返す。
   // 画像のファイル名にはビルドで決まるハッシュが入るため、本番のドメインつきの URL であることだけを見る
-  pageOf = ({ alternateName, jobTitle, name, school }: Wording): Record<string, unknown> => ({
+  pageOf = ({
+    alternateName,
+    description,
+    jobTitle,
+    name,
+    school,
+  }: Wording): Record<string, unknown> => ({
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     mainEntity: {
       "@type": "Person",
       alternateName: [alternateName],
       alumniOf: { "@type": "CollegeOrUniversity", name: school },
+      description,
       image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/./v),
       jobTitle,
       knowsAbout: ["React", "Next.js", "TypeScript"],
@@ -147,6 +155,7 @@ test.describe("構造化データ", { tag: "@pages" }, (): void => {
           items: [
             pageOf({
               alternateName: "Kenta Yamada",
+              description: "東京で AI を使ったデータ分析のサービスを作るソフトウェアエンジニア。",
               jobTitle: "ソフトウェアエンジニア",
               name: "山田健太",
               school: "トロント大学",
@@ -161,6 +170,7 @@ test.describe("構造化データ", { tag: "@pages" }, (): void => {
           items: [
             pageOf({
               alternateName: "山田健太",
+              description: "A software engineer in Tokyo building an AI data analysis service.",
               jobTitle: "Software Engineer",
               name: "Kenta Yamada",
               school: "University of Toronto",

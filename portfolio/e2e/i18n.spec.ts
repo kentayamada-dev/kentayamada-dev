@@ -204,7 +204,7 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         path: "/ja/",
         summary: {
           descriptions: [
-            "ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
+            "東京で AI を使ったデータ分析のサービスを作る、ソフトウェアエンジニア山田健太のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。",
           ],
           title: "山田健太 | ソフトウェアエンジニア",
         },
@@ -213,7 +213,7 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         path: "/en/",
         summary: {
           descriptions: [
-            "Portfolio of Kenta Yamada, a software engineer. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
+            "Portfolio of Kenta Yamada, a software engineer in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
           ],
           title: "Kenta Yamada | Software Engineer",
         },

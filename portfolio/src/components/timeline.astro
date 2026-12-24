@@ -1,14 +1,8 @@
 ---
 import type { Locale } from "@/locales.ts";
-import { marketplaceUrl } from "@/person.ts";
-
-interface Link {
-  readonly href: string;
-  readonly text: string;
-}
 
 interface Milestone {
-  readonly description: readonly (Link | string)[];
+  readonly description: string;
   readonly period: string;
   readonly title: string;
 }
@@ -26,10 +20,8 @@ interface Props {
 const {
     props: { locale },
   } = Astro,
-  repository = "https://github.com/kentayamada-dev/kentayamada-dev",
   styles = {
     heading: "text-lg font-semibold",
-    link: "font-semibold whitespace-nowrap underline underline-offset-4",
     list: "flex flex-col gap-4",
     // 行ごとに別のグリッドなので、期間の列の幅を中身で決めると、期間の文字の幅が行ごとに違い、説明の左端がそろわないため、幅を決めておく。
     // 期間の文言を長くするときは、この幅に収まるか確かめる
@@ -38,42 +30,31 @@ const {
       font-mono text-sm/6 text-zinc-600
       dark:text-zinc-400
     `,
-    // 画面が xl より狭いときは、右に空きを残さないよう幅いっぱいに広げ、xl 以上では、説明の 1 行が長くなりすぎないよう上限を決める
-    root: `
-      flex flex-col gap-4
-      xl:max-inline-xl
-    `,
+    root: "flex flex-col gap-4",
     title: "font-semibold",
   },
-  // 学歴と仕事の経歴を変えるときは、src/layouts/home.astro の description の文と、src/components/structured-data.astro の学校と技術も合わせる
+  // 学歴と仕事の経歴を変えるときは、src/layouts/home.astro の description の文と、src/components/structured-data.astro の説明・学校・技術も合わせる
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       heading: "A brief timeline",
       milestones: [
         {
-          description: [
-            "Language school in Toronto, then computer science at the University of Toronto.",
-          ],
+          description:
+            "Attended a language school at the University of Toronto, then majored in computer science at the same university. Covered everything from basic theory to AI and system development.",
           period: "2017–2022",
           title: "Studied abroad",
         },
         {
-          description: [
-            "Built a work management app for real estate appraisers at a North American proptech company, using React, Next.js, and TypeScript.",
-          ],
+          description:
+            "At a North American proptech company, built a work management app for real estate appraisers with React, Next.js, and TypeScript. Handled everything from requirements to testing for a Kanban board that shows the progress of every job. Also sped up screens with large amounts of data and redesigned existing ones.",
           period: "2022–2025",
           title: "Frontend engineer",
         },
         {
-          description: [
-            "Building ",
-            { href: marketplaceUrl, text: "two VS Code extensions" },
-            " and this site (",
-            { href: repository, text: "source code" },
-            ").",
-          ],
-          period: "2025–now",
-          title: "Personal projects",
+          description:
+            "Building an AI data analysis service in Tokyo. Focusing on the frontend, including dashboards, while also handling design, infrastructure, and releases. Using AI at every stage and setting development rules for the team.",
+          period: "2026–now",
+          title: "Software engineer",
         },
       ],
       separator: ": ",
@@ -82,26 +63,22 @@ const {
       heading: "略歴",
       milestones: [
         {
-          description: ["トロントの語学学校を経て、トロント大学でコンピュータサイエンスを専攻。"],
+          description:
+            "トロント大学付属の語学学校を経て、同じ大学でコンピュータサイエンスを専攻。基礎の理論から AI やシステム開発まで幅広く学ぶ。",
           period: "2017–2022",
           title: "留学",
         },
         {
-          description: [
-            "北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを React・Next.js・TypeScript で開発。",
-          ],
+          description:
+            "北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを React・Next.js・TypeScript で開発。案件の進み具合を一覧できるカンバンボードを、要件の整理からテストまで担当。大量のデータを並べる画面の高速化や、既存の画面の刷新にも取り組む。",
           period: "2022–2025",
           title: "フロントエンドエンジニア",
         },
         {
-          description: [
-            { href: marketplaceUrl, text: "VS Code の拡張機能 2 件" },
-            "と、このサイト（",
-            { href: repository, text: "ソースコード" },
-            "）を開発・公開。",
-          ],
-          period: "2025–現在",
-          title: "個人開発",
+          description:
+            "東京で、AI を使ったデータ分析のサービスを開発。ダッシュボードなどのフロントエンドを中心に、設計からインフラ・本番への公開まで担当。すべての工程で AI を活用し、チームの開発ルールも整える。",
+          period: "2026–現在",
+          title: "ソフトウェアエンジニア",
         },
       ],
       separator: "：",
@@ -119,15 +96,7 @@ const {
         <dd>
           <span class={styles.title}>{title}</span>
           {wording.separator}
-          {description.map((part) =>
-            typeof part === "string" ? (
-              part
-            ) : (
-              <a class={styles.link} href={part.href}>
-                {part.text}
-              </a>
-            ),
-          )}
+          {description}
         </dd>
       </div>
     ))}
