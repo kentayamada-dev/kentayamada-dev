@@ -2,7 +2,7 @@
 
 ## 概要
 
-[`infra/`](../infra/) には、n8n・portfolio・weather・zone の Terraform を、それぞれのディレクトリに分けて置く。 zone では、1 つのアプリのものではなく、ゾーン全体に効く設定を管理する。 infra の Dev Container は、この Terraform を実行するためのコンテナ。 Terraform の認証情報は、このコンテナだけに渡す。 portfolio と weather の Dev Container には、認証情報を渡さない。 pnpm で入れた依存パッケージのコードが動くため。
+[`infra/`](../infra/) には、n8n・portfolio・weather・zone の Terraform を、それぞれのディレクトリに分けて置く。 zone には、ゾーン全体に効く設定を置く。 infra の Dev Container は、この Terraform を実行するためのコンテナ。 Terraform の認証情報は、このコンテナだけに渡す。 portfolio と weather の Dev Container には、認証情報を渡さない。 pnpm で入れた依存パッケージのコードが動くため。
 
 ## 認証情報
 

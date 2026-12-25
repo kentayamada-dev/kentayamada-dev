@@ -3,7 +3,7 @@
 ## 概要
 
 [`infra/zone/`](../infra/zone/) では、Cloudflare のゾーン全体に効く設定を Terraform で管理する。
-1 つのアプリだけに効く設定は、アプリごとの Terraform に書く。
+特定のアプリだけに効く設定は、そのアプリの Terraform に書く。
 
 - [`zone_settings.tf`](../infra/zone/zone_settings.tf): HTTPS の設定
 - [`security_txt.tf`](../infra/zone/security_txt.tf): 脆弱性の報告先を知らせる `security.txt`
@@ -21,9 +21,9 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform plan` で変更を確認する
 4. 意図した変更だけなら、`terraform apply` で反映する
 
-HTTPS の設定は、初めて apply するときに、ゾーンにある設定を取り込んでからコードの値に合わせる。
+初めて apply するときは、ゾーンにある HTTPS の設定を取り込んでから、コードの値に合わせる。
 値が違う設定は、plan に変更として出る。
-ダッシュボードで変えた値は、次の apply でコードの値に戻る。
+ダッシュボードで値を変えても、次に apply すると、コードの値に戻る。
 
 ## security.txt の期限を延ばす
 
