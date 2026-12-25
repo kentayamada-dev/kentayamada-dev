@@ -7,6 +7,7 @@ resource "cloudflare_security_txt" "zone" {
   zone_id             = var.cloudflare_zone_id
   enabled             = true
   preferred_languages = "ja, en"
+  unknown_argument    = true
 
   # SECURITY.md の報告先を変えるときは contact も、SECURITY.md を移すときは policy も合わせる
   contact = ["${local.repository_url}/security/advisories/new"]
