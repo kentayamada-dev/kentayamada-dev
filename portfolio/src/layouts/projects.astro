@@ -67,7 +67,7 @@ if (pins.length === none) {
 >
   <div class={styles.root}>
     <h1 class={styles.heading}>{heading}</h1>
-    <p>{wording.intro}</p>
+    <p data-testid="intro">{wording.intro}</p>
     <ul class={card.list}>
       {pins.map(({ data }) => (
         <PinCard pin={data} />
