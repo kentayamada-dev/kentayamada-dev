@@ -227,12 +227,12 @@ test.describe("言語ごとのページの title と description", { tag: "@i18n
         summaryOf(
           "/ja/projects/",
           "プロジェクト | 山田健太",
-          "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
+          "ソフトウェアエンジニア山田健太が個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
         ),
         summaryOf(
           "/en/projects/",
           "Projects | Kenta Yamada",
-          "Projects that software engineer Kenta Yamada has published on GitHub.",
+          "Personal projects that software engineer Kenta Yamada builds and publishes on GitHub. The source code for each project is available in its GitHub repository.",
         ),
       ]);
   });

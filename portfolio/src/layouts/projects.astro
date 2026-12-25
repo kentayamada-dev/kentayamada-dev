@@ -12,11 +12,12 @@ interface Props {
   locale: Locale;
 }
 
-const descriptions: Readonly<Record<Locale, string>> = {
-    en: "Projects that software engineer Kenta Yamada has published on GitHub.",
-    ja: "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
-  },
-  entries = await getCollection("pins"),
+interface Wording {
+  description: string;
+  intro: string;
+}
+
+const entries = await getCollection("pins"),
   none = 0,
   // コレクションから読む順は決まっていないため、GitHub で並べたピンの順に並べ直す
   // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
@@ -25,10 +26,26 @@ const descriptions: Readonly<Record<Locale, string>> = {
     heading: "text-lg font-semibold",
     root: "flex flex-col gap-4",
   },
+  // ピンを変えても直さずに済むよう、プロジェクトの名前や種類は書かない
+  // 本人の名前と職種は、画面ではメニューに出るため、description だけに書く
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      description:
+        "Personal projects that software engineer Kenta Yamada builds and publishes on GitHub. The source code for each project is available in its GitHub repository.",
+      intro:
+        "A list of personal projects published on GitHub. The source code for each project is available in its GitHub repository.",
+    },
+    ja: {
+      description:
+        "ソフトウェアエンジニア山田健太が個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
+      intro:
+        "個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
+    },
+  },
   {
     props: { locale },
   } = Astro,
-  { [locale]: description } = descriptions,
+  { [locale]: wording } = wordings,
   { [locale]: heading } = projectsTitle,
   {
     [locale]: { fullName },
@@ -43,13 +60,14 @@ if (pins.length === none) {
 ---
 
 <Page
-  description={description}
+  description={wording.description}
   locale={locale}
   path={projectsPath}
   title={`${heading} | ${fullName}`}
 >
   <div class={styles.root}>
     <h1 class={styles.heading}>{heading}</h1>
+    <p>{wording.intro}</p>
     <ul class={card.list}>
       {pins.map(({ data }) => (
         <PinCard pin={data} />
