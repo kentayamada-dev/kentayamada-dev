@@ -35,6 +35,7 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 | アカウント | `Workers Scripts` | `Edit` | portfolio・weather |
 | n8n・portfolio のゾーン | `DNS` | `Edit` | n8n・portfolio |
 | portfolio のゾーン | `Single Redirect` | `Edit` | portfolio |
+| portfolio のゾーン | `Zone Settings` | `Edit` | portfolio |
 
 ## state のバケット
 
