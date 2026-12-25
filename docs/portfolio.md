@@ -213,7 +213,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
 クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
 デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
-影の色のように、値の途中に書いた色も止まる。
+影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
