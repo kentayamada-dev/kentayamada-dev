@@ -16,7 +16,7 @@
       "error",
       { "onlyFunctionsWithExpectInCallback": true, "onlyFunctionsWithExpectInLoop": true }
     ],
-    // Vitest のテストは文字列を構文解析するだけで、外に通信しないため、テストごとのタイムアウトを書かず、Vitest の既定のタイムアウトに任せる
+    // Vitest のテストは外に通信しないため、テストごとのタイムアウトを書かず、Vitest の既定のタイムアウトに任せる
     // https://oxc.rs/docs/guide/usage/linter/rules/vitest/require-test-timeout
     "vitest/require-test-timeout": "off"
   }

@@ -11,18 +11,12 @@ interface Props {
 const styles = {
     // 線の左端に重ねて、いまの見出しの線を描く。リンクは root の縁に接していて、フォーカスの枠を外側に描くと切れるため、内側に描く
     link: `
-      -ms-px block border-s border-transparent py-1 text-sm wrap-anywhere text-zinc-600
-      hover:text-black
+      -ms-px block border-s border-transparent py-1 text-sm wrap-anywhere text-muted
+      hover:text-foreground
       focus-visible:-outline-offset-2
-      dark:text-zinc-400
-      dark:hover:text-zinc-50
-      dark:aria-[current=location]:text-zinc-50
-      aria-[current=location]:border-current aria-[current=location]:text-black
+      aria-[current=location]:border-current aria-[current=location]:text-foreground
     `,
-    list: `
-      border-s border-zinc-300
-      dark:border-zinc-700
-    `,
+    list: "border-s border-line",
     nested: "ps-8",
     // 画面が xl より狭いときは、本文の横に置く幅がないため隠す。
     // 上の位置は src/layouts/page.astro の main の上の余白と同じにし、スクロールしても動かないようにする。main の余白を変えるときは、合わせる

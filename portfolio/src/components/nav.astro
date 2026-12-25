@@ -1,49 +1,60 @@
 ---
+import ProjectsIcon from "@lucide/astro/icons/folder-git-2";
 import BlogIcon from "@lucide/astro/icons/notebook-pen";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 import { blogPath, blogTitle } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
+import { projectsPath, projectsTitle } from "@/projects.ts";
+
+interface Item {
+  readonly Icon: typeof BlogIcon;
+  readonly label: string;
+  readonly target: string;
+}
 
 interface Props {
   locale: Locale;
   path: string;
 }
 
-const styles = {
-    icon: `
-      text-zinc-600
-      dark:text-zinc-400
-    `,
+const {
+    props: { locale, path },
+  } = Astro,
+  { [locale]: blogLabel } = blogTitle,
+  { [locale]: projectsLabel } = projectsTitle,
+  items: readonly Item[] = [
+    { Icon: BlogIcon, label: blogLabel, target: blogPath },
+    { Icon: ProjectsIcon, label: projectsLabel, target: projectsPath },
+  ],
+  styles = {
+    icon: "text-muted",
+    // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
     link: `
       flex items-center gap-2 rounded-md p-2
-      hover:bg-zinc-200
-      dark:hover:bg-zinc-800
-      dark:aria-[current=page]:bg-zinc-800
-      aria-[current=page]:bg-zinc-200
+      hover:bg-hover
+      focus-visible:-outline-offset-2
+      aria-[current=page]:bg-hover aria-[current=page]:font-semibold
     `,
     // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
     // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、src/components/certifications.astro の root の余白も合わせる
     root: `
-      invisible mbs-4 border-bs border-zinc-300 pbs-2
+      invisible mbs-4 border-bs border-line pbs-2
       group-open:visible
       md:visible
-      dark:border-zinc-700
     `,
-  },
-  {
-    props: { locale, path },
-  } = Astro,
-  { [locale]: blogLabel } = blogTitle;
+  };
 ---
 
 <nav class={styles.root} data-testid="drawer-nav">
-  <a
-    class={styles.link}
-    href={getRelativeLocaleUrl(locale, blogPath)}
-    aria-current={path === blogPath ? "page" : undefined}
-  >
-    <BlogIcon class={styles.icon} size={20} />
-    {blogLabel}
-  </a>
+  {items.map(({ Icon, label, target }) => (
+    <a
+      class={styles.link}
+      href={getRelativeLocaleUrl(locale, target)}
+      aria-current={path === target ? "page" : undefined}
+    >
+      <Icon class={styles.icon} size={20} />
+      {label}
+    </a>
+  ))}
 </nav>

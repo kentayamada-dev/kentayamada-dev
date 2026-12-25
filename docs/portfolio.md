@@ -4,8 +4,10 @@
 
 [`portfolio/`](../portfolio/) のサイトは、Astro で作り、公開には Cloudflare Workers を使う。
 サイトには日本語（`/ja/`）と英語（`/en/`）のページがあり、`/` を開くとブラウザの言語で振り分ける。
-どちらの言語にも、トップページとブログがある。ブログは、名前の下に置いたリンクから開ける。
-ブログへのリンクの下には、持っている資格のバッジを並べ、それぞれから Credly にある証明のページを開ける。
+どちらの言語にも、トップページ・ブログ・プロジェクトのページがある。ブログとプロジェクトは、名前の下に置いたリンクから開ける。
+ブログには、記事の公開日・タイトル・説明を、新しい順にカードで並べる。カードのどこを押しても、記事を開ける。
+プロジェクトのページには、GitHub のプロフィールでピンしたリポジトリを、GitHub のカードに似せた見た目で並べる。カードのどこを押しても、GitHub のリポジトリを開ける。
+ブログとプロジェクトへのリンクの下には、持っている資格のバッジを並べ、それぞれから Credly にある証明のページを開ける。
 言語は、開いているページのまま切り替えられる。切り替えたあとは、ブラウザの言語より選んだ言語を優先する。 `/` だけをリクエストごとに描くため、Cloudflare Workers のアダプターを使う。
 本番の URL は自分のドメインだけにし、workers.dev にある本番の URL は使わない。 PR の変更は、ラベルを付けると、PR ごとのプレビューとして workers.dev の URL で開ける。
 検索エンジン向けに、言語ごとのページどうしを `hreflang` で結び、サイトマップと `robots.txt` も配信する。
@@ -130,7 +132,7 @@ updated: 2026-12-25
 
 - タイトルは、ページの見出し 1 になる。本文の見出しは、`##` から始める
 - 広い画面では、本文の `##` と `###` の見出しを、右の目次に並べる
-- `description` は、一覧と検索結果に出る
+- `description` は、一覧と検索結果に出る。一覧のカードでは、4 行目から先を省く
 - 一覧には、`date` の新しい順に並べる
 - `updated` を書くと、公開した日付の横に更新日が出る
 - どちらかの言語のファイルか、`updated` 以外の項目が欠けていると、ビルドが失敗する
@@ -138,6 +140,32 @@ updated: 2026-12-25
 - 英語の記事は、文法と言い回しも CI が検査する。内容は [CI](ci.md) にある
 
 書きながら表示を見るには、portfolio の Dev Container 内で `pnpm dev` を実行する。ファイルを保存すると、開いているページに反映される。
+
+## プロジェクトのページを更新する
+
+プロジェクトのページは、ビルドのたびに GitHub の GraphQL API からピンを取り、ピンの順に並べる。
+取るしくみは [`portfolio/scripts/pins.mts`](../portfolio/scripts/pins.mts) にある。
+
+- 並べるリポジトリを変えるには、GitHub のプロフィールでピンを変え、デプロイのワークフローを Actions の画面から手動で動かす
+- 名前と説明も、次のデプロイまで変わらない
+- 説明は GitHub に書いたものを使うため、日本語のページでも英語になる
+- 見出しに続く紹介文と、検索結果に出る `description` は、[`projects.astro`](../portfolio/src/layouts/projects.astro) に書く
+- 非公開のリポジトリと gist は、ピンしても載せない
+- GitHub からピンを取れないときと、載せるピンが 1 つもないときは、ビルドが失敗する
+
+API を使うには、環境変数 `GITHUB_TOKEN` にトークンを渡す。ワークフローは、GitHub Actions が発行するトークンを渡している。
+トークンはビルドのときだけ使い、公開するファイルと Worker には入れない。
+
+手元でビルドするときは、権限を足していない fine-grained personal access token を作って渡す。
+権限を足さなくても、fine-grained のトークンは公開のリポジトリを読める（[Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)）。
+次のコマンドを実行してトークンを貼り付けると、履歴に残さず、そのシェルの環境変数にできる。
+
+```bash
+read -rs GITHUB_TOKEN && export GITHUB_TOKEN
+```
+
+トークンを渡さずに `pnpm dev` を動かすと、プロジェクトのページだけがエラーになる。ほかのページは開ける。
+トークンは、lint・型の検査・ユニットテストには要らない。
 
 ## ページを検査する
 
@@ -162,12 +190,16 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 言語を選ぶメニューも、別のテストで確認する。
 いまの言語にチェックを付けること・いまの言語を選ぶと読み込み直さず閉じること・開いたときにアクセシビリティの違反がないことを見る。
 どちらのメニューも、ボタンのすぐ下に、右端をボタンにそろえて開くことを見る。ページを動かしたあとで窓の大きさが変わっても、ボタンについていくことを確認する。
-ブログへのリンクも、別のテストで確認する。
-押すとブログに移ることと、狭い画面でドロワーを閉じているあいだは隠れていることを見る。
+ブログとプロジェクトへのリンクも、別のテストで確認する。
+押すとそれぞれのページに移ることと、狭い画面でドロワーを閉じているあいだは隠れていることを見る。
 ブログの一覧にその言語の記事がすべて並ぶことと、記事の言語を切り替えると同じ記事に移ることも確認する。
+プロジェクトのページは、どちらの言語でも、GitHub の同じリポジトリに同じ順でリンクすることを確認する。
+ブログとプロジェクトのカードは、余白もリンクになることを確認する。
 資格のバッジも、狭い画面でドロワーを閉じているあいだは隠れていることを、別のテストで確認する。
 記事の目次も、別のテストで確認する。
 本文の見出しに順にリンクすること・選んだ見出しだけを強調すること・狭い画面では隠すこと・アクセシビリティの違反がないことを見る。
+カード・リンク・目次・メニューの項目は、マウスを乗せて色が変わったときも、アクセシビリティの違反がないことを確認する。
+文字のない部分のコントラストは調べないため、アイコンの色は目で確認する。
 言語のページを指す `hreflang`・サイトマップ・`robots.txt` も、別のテストで確認する。
 ページ自身を指す `canonical` も、別のテストで確認する。
 どれも本番のドメインを付けた URL で指すことと、サイトマップには、エラーのページを除いてビルドしたページがすべて載り、`/` は載らないことを見る。
@@ -182,6 +214,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
 ページの CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
 理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
+クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
+デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
+影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
@@ -200,9 +235,10 @@ docker compose up --detach --wait playwright
 
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
 どちらも、CSS の検査と同じく、ビルドした `dist` を読むため、手元では先にビルドしておく。
+ビルドには、「プロジェクトのページを更新する」にあるトークンが要る。
 
 ```bash
-docker compose run --rm portfolio pnpm build
+docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build
 docker compose run --rm portfolio pnpm lint:css
 docker compose run --rm html-checker
 docker compose run --rm lighthouse
@@ -222,13 +258,15 @@ docker compose run --rm lighthouse --collect.settings.preset=desktop
 - Chromium で撮った画面を基準にして、ほかのブラウザで撮った画面と比べる
 - 字形の細部はブラウザごとに違うため、文字と下線は透明にして撮り、文字の形は比べない。要素の位置・大きさ・背景・枠線は比べる
 - ブログの記事では、本文と目次を折り返さずに撮り、折り返す位置は比べない。文字幅がわずかに違うだけで、行数が変わるため
+- ブログとプロジェクトのカードも、折り返さずに撮り、折り返す位置は比べない。説明の行数が、ブラウザによって変わるため
+- プロジェクトのページでは、紹介文も折り返さずに撮る。文字幅がわずかに違うだけで、行数が変わるため
 - 画像も、ブラウザによって画素が違うため、塗りつぶして撮り、位置と大きさだけを比べる。 `alt` を空にした飾りの画像も塗りつぶす
 - 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
 
-手元で確認するときも、先にブラウザのサービスを起動しておく。
+手元で確認するときも、先にブラウザのサービスを起動し、ビルドに使うトークンを環境変数に入れておく。
 
 ```bash
-docker compose run --rm portfolio pnpm test:visual
+docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:visual
 ```
 
 ## pnpm の版

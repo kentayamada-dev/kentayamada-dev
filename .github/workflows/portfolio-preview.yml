@@ -41,7 +41,10 @@ jobs:
       - run: "docker compose run --rm portfolio pnpm install --frozen-lockfile"
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・.wrangler を作れるようにする
       - run: "chmod a+w portfolio"
-      - run: "docker compose run --rm portfolio pnpm build"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
       # URL は、標準出力のログからではなく、WRANGLER_OUTPUT_FILE_PATH のファイルに 1 行ずつ書かれる JSON から取る
       # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/preview/preview.ts#L149-L159 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/workers-utils/src/output.ts#L18-L30
       - env:

@@ -4,7 +4,7 @@
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
   // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/src/options/default-options.ts
   "jsPlugins": ["eslint-plugin-better-tailwindcss"],
-  // プラグインの規則は、禁止するクラスを決めていない no-restricted-classes を除いて、すべて並べる
+  // プラグインの規則は、すべて並べる
   // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/src/configs/config.ts#L38-L54
   "rules": {
     "better-tailwindcss/enforce-canonical-classes": "error",
@@ -23,6 +23,25 @@
     "better-tailwindcss/no-conflicting-classes": "error",
     "better-tailwindcss/no-deprecated-classes": "error",
     "better-tailwindcss/no-duplicate-classes": "error",
+    // Tailwind の既定の色は、src/styles/global.css で消してあり no-unknown-classes が止めるが、bg-[#fff] や shadow-[0_0_4px_red] のように値に直接書いた色は止めないため。
+    // どちらの pattern も、最後の否定先読みで、[&_mark]:bg-hover のように条件に書いた要素名や id を除く
+    "better-tailwindcss/no-restricted-classes": [
+      "error",
+      {
+        "restrict": [
+          {
+            "message": "色の値を直接書かず、src/styles/global.css で決めた色の名前で書く",
+            "pattern": "(?i:(?<!url\\()(?<!')#[\\da-f]{3,8}(?![\\da-z-])|(?<![\\da-z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\\()(?!.*\\][^\\[]*:)"
+          },
+          // Tailwind が色とみなす名前を並べる。決めた色と一緒に使う transparent と currentcolor は除く
+          // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utils/is-color.ts#L3-L196
+          {
+            "message": "CSS の色の名前を直接書かず、src/styles/global.css で決めた色の名前で書く",
+            "pattern": "(?i:(?<![\\da-z.#=&'-])(?:accentcolor|accentcolortext|activetext|aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|buttonborder|buttonface|buttontext|cadetblue|canvas|canvastext|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|field|fieldtext|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|graytext|green|greenyellow|grey|highlight|highlighttext|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|linktext|magenta|mark|marktext|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|selecteditem|selecteditemtext|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|visitedtext|wheat|white|whitesmoke|yellow|yellowgreen)(?![\\da-z.('=-]))(?!.*\\][^\\[]*:)"
+          }
+        ]
+      }
+    ],
     "better-tailwindcss/no-unknown-classes": "error",
     // enforce-consistent-line-wrapping が折り返したクラスの改行を、不要な空白と報告させないため
     // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/no-unnecessary-whitespace.md?plain=1#L12

@@ -44,6 +44,78 @@
 }
 
 /*
+ * サイトで使う色を、役割ごとにここだけで決める。ほかの色で書けないように、Tailwind の既定の色を消す。
+ * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover の上で見えるかと、hover と card-hover が page と見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは、e2e/theme-menu.spec.ts の値も合わせる
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/colors.mdx?plain=1#L576-L593
+ */
+@theme {
+  --color-*: initial;
+  --color-backdrop: #c8d1da66;
+  --color-card-hover: #f6f8fa;
+  --color-foreground: #1f2328;
+  --color-hover: #f2f3f4;
+  --color-line: #d1d9e0;
+  --color-muted: #4d565f;
+  --color-page: #fff;
+  --color-shade: rgb(0 0 0 / 25%);
+}
+
+@layer base {
+  :root {
+    @variant dark {
+      --color-backdrop: #21283066;
+      --color-card-hover: #656c7626;
+      --color-foreground: #f0f6fc;
+      --color-hover: #656c7626;
+      --color-line: #3d444db3;
+      --color-muted: #abb2b9;
+      --color-page: #151b23;
+      --color-shade: rgb(0 0 0 / 60%);
+    }
+  }
+}
+
+/*
+ * 記事の色も、上で決めた色だけにする。書かない変数はプラグインの既定の灰色のまま残るため、プラグインを上げて変数が増えたら、ここにも足す。
+ * 上で決めた色はダークで変わるため、ダーク用の --tw-prose-invert-* と prose-invert は使わない
+ * https://github.com/tailwindlabs/tailwindcss-typography/blob/v0.5.20/src/styles.js#L1142-L1159
+ */
+@utility prose-site {
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-bullets: var(--color-foreground);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-code: var(--color-foreground);
+  --tw-prose-counters: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-kbd: var(--color-foreground);
+  --tw-prose-kbd-shadows: var(--color-line);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-foreground);
+  --tw-prose-pre-bg: var(--color-hover);
+  --tw-prose-pre-code: var(--color-foreground);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-td-borders: var(--color-line);
+  --tw-prose-th-borders: var(--color-line);
+}
+
+/*
+ * Tailwind の既定の影は、色を一緒に書かないと、上で決めていない黒になるため、すべて消し、使う影だけを決める。
+ * ドロワーの影は、広がりを縮めると、画面の高さいっぱいのドロワーの横ではほとんど見えないため、縮めない
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L406-L432
+ */
+@theme {
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+  --shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-drawer: 0 8px 32px var(--color-shade);
+  --shadow-menu: 0 4px 6px -1px var(--color-shade), 0 2px 4px -2px var(--color-shade);
+}
+
+/*
  * ブラウザの既定の枠（outline-style: auto）は、描き方がブラウザに任され、太さの指定も効かないため、実線を指定してどのブラウザでもそろえる。
  * box-shadow で描く枠は Windows の強制カラーで消えるため、outline で描く
  * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties

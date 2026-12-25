@@ -1,0 +1,77 @@
+---
+import { getCollection } from "astro:content";
+
+import PinCard from "@/components/pin-card.astro";
+import Page from "@/layouts/page.astro";
+import type { Locale } from "@/locales.ts";
+import { person } from "@/person.ts";
+import { projectsPath, projectsTitle } from "@/projects.ts";
+import { styles as card } from "@/styles/card.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+interface Wording {
+  description: string;
+  intro: string;
+}
+
+const entries = await getCollection("pins"),
+  none = 0,
+  // コレクションから読む順は決まっていないため、GitHub で並べたピンの順に並べ直す
+  // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
+  pins = entries.toSorted((left, right): number => left.data.position - right.data.position),
+  styles = {
+    heading: "text-lg font-semibold",
+    root: "flex flex-col gap-4",
+  },
+  // ピンを変えても直さずに済むよう、プロジェクトの名前や種類は書かない
+  // 本人の名前と職種は、画面ではメニューに出るため、description だけに書く
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: {
+      description:
+        "Personal projects that software engineer Kenta Yamada builds and publishes on GitHub. The source code for each project is available in its GitHub repository.",
+      intro:
+        "A list of personal projects published on GitHub. The source code for each project is available in its GitHub repository.",
+    },
+    ja: {
+      description:
+        "ソフトウェアエンジニア山田健太が個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
+      intro:
+        "個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
+    },
+  },
+  {
+    props: { locale },
+  } = Astro,
+  { [locale]: wording } = wordings,
+  { [locale]: heading } = projectsTitle,
+  {
+    [locale]: { fullName },
+  } = person;
+
+// トークンを渡し忘れたビルドで、中身のないページを公開しないため
+if (pins.length === none) {
+  throw new Error(
+    "GitHub のピンがありません。環境変数 GITHUB_TOKEN を渡しているかと、GitHub のプロフィールで公開のリポジトリをピンしているかを確認してください",
+  );
+}
+---
+
+<Page
+  description={wording.description}
+  locale={locale}
+  path={projectsPath}
+  title={`${heading} | ${fullName}`}
+>
+  <div class={styles.root}>
+    <h1 class={styles.heading}>{heading}</h1>
+    <p data-testid="intro">{wording.intro}</p>
+    <ul class={card.list}>
+      {pins.map(({ data }) => (
+        <PinCard pin={data} />
+      ))}
+    </ul>
+  </div>
+</Page>

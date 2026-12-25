@@ -75,7 +75,11 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       title: `${colorScheme} ${path}`,
     })),
   ),
-  // 文字の幅もブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
+  // 文字の幅もブラウザごとにわずかに違い、カードの説明やページの紹介文では行数が変わって比較が失敗するため、撮るときは折り返さず、はみ出した分を切る。
+  // 折り返さない説明の幅までカードが広がらないよう、clip ではなく hidden にする
+  unwrapLists =
+    "[data-testid=card], [data-testid=intro] { overflow: hidden !important; white-space: nowrap !important; }",
+  // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
   // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
   unwrapProse =
     ".prose, [data-testid=toc] { overflow: clip !important; white-space: nowrap !important; }",
@@ -209,7 +213,7 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログへのリンクと、資格の欄は e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログとプロジェクトへのリンクと、資格の欄は e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
       // 隠す要素を足すときも、表示した状態を検査してから外す
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
       const { incomplete, violations } = await new AxeBuilder({ page })
@@ -241,7 +245,7 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: `${hideText} ${unwrapProse}` });
+      await page.addStyleTag({ content: `${hideText} ${unwrapLists} ${unwrapProse}` });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす

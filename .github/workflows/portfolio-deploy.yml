@@ -24,7 +24,10 @@ jobs:
       - run: "docker compose run --rm portfolio pnpm install --frozen-lockfile"
       # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・.wrangler を作れるようにする
       - run: "chmod a+w portfolio"
-      - run: "docker compose run --rm portfolio pnpm build"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
       # compose.yaml で渡す環境変数が変わってもデプロイが止まらないよう、要るものはここで指定する
       - env:
           CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
