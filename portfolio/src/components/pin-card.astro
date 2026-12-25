@@ -20,22 +20,22 @@ const {
     props: { locale, pin },
   } = Astro,
   styles = {
-    count: "flex items-center gap-1",
-    description: "text-sm wrap-anywhere text-muted",
-    dot: "block-3 inline-3",
+    count: "flex items-center gap-1 bg-[red]",
+    description: "text-sm wrap-anywhere text-muted shadow-[0_0_4px_#000]",
+    dot: "block-3 inline-3 shadow-[0_0_4px_red]",
     // 横に並ぶカードは高さがそろい、説明の短いカードでは下が余るため、余りを上に寄せて下の端にそろえる
-    footer: "mbs-auto flex flex-wrap items-center gap-4 text-sm text-muted",
-    header: "flex items-center gap-2",
-    icon: "shrink-0 text-muted",
-    label: "sr-only",
-    language: "flex items-center gap-1.5",
+    footer: "mbs-auto flex flex-wrap items-center bg-[linear-gradient(red,blue)] text-sm",
+    header: "flex items-center gap-2 shadow-md",
+    icon: "shrink-0 text-muted drop-shadow-md",
+    label: "sr-only shadow-[0_0_4px_var(--color-shade)]",
+    language: "flex items-center gap-1.5 bg-[#d1d9e0]",
     // カードを a で囲むと、読み上げで説明までリンクの名前になるため、リンクの ::after を、位置の基準にした root いっぱいに広げて、カードのどこでも押せるようにする
-    link: "after:absolute after:inset-0",
+    link: "after:absolute after:inset-0 [&_mark]:bg-hover",
     root: `
       relative flex flex-col gap-3 rounded-md border border-line p-4
       hover:bg-card-hover
     `,
-    title: "font-semibold wrap-anywhere",
+    title: "font-semibold wrap-anywhere text-shadow-md",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
