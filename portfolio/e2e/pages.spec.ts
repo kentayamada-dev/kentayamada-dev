@@ -76,7 +76,7 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     })),
   ),
   // 文字の幅もブラウザごとにわずかに違い、プロジェクトのカードの長い説明では行数が変わって比較が失敗するため、撮るときはカードを折り返さず、はみ出した分を切る。
-  // clip では、折り返さない説明の幅までカードが広がるため、hidden にする
+  // 折り返さない説明の幅までカードが広がらないよう、clip ではなく hidden にする
   unwrapPins = "[data-testid=pin] { overflow: hidden !important; white-space: nowrap !important; }",
   // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
   // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
