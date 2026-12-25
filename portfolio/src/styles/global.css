@@ -76,11 +76,17 @@
 }
 
 /*
- * Tailwind の大きい影は、広がりを縮めてあり、画面の高さいっぱいのドロワーの横ではほとんど見えないため、縮めない影を決める
- * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css
+ * Tailwind の既定の影は、色を一緒に書かないと、上で決めていない黒になるため、すべて消し、使う影だけを決める。
+ * ドロワーの影は、広がりを縮めると、画面の高さいっぱいのドロワーの横ではほとんど見えないため、縮めない
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L406-L432
  */
 @theme {
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+  --shadow-*: initial;
+  --text-shadow-*: initial;
   --shadow-drawer: 0 8px 32px var(--color-shade);
+  --shadow-menu: 0 4px 6px -1px var(--color-shade), 0 2px 4px -2px var(--color-shade);
 }
 
 /*
