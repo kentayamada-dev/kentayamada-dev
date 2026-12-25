@@ -1,0 +1,30 @@
+# zone
+
+## 概要
+
+[`infra/zone/`](../infra/zone/) では、Cloudflare のゾーン全体に効く設定を Terraform で管理する。
+特定のアプリだけに効く設定は、そのアプリの Terraform に書く。
+
+- [`zone_settings.tf`](../infra/zone/zone_settings.tf): HTTPS の設定
+- [`security_txt.tf`](../infra/zone/security_txt.tf): 脆弱性の報告先を知らせる `security.txt`
+
+どちらも、ゾーンにあるすべてのホスト名に効く。
+
+## Terraform を実行する
+
+Terraform は、infra の Dev Container 内で、[`infra/zone/`](../infra/zone/) に移ってから実行する。 認証情報と state のバケットを用意する手順は、[infra](infra.md) にある。
+
+backend のエンドポイントと変数の値は、アカウントを特定できるため、git で管理しないファイルに書く。
+
+1. [`backend.tfbackend.example`](../infra/zone/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
+2. [`terraform.tfvars.example`](../infra/zone/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/zone/variables.tf) にある
+3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform plan` で変更を確認する
+4. 意図した変更だけなら、`terraform apply` で反映する
+
+初めて apply するときは、ゾーンにある HTTPS の設定を取り込んでから、コードの値に合わせる。
+値が違う設定は、plan に変更として出る。
+ダッシュボードで値を変えても、次に apply すると、コードの値に戻る。
+
+## security.txt の期限を延ばす
+
+`security.txt` には期限がある。切れる前に、[`security_txt.tf`](../infra/zone/security_txt.tf) の `expires` を延ばして apply する。
