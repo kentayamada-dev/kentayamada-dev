@@ -89,8 +89,8 @@ ${alerts}"
   ;;
 security-txt)
   title='chore: security.txt の期限（Expires）を延ばす'
-  labels=documentation
-  resolved_comment="[security.txt の定期検査](${run_url}) が終わりました。"
+  labels=security
+  resolved_comment="[security.txt の定期検査](${run_url}) が通りました。"
   security_txt_file=infra/zone/security_txt.tf
   body="[security.txt の定期検査](${run_url}) が失敗しました。期限が近いか過ぎているときは、[\`${security_txt_file}\`](${repo_url}/blob/${GITHUB_SHA:?}/${security_txt_file}) の \`expires\` を 1 年以内の先の日時に変え、\`terraform apply\` で反映してください。
 
