@@ -36,7 +36,7 @@ const readPlacement = (): Placement => {
 
 // 閉じたメニューは隠れていて、ページ全体の検査では調べられないため、開いてから検査する。このテストをやめるときは、e2e/pages.spec.ts でメニューを検査から外すのもやめる
 test.describe("開いたメニューのアクセシビリティ", { tag: "@pages" }, (): void => {
-  test("どのメニューも、ライトとダークの配色で開いて、違反がない", async ({
+  test("どのメニューも、ライトとダークの配色で開いて、項目にマウスを乗せても、違反がない", async ({
     page,
   }): Promise<void> => {
     // 開いているメニューだけを検査する。選んでいない項目のチェックは隠してあり、hidden-content が要確認に出すため外す。どの項目でも同じアイコンで、選んだ項目のものは検査される
@@ -46,6 +46,8 @@ test.describe("開いたメニューのアクセシビリティ", { tag: "@pages
         .options({ rules: axeRules }),
       inspect = async (colorScheme: "dark" | "light"): ReturnType<AxeBuilder["analyze"]> => {
         await page.emulateMedia({ colorScheme });
+        // 選んだ項目は、どのメニューにも 1 つだけある。乗せたときの色は、スマートフォンをまねる設定では変わらず、残りのプロジェクトで検査される
+        await page.getByRole("menuitemradio", { checked: true }).hover();
         return axe.analyze();
       };
     await page.goto("/ja/");
