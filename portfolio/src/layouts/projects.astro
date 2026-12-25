@@ -12,8 +12,8 @@ interface Props {
 }
 
 const descriptions: Readonly<Record<Locale, string>> = {
-    en: "Projects that software engineer Kenta Yamada has published on GitHub.",
-    ja: "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
+    en: "ソフトウェアエンジニア山田健太が GitHub で公開しているプロジェクトの一覧。",
+    ja: "Projects that software engineer Kenta Yamada has published on GitHub.",
   },
   entries = await getCollection("pins"),
   none = 0,
@@ -54,7 +54,7 @@ if (pins.length === none) {
   <div class={styles.root}>
     <h1 class={styles.heading}>{heading}</h1>
     <ul class={styles.list}>
-      {pins.map(({ data }) => (
+      {(locale === "en" ? pins.toReversed() : pins).map(({ data }) => (
         <PinCard locale={locale} pin={data} />
       ))}
     </ul>

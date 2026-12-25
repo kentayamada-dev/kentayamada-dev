@@ -30,7 +30,8 @@ const styles = {
   },
   {
     props: { description, locale, path, title },
-  } = Astro;
+  } = Astro,
+  url = path.replace("projects", "blog");
 ---
 
 <Base class={styles.body} description={description} locale={locale} title={title}>
@@ -40,7 +41,7 @@ const styles = {
       https://developers.google.com/search/docs/specialty/international/localized-versions
     */}
     {locales.map((alternate) => (
-      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate, path)} />
+      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate, url)} />
     ))}
     {/*
       /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
