@@ -28,7 +28,7 @@ fi
 mapfile -t lines <<<"${content}"
 found=()
 for line in "${lines[@]}"; do
-  if [[ ${line%$'\r'} =~ ^expires:[[:space:]]*(.*)$ ]]; then
+  if [[ ${line%$'\r'} =~ ^Expires:[[:space:]]*(.*)$ ]]; then
     found+=("${BASH_REMATCH[1]}")
   fi
 done
