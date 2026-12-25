@@ -1,4 +1,4 @@
-# ゾーン全体の設定のため、公開するホスト名だけでなく、同じゾーンのほかのホスト名にも効く。変えるときは、ほかのホスト名が使えなくならないかも確認する
+# どれもゾーンのすべてのホスト名に効くため、変えるときは、使えなくなるホスト名がないかを確認する
 locals {
   # キーは、Cloudflare の API の設定の名前。ここから消しても、ゾーンの設定は消したときの値のまま残る
   # https://github.com/cloudflare/terraform-provider-cloudflare/blob/v5.30.0/docs/resources/zone_setting.md?plain=1#L122

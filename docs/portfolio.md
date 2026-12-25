@@ -19,7 +19,7 @@
 どちらもビルドするときに作り、英語で書く。 `/ja/` で始まる存在しない URL には、[日本語のページ](../portfolio/src/pages/ja/404.astro) を返す。 404 のページは、Worker を動かさずに返す。
 リクエストごとに描くページを足すときは、[`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc) の `run_worker_first` にもパスを足す。足さないと、そのページは 404 になる。
 
-- [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクト・HTTPS の設定・`security.txt` を Terraform で作る
+- [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
 - [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
 - [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
 - [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
@@ -54,15 +54,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 ルールセットの ID は、Cloudflare API の「Get a zone entry point ruleset」で調べる。
 取り込むルールセットの名前は、[`redirect.tf`](../infra/portfolio/redirect.tf) の `name` と同じにする。違うと作り直しになる。
 
-Terraform は Worker の入れ物・ドメイン・www からのリダイレクト・HTTPS の設定・`security.txt` を管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
-
-HTTPS の設定は [`zone_settings.tf`](../infra/portfolio/zone_settings.tf) に書く。ゾーン全体に効くため、同じゾーンにあるほかのホスト名にも当たる。
-初めて apply するときは、ゾーンにある設定を取り込んでから、コードの値に合わせる。
-違う値は plan に変更として出るので、意図した変更かを確認してから apply する。
-ダッシュボードで変えた値は、次の apply でコードの値に戻る。
-
-脆弱性の報告先を知らせる `security.txt` は、[`security_txt.tf`](../infra/portfolio/security_txt.tf) に書く。
-期限（`expires`）があるため、切れる前に日付を延ばして apply する。
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
 
 ## デプロイのシークレットを登録する
 

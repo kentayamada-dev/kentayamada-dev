@@ -3,7 +3,7 @@ locals {
 }
 
 # Cloudflare が /.well-known/security.txt で配信する、脆弱性の報告先
-resource "cloudflare_security_txt" "portfolio" {
+resource "cloudflare_security_txt" "zone" {
   zone_id             = var.cloudflare_zone_id
   enabled             = true
   preferred_languages = "ja, en"

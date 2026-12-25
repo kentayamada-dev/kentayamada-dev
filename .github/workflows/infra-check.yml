@@ -23,6 +23,7 @@ jobs:
           infra/n8n infra/n8n/.terraform.lock.hcl
           infra/portfolio infra/portfolio/.terraform.lock.hcl
           infra/weather infra/weather/.terraform.lock.hcl
+          infra/zone infra/zone/.terraform.lock.hcl
       - run: "docker compose run --rm infra terraform fmt -check -diff -recursive"
       # CI には backend の設定と認証情報がないため、backend を使わずにプロバイダーだけを取得する
       # ロックファイルにランナーのプラットフォームのハッシュがないと validate が失敗するため、readonly にせず足させる。取得したパッケージは記録済みのハッシュと照合される
@@ -33,6 +34,8 @@ jobs:
       - run: "docker compose run --rm infra terraform -chdir=portfolio validate"
       - run: "docker compose run --rm infra terraform -chdir=weather init -backend=false -input=false"
       - run: "docker compose run --rm infra terraform -chdir=weather validate"
+      - run: "docker compose run --rm infra terraform -chdir=zone init -backend=false -input=false"
+      - run: "docker compose run --rm infra terraform -chdir=zone validate"
     timeout-minutes: 10
 name: "Terraform の書式・構文"
 on:
