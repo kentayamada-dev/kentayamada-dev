@@ -5,7 +5,6 @@ import { pages } from "./built-pages.ts";
 
 interface Overflow {
   readonly overflow: string;
-  readonly path: string;
   readonly width: number;
 }
 
@@ -27,25 +26,25 @@ const narrowestViewports: readonly ViewportSize[] = [
   };
 
 // はみ出しは配色で変わらないため、配色ごとには分けない
-test.describe("横のはみ出し", { tag: "@pages" }, (): void => {
-  test("どのページも、いちばん狭い窓で横に広がらない", async ({ context }): Promise<void> => {
-    const overflows = await Promise.all(
-      pages.flatMap(({ path }): Promise<Overflow>[] =>
+test.describe("どのページも、いちばん狭い窓で横に広がらない", { tag: "@pages" }, (): void => {
+  // 全ページのタブを 1 つのブラウザで同時に開くと、ページが増えるほど遅くなり、CI の遅いマシンの WebKit が制限時間に間に合わなくなるため、ページごとにテストを分ける
+  // https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/test-timeouts-js.md?plain=1#L10
+  for (const { path } of pages) {
+    test(path, async ({ context }): Promise<void> => {
+      const overflows = await Promise.all(
         narrowestViewports.map(async (viewport): Promise<Overflow> => {
           const tab = await context.newPage();
           await tab.setViewportSize(viewport);
           await tab.goto(path);
-          return { overflow: await tab.evaluate(readOverflow), path, width: viewport.width };
+          return { overflow: await tab.evaluate(readOverflow), width: viewport.width };
         }),
-      ),
-    );
-
-    expect
-      .soft(overflows)
-      .toStrictEqual(
-        pages.flatMap(({ path }): Overflow[] =>
-          narrowestViewports.map(({ width }): Overflow => ({ overflow: "0px", path, width })),
-        ),
       );
-  });
+
+      expect
+        .soft(overflows)
+        .toStrictEqual(
+          narrowestViewports.map(({ width }): Overflow => ({ overflow: "0px", width })),
+        );
+    });
+  }
 });
