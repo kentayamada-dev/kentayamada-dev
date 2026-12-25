@@ -1,6 +1,6 @@
 import process from "node:process";
 
-import { array, boolean, number, object, string } from "astro/zod";
+import { array, boolean, object, string } from "astro/zod";
 
 import { githubUrl } from "../src/person.ts";
 
@@ -10,24 +10,17 @@ interface Failure {
 
 interface Repository {
   readonly description: string | null;
-  readonly forkCount: number;
   readonly isPrivate: boolean;
   readonly name: string;
-  readonly primaryLanguage: { readonly color: string | null; readonly name: string } | null;
-  readonly stargazerCount: number;
   readonly url: string;
 }
 
-// 説明と言語は、GitHub になければ空文字にする
+// 説明は、GitHub になければ空文字にする
 interface Pin {
   readonly description: string;
-  readonly forks: number;
   readonly id: string;
-  readonly language: string;
-  readonly languageColor: string;
   readonly name: string;
   readonly position: number;
-  readonly stars: number;
   readonly url: string;
 }
 
@@ -35,34 +28,22 @@ interface Pin {
 const deadline = 30_000,
   errorSchema = object({ message: string() }),
   failureSchema = object({ errors: array(errorSchema).default([]) }),
-  languageSchema = object({ color: string().nullable(), name: string() }),
   login = new URL(githubUrl).pathname.replace("/", ""),
   nodeSchema = object({
     description: string().nullable(),
-    forkCount: number(),
     isPrivate: boolean(),
     name: string(),
-    primaryLanguage: languageSchema.nullable(),
-    stargazerCount: number(),
     url: string(),
   }),
   none = 0,
   ownerSchema = object({ pinnedItems: object({ nodes: array(nodeSchema) }) }),
-  pinFrom = (repository: Repository, position: number): Pin => {
-    const { description, forkCount, name, primaryLanguage, stargazerCount, url } = repository,
-      { color, name: language } = primaryLanguage ?? { color: "", name: "" };
-    return {
-      description: description ?? "",
-      forks: forkCount,
-      id: name,
-      language,
-      languageColor: color ?? "currentColor",
-      name,
-      position,
-      stars: stargazerCount,
-      url,
-    };
-  },
+  pinFrom = ({ description, name, url }: Repository, position: number): Pin => ({
+    description: description ?? "",
+    id: name,
+    name,
+    position,
+    url,
+  }),
   pinnedSchema = object({ data: object({ user: ownerSchema }) }),
   // ピンは、リポジトリと gist を合わせて 6 つまで選べる。gist のピンは載せない
   // https://github.com/github/docs/blob/85f35436550ee9843a0e0c3a2b95b0017defb77c/content/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile.md?plain=1#L30
@@ -72,14 +53,8 @@ const deadline = 30_000,
         nodes {
           ... on Repository {
             description
-            forkCount
             isPrivate
             name
-            primaryLanguage {
-              color
-              name
-            }
-            stargazerCount
             url
           }
         }

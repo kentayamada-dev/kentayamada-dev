@@ -1,34 +1,19 @@
 ---
 import RepositoryIcon from "@lucide/astro/icons/book";
-import ForkIcon from "@lucide/astro/icons/git-fork";
-import StarIcon from "@lucide/astro/icons/star";
 import type { CollectionEntry } from "astro:content";
 
-import type { Locale } from "@/locales.ts";
-
 interface Props {
-  locale: Locale;
   pin: CollectionEntry<"pins">["data"];
 }
 
-interface Wording {
-  forks: string;
-  stars: string;
-}
-
 const {
-    props: { locale, pin },
+    props: { pin },
   } = Astro,
   styles = {
-    count: "flex items-center gap-1",
     description: "text-sm wrap-anywhere text-muted",
-    dot: "block-3 inline-3",
-    // 横に並ぶカードは高さがそろい、説明の短いカードでは下が余るため、余りを上に寄せて下の端にそろえる
-    footer: "mbs-auto flex flex-wrap items-center gap-4 text-sm text-muted",
     header: "flex items-center gap-2",
     icon: "shrink-0 text-muted",
     label: "sr-only",
-    language: "flex items-center gap-1.5",
     // カードを a で囲むと、読み上げで説明までリンクの名前になるため、リンクの ::after を、位置の基準にした root いっぱいに広げて、カードのどこでも押せるようにする
     link: "after:absolute after:inset-0",
     root: `
@@ -36,18 +21,7 @@ const {
       hover:bg-card-hover
     `,
     title: "font-semibold wrap-anywhere",
-  },
-  wordings: Readonly<Record<Locale, Wording>> = {
-    en: {
-      forks: "Forks: ",
-      stars: "Stars: ",
-    },
-    ja: {
-      forks: "フォーク: ",
-      stars: "スター: ",
-    },
-  },
-  { [locale]: wording } = wordings;
+  };
 ---
 
 <li class={styles.root} data-testid="pin">
@@ -68,29 +42,4 @@ const {
       {pin.description}
     </p>
   )}
-  <div class={styles.footer}>
-    {pin.language !== "" && (
-      <span class={styles.language}>
-        <svg class={styles.dot} viewBox="0 0 12 12" aria-hidden="true">
-          <circle cx="6" cy="6" r="6" fill={pin.languageColor} />
-        </svg>
-        {pin.language}
-      </span>
-    )}
-    {/* GitHub のカードと同じく、0 のときは出さない */}
-    {pin.stars > 0 && (
-      <span class={styles.count}>
-        <StarIcon class={styles.icon} size={16} />
-        <span class={styles.label}>{wording.stars}</span>
-        {pin.stars}
-      </span>
-    )}
-    {pin.forks > 0 && (
-      <span class={styles.count}>
-        <ForkIcon class={styles.icon} size={16} />
-        <span class={styles.label}>{wording.forks}</span>
-        {pin.forks}
-      </span>
-    )}
-  </div>
 </li>

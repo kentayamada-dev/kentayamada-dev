@@ -35,10 +35,6 @@ interface PageIcons {
 type Link = readonly [href: string | null, base: string];
 
 const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
-  // 文字の幅はブラウザごとにわずかに違い、プロジェクトのカードでは、文字のあとに並ぶアイコンがずれて比較が失敗するため、撮るときは文字の幅を固定し、折り返さない。
-  // カードの行の作り（src/components/pin-card.astro）を変えるときは、ここも合わせる
-  fixPins =
-    "[data-testid=pin] { overflow: hidden !important; white-space: nowrap !important; } [data-testid=pin] > div > :not(svg) { inline-size: 4rem !important; }",
   // 配色ごとに、テーマのボタンが隠すアイコンを返す。src/components/theme/menu.astro でアイコンの出し分けを変えるときは、ここも合わせる
   hiddenIcon = (colorScheme: Target["colorScheme"]): string => {
     if (colorScheme === "dark") {
@@ -79,7 +75,10 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       title: `${colorScheme} ${path}`,
     })),
   ),
-  // 文字の幅もブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
+  // 文字の幅もブラウザごとにわずかに違い、プロジェクトのカードの長い説明では行数が変わって比較が失敗するため、撮るときはカードを折り返さず、はみ出した分を切る。
+  // clip では、折り返さない説明の幅までカードが広がるため、hidden にする
+  unwrapPins = "[data-testid=pin] { overflow: hidden !important; white-space: nowrap !important; }",
+  // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
   // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
   unwrapProse =
     ".prose, [data-testid=toc] { overflow: clip !important; white-space: nowrap !important; }",
@@ -245,7 +244,7 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: `${fixPins} ${hideText} ${unwrapProse}` });
+      await page.addStyleTag({ content: `${hideText} ${unwrapPins} ${unwrapProse}` });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす

@@ -15,12 +15,8 @@ type PostSchema = ZodObject<{
 
 type PinSchema = ZodObject<{
   description: ZodString;
-  forks: ZodNumber;
-  language: ZodString;
-  languageColor: ZodString;
   name: ZodString;
   position: ZodNumber;
-  stars: ZodNumber;
   url: ZodString;
 }>;
 
@@ -45,12 +41,8 @@ export const collections: Collections = {
     loader: requestPins,
     schema: object({
       description: string(),
-      forks: number(),
-      language: string(),
-      languageColor: string(),
       name: string(),
       position: number(),
-      stars: number(),
       url: string(),
     }),
   }),

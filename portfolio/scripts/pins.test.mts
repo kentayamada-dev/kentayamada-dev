@@ -14,11 +14,8 @@ const answer = (body: unknown, status: number): void => {
   repository = (name: string, others: Json): Json => {
     const defaults = {
       description: "",
-      forkCount: 0,
       isPrivate: false,
       name,
-      primaryLanguage: { color: "#3178c6", name: "TypeScript" },
-      stargazerCount: 0,
       url: `https://github.com/octocat/${name}`,
     };
     return Object.assign(defaults, others);
@@ -26,46 +23,33 @@ const answer = (body: unknown, status: number): void => {
 
 describe("ピンしたリポジトリの読み取り", (): void => {
   test("カードに出す項目を、ピンの順に返す", async (): Promise<void> => {
-    const zebra = repository("zebra", { description: "Stripes.", forkCount: 1, stargazerCount: 5 });
+    const zebra = repository("zebra", { description: "Stripes." });
     answer(pinned([zebra, repository("apple", {})]), 200);
 
     await expect(requestPins()).resolves.toStrictEqual([
       {
         description: "Stripes.",
-        forks: 1,
         id: "zebra",
-        language: "TypeScript",
-        languageColor: "#3178c6",
         name: "zebra",
         position: 0,
-        stars: 5,
         url: "https://github.com/octocat/zebra",
       },
       {
         description: "",
-        forks: 0,
         id: "apple",
-        language: "TypeScript",
-        languageColor: "#3178c6",
         name: "apple",
         position: 1,
-        stars: 0,
         url: "https://github.com/octocat/apple",
       },
     ]);
   });
 });
 
-describe("項目の値やピンがないとき", (): void => {
-  test("説明・言語・言語の色がなくても読める", async (): Promise<void> => {
-    const colorless = repository("colorless", { primaryLanguage: { color: null, name: "Text" } }),
-      empty = repository("empty", { description: null, primaryLanguage: null });
-    answer(pinned([colorless, empty]), 200);
+describe("説明やピンがないとき", (): void => {
+  test("説明がなければ空文字にする", async (): Promise<void> => {
+    answer(pinned([repository("empty", { description: null })]), 200);
 
-    await expect(requestPins()).resolves.toMatchObject([
-      { language: "Text", languageColor: "currentColor", name: "colorless" },
-      { description: "", language: "", name: "empty" },
-    ]);
+    await expect(requestPins()).resolves.toMatchObject([{ description: "", name: "empty" }]);
   });
 
   test("ピンがなければ空を返す", async (): Promise<void> => {
