@@ -20,9 +20,9 @@ const {
     props: { locale, pin },
   } = Astro,
   styles = {
-    count: "flex items-center gap-1",
-    description: "text-sm wrap-anywhere text-muted",
-    dot: "block-3 inline-3",
+    count: "flex items-center gap-1 bg-[red]",
+    description: "text-sm wrap-anywhere text-[rgb(81,90,100)]",
+    dot: "block-3 bg-red-500 inline-3",
     // 横に並ぶカードは高さがそろい、説明の短いカードでは下が余るため、余りを上に寄せて下の端にそろえる
     footer: "mbs-auto flex flex-wrap items-center gap-4 text-sm text-muted",
     header: "flex items-center gap-2",
@@ -32,7 +32,7 @@ const {
     // カードを a で囲むと、読み上げで説明までリンクの名前になるため、リンクの ::after を、位置の基準にした root いっぱいに広げて、カードのどこでも押せるようにする
     link: "after:absolute after:inset-0",
     root: `
-      relative flex flex-col gap-3 rounded-md border border-line p-4
+      relative flex flex-col gap-3 rounded-md border border-[#d1d9e0] p-4
       hover:bg-card-hover
     `,
     title: "font-semibold wrap-anywhere",
