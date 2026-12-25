@@ -118,8 +118,8 @@ const deadline = 30_000,
   // GitHub のプロフィールでピンしている公開のリポジトリを、ピンの順に返す。
   // 型の検査と lint もコレクションを読み込むため、トークンがなくても止めずに空を返す。空のままページを作ることは、src/layouts/projects.astro が止める
   requestPins = async (): Promise<Pin[]> => {
-    const githubToken = process.env["GITHUB_TOKEN"];
-    if (githubToken === undefined) {
+    const githubToken = process.env["GITHUB_TOKEN"] ?? "none";
+    if (githubToken === "none") {
       return [];
     }
     return readPins(await readBody(githubToken));
