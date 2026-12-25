@@ -30,6 +30,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 `security.txt` には期限がある。
 期限が近づくと、[定期検査](../.github/workflows/security-txt.yml) が issue で知らせるので、次の手順で延ばす。
 
-1. [`security_txt.tf`](../infra/zone/security_txt.tf) の `expires` を、1 年以内の先の日時に変え、main にマージする
-2. 「Terraform を実行する」の手順で、`terraform apply` を実行する
-3. 定期検査を Actions の画面から手動で動かし、issue が閉じることを確認する
+1. [`security_txt.tf`](../infra/zone/security_txt.tf) の `expires` を、今から 1 年以内の日時へ延ばす
+2. 変更を main にマージする
+3. 「Terraform を実行する」の手順で、`terraform apply` を実行する
+4. 定期検査を Actions の画面から手動で動かし、issue が閉じることを確認する

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GNU の sed（s の I フラグ）と date（--date）を使うため、macOS では動かない
+# GNU の date（--date）を使うため、macOS では動かない
 set -euo pipefail
 
 # jscpd:ignore-start 版の確認は、各スクリプトだけで読めるよう、意図して同じものを書く
@@ -25,7 +25,14 @@ if ! content=$(curl --fail --silent --show-error --max-time 30 "${url}"); then
 fi
 
 # 項目名は大文字と小文字を区別せず、行末は CRLF のこともある https://www.rfc-editor.org/rfc/rfc9116#section-2 https://www.rfc-editor.org/rfc/rfc9116#section-2.2
-mapfile -t found < <(sed -n 's/\r$//; s/^expires:[[:space:]]*//Ip' <<<"${content}")
+shopt -s nocasematch
+mapfile -t lines <<<"${content}"
+found=()
+for line in "${lines[@]}"; do
+  if [[ ${line%$'\r'} =~ ^expires:[[:space:]]*(.*)$ ]]; then
+    found+=("${BASH_REMATCH[1]}")
+  fi
+done
 # Expires は必ず 1 つだけ書く項目のため、ないときも複数あるときも誤りとする https://www.rfc-editor.org/rfc/rfc9116#section-2.5.5
 if ((${#found[@]} != 1)); then
   echo "エラー: ${url} の Expires が ${#found[@]} 個あります。1 個だけにしてください" >&2
