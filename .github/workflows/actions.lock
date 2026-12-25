@@ -35,6 +35,8 @@ workflows:
     '.github/workflows/renovate.yml':
         - 'actions/create-github-app-token@v3.4.0'
         - 'renovatebot/github-action@v46.3.15'
+    '.github/workflows/security-txt.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/settings-drift.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca'
