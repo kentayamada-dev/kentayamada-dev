@@ -9,6 +9,7 @@ const lists: readonly CardList[] = [
     { path: "/ja/blog/", title: "ブログ" },
     { path: "/ja/projects/", title: "プロジェクト" },
   ],
+  none = 0,
   readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
     elements.map((element): string | null => element.getAttribute("href"));
 
@@ -30,7 +31,7 @@ test.describe("カードの余白も、カードのリンクになる", { tag: "
           }),
         );
 
-      await expect.soft(cards).not.toHaveCount(0);
+      await expect.soft(cards).not.toHaveCount(none);
 
       expect.soft(reached).toStrictEqual(hrefs);
     });
