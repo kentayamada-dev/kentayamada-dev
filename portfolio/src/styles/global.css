@@ -76,6 +76,32 @@
 }
 
 /*
+ * 記事の色も、上で決めた色だけにする。書かない変数はプラグインの既定の灰色のまま残るため、プラグインを上げて変数が増えたら、ここにも足す。
+ * 上で決めた色はダークで変わるため、ダーク用の --tw-prose-invert-* と prose-invert は使わない
+ * https://github.com/tailwindlabs/tailwindcss-typography/blob/v0.5.20/src/styles.js#L1142-L1159
+ */
+@utility prose-site {
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-bullets: var(--color-foreground);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-code: var(--color-foreground);
+  --tw-prose-counters: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-kbd: var(--color-foreground);
+  --tw-prose-kbd-shadows: var(--color-line);
+  --tw-prose-lead: var(--color-muted);
+  --tw-prose-links: var(--color-foreground);
+  --tw-prose-pre-bg: var(--color-hover);
+  --tw-prose-pre-code: var(--color-foreground);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-td-borders: var(--color-line);
+  --tw-prose-th-borders: var(--color-line);
+}
+
+/*
  * Tailwind の既定の影は、色を一緒に書かないと、上で決めていない黒になるため、すべて消し、使う影だけを決める。
  * ドロワーの影は、広がりを縮めると、画面の高さいっぱいのドロワーの横ではほとんど見えないため、縮めない
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L406-L432
