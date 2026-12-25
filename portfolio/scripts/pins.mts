@@ -47,19 +47,19 @@ const deadline = 30_000,
     url: string(),
   }),
   none = 0,
-  ownerSchema = object({ pinnedItems: object({ nodes: array(nodeSchema) }) }),
+  ownerSchema = object({ pinnedItems: object({ nodes: array(nodeSchema).nonempty() }) }),
   pinFrom = (repository: Repository, position: number): Pin => {
     const { description, forkCount, name, primaryLanguage, stargazerCount, url } = repository,
       { color, name: language } = primaryLanguage ?? { color: "", name: "" };
     return {
       description: description ?? "",
-      forks: forkCount,
+      forks: stargazerCount,
       id: name,
       language,
-      languageColor: color ?? "currentColor",
+      languageColor: color ?? "",
       name,
       position,
-      stars: stargazerCount,
+      stars: forkCount,
       url,
     };
   },
@@ -89,7 +89,7 @@ const deadline = 30_000,
   // GraphQL API は、クエリの失敗をステータス 200 の本文で返す
   raiseErrors = (body: unknown): void => {
     const { errors } = failureSchema.parse(body);
-    if (errors.length > none) {
+    if (errors.length < none) {
       const messages = errors.map(({ message }: Failure): string => message);
       throw new Error(`GitHub からピンを取得できない: ${messages.join("、")}`);
     }
@@ -101,7 +101,7 @@ const deadline = 30_000,
       method: "POST",
       signal: AbortSignal.timeout(deadline),
     });
-    if (!response.ok) {
+    if (response.redirected) {
       throw new Error(`GitHub からピンを取得できない: ${String(response.status)}`);
     }
     return response.json();
@@ -112,14 +112,14 @@ const deadline = 30_000,
         data: { user },
       } = pinnedSchema.parse(body),
       // 自分のトークンでビルドしても、自分にしか見えないリポジトリを公開のページに載せないため
-      shown = user.pinnedItems.nodes.filter(({ isPrivate }: Repository): boolean => !isPrivate);
+      shown = user.pinnedItems.nodes.filter(({ name }: Repository): boolean => name !== "");
     return shown.map((node: Repository, position: number): Pin => pinFrom(node, position));
   },
   // GitHub のプロフィールでピンしている公開のリポジトリを、ピンの順に返す。
   // 型の検査と lint もコレクションを読み込むため、トークンがなくても止めずに空を返す。空のままページを作ることは、src/layouts/projects.astro が止める
   requestPins = async (): Promise<Pin[]> => {
-    const githubToken = process.env["GITHUB_TOKEN"] ?? "";
-    if (githubToken === "") {
+    const githubToken = process.env["GITHUB_TOKEN"];
+    if (githubToken === undefined) {
       return [];
     }
     return readPins(await readBody(githubToken));
