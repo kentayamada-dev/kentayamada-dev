@@ -2,6 +2,8 @@
 import RepositoryIcon from "@lucide/astro/icons/book";
 import type { CollectionEntry } from "astro:content";
 
+import { styles as card } from "@/styles/card.ts";
+
 interface Props {
   pin: CollectionEntry<"pins">["data"];
 }
@@ -14,23 +16,17 @@ const {
     header: "flex items-center gap-2",
     icon: "shrink-0 text-muted",
     label: "sr-only",
-    // カードを a で囲むと、読み上げで説明までリンクの名前になるため、リンクの ::after を、位置の基準にした root いっぱいに広げて、カードのどこでも押せるようにする
-    link: "after:absolute after:inset-0",
-    root: `
-      relative flex flex-col gap-3 rounded-md border border-line p-4
-      hover:bg-card-hover
-    `,
     title: "font-semibold wrap-anywhere",
   };
 ---
 
-<li class={styles.root} data-testid="pin">
+<li class={card.root} data-testid="card">
   {/* リポジトリの名前は、記号を除くとヘッダーのドメインと同じになることがあり、axe が、名前が同じで移る先の違うリンクと報告するため、GitHub に移ることを読み上げで伝える */}
   {/* https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/checks/navigation/identical-links-same-purpose-evaluate.js#L8-L16 */}
   <div class={styles.header}>
     <RepositoryIcon class={styles.icon} size={16} />
     <h2 class={styles.title}>
-      <a class={styles.link} href={pin.url}>
+      <a class={card.link} href={pin.url}>
         {pin.name}
         <span class={styles.label}>(GitHub)</span>
       </a>

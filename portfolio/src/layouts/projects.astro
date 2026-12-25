@@ -6,6 +6,7 @@ import Page from "@/layouts/page.astro";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
 import { projectsPath, projectsTitle } from "@/projects.ts";
+import { styles as card } from "@/styles/card.ts";
 
 interface Props {
   locale: Locale;
@@ -22,10 +23,6 @@ const descriptions: Readonly<Record<Locale, string>> = {
   pins = entries.toSorted((left, right): number => left.data.position - right.data.position),
   styles = {
     heading: "text-lg font-semibold",
-    list: `
-      grid auto-rows-fr gap-4
-      xl:grid-cols-2
-    `,
     root: "flex flex-col gap-4",
   },
   {
@@ -53,7 +50,7 @@ if (pins.length === none) {
 >
   <div class={styles.root}>
     <h1 class={styles.heading}>{heading}</h1>
-    <ul class={styles.list}>
+    <ul class={card.list}>
       {pins.map(({ data }) => (
         <PinCard pin={data} />
       ))}

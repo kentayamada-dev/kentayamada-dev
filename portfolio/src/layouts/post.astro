@@ -22,6 +22,7 @@ const deepest = 3,
       flex flex-col gap-6
       xl:flex-1 xl:min-inline-0
     `,
+    date: "text-muted",
     root: "xl:flex xl:gap-12",
     title: "text-2xl font-semibold wrap-anywhere",
   },
@@ -50,7 +51,9 @@ const deepest = 3,
   <div class={styles.root}>
     <article class={styles.article}>
       <div>
-        <PostDate date={data.date} locale={locale} updated={data.updated} />
+        <div class={styles.date}>
+          <PostDate date={data.date} locale={locale} updated={data.updated} />
+        </div>
         <h1 class={styles.title}>{data.title}</h1>
       </div>
       <Prose>

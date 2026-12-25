@@ -75,9 +75,10 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
       title: `${colorScheme} ${path}`,
     })),
   ),
-  // 文字の幅もブラウザごとにわずかに違い、プロジェクトのカードの長い説明では行数が変わって比較が失敗するため、撮るときはカードを折り返さず、はみ出した分を切る。
+  // 文字の幅もブラウザごとにわずかに違い、カードの長い説明では行数が変わって比較が失敗するため、撮るときはカードを折り返さず、はみ出した分を切る。
   // 折り返さない説明の幅までカードが広がらないよう、clip ではなく hidden にする
-  unwrapPins = "[data-testid=pin] { overflow: hidden !important; white-space: nowrap !important; }",
+  unwrapCards =
+    "[data-testid=card] { overflow: hidden !important; white-space: nowrap !important; }",
   // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
   // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
   unwrapProse =
@@ -244,7 +245,7 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: `${hideText} ${unwrapPins} ${unwrapProse}` });
+      await page.addStyleTag({ content: `${hideText} ${unwrapCards} ${unwrapProse}` });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす

@@ -1,0 +1,35 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import { blogPath } from "@/blog.ts";
+import PostDate from "@/components/post-date.astro";
+import type { Post } from "@/posts.ts";
+import { styles as card } from "@/styles/card.ts";
+
+interface Props {
+  post: Post;
+}
+
+const {
+    props: {
+      post: { entry, locale, slug },
+    },
+  } = Astro,
+  { data } = entry,
+  styles = {
+    // タイトルの行数がカードごとに違っても説明の位置がそろうよう、カードの下に寄せる
+    description: "mbs-auto line-clamp-3 text-sm wrap-anywhere text-muted",
+    root: "min-block-72",
+    title: "text-2xl wrap-anywhere",
+  };
+---
+
+<li class:list={[card.root, styles.root]} data-testid="card">
+  <PostDate date={data.date} locale={locale} />
+  <h2 class={styles.title}>
+    <a class={card.link} href={getRelativeLocaleUrl(locale, `${blogPath}/${slug}`)}>
+      {data.title}
+    </a>
+  </h2>
+  <p class={styles.description}>{data.description}</p>
+</li>

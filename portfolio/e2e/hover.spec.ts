@@ -15,7 +15,8 @@ const canHover = (): boolean => globalThis.matchMedia("(hover: hover)").matches,
   // 記事を足すか消しても直さずに済むよう、目次を検査する記事は、ビルドしたページから選ぶ
   { path: article } = pages.find(({ path }): boolean => /\/blog\/./v.test(path)) ?? { path: "" },
   targets: readonly Target[] = [
-    { path: "/ja/projects/", testId: "pin", title: "プロジェクトのカード" },
+    { path: "/ja/blog/", testId: "card", title: "ブログのカード" },
+    { path: "/ja/projects/", testId: "card", title: "プロジェクトのカード" },
     { path: "/ja/projects/", testId: "drawer-nav", title: "名前の下のリンク" },
     { path: article, testId: "toc", title: "記事の目次" },
   ];
