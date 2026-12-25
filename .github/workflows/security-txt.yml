@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 5
 name: "security.txt の期限"
 on:
+  # 検証用。マージしない
+  pull_request: {}
   # 期限は日が経つだけで近づき、PR の検査では見つからないため、定期的に検査する
   schedule:
     - cron: "17 1 * * 1"
