@@ -43,10 +43,10 @@ test.describe("マウスを乗せても、アクセシビリティの違反が�
 
       expect.soft(await page.evaluate(canHover)).toBe(true);
       expect
-        .soft(await inspect("light"), "ライト")
+        .soft(await inspect("light"), "ホバー・ライト")
         .toMatchObject({ incomplete: [], violations: [] });
       expect
-        .soft(await inspect("dark"), "ダーク")
+        .soft(await inspect("dark"), "ホバー・ダーク")
         .toMatchObject({ incomplete: [], violations: [] });
     });
   }
