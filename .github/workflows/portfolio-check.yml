@@ -116,9 +116,12 @@ jobs:
         with:
           name: "playwright-report"
           path: "portfolio/playwright-report/"
-      # CSS と HTML の検査は、ビルドし直さずに、テストのステップでビルドしたものを検査する
+      # CSS・HTML・デプロイの検査は、ビルドし直さずに、テストのステップでビルドしたものを検査する
       - run: "docker compose run --rm portfolio pnpm lint:css"
       - run: "docker compose run --rm html-checker"
+      # cf が読めない設定やビルドを、マージ後のデプロイより前に見つける。API を呼ばず、トークンも要らない
+      # https://developers.cloudflare.com/cf/ci/#check-pull-requests-with-a-dry-run
+      - run: "docker compose run --rm portfolio pnpm exec cf deploy --prebuilt --dry-run"
       - env:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
