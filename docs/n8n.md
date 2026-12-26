@@ -74,7 +74,7 @@ cloudflared の年が変わる更新（major）は、自動マージの対象外
 
 ## n8n の major 更新を反映する
 
-データベースの形が大きく変わるため、データをコピーしてから反映する。 n8n の [バックアップのガイド](https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore) も、更新する前に完全なバックアップを取るよう勧めている。 SQLite のデータベース・暗号化キー・ファイルは、すべて `/srv/n8n/data` に入っている。
+データベースの形が大きく変わるため、データをコピーしてから反映する。 n8n も [公式ガイド](https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore) で、更新する前に完全なバックアップを取るよう勧めている。 SQLite のデータベース・暗号化キー・ファイルは、すべて `/srv/n8n/data` に入っている。
 
 反映する前に、次を確認する。
 
@@ -83,7 +83,7 @@ cloudflared の年が変わる更新（major）は、自動マージの対象外
 - `/srv/n8n` の空きが、`/srv/n8n/data` の大きさより多い。`df -h /srv/n8n` と `sudo du -sh /srv/n8n/data` で見る
 - 前のコピー `/srv/n8n/data-backup` が残っていない。残っていると、新しいコピーがそのなかに入る
 
-Renovate の起動と重ならない時刻に、サーバーの `n8n/` で次のコマンドを順に実行する。
+サーバーで `n8n/` に移り、次のコマンドを順に実行する。 Renovate の起動と重なる時刻は避ける。
 
 ```bash
 git pull
@@ -96,13 +96,13 @@ sudo docker compose up -d
 SQLite のファイルは、書き込み中にコピーすると壊れることがあるため、n8n を止めてからコピーする。
 
 反映したら、画面にログインでき、Webhook と定期実行のワークフローが動くことを確認する。
-問題がなければ、`/srv/n8n/data-backup` を消す。暗号化キーと認証情報が入っているため、残しておかない。
+問題がなければ、`/srv/n8n/data-backup` を消す。暗号化キーと認証情報が入っているため、残さない。
 
 ## n8n を元の版に戻す
 
 版を戻すだけでは、データベースの形は元に戻らない。 n8n を止め、更新する前にコピーしたデータと入れ替えてから、元の版で起動する。更新した後の変更は失われる。
 
-サーバーの `n8n/` で次のコマンドを順に実行する。 `<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
+サーバーで `n8n/` に移り、次のコマンドを順に実行する。 `<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
 
 ```bash
 sudo docker compose stop n8n
