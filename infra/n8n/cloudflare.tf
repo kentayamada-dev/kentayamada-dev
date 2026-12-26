@@ -70,8 +70,8 @@ resource "cloudflare_zero_trust_access_policy" "n8n_owner" {
   include    = [for email in var.access_allowed_emails : { email = { email = email } }]
 }
 
-# 偽のリクエストは n8n の Slack トリガーが署名で弾くが、Slack の認証情報に Signature Secret がないと検証せずに通すため、必ず入れる
-# https://github.com/n8n-io/n8n/blob/n8n@2.47.3/packages/nodes-base/nodes/Slack/SlackTriggerHelpers.ts#L104-L148
+# 偽のリクエストは、n8n の Slack トリガーが署名で弾くため、Access では誰でも通す
+# https://github.com/n8n-io/n8n/blob/n8n@3.7.6/packages/nodes-base/nodes/Slack/SlackTriggerHelpers.ts#L106-L156
 resource "cloudflare_zero_trust_access_policy" "n8n_webhook_bypass" {
   account_id = var.cloudflare_account_id
   name       = "n8n - bypass webhooks"
