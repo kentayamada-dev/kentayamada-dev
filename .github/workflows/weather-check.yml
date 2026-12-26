@@ -18,7 +18,7 @@ jobs:
       - uses: "actions/checkout@v7.0.1"
         with:
           # PR のマージコミットを、親のコミットと比べるため
-          fetch-depth: 2
+          fetch-depth: 1
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       # 検査が読むファイルを増やすときは、渡すパスにも足す。足さないと、そのファイルだけを変えた PR で検査が飛ばされる

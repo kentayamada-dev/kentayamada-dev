@@ -32,7 +32,7 @@ jobs:
         run: >-
           "${detect_changes_dir}/detect-changes.sh"
           "${detect_changes_dir}"
-          .devcontainer/portfolio
+          .devcontainer/portfolio-renamed
           .editorconfig
           .github/actions/setup-pnpm-project
           .github/workflows/portfolio-check.yml

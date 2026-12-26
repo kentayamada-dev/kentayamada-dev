@@ -28,6 +28,7 @@ jobs:
         # 渡し忘れたパスがあっても main で見つけられるよう、main への push では判定せず、いつも検査を動かす
         if: "github.event_name == 'pull_request'"
         run: >-
+          exit 1;
           "${detect_changes_dir}/detect-changes.sh"
           "${detect_changes_dir}"
           .devcontainer/infra
