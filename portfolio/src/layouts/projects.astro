@@ -23,7 +23,7 @@ const entries = await getCollection("pins"),
   // https://github.com/withastro/docs/blob/1a65f7cea67e060bd4a60b3c00cc6a7f0732b417/src/content/docs/en/guides/content-collections.mdx?plain=1#L449
   pins = entries.toSorted((left, right): number => left.data.position - right.data.position),
   styles = {
-    heading: "text-lg font-semibold",
+    heading: "text-title font-semibold",
     root: "flex flex-col gap-4",
   },
   // ピンを変えても直さずに済むよう、プロジェクトの名前や種類は書かない
