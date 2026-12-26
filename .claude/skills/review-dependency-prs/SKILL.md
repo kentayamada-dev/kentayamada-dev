@@ -55,7 +55,7 @@ gh pr list --label dependencies --state open --limit 100 --json number,title,hea
    - `{owner}` を含むパスは引用符で囲む。囲まないと、`gh` がサンドボックスのなかで実行され、設定を読めずに失敗することがある
 
 2. 本文を一時ファイルに書く。前のコメントがあれば、`gh api "repos/{owner}/{repo}/issues/comments/<id>" --jq .body` で読む
-   - 前のコメントの「決めたこと」に決めた内容があれば、その節を本文の末尾にそのまま引き継ぐ。ひな形にはない節だが、消すと決めた経緯が失われるため
+   - 前のコメントで「決めたこと」に決めた内容があれば、その節を本文の末尾にそのまま引き継ぐ。ひな形にはない節だが、消すと決めた経緯が失われるため
 3. 前のコメントがなければ `gh pr comment <番号> --body-file <ファイル>` で投稿する。あれば `gh api --method PATCH "repos/{owner}/{repo}/issues/comments/<id>" -F body=@<ファイル>` で書き換える
 
 ## 4. 片付けて報告する
