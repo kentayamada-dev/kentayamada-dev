@@ -104,6 +104,10 @@
       matchPackageNames: ["renovate/renovate", "renovatebot/github-action"],
       schedule: ["* 0-3 * * *"],
     },
+    // n8n は新しい minor を試験公開の版として先に出すが、Docker Hub のタグからは安定版と見分けられないため、minor は安定版かを見てから手でマージする。patch の自動マージが minor の PR にまとめられて止まらないよう、minor ごとに PR を分ける
+    // https://docs.n8n.io/release-notes/ https://github.com/renovatebot/renovate/blob/45.30.2/lib/workers/repository/process/lookup/bucket.ts
+    { matchPackageNames: ["n8nio/n8n"], separateMultipleMinor: true },
+    { matchPackageNames: ["n8nio/n8n"], matchUpdateTypes: ["minor"], automerge: false },
     // compose.yaml の Playwright のイメージは customManagers で上げるため、docker の更新もダイジェストの固定もさせない。
     // ダイジェストを書くと、customManagers が版だけを上げ、古いイメージを指したままになるため
     {
