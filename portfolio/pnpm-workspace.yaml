@@ -17,7 +17,7 @@ minimumReleaseAgeIgnoreMissingTime: false
 # @tailwindcss/typography は、セレクターの解析に長い時間をかけさせられる脆弱性のある postcss-selector-parser 6.0.10 に依存を固定しているため、修正版に上げる。
 # @tailwindcss/typography が 6.1.6 以降に上げたら、この上書きを外す https://github.com/tailwindlabs/tailwindcss-typography/pull/431 https://github.com/advisories/GHSA-67xj-gfww-g738
 overrides:
-  "@tailwindcss/typography>postcss-selector-parser": "6.1.6"
+  "@tailwindcss/typography>postcss-selector-parser": "7.2.1"
 registries:
   https://gh.invalid/:
     prefix: "gh"
