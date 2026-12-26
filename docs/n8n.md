@@ -62,14 +62,66 @@ docker compose run --rm infra openssl passwd -6
 
 n8n・cloudflared の版は [`n8n/compose.yml`](../n8n/compose.yml) で固定し、ほかの依存と同じく Renovate が更新する。
 サーバーには自動では反映しないため、main に入ったら次の手順で反映する。
+n8n の major 更新は、代わりに「n8n の major 更新を反映する」の手順で進める。
 
 1. サーバーの `~/kentayamada-dev` で `git pull` する
 2. `n8n/` で `sudo docker compose up -d` を実行する
 
-n8n の版は下げない。新しい版がデータベースの形を変えると、古い版で動くとは限らない。
+n8n の版だけを下げない。新しい版がデータベースの形を変えると、古い版で動くとは限らない。
+戻すときは、「n8n を元の版に戻す」の手順でデータも戻す。
 
 cloudflared の年が変わる更新（major）は、自動マージの対象外なので、Renovate の PR を手動でマージする。
 最新版から 1 年より古い版は、サポートされない（[Cloudflare のドキュメント](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/#deprecated-releases)）。
+
+## n8n の major 更新を反映する
+
+データベースの形が大きく変わるため、データをコピーしてから反映する。
+n8n の [バックアップのガイド](https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore) も、更新する前に完全なバックアップを取るよう勧めている。
+SQLite のデータベース・暗号化キー・ファイルは、すべて `/srv/n8n/data` に入っている。
+
+反映する前に、次を確認する。
+
+- PR のコメントを読み、上げる前の作業があれば済ませる
+- `sudo docker compose images n8n` で、いま動いている版を控える
+- `/srv/n8n` の空きが、`/srv/n8n/data` の大きさより多い。`df -h /srv/n8n` と `sudo du -sh /srv/n8n/data` で見る
+- 前のコピー `/srv/n8n/data-backup` が残っていない。残っていると、新しいコピーがそのなかに入る
+
+Renovate の起動と重ならない時刻に、サーバーの `n8n/` で次のコマンドを順に実行する。
+
+```bash
+git pull
+sudo docker compose pull n8n
+sudo docker compose stop n8n
+sudo cp -a /srv/n8n/data /srv/n8n/data-backup
+sudo docker compose up -d
+```
+
+SQLite のファイルは、書き込み中にコピーすると壊れることがあるため、n8n を止めてからコピーする。
+
+反映したら、画面にログインでき、Webhook と定期実行のワークフローが動くことを確認する。
+問題がなければ、`/srv/n8n/data-backup` を消す。暗号化キーと認証情報が入っているため、残しておかない。
+
+## n8n を元の版に戻す
+
+版を戻すだけでは、データベースの形は元に戻らない。
+n8n を止め、更新する前にコピーしたデータと入れ替えてから、元の版で起動する。更新した後の変更は失われる。
+
+サーバーの `n8n/` で次のコマンドを順に実行する。
+`<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
+
+```bash
+sudo docker compose stop n8n
+sudo mv /srv/n8n/data /srv/n8n/data-failed
+sudo cp -a /srv/n8n/data-backup /srv/n8n/data
+git checkout <コミット> -- compose.yml
+sudo docker compose up -d
+```
+
+コピーを今のデータに重ねると、新しい版で増えたファイルが混ざるため、入れ替えにする。
+
+サーバーの `compose.yml` だけを戻した状態なので、main の版も PR で戻す。
+マージしたら、サーバーで `git restore --staged --worktree compose.yml` を実行し、`git pull` する。
+元の版で動くことを確認したら、`/srv/n8n/data-backup` と `/srv/n8n/data-failed` を消す。
 
 ## OS を更新する
 
@@ -121,4 +173,4 @@ Slack のように Cloudflare にログインできないサービスからの W
 
 - パスは `/webhook/<webhookId>/webhook` の形で、`webhookId` はワークフローの JSON にある
 - ワークフローを作り直して `webhookId` が変わったら、`public_webhook_paths` も直す
-- n8n にある Slack の認証情報に、Slack アプリの Signing Secret を入れる。入れないと、誰の POST でも通る
+- n8n にある Slack の認証情報に、Slack アプリの Signing Secret を入れる。入っていないと、Slack からの Webhook を受け取れない
