@@ -21,6 +21,7 @@ jobs:
           fetch-depth: 2
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
+      - run: "sleep 240"
       # 検査が読むファイルを増やすときは、渡すパスにも足す。足さないと、そのファイルだけを変えた PR で検査が飛ばされる
       - env:
           detect_changes_dir: ".github/scripts/detect-changes"
