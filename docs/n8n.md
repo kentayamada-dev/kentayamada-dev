@@ -69,6 +69,8 @@ n8n・cloudflared の版は [`n8n/compose.yml`](../n8n/compose.yml) で固定し
 n8n の版だけを下げない。新しい版がデータベースの形を変えると、古い版で動くとは限らない。
 戻すときは、「n8n を元の版に戻す」の手順でデータも戻す。
 
+n8n の minor 更新は、自動マージしない。 n8n の新しい minor は、まず試験公開として出る。安定版かを確認してから、Renovate の PR を手動でマージする。 [GitHub のリリース](https://github.com/n8n-io/n8n/releases) で Pre-release と付いた版は、まだ安定版ではない。待てば、Renovate が PR をあとの版に更新する。
+
 cloudflared の年が変わる更新（major）は、自動マージの対象外なので、Renovate の PR を手動でマージする。
 最新版から 1 年より古い版は、サポートされない（[Cloudflare のドキュメント](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/#deprecated-releases)）。
 
