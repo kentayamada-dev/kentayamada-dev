@@ -61,8 +61,7 @@ docker compose run --rm infra openssl passwd -6
 ## n8n と cloudflared を更新する
 
 n8n・cloudflared の版は [`n8n/compose.yml`](../n8n/compose.yml) で固定し、ほかの依存と同じく Renovate が更新する。
-サーバーには自動では反映しないため、main に入ったら次の手順で反映する。
-n8n の major 更新は、代わりに「n8n の major 更新を反映する」の手順で進める。
+サーバーには自動では反映しないため、main に入ったら次の手順で反映する。 n8n の major 更新は、代わりに「n8n の major 更新を反映する」の手順で進める。
 
 1. サーバーの `~/kentayamada-dev` で `git pull` する
 2. `n8n/` で `sudo docker compose up -d` を実行する
@@ -75,9 +74,7 @@ cloudflared の年が変わる更新（major）は、自動マージの対象外
 
 ## n8n の major 更新を反映する
 
-データベースの形が大きく変わるため、データをコピーしてから反映する。
-n8n の [バックアップのガイド](https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore) も、更新する前に完全なバックアップを取るよう勧めている。
-SQLite のデータベース・暗号化キー・ファイルは、すべて `/srv/n8n/data` に入っている。
+データベースの形が大きく変わるため、データをコピーしてから反映する。 n8n の [バックアップのガイド](https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore) も、更新する前に完全なバックアップを取るよう勧めている。 SQLite のデータベース・暗号化キー・ファイルは、すべて `/srv/n8n/data` に入っている。
 
 反映する前に、次を確認する。
 
@@ -103,11 +100,9 @@ SQLite のファイルは、書き込み中にコピーすると壊れること�
 
 ## n8n を元の版に戻す
 
-版を戻すだけでは、データベースの形は元に戻らない。
-n8n を止め、更新する前にコピーしたデータと入れ替えてから、元の版で起動する。更新した後の変更は失われる。
+版を戻すだけでは、データベースの形は元に戻らない。 n8n を止め、更新する前にコピーしたデータと入れ替えてから、元の版で起動する。更新した後の変更は失われる。
 
-サーバーの `n8n/` で次のコマンドを順に実行する。
-`<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
+サーバーの `n8n/` で次のコマンドを順に実行する。 `<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
 
 ```bash
 sudo docker compose stop n8n
