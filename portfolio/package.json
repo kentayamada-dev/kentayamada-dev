@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "vite preview --config vite.preview.config.ts --host 127.0.0.1 --port 4321 --strictPort",
+    "preview": "vite preview --config vite.preview.config.ts --host 127.0.0.1 --port 4321 --strictPort --bypass-lock",
     "astro": "astro",
     "typecheck": "astro check --minimumFailingSeverity hint",
     "lint": "astro sync && oxlint && node scripts/check-templates.mts && eslint 'src/**/*.{css,ts}'",

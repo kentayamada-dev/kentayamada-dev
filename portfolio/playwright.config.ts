@@ -63,6 +63,8 @@ const baseURL = "https://127.0.0.1:4321",
     },
     webServer: {
       // ビルドしたページはテストを集めるときに要るため、ここではビルドせず、テストより前にビルドしたものを開く
+      // テストの終わりに止めた preview のプロセスがコンテナに残ると、Vite はまだ動いていると見なし、test:visual が続けて動かす 2 回目を起動しないため、preview には --bypass-lock を付ける
+      // https://github.com/vitejs/vite/blob/v8.4.2/packages/vite/src/node/commandLock.ts#L117-L142
       command: "pnpm preview",
       ignoreHTTPSErrors: true,
       url: baseURL,
