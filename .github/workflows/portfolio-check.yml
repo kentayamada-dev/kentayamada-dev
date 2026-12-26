@@ -79,6 +79,12 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
+      - name: "検証用: 一覧にないファイルを消す"
+        run: |
+          git ls-files -z -- . ':!.devcontainer/portfolio' ':!.editorconfig' ':!.github/actions/setup-pnpm-project' ':!.github/workflows/portfolio-check.yml' ':!.gitignore' ':!compose.yaml' ':!portfolio' | xargs -0 rm -f
+          echo "消したファイル: $(git ls-files --deleted | wc -l)"
+          echo "残ったファイルの置き場所:"
+          comm -23 <(git ls-files | sort) <(git ls-files --deleted | sort) | sed -E 's#^((\.github|\.devcontainer)/[^/]+(/[^/]+)?|[^/]+).*#\1#' | sort | uniq -c
       - uses: "$/.github/actions/setup-pnpm-project"
         with:
           project: "portfolio"
@@ -126,6 +132,12 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
+      - name: "検証用: 一覧にないファイルを消す"
+        run: |
+          git ls-files -z -- . ':!.devcontainer/portfolio' ':!.editorconfig' ':!.github/actions/setup-pnpm-project' ':!.github/workflows/portfolio-check.yml' ':!.gitignore' ':!compose.yaml' ':!portfolio' | xargs -0 rm -f
+          echo "消したファイル: $(git ls-files --deleted | wc -l)"
+          echo "残ったファイルの置き場所:"
+          comm -23 <(git ls-files | sort) <(git ls-files --deleted | sort) | sed -E 's#^((\.github|\.devcontainer)/[^/]+(/[^/]+)?|[^/]+).*#\1#' | sort | uniq -c
       - id: "setup"
         uses: "$/.github/actions/setup-pnpm-project"
         with:
