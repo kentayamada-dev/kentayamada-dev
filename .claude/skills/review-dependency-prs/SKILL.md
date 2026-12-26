@@ -17,7 +17,7 @@ disable-model-invocation: true
 
 ## 1. 対象の PR を取得する
 
-自動マージを予約していない PR のうち、ブランチ名が `renovate/` で始まるものを取得し、すべてを対象にする。
+自動マージを予約していない PR のうち、ブランチ名が `renovate/` で始まるものをすべて取得して対象にする。
 
 ```bash
 gh pr list --label dependencies --state open --limit 100 --json number,title,headRefName,autoMergeRequest --jq 'map(select(.autoMergeRequest == null and (.headRefName | startswith("renovate/"))))'
@@ -28,13 +28,13 @@ gh pr list --label dependencies --state open --limit 100 --json number,title,hea
 
 ## 2. 調べる
 
-1. PR ごとに、ブランチを別のディレクトリへ浅くクローンする。クローン先は、セッションの scratchpad ディレクトリ（なければ `$TMPDIR`）の下に `pr-<番号>` の名前で作る。
-   `<owner>/<repo>` は、`gh repo view --json nameWithOwner --jq .nameWithOwner` で取得する
+1. PR ごとに、ブランチを別のディレクトリへ浅くクローンする。クローン先は、セッションの scratchpad ディレクトリ（なければ `$TMPDIR`）の下に `pr-<番号>` の名前で作る
 
    ```bash
    gh repo clone <owner>/<repo> <クローン先のパス> -- --depth 1 --branch <PR のブランチ名>
    ```
 
+   - `<owner>/<repo>` は、`gh repo view --json nameWithOwner --jq .nameWithOwner` で取得する
    - worktree は使わない。サンドボックスのなかでは `.git/worktrees` に書き込めず、使い終わっても外せないため
 
 2. PR ごとに [`dependency-update-researcher`](../../agents/dependency-update-researcher.md) サブエージェントを並列で動かし、何が変わったか・このリポジトリでの使われ方・影響を調べさせる。PR の番号と、クローン先のパスを渡す。
@@ -55,7 +55,7 @@ gh pr list --label dependencies --state open --limit 100 --json number,title,hea
    - `{owner}` を含むパスは引用符で囲む。囲まないと、`gh` がサンドボックスのなかで実行され、設定を読めずに失敗することがある
 
 2. 本文を一時ファイルに書く。前のコメントがあれば、`gh api "repos/{owner}/{repo}/issues/comments/<id>" --jq .body` で読む
-   - 前のコメントに「決めたこと」の節があり、決めた内容が書いてあれば、その節を本文の末尾にそのまま引き継ぐ。ひな形にはない節だが、消すと決めた経緯が失われるため
+   - 前のコメントの「決めたこと」に決めた内容があれば、その節を本文の末尾にそのまま引き継ぐ。ひな形にはない節だが、消すと決めた経緯が失われるため
 3. 前のコメントがなければ `gh pr comment <番号> --body-file <ファイル>` で投稿する。あれば `gh api --method PATCH "repos/{owner}/{repo}/issues/comments/<id>" -F body=@<ファイル>` で書き換える
 
 ## 4. 片付けて報告する
