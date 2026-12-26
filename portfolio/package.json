@@ -59,7 +59,7 @@
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "5.1.2",
-    "vnu-jar": "26.12.9"
+    "vnu-jar": "26.12.12"
   },
   "devEngines": {
     "packageManager": {
