@@ -34,7 +34,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/renovate.yml':
         - 'actions/create-github-app-token@v3.4.0'
-        - 'renovatebot/github-action@v46.3.15'
+        - 'renovatebot/github-action@v48.0.2'
     '.github/workflows/security-txt.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/settings-drift.yml':
@@ -103,8 +103,8 @@ dependencies:
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
         repo_id: 262289747
-    'renovatebot/github-action@v46.3.15':
-        ref: 'v46.3.15'
-        commit: 'sha1-ebcbb513d07ead4d9c0c2139064301db05e84a3e'
+    'renovatebot/github-action@v48.0.2':
+        ref: 'v48.0.2'
+        commit: 'sha1-0f8f1d776438c9c3eac685549bef128e74fc332d'
         owner_id: 38656520
         repo_id: 252754603
