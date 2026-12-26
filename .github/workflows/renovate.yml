@@ -31,8 +31,8 @@ jobs:
           # シークレットの名前を変えるときは、create-renovate-app.sh も合わせる
           private-key: "${{ secrets.RENOVATE_APP_PRIVATE_KEY }}"
       - env:
-          # Docker Hub は未ログインだと 1000 件目より先を返さない。超えて失敗すると公開時刻のないタグ一覧に切り替わり、minimumReleaseAge の待ちが明けなくなる
-          # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/datasource/docker/index.ts#L1157-L1175
+          # Docker Hub は未ログインだと 1000 件目より先を拒む。必ず失敗する要求を毎回送らないよう、新しい順に 1000 件で止める
+          # https://github.com/renovatebot/renovate/blob/45.30.2/lib/modules/datasource/docker/index.ts#L1162-L1192
           RENOVATE_DOCKER_MAX_PAGES: 10
           RENOVATE_REPOSITORIES: "${{ github.repository }}"
         uses: "renovatebot/github-action@v48.0.2"
@@ -40,7 +40,7 @@ jobs:
           # デフォルトの GHCR からは公開時刻が取れず、renovate.json5 の minimumReleaseAge が効かないため、Docker Hub の公式イメージを使う
           # https://docs.renovatebot.com/key-concepts/minimum-release-age/#which-registries-support-release-timestamps
           renovate-image: "renovate/renovate"
-          renovate-version: "44.264.1"
+          renovate-version: "45.30.2"
           token: "${{ steps.app-token.outputs.token }}"
     timeout-minutes: 30
 name: "依存関係の更新"
