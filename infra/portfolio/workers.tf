@@ -1,13 +1,13 @@
-# コードはデプロイのワークフローが wrangler でアップロードするため、Terraform は Worker のコードを持たず、入れ物と公開するドメインを作る
+# コードはデプロイのワークフローが cf でアップロードするため、Terraform は Worker のコードを持たず、入れ物と公開するドメインを作る
 # https://github.com/cloudflare/cloudflare-docs/blob/6486a835f361cdca5c5a013ee9b9eb92e0ee74a2/src/content/docs/workers/platform/infrastructure-as-code.mdx?plain=1#L76
-# name を変えるときは、portfolio/wrangler.jsonc の name も合わせる
+# name を変えるときは、portfolio/cloudflare.config.ts の name も合わせる
 resource "cloudflare_worker" "portfolio" {
   account_id = var.cloudflare_account_id
   name       = "portfolio"
 
   lifecycle {
-    # workers.dev・プレビューの URL と observability は、wrangler がデプロイのたびに portfolio/wrangler.jsonc の値にするため、Terraform では変えない
-    # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/triggers/deploy.ts#L1114-L1131 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/deploy/deploy.ts#L590-L598
+    # workers.dev・プレビューの URL と observability は、cf がデプロイのたびに portfolio/cloudflare.config.ts の値にするため、Terraform では変えない
+    # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/triggers/deploy.ts#L1095-L1128 https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L662-L670
     ignore_changes = [observability, subdomain]
     # 消すと、デプロイしたコードもなくなってサイトが止まるため、削除と作り直しを止める。消すときは、先にこの行を外す
     prevent_destroy = true

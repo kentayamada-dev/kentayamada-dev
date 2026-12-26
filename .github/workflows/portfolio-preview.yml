@@ -39,29 +39,32 @@ jobs:
       # Dockerfile の ARG の値は compose.yaml から渡すため、docker build ではなく Compose でビルドする
       - run: "docker compose build portfolio"
       - run: "docker compose run --rm portfolio pnpm install --frozen-lockfile"
-      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・.wrangler を作れるようにする
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare を作れるようにする
       - run: "chmod a+w portfolio"
       - env:
+          # cf previews deploy は、プレビュー用と記録されたビルドしか受け付けないため
+          # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/vite-plugin%402.2.3/packages/vite-plugin-cloudflare/src/build-output-env.ts https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/preview/preview.ts#L134-L137
+          CLOUDFLARE_PREVIEW_BUILD: "true"
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
+        run: "docker compose run --rm --env CLOUDFLARE_PREVIEW_BUILD --env GITHUB_TOKEN portfolio pnpm build"
       # URL は、標準出力のログからではなく、WRANGLER_OUTPUT_FILE_PATH のファイルに 1 行ずつ書かれる JSON から取る
-      # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/preview/preview.ts#L149-L159 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/workers-utils/src/output.ts#L18-L30
+      # https://github.com/cloudflare/cf/blob/cf%401.3.0/packages/cli/src/commands/previews/deploy.ts#L226-L229 https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/vite-plugin%402.2.3/packages/workers-utils/src/output.ts#L18-L30
       - env:
           CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
           # コンテナの作業ディレクトリ（portfolio）からの相対パス
-          WRANGLER_OUTPUT_FILE_PATH: ".wrangler/preview-output.json"
+          WRANGLER_OUTPUT_FILE_PATH: ".cloudflare/preview-output.json"
         id: "preview"
         run: |
           docker compose run --rm \
             --env CLOUDFLARE_API_TOKEN \
             --env CLOUDFLARE_ACCOUNT_ID \
             --env WRANGLER_OUTPUT_FILE_PATH \
-            portfolio pnpm exec wrangler preview --name "${preview_name}"
+            portfolio pnpm exec cf previews deploy --prebuilt --preview-name "${preview_name}"
           url=$(jq --raw-output 'select(.type == "preview") | .preview_urls[0] // empty' "portfolio/${WRANGLER_OUTPUT_FILE_PATH}")
           if [[ -z ${url} ]]; then
-            echo "::error::プレビューに URL がありません。preview_urls を有効にした設定で、本番にデプロイしたかを確認してください"
+            echo "::error::プレビューに URL がありません。previewUrls を有効にした設定で、本番にデプロイしたかを確認してください"
             exit 1
           fi
           echo "url=${url}" >>"${GITHUB_OUTPUT}"
@@ -82,7 +85,7 @@ jobs:
       deployments: "write" # 消したプレビューの URL を持つデプロイを、inactive にするため
     runs-on: "ubuntu-26.04-arm"
     steps:
-      # 消すのに PR のコードは要らないため、トークンを PR のコードに触れさせないよう、ベースブランチの wrangler で消す
+      # 消すのに PR のコードは要らないため、トークンを PR のコードに触れさせないよう、ベースブランチの cf で消す
       - uses: "actions/checkout@v7.0.1"
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
@@ -90,9 +93,9 @@ jobs:
           ref: "${{ github.event.pull_request.base.sha }}"
       - run: "docker compose build portfolio"
       - run: "docker compose run --rm portfolio pnpm install --frozen-lockfile"
-      # プレビューがないとき（デプロイが wrangler の前で止まった PR など）は、wrangler が API のエラー 10025 で失敗するため、消すものがないとして成功で終える。
-      # 10025 は、wrangler 自身もプレビューがないものとして扱うコード
-      # https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/api.ts#L257-L272 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/preview/preview.ts#L1153
+      # プレビューがないとき（デプロイが cf の前で止まった PR など）は、cf が API のエラー 10025 で失敗するため、消すものがないとして成功で終える。
+      # 10025 は、cf 自身もプレビューがないものとして扱うコード。cf は、端末のないところではエラーを JSON で出す
+      # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/preview/preview.ts#L1149 https://github.com/cloudflare/cf/blob/cf%401.3.0/packages/cli/src/lib/errors.ts#L211-L214
       - env:
           CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}"
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
@@ -102,10 +105,10 @@ jobs:
           if docker compose run --rm \
             --env CLOUDFLARE_API_TOKEN \
             --env CLOUDFLARE_ACCOUNT_ID \
-            portfolio pnpm exec wrangler preview delete --name "${preview_name}" --skip-confirmation 2>&1 | tee "${log_file}"; then
+            portfolio pnpm exec cf previews delete "${preview_name}" --worker portfolio --force 2>&1 | tee "${log_file}"; then
             exit 0
           fi
-          if grep --quiet --fixed-strings '[code: 10025]' "${log_file}"; then
+          if grep --quiet --extended-regexp '"code":10025[,}]' "${log_file}"; then
             echo "::notice::プレビュー ${preview_name} がないため、消すものはありません"
             exit 0
           fi

@@ -2,7 +2,10 @@
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   // Knip は .astro の <script> の src を読まず、そこからだけ使うファイルを、使われていないと報告するため。src で読むファイルを足すときは、ここにも足す
   // https://github.com/webpro-nl/knip/blob/knip%406.53.0/packages/knip/src/compilers/compilers.ts#L39-L48
+  // cloudflare.config.ts は cf とアダプターが直接読むが、Knip にこれを読むプラグインはなく、使われていないと報告するため、入り口にする
+  // https://github.com/webpro-nl/knip/tree/knip%406.55.0/packages/knip/src/plugins
   "entry": [
+    "cloudflare.config.ts",
     "src/components/menu.ts!",
     "src/components/profile.ts!",
     "src/components/toc.ts!",
@@ -15,12 +18,16 @@
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/ConfigurationChief.ts#L43-L48
   // src/content.config.ts は Astro が直接読むが、Knip の Astro のプラグインは production のモードの入り口に入れず、使われていないファイルと報告するため、同じように外す
   // https://github.com/webpro-nl/knip/blob/knip%406.54.0/packages/knip/src/plugins/astro/resolveFromAST.ts#L18-L29
+  // cloudflare.config.ts と vite.preview.config.ts は、Knip が設定ファイルとして見分けられない名前で、production のモードで使われていないファイルと報告されるため、同じように外す
+  // https://github.com/webpro-nl/knip/blob/knip%406.55.0/packages/knip/src/plugins/vite/index.ts
   "project": [
     "**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,astro,css}!",
+    "!cloudflare.config.ts!",
     "!scripts/**!",
     "!e2e/axe-rules.ts!",
     "!e2e/built-pages.ts!",
-    "!src/content.config.ts!"
+    "!src/content.config.ts!",
+    "!vite.preview.config.ts!"
   ],
   // @lhci/cli と vnu-jar は、compose.yaml のサービスが node_modules から直接動かし、Knip が読むスクリプトやコードからは使わないため。
   // tsrs は、oxlint が node_modules から探して型を使う規則に使い、設定ファイルには名前を書かないため

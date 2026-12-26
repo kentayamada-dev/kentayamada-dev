@@ -38,7 +38,7 @@ jobs:
       - uses: "$/.github/actions/setup-pnpm-project"
         with:
           project: "portfolio"
-      # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・Lighthouse の結果を作れるようにする
+      # コンテナの dev と pwuser の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare・Lighthouse の結果を作れるようにする
       - run: "chmod a+w portfolio"
       - env:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
@@ -90,7 +90,7 @@ jobs:
           cache_dir: "${{ steps.setup.outputs.pnpm_cache_dir }}"
         run: >-
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm dedupe --check
-      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・dist・見た目の比較に使う画像を作れるようにする
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare・見た目の比較に使う画像を作れるようにする
       - run: "chmod a+w portfolio portfolio/e2e"
       - run: "docker compose run --rm portfolio pnpm fmt:check"
       - run: "docker compose run --rm portfolio pnpm lint"
@@ -116,7 +116,7 @@ jobs:
         with:
           name: "playwright-report"
           path: "portfolio/playwright-report/"
-      # CSS と HTML の検査は、ビルドし直さずに、テストのステップでビルドした dist を検査する
+      # CSS と HTML の検査は、ビルドし直さずに、テストのステップでビルドしたものを検査する
       - run: "docker compose run --rm portfolio pnpm lint:css"
       - run: "docker compose run --rm html-checker"
       - env:
