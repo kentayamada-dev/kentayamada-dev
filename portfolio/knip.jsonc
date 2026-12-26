@@ -58,6 +58,9 @@
     "cycles"
   ],
   "includeEntryExports": true,
+  // cloudflare.config.ts の default export は、cf とアダプターが読むが、includeEntryExports を有効にすると、使われていない export と報告されるため
+  // https://github.com/webpro-nl/knip/blob/knip%406.55.0/packages/docs/src/content/docs/reference/configuration.md?plain=1#L486-L502
+  "ignoreIssues": { "cloudflare.config.ts": ["exports"] },
   // 既定では、package.json の exports に書いた subpath を、使われていなくても報告しないため
   // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/reference/configuration.md?plain=1#L509-L537
   "includeSubpathExports": true,
