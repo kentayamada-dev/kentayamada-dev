@@ -141,6 +141,7 @@ PR に `weather-preview` のラベルを付けると、ワークフローが PR 
 ## 検査とテスト
 
 PR では、[検査のワークフロー](../.github/workflows/weather-check.yml) が、整形・lint・型・Knip・テスト・ビルド・ブラウザでの描かれ方を検査する。
+検査が読むファイルを変えていない PR では飛ばされる。飛ばすしくみは、[CI](ci.md) にある。
 検査は、weather の Dev Container と同じイメージで動かす。
 検査に使うスクリプトは、[`weather/package.json`](../weather/package.json) にある。 Dev Container のなかで同じものを実行すれば、push する前に結果を確認できる。
 

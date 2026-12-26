@@ -5,7 +5,42 @@ concurrency:
   cancel-in-progress: true
   group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
 jobs:
-  # 検査を分けたジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
+  # 検査が読むファイルを変えていない PR で、検査のジョブを飛ばすための判定。on の paths で絞ると、必須チェックが待ちのまま残り、マージできなくなる
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  portfolio-changes:
+    name: "portfolio-changes"
+    outputs:
+      changed: "${{ steps.changes.outputs.changed }}"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # PR のマージコミットを、親のコミットと比べるため
+          fetch-depth: 2
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      # 検査が読むファイルを増やすときは、渡すパスにも足す。足さないと、そのファイルだけを変えた PR で検査が飛ばされる
+      # ルートの .editorconfig と .gitignore は、アプリのディレクトリで動かす oxfmt も読むため、渡す
+      # https://oxc.rs/docs/guide/usage/formatter/config.html https://oxc.rs/docs/guide/usage/formatter/ignore-files.html
+      - env:
+          detect_changes_dir: ".github/scripts/detect-changes"
+        id: "changes"
+        # 渡し忘れたパスがあっても main で見つけられるよう、main への push では判定せず、いつも検査を動かす
+        if: "github.event_name == 'pull_request'"
+        run: >-
+          "${detect_changes_dir}/detect-changes.sh"
+          "${detect_changes_dir}"
+          .devcontainer/portfolio
+          .editorconfig
+          .github/actions/setup-pnpm-project
+          .github/workflows/portfolio-check.yml
+          .gitignore
+          compose.yaml
+          portfolio
+    timeout-minutes: 5
+  # 判定と、検査を分けたジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
   # 検査のジョブを足すときは、needs にも足す
   portfolio-check:
     # 既定では needs のジョブが失敗するとこのジョブは飛ばされ、飛ばされたジョブは成功と報告されて必須チェックを通るため、どの結果でも動かす
@@ -13,20 +48,29 @@ jobs:
     if: "${{ always() }}"
     name: "portfolio-check"
     needs:
+      - "portfolio-changes"
       - "portfolio-lighthouse"
       - "portfolio-lint-test"
     permissions: {}
     runs-on: "ubuntu-26.04-arm"
     steps:
-      # ジョブごとの結果を出し、失敗・取り消し・飛ばしのどれかがあれば失敗させる
+      # ジョブごとの結果を出し、判定と検査がすべて成功したときだけ通す。判定で飛ばすと決めたときは、検査がすべて飛ばされていれば通す。
+      # 判定の失敗や取り消しでも検査は飛ばされるため、飛ばされたことだけを見て通さない
       - env:
           needs_json: "${{ toJSON(needs) }}"
         run: >-
-          jq --exit-status 'map_values(.result) | ., all(.[]; . == "success")' <<<"${needs_json}"
+          jq --exit-status '
+          (if .["portfolio-changes"].outputs.changed == "false" then "skipped" else "success" end) as $expected
+          | map_values(.result)
+          | ., (.["portfolio-changes"] == "success" and all(del(.["portfolio-changes"])[]; . == $expected))
+          ' <<<"${needs_json}"
     timeout-minutes: 5
   # 計測に時間のかかる Lighthouse を、ほかの検査と並べて動かすため、ジョブを分ける。モバイルとデスクトップも、別のランナーで並べて計測する
   portfolio-lighthouse:
+    # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
+    if: "needs.portfolio-changes.outputs.changed != 'false'"
     name: "portfolio-lighthouse (${{ matrix.form-factor }})"
+    needs: "portfolio-changes"
     permissions:
       contents: "read"
     runs-on: "ubuntu-26.04-arm"
@@ -70,7 +114,10 @@ jobs:
             preset: "desktop"
     timeout-minutes: 15
   portfolio-lint-test:
+    # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
+    if: "needs.portfolio-changes.outputs.changed != 'false'"
     name: "portfolio-lint-test"
+    needs: "portfolio-changes"
     permissions:
       contents: "read"
     runs-on: "ubuntu-26.04-arm"
