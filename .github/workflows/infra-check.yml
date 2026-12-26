@@ -5,8 +5,67 @@ concurrency:
   cancel-in-progress: true
   group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
 jobs:
+  # 検査が読むファイルを変えていない PR で、検査のジョブを飛ばすための判定。on の paths で絞ると、必須チェックが待ちのまま残り、マージできなくなる
+  # https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks
+  infra-changes:
+    name: "infra-changes"
+    outputs:
+      changed: "${{ steps.changes.outputs.changed }}"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # PR のマージコミットを、親のコミットと比べるため
+          fetch-depth: 2
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      # 検査が読むファイルを増やすときは、渡すパスにも足す。足さないと、そのファイルだけを変えた PR で検査が飛ばされる
+      - env:
+          detect_changes_dir: ".github/scripts/detect-changes"
+        id: "changes"
+        # 渡し忘れたパスがあっても main で見つけられるよう、main への push では判定せず、いつも検査を動かす
+        if: "github.event_name == 'pull_request'"
+        run: >-
+          "${detect_changes_dir}/detect-changes.sh"
+          "${detect_changes_dir}"
+          .devcontainer/infra
+          .github/workflows/infra-check.yml
+          compose.yaml
+          infra
+    timeout-minutes: 5
+  # 判定と検査のジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
+  # 検査のジョブを足すときは、needs にも足す
   infra-check:
+    # 既定では needs のジョブが失敗するとこのジョブは飛ばされ、飛ばされたジョブは成功と報告されて必須チェックを通るため、どの結果でも動かす
+    # https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions
+    if: "${{ always() }}"
     name: "infra-check"
+    needs:
+      - "infra-changes"
+      - "infra-terraform"
+    permissions: {}
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      # ジョブごとの結果を出し、判定と検査がすべて成功したときだけ通す。判定で飛ばすと決めたときは、検査がすべて飛ばされていれば通す。
+      # 判定の失敗や取り消しでも検査は飛ばされるため、飛ばされたことだけを見て通さない
+      - env:
+          needs_json: "${{ toJSON(needs) }}"
+        run: >-
+          jq --exit-status '
+          (if .["infra-changes"].outputs.changed == "false" then "skipped" else "success" end) as $expected
+          | map_values(.result)
+          | ., (.["infra-changes"] == "success" and all(del(.["infra-changes"])[]; . == $expected))
+          ' <<<"${needs_json}"
+    timeout-minutes: 5
+  infra-terraform:
+    # 判定が失敗したときも飛ばされるが、infra-check が失敗と報告する
+    if: "needs.infra-changes.outputs.changed != 'false'"
+    name: "infra-terraform"
+    needs: "infra-changes"
+    permissions:
+      contents: "read"
     runs-on: "ubuntu-26.04-arm"
     steps:
       - uses: "actions/checkout@v7.0.1"
@@ -43,5 +102,5 @@ on:
   push:
     branches:
       - "main"
-permissions:
-  contents: "read"
+# 書き込み権限はジョブごとに与え、あとから足したジョブに引き継がせない https://docs.zizmor.sh/audits/#excessive-permissions
+permissions: {}
