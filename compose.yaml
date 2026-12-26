@@ -17,11 +17,6 @@ x-workspace-volume: &workspace-volume
   target: "/workspace"
 # 変えるときは、portfolio の NODE_MODULES_DIR と、portfolio の devcontainer.json の workspaceFolder も合わせる
 x-portfolio-dir: &portfolio-dir "/workspace/portfolio"
-# wrangler を動かすサービスは、これを environment に <<: で取り込む
-x-wrangler-environment: &wrangler-environment
-  # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
-  # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
-  WRANGLER_SEND_METRICS: "false"
 # Playwright のイメージのブラウザで検査するサービスは、これを <<: で取り込む。ブラウザと OS の依存は、公式のイメージに入っている。
 # working_dir は portfolio のものなので、weather を検査するサービスでは上書きする
 # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md
@@ -63,8 +58,11 @@ services:
         source: "portfolio-history"
         target: *history-dir
     environment:
-      <<: *wrangler-environment
       ASTRO_TELEMETRY_DISABLED: 1
+      CF_SEND_TELEMETRY: "false"
+      # cf はデプロイのたびに package.json の依存の名前と版を Cloudflare に送り、CF_SEND_TELEMETRY では止まらないため。"true" と "false" のほかの値はエラーになる
+      # https://github.com/cloudflare/cf/blob/cf%401.3.0/packages/cli/src/lib/dependencies-instrumentation.ts https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L481-L487
+      CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION: "false"
   # portfolio のテストからつなぐ、Playwright のブラウザのサーバー
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   playwright:
@@ -146,8 +144,9 @@ services:
       # https://github.com/validator/validator/blob/26.11.20/docs/vnu.1.md#--filterpattern-regexp https://www.w3.org/TR/css-properties-values-api-1/#at-property-rule https://www.w3.org/TR/css-box-4/#margin-trim
       - "--filterpattern"
       - ".*Property “margin-trim” doesn't exist.*|.*Unrecognized at-rule “@property”.*"
-      # 配信するのは dist/client のファイルで、dist/server はサーバーで動くコードのため、dist/client だけを渡す
-      - "dist/client"
+      # ビルドの出力のうち、配信するのは assets のファイルで、bundle はサーバーで動くコードのため、assets だけを渡す
+      # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/vite-plugin%402.2.3/packages/build-output-utils/src/paths.ts#L159-L177
+      - ".cloudflare/output/v1/workers/default/assets"
     working_dir: *portfolio-dir
     volumes:
       # イメージは root で動き、検査するだけでファイルを書かないため、読み取り専用でつなぐ
@@ -181,7 +180,10 @@ services:
       - type: "volume"
         source: "weather-history"
         target: *history-dir
-    environment: *wrangler-environment
+    environment:
+      # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
+      # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
+      WRANGLER_SEND_METRICS: "false"
   # weather のテストからつなぐ、Playwright のブラウザのサーバー。portfolio をなくしても動くよう、playwright のサービスとは分ける
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   weather-playwright:

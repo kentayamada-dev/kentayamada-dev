@@ -57,8 +57,9 @@ ci:
     # ビルドしたすべてのページを検査するため、フォルダの深さの上限も外す。深さは 0 を既定の 2 として扱うため、無限大にする
     # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/cli/src/collect/collect.js#L193-L200
     staticDirFileDiscoveryDepth: .inf
-    # アダプターを使うと、ビルド時に作るページは dist/client/ に出る。場所を変えるときは、e2e/built-pages.ts のページを集める場所も合わせる
-    staticDistDir: "dist/client"
+    # ビルド時に作るページと配信するファイルの場所は、Cloudflare の Vite プラグインが決める。変わったら、e2e/built-pages.ts のページを集める場所も合わせる
+    # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/vite-plugin%402.2.3/packages/build-output-utils/src/paths.ts#L169-L177
+    staticDistDir: ".cloudflare/output/v1/workers/default/assets"
   upload:
     # 変えるときは、portfolio/.gitignore と、portfolio-check.yml の --upload.outputDir と成果物の path も合わせる
     outputDir: "lighthouse-report"

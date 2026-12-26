@@ -17,11 +17,18 @@
       "rules": { "import/unambiguous": "off" }
     },
     {
-      // Astro・ESLint・Playwright の設定ファイルは、設定を default export で渡す形のため
+      // Astro・cf・ESLint・Playwright・Vite の設定ファイルは、設定を default export で渡す形のため
       // https://docs.astro.build/en/guides/configuring-astro/#the-astro-config-file
       // https://github.com/eslint/eslint/blob/v10.16.0/docs/src/use/configure/configuration-files.md?plain=1#L795-L805
       // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-configuration-js.md?plain=1#L17
-      "files": ["astro.config.ts", "eslint.config.ts", "playwright.config.ts"],
+      // https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/config%401.3.1/packages/config/src/definition.ts#L155-L193 https://github.com/vitejs/vite/blob/v8.4.2/docs/config/index.md?plain=1#L9-L23
+      "files": [
+        "astro.config.ts",
+        "cloudflare.config.ts",
+        "eslint.config.ts",
+        "playwright.config.ts",
+        "vite.preview.config.ts"
+      ],
       "rules": { "import/no-default-export": "off" }
     },
     {

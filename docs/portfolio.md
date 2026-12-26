@@ -19,12 +19,12 @@
 
 存在しない URL を開くと [404 のページ](../portfolio/src/pages/404.astro) を、サーバーでエラーが起きると [500 のページ](../portfolio/src/pages/500.astro) を返す。
 どちらもビルドするときに作り、英語で書く。 `/ja/` で始まる存在しない URL には、[日本語のページ](../portfolio/src/pages/ja/404.astro) を返す。 404 のページは、Worker を動かさずに返す。
-リクエストごとに描くページを足すときは、[`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc) の `run_worker_first` にもパスを足す。足さないと、そのページは 404 になる。
+リクエストごとに描くページを足すときは、[`portfolio/cloudflare.config.ts`](../portfolio/cloudflare.config.ts) の `runWorkerFirst` にもパスを足す。足さないと、そのページは 404 になる。
 
 - [`infra/portfolio/`](../infra/portfolio/): Worker・公開するドメイン・www からのリダイレクトを Terraform で作る
-- [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、wrangler で Worker にデプロイする
+- [デプロイのワークフロー](../.github/workflows/portfolio-deploy.yml): サイトをビルドし、Cloudflare の CLI（`cf`）で Worker にデプロイする
 - [プレビューのワークフロー](../.github/workflows/portfolio-preview.yml): ラベルを付けた PR のサイトを、PR ごとのプレビューとしてデプロイする
-- [`portfolio/wrangler.jsonc`](../portfolio/wrangler.jsonc): デプロイのたびに wrangler が当てる、Worker の設定
+- [`portfolio/cloudflare.config.ts`](../portfolio/cloudflare.config.ts): デプロイのたびに `cf` が当てる、Worker の設定
 
 main に `portfolio/` の変更が入ると、ワークフローがデプロイする。 Actions の画面から、手動でも動かせる。
 手動で動かすときは、main を選ぶ。
@@ -73,7 +73,7 @@ Terraform は Worker の入れ物・ドメイン・www からのリダイレク�
 権限ポリシーは、次の 1 つだけにする。
 
 - 範囲:「Specified Workers」
-- Worker: [`wrangler.jsonc`](../portfolio/wrangler.jsonc) で `name` に書いたもの。 environment `portfolio-production` のトークンは、[weather](weather.md) と共有するため、weather の Worker も足す
+- Worker: [`cloudflare.config.ts`](../portfolio/cloudflare.config.ts) で `name` に書いたもの。 environment `portfolio-production` のトークンは、[weather](weather.md) と共有するため、weather の Worker も足す
 - 役割: `Editor`
 
 `Editor` は、選んだ Worker の更新とデプロイに限られる。 Worker は作れず、消せず、選んでいない Worker にも触れられない。
@@ -96,7 +96,7 @@ gh secret set CLOUDFLARE_ACCOUNT_ID --env portfolio-preview
 ## PR のプレビュー
 
 PR に `portfolio-preview` のラベルを付けると、ワークフローが PR のサイトをプレビューとしてデプロイする。
-プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。 wrangler では open beta の機能で、本番とは別の環境として PR ごとに作られる。
+プレビューには、Cloudflare Workers の [Previews](https://developers.cloudflare.com/workers/previews/) を使う。本番とは別の環境として PR ごとに作られる。
 
 - URL は `https://<プレビューの名前>-<Worker の名前>.<アカウントのサブドメイン>.workers.dev` になる。プレビューの名前は `pr-<PR の番号>`
 - URL は、PR の画面にあるデプロイ（environment は `portfolio-preview`）から開ける
@@ -109,7 +109,7 @@ PR に `portfolio-preview` のラベルを付けると、ワークフローが P
 ラベルを付けた PR では、PR のコードと依存のパッケージを、本番と同じ権限のトークンを渡すジョブで動かす。
 このトークンは本番の Worker を書き換えられるので、中身を確認した PR にだけラベルを付ける。
 
-プレビューの URL は、`preview_urls` を有効にした `wrangler.jsonc` で本番へデプロイしたあとでできる。 `preview_urls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
+プレビューの URL は、`previewUrls` を有効にした `cloudflare.config.ts` で本番へデプロイしたあとでできる。 `previewUrls` を有効にすると、本番のバージョンごとに付く URL（Version URLs）も workers.dev で開ける。
 
 ## ブログの記事を書く
 
@@ -220,7 +220,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
-配信には、`astro preview` ではなく `wrangler dev` を使う。 Cloudflare のアダプターでは、`astro preview` が Vite に https の設定を渡さないため（[preview.ts](https://github.com/withastro/astro/blob/%40astrojs/cloudflare%4014.4.9/packages/integrations/cloudflare/src/entrypoints/preview.ts#L37-L55)）。
+配信には、`astro preview` ではなく `vite preview` を使い、専用の設定は [`portfolio/vite.preview.config.ts`](../portfolio/vite.preview.config.ts) に書く。理由は、このファイルのコメントにある。
 
 ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
 このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
@@ -234,7 +234,7 @@ docker compose up --detach --wait playwright
 エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
 
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
-どちらも、CSS の検査と同じく、ビルドした `dist` を読むため、手元では先にビルドしておく。
+どちらも、CSS の検査と同じく、ビルドしたものを読むため、手元では先にビルドしておく。
 ビルドには、「プロジェクトのページを更新する」にあるトークンが要る。
 
 ```bash

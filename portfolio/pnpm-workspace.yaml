@@ -3,9 +3,8 @@
 # vnu-jar のインストールスクリプトは、Java がないと Java を取得する。Java は compose.yaml の html-checker のイメージのものを使うため、動かさない
 # https://github.com/validator/validator/blob/14c5cc7f0d6f8cc140d31c73a0b3ee4e80408d2d/vnu-java-downloader.js#L268-L287 https://pnpm.io/settings/build#allowbuilds
 allowBuilds:
-  # esbuild と workerd のインストールスクリプトは、環境向けのバイナリがなければ npm のレジストリから直接取り寄せ、あれば起動のラッパーをバイナリに置き換えるだけなので、動かさない
-  # https://github.com/evanw/esbuild/blob/v0.28.2/lib/npm/node-install.ts#L252-L315 https://github.com/cloudflare/workerd/blob/v1.20261123.1/npm/lib/node-install.ts#L259-L307
-  esbuild: false
+  # workerd のインストールスクリプトは、環境向けのバイナリがなければ npm のレジストリから直接取り寄せ、あれば起動のラッパーをバイナリに置き換えるだけなので、動かさない
+  # https://github.com/cloudflare/workerd/blob/v1.20261123.1/npm/lib/node-install.ts#L259-L307
   vnu-jar: false
   workerd: false
 autoDedupe: true

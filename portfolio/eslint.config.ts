@@ -76,7 +76,7 @@ const baselineYear = 2025,
     },
     {
       // ビルドした CSS は、Tailwind が作る部分を直せないため、対象のブラウザで使えるかだけを検査する
-      files: ["dist/**/*.css"],
+      files: [".cloudflare/**/*.css"],
       language: "css/css",
       plugins: { css },
       rules: {
