@@ -160,3 +160,4 @@
   // https://github.com/renovatebot/renovate/blob/44.181.6/lib/config/presets/internal/default.preset.ts#L359-L365 https://github.com/renovatebot/renovate/blob/44.181.6/lib/config/presets/internal/schedule.preset.ts#L4
   lockFileMaintenance: { commitMessageAction: "ロックファイルを更新", automerge: true },
 }
+// 検証用のコメント

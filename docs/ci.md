@@ -252,3 +252,5 @@ npm のパッケージは、pnpm 本体も含めて、[Takumi Guard](https://shi
 - 結果を issue で知らせるときは、[報告のスクリプト](../.github/scripts/report-scheduled-check/report-scheduled-check.sh) に検査の種類を足す
 
 根拠は、GitHub のドキュメントにある [schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) と [workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) の説明。
+
+検証のために足した文。
