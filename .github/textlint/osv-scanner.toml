@@ -9,7 +9,7 @@ reason = "非推奨（deprecated）で、textlint 16.1.3 の依存の範囲が ^
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 effectiveUntil = 2027-02-01
-reason = "minimatch の修正版 11.0.1 は、glob 13.0.7 の依存の範囲 ^10.2.2 から外れる。細工したパターンで CPU とメモリを使い果たす問題で、textlint が glob に渡すパターンは textlint を起動するときの引数と .textlintignore だけで、リポジトリの外から入らない https://github.com/textlint/textlint/blob/v16.1.3/packages/textlint/src/util/find-util.ts#L64-L85"
+reason = "minimatch の修正版 11.0.1 は、glob 13.0.7 の依存の範囲 ^10.2.2 から外れる。細工したパターンで CPU とメモリを使い果たす問題で、textlint は、起動するときの引数と .textlintignore にあるパターンを glob に渡す。fork の PR に .textlintignore を足せば細工したパターンを渡せるが、止まるのはその PR の検査だけで、PR でワークフローを書き換えてもできることより害は増えない。textlint を動かすジョブに秘密の値か書き込みの権限を渡すときは、この除外を見直す https://github.com/textlint/textlint/blob/v16.1.4/packages/textlint/src/util/find-util.ts#L43-L85 https://github.com/textlint/textlint/blob/v16.1.4/packages/textlint/src/options.ts#L71-L75"
 
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
