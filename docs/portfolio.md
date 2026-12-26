@@ -217,6 +217,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
 デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
 影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。
+文字サイズも、同じファイルで決めた名前だけを使える。
+デフォルトで Tailwind にある `text-sm` などのクラスや、`text-[13px]` のようにサイズを直接書いたクラスは、lint で止まる。
+記事の本文では、[`portfolio/src/styles/prose.ts`](../portfolio/src/styles/prose.ts) で、見出しやコードなどの要素ごとにサイズを割り当てる。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
