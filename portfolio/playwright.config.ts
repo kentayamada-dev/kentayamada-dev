@@ -54,7 +54,7 @@ const baseURL = "https://127.0.0.1:4321",
         // つなぐ先の compose.yaml の playwright のサービス名か SERVER_PORT を変えるときは、ここも合わせる
         wsEndpoint: "ws://playwright:3000/",
       },
-      // preview が、@vitejs/plugin-basic-ssl の作る自己署名の証明書で https を受けるため。request のフィクスチャにも効く
+      // 自己署名の証明書（@vitejs/plugin-basic-ssl が作る）で、preview が https を受けるため。request のフィクスチャにも効く
       // https://github.com/vitejs/vite-plugin-basic-ssl/blob/v2.3.0/src/index.ts#L16-L35 https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/index.ts#L145-L150
       ignoreHTTPSErrors: true,
       // CI で落ちたテストを、上げたレポートのトレースで追えるようにする。既定の off では、エラーと差分の画像しか残らない

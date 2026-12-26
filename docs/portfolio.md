@@ -220,7 +220,7 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
-配信には、`astro preview` ではなく、専用の設定 [`portfolio/vite.preview.config.ts`](../portfolio/vite.preview.config.ts) を渡した `vite preview` を使う。理由は、このファイルのコメントにある。
+配信には、`astro preview` ではなく `vite preview` を使い、専用の設定は [`portfolio/vite.preview.config.ts`](../portfolio/vite.preview.config.ts) に書く。理由は、このファイルのコメントにある。
 
 ブラウザは、テストを動かす portfolio のコンテナではなく、[`compose.yaml`](../compose.yaml) にある `playwright` のサービスで動かす。
 このサービスは Playwright の公式イメージを使い、ブラウザと OS の依存はイメージに入っている。
