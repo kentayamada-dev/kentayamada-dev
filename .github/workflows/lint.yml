@@ -160,7 +160,28 @@ jobs:
           LC_ALL: "C"
         if: "${{ !cancelled() }}"
         name: "bats"
-        run: "bats -r --errexit ."
+        run: |
+          dir=.github/scripts/detect-changes
+          cp "${dir}/detect-changes.sh" "${RUNNER_TEMP}/original.sh"
+          echo "=== 元のまま"; bats --errexit "${dir}"
+          mutate() {
+            cp "${RUNNER_TEMP}/original.sh" "${dir}/detect-changes.sh"
+            sed -i "$2" "${dir}/detect-changes.sh"
+            if cmp -s "${RUNNER_TEMP}/original.sh" "${dir}/detect-changes.sh"; then echo "::error::書き換わっていない: $1"; exit 1; fi
+            echo "=== $1"
+            if bats --errexit "${dir}"; then echo "::error::テストが落ちなかった: $1"; survived=1; fi
+          }
+          survived=0
+          mutate "HEAD^2 と比べる" "s/'HEAD^1' HEAD/'HEAD^2' HEAD/"
+          mutate "パスで絞らない" 's/ HEAD -- "$@")/ HEAD)/'
+          mutate "ファイルのパスに一致させない" 's/ HEAD -- "$@")/ HEAD -- "${@\/%\/\/}")/'
+          mutate "削除と移動を見ない" 's/diff --name-only/diff --name-only --diff-filter=AM/'
+          mutate "いつも false" 's/changed=true/changed=false/'
+          mutate "変わったファイルを示さない" 's/echo "${changed_files}"/:/'
+          mutate "パスの確認を外す" 's/^if ! git ls-files.*/if false; then/'
+          mutate "マージコミットの確認を外す" 's/^if ! git rev-parse.*/if false; then/'
+          mutate "引数の確認を外す" 's/^if \[\[ $# -eq 0 .*/if false; then/'
+          exit "${survived}"
       - if: "${{ !cancelled() }}"
         name: "typos"
         run: "typos --config .github/typos.toml"
