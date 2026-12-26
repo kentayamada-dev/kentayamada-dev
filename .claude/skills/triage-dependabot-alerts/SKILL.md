@@ -19,9 +19,10 @@ disable-model-invocation: true
 開いているアラートをすべて取得して対象にする。
 
 ```bash
-gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&per_page=100" --paginate --jq '.[] | {number, url: .html_url, severity: .security_advisory.severity, package: .dependency.package.name, ecosystem: .dependency.package.ecosystem, manifest: .dependency.manifest_path, ghsa: .security_advisory.ghsa_id, vulnerable: .security_vulnerability.vulnerable_version_range, fixed: .security_vulnerability.first_patched_version.identifier, summary: .security_advisory.summary}'
+gh api -H 'Cache-Control: no-cache' "repos/{owner}/{repo}/dependabot/alerts?state=open&per_page=100" --paginate --jq '.[] | {number, url: .html_url, severity: .security_advisory.severity, package: .dependency.package.name, ecosystem: .dependency.package.ecosystem, manifest: .dependency.manifest_path, ghsa: .security_advisory.ghsa_id, vulnerable: .security_vulnerability.vulnerable_version_range, fixed: .security_vulnerability.first_patched_version.identifier, summary: .security_advisory.summary}'
 ```
 
+- `Cache-Control: no-cache` は外さない。応答は 60 秒キャッシュされ、却下の直後に取り直すと、古い一覧になることがあるため
 - 何も出力されなければ、開いているアラートはないと伝えて終了する
 - 起動時の引数でアラートの番号や URL を渡されても使わず、使わないことを伝える
 
