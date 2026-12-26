@@ -35,3 +35,5 @@ afterAll((): void => {
 });
 
 export { network };
+
+export   const   broken = 1

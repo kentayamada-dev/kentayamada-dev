@@ -101,3 +101,5 @@ const deadline = 30_000,
   };
 
 export { requestPins };
+
+export   const   broken = 1

@@ -8,3 +8,7 @@ variable "cloudflare_zone_id" {
     error_message = "ゾーン ID（32 文字の 16 進数）を指定してください。"
   }
 }
+
+variable "x" {
+      type = string
+}
