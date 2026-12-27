@@ -1,9 +1,9 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
 import { defineConfig, devices } from "@playwright/test";
 
-// Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く。package.json の preview の待ち受ける場所を変えるときは、ここも合わせる
+// Linux の WebKit は https でないページで Secure の Cookie を捨てるため、https で開く
 // https://github.com/GNOME/libsoup/blob/3.6.5/libsoup/cookies/soup-cookie-jar.c#L630-L634
-const baseURL = "https://127.0.0.1:4321",
+const baseURL = new URL("https://127.0.0.1:4321"),
   // Chromium は ignoreHTTPSErrors でも自己署名の証明書をいったん拒んで接続を切り、preview のログにエラーを残すため、検証で拒ませない。
   // ブラウザに args を渡させる compose.yaml の playwright のサービスの --unsafe を外すときは、ここも外す
   // https://github.com/chromium/chromium/blob/159.0.8154.6/net/socket/ssl_client_socket_impl.cc#L1236-L1254 https://github.com/chromium/chromium/blob/159.0.8154.6/components/network_session_configurator/browser/network_session_configurator.cc#L827-L828
@@ -49,7 +49,7 @@ const baseURL = "https://127.0.0.1:4321",
     snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
     testDir: "e2e",
     use: {
-      baseURL,
+      baseURL: baseURL.origin,
       // ブラウザは compose.yaml の playwright のサービスで動かすため、そこにつなぐ。
       // テストを動かすコンテナのループバックで待ち受ける preview のサーバーに、ブラウザから届くようにする
       // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/class-browsertype.md?plain=1#L124-L138
@@ -69,9 +69,9 @@ const baseURL = "https://127.0.0.1:4321",
       // ビルドしたページはテストを集めるときに要るため、ここではビルドせず、テストより前にビルドしたものを開く
       // テストの終わりに止めた preview のプロセスがコンテナに残ると、Vite はまだ動いていると見なし、test:visual が続けて動かす 2 回目を起動しないため、preview には --bypass-lock を付ける
       // https://github.com/vitejs/vite/blob/v8.4.2/packages/vite/src/node/commandLock.ts#L117-L142
-      command: "pnpm preview",
+      command: `pnpm preview --host ${baseURL.hostname} --port ${baseURL.port}`,
       ignoreHTTPSErrors: true,
-      url: baseURL,
+      url: baseURL.origin,
     },
   });
 
