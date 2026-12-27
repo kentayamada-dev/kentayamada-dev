@@ -74,7 +74,7 @@ jobs:
       - if: "${{ !cancelled() }}"
         name: "oxfmt"
         run: >-
-          "${oxfmt_dir}/node_modules/.bin/oxfmt" --check -c .oxfmtrc.jsonc
+          "${oxfmt_dir}/node_modules/.bin/oxfmt" --check -c oxfmt.config.mts
       - if: "${{ !cancelled() }}"
         name: "textlint"
         run: >-

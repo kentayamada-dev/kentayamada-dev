@@ -20,12 +20,14 @@
   // https://github.com/webpro-nl/knip/blob/knip%406.54.0/packages/knip/src/plugins/astro/resolveFromAST.ts#L18-L29
   // cloudflare.config.ts と vite.preview.config.ts は、Knip が設定ファイルとして見分けられない名前で、production のモードで使われていないファイルと報告されるため、同じように外す
   // https://github.com/webpro-nl/knip/blob/knip%406.55.0/packages/knip/src/plugins/vite/index.ts
+  // oxlint/ は oxlint.config.ts からだけ使い、production のモードは設定ファイルを検査から外すため、同じように外す
   "project": [
     "**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,astro,css}!",
     "!cloudflare.config.ts!",
     "!scripts/**!",
     "!e2e/axe-rules.ts!",
     "!e2e/built-pages.ts!",
+    "!oxlint/**!",
     "!src/content.config.ts!",
     "!vite.preview.config.ts!"
   ],

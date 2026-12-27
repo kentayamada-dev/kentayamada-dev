@@ -1,5 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // 既定と同じパターンに、production のモードでだけ、設定ファイルからだけ使うファイルを外すパターンを足す。
+  // production のモードは設定ファイルを検査から外すため、使われていないファイルと報告する。設定ファイルからだけ使うファイルを足すときは、ここにも足す
+  // https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/docs/src/content/docs/features/production-mode.md?plain=1#L45-L49 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/ConfigurationChief.ts#L43-L48
+  "project": ["**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}!", "!oxlint/**!", "!paths.ts!"],
   // tsrs は、oxlint が node_modules から探して型を使う規則に使い、設定ファイルには名前を書かないため
   // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/crates/oxc_linter/src/tsgolint.rs#L1426-L1431
   "ignoreDependencies": ["tsrs"],

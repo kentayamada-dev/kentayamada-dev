@@ -1,7 +1,8 @@
-{
-  "$schema": "../node_modules/oxlint/configuration_schema.json",
-  "jsPlugins": ["eslint-plugin-security"],
-  "rules": {
+import type { OxlintConfig } from "oxlint";
+
+export const securityConfig: OxlintConfig = {
+  jsPlugins: ["eslint-plugin-security"],
+  rules: {
     "security/detect-bidi-characters": "error",
     "security/detect-buffer-noassert": "error",
     "security/detect-child-process": "error",
@@ -16,6 +17,6 @@
     "security/detect-object-injection": "error",
     "security/detect-possible-timing-attacks": "error",
     "security/detect-pseudoRandomBytes": "error",
-    "security/detect-unsafe-regex": "error"
-  }
-}
+    "security/detect-unsafe-regex": "error",
+  },
+};

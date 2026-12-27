@@ -22,7 +22,7 @@ jobs:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       # 検査が読むファイルを増やすときは、渡すパスにも足す。足さないと、そのファイルだけを変えた PR で検査が飛ばされる
-      # ルートの .editorconfig と .gitignore は、アプリのディレクトリで動かす oxfmt も読むため、渡す
+      # ルートの .editorconfig・.gitignore と、weather/oxfmt.config.ts が import する jsonc-override.mts は、アプリのディレクトリで動かす oxfmt も読むため、渡す
       # https://oxc.rs/docs/guide/usage/formatter/config.html https://oxc.rs/docs/guide/usage/formatter/ignore-files.html
       - env:
           detect_changes_dir: ".github/scripts/detect-changes"
@@ -35,6 +35,7 @@ jobs:
           .devcontainer/weather
           .editorconfig
           .github/actions/setup-pnpm-project
+          .github/oxfmt/jsonc-override.mts
           .github/workflows/weather-check.yml
           .gitignore
           compose.yaml
