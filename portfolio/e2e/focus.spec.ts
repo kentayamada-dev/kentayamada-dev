@@ -6,8 +6,8 @@ interface BadgeRing {
 }
 
 interface FocusRing {
+  readonly color: string;
   readonly focusVisible: boolean;
-  readonly inTextColor: boolean;
   readonly style: string;
   readonly width: string;
 }
@@ -52,11 +52,11 @@ const readBadge = (): FocusedBadge => {
   readFocus = (): Focused => {
     const { document: doc } = globalThis,
       element = doc.activeElement ?? doc.documentElement,
-      { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
+      { outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
     return {
       ring: {
+        color: outlineColor,
         focusVisible: element.matches(":focus-visible"),
-        inTextColor: outlineColor === color,
         style: outlineStyle,
         width: outlineWidth,
       },
@@ -69,8 +69,8 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
   // 画面が md より狭いときは、ドメインの前にドロワーを開くボタンが入るため、広い画面で確かめる
   test.use({ viewport: devices["Desktop Chrome"].viewport });
 
-  test("リンクとボタンに、文字と同じ色の 2px の実線を付ける", async ({ page }): Promise<void> => {
-    const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
+  test("リンクとボタンに、同じ色の 2px の実線を付ける", async ({ page }): Promise<void> => {
+    const ring = { color: "rgb(31, 35, 40)", focusVisible: true, style: "solid", width: "2px" };
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
 
@@ -91,7 +91,7 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
   });
 
   test("メニューの項目にも、同じ枠を付ける", async ({ page }): Promise<void> => {
-    const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
+    const ring = { color: "rgb(31, 35, 40)", focusVisible: true, style: "solid", width: "2px" };
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).focus();
     await page.keyboard.press("Enter");
@@ -114,7 +114,7 @@ test.describe("狭い画面でキーボードで移ったときの枠", { tag: "
   test("ドロワーを開くボタンと、開いて移る閉じるボタンにも同じ枠を付ける", async ({
     page,
   }): Promise<void> => {
-    const ring = { focusVisible: true, inTextColor: true, style: "solid", width: "2px" };
+    const ring = { color: "rgb(31, 35, 40)", focusVisible: true, style: "solid", width: "2px" };
     await page.setViewportSize(devices["Pixel 10"].viewport);
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
@@ -124,6 +124,19 @@ test.describe("狭い画面でキーボードで移ったときの枠", { tag: "
     await page.keyboard.press("Enter");
 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "閉じる" });
+  });
+});
+
+test.describe("ダークの配色で見る枠", { tag: "@pages" }, (): void => {
+  test.use({ colorScheme: "dark", viewport: devices["Desktop Chrome"].viewport });
+
+  // 枠の色は配色ごとに決めるため、ダークの色を決め忘れると、暗い枠が暗い背景に溶けて見えなくなる
+  test("ダークの背景で見える明るい色にする", async ({ page }): Promise<void> => {
+    const ring = { color: "rgb(240, 246, 252)", focusVisible: true, style: "solid", width: "2px" };
+    await page.goto("/ja/");
+    await page.keyboard.press("Tab");
+
+    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "kentayamada.dev" });
   });
 });
 
