@@ -93,9 +93,9 @@
       "rules": { "import/unambiguous": "off" }
     },
     {
-      // ミドルウェアが受け取る APIContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // ミドルウェアとエンドポイントが受け取る APIContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
       // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60
-      "files": ["src/components/**/*.ts", "src/middleware.ts"],
+      "files": ["src/components/**/*.ts", "src/middleware.ts", "src/pages/**/*.ts"],
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }

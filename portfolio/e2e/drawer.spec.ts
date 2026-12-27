@@ -71,16 +71,16 @@ test.describe("資格のバッジ", { tag: "@pages" }, (): void => {
   });
 });
 
-// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログとプロジェクトへのリンクと資格の欄は閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
-// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行とリンクと資格の欄を検査から外すのもやめる
+// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログとプロジェクトへのリンクと資格の欄と RSS フィードへのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行と資格の欄とリンクを検査から外すのもやめる
 test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
-  test("開くボタンと、開くと出る行とリンクと資格の欄は、ライトとダークの配色で、違反がない", async ({
+  test("開くボタンと、開くと出る行と資格の欄とリンクは、ライトとダークの配色で、違反がない", async ({
     page,
   }): Promise<void> => {
     const drawerOnly =
-        "[data-testid=drawer-bar], [data-testid=drawer-nav], [data-testid=drawer-certifications]",
+        "[data-testid=drawer-bar], [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-feed]",
       inspect = async (
         selector: string,
         colorScheme: "dark" | "light",
@@ -109,10 +109,10 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
       .toStrictEqual([]);
 
     expect
-      .soft(await inspect(drawerOnly, "light"), "行とリンクと資格の欄・ライト")
+      .soft(await inspect(drawerOnly, "light"), "行と資格の欄とリンク・ライト")
       .toMatchObject({ incomplete: [], violations: [] });
     expect
-      .soft(await inspect(drawerOnly, "dark"), "行とリンクと資格の欄・ダーク")
+      .soft(await inspect(drawerOnly, "dark"), "行と資格の欄とリンク・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
   });
 });
