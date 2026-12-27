@@ -23,19 +23,20 @@ const styles = {
     // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
     // https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
     // 画面が md 以上でも残すと、axe が、サイドバーが開いたメニューに重なると読み違えるため、md:z-auto で戻す
+    // 滑らせるのに translate を使うと、画面の幅が md をまたいだときも値が変わり、閉じたドロワーが滑って見えるため、サイドバー（static）では効かない左端の位置で動かす。
+    // ドロワーの幅を変えるときは、閉じたときの左端の位置も合わせる
     // 滑る長さを変えるときは、src/styles/drawer-only.ts の長さも合わせる
     // 画面が md 以上のときは、下端に寄せるリンクがサイドバーの下端に来るよう、サイドバーの残りの高さいっぱいに広げる。
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
     // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
     drawer: `
-      group fixed inset-s-0 inset-bs-0 z-10 flex -translate-x-full scroll-py-1 flex-col
-      overflow-y-auto rounded-e-xl border-e border-line bg-page px-6 pbs-4 pbe-6 text-foreground
-      block-dvh inline-72
+      group fixed -inset-s-72 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
+      border-e border-line bg-page px-6 pbs-4 pbe-6 text-foreground block-dvh inline-72
       backdrop:bg-backdrop
-      open:translate-x-0 open:shadow-drawer
-      motion-safe:transition-[translate,box-shadow]
-      md:static md:z-auto md:-mx-1 md:flex-1 md:translate-none md:rounded-none md:border-0 md:px-1
-      md:py-0 md:block-auto md:inline-auto
+      open:inset-s-0 open:shadow-drawer
+      motion-safe:transition-[inset-inline-start,box-shadow]
+      md:static md:z-auto md:-mx-1 md:flex-1 md:rounded-none md:border-0 md:px-1 md:py-0
+      md:block-auto md:inline-auto
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: "text-caption text-muted",

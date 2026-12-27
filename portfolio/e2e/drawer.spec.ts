@@ -39,6 +39,12 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
       .filter((element): boolean => element === doc.activeElement && !drawer.contains(element))
       .map(({ textContent }): string => textContent.trim());
   },
+  // ドロワーの動きを、テストが終わるまで続く長さに延ばす
+  slowDrawer = (): void => {
+    const { document: doc } = globalThis,
+      drawer = doc.querySelector<HTMLElement>("#profile") ?? doc.documentElement;
+    drawer.style.transitionDuration = "60s";
+  },
   // ドロワーを閉じ、画面の外へ滑る途中で止める。開ききる前に閉じると、動きが短くなり、止める前に終わることがあるため、開ききるのを待ってから閉じる
   stopWhileClosing = async (): Promise<void> => {
     const { document: doc } = globalThis,
@@ -98,6 +104,26 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
 
     await expect.soft(domain).toBeHidden();
+  });
+});
+
+// 開け閉めの動きが画面の幅の切り替わりにも付くと、閉じたドロワーが一瞬だけ見える。すぐに終わる動きは見逃すため、延ばしてから幅を変える
+test.describe("画面の幅で切り替わるサイドバーとドロワー", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Desktop Chrome"].viewport });
+
+  test("md より狭めるとすぐに画面の外に置き、md 以上に広げるとすぐに画面に入れる", async ({
+    page,
+  }): Promise<void> => {
+    const name = page.getByRole("heading", { name: "山田健太" });
+    await page.goto("/ja/");
+    await page.evaluate(slowDrawer);
+    await page.setViewportSize(devices["Pixel 10"].viewport);
+
+    await expect.soft(name).not.toBeInViewport();
+
+    await page.setViewportSize(devices["Desktop Chrome"].viewport);
+
+    await expect.soft(name).toBeInViewport();
   });
 });
 
