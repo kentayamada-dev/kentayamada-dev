@@ -55,12 +55,14 @@ const styles = {
       サイトの URL を渡された RSS リーダーが、フィードを見つけられるようにする
       https://www.rssboard.org/rss-autodiscovery
     */}
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={feedTitle}
-      href={new URL(feedPath(locale), Astro.site).href}
-    />
+    {path === "" ? null : (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={feedTitle}
+        href={new URL(feedPath("ja"), Astro.site).href}
+      />
+    )}
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />
