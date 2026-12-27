@@ -49,6 +49,8 @@ test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): 
 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "言語" });
 
+    // サイドバーの下端のリンクは、ほかのリンクを挟んで離れているため、その手前から移る
+    await page.getByRole("link", { exact: true, name: "RSS" }).focus();
     await page.keyboard.press("Tab");
 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "GitHub" });

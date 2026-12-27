@@ -3,7 +3,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
 
-interface Summary {
+export interface Summary {
   readonly description: string;
   readonly title: string;
 }
@@ -12,7 +12,7 @@ interface Summary {
 export const blogPath = "blog",
   blogTitle: Readonly<Record<Locale, string>> = { en: "Blog", ja: "ブログ" },
   // RSS フィードのパス。変えるときは、src/pages/[locale]/rss.xml.ts の名前も合わせる。
-  // getRelativeLocaleUrl にファイルの名前を渡すと、末尾にスラッシュが付いて開けない URL になるため、あとからつなぐ
+  // ファイルの名前を getRelativeLocaleUrl に渡すと、末尾にスラッシュが付いて開けない URL になるため、あとからつなぐ
   // https://github.com/withastro/astro/blob/astro%407.5.1/packages/astro/src/i18n/index.ts#L92-L93
   feedPath = (locale: Locale): string => `${getRelativeLocaleUrl(locale)}rss.xml`,
   // ブログの一覧のページと RSS フィードの、title と description

@@ -6,7 +6,6 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { blogPath, blogTitle } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
 import { projectsPath, projectsTitle } from "@/projects.ts";
-import { styles as sidebarLink } from "@/styles/sidebar-link.ts";
 
 interface Item {
   readonly Icon: typeof BlogIcon;
@@ -29,6 +28,14 @@ const {
     { Icon: ProjectsIcon, label: projectsLabel, target: projectsPath },
   ],
   styles = {
+    icon: "text-muted",
+    // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
+    link: `
+      flex items-center gap-2 rounded-md p-2
+      hover:bg-hover
+      focus-visible:-outline-offset-2
+      aria-[current=page]:bg-hover aria-[current=page]:font-semibold
+    `,
     // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
     // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、src/components/certifications.astro の root の余白も合わせる
     root: `
@@ -42,11 +49,11 @@ const {
 <nav class={styles.root} data-testid="drawer-nav">
   {items.map(({ Icon, label, target }) => (
     <a
-      class={sidebarLink.link}
+      class={styles.link}
       href={getRelativeLocaleUrl(locale, target)}
       aria-current={path === target ? "page" : undefined}
     >
-      <Icon class={sidebarLink.icon} size={20} />
+      <Icon class={styles.icon} size={20} />
       {label}
     </a>
   ))}

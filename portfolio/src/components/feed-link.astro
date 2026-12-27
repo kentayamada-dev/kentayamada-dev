@@ -3,29 +3,23 @@ import FeedIcon from "@lucide/astro/icons/rss";
 
 import { feedPath } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
-import { styles as sidebarLink } from "@/styles/sidebar-link.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
   locale: Locale;
 }
 
 const styles = {
-    // 上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
-    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる
-    root: `
-      invisible mbs-auto border-bs border-line pbs-2
-      group-open:visible
-      md:visible
-    `,
+    label: "sr-only",
+    // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
+    link: "focus-visible:-outline-offset-2",
   },
   {
     props: { locale },
   } = Astro;
 ---
 
-<div class={styles.root} data-testid="drawer-feed">
-  <a class={sidebarLink.link} href={feedPath(locale)}>
-    <FeedIcon class={sidebarLink.icon} size={20} />
-    RSS
-  </a>
-</div>
+<a class:list={[iconButton, styles.link]} href={feedPath(locale)}>
+  <FeedIcon />
+  <span class={styles.label}>RSS</span>
+</a>

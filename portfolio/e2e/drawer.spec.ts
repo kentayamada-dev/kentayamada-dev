@@ -55,23 +55,29 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
   });
 });
 
-test.describe("資格のバッジ", { tag: "@pages" }, (): void => {
+test.describe("資格のバッジと下端のリンク", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
-  // 閉じたドロワーは画面の外に残るため、バッジを隠さないと、キーボードで画面の外のリンクに移ってしまう
+  // 閉じたドロワーは画面の外に残るため、どれも隠さないと、キーボードで画面の外のリンクに移ってしまう
   test("ドロワーを閉じているあいだは隠し、開くと見せる", async ({ page }): Promise<void> => {
-    const badge = page.getByRole("link", { name: "Claude Certified Architect - Professional" });
+    const badge = page.getByRole("link", { name: "Claude Certified Architect - Professional" }),
+      feed = page.getByRole("link", { exact: true, name: "RSS" }),
+      github = page.getByRole("link", { exact: true, name: "GitHub" });
     await page.goto("/ja/");
 
     await expect.soft(badge).toBeHidden();
+    await expect.soft(feed).toBeHidden();
+    await expect.soft(github).toBeHidden();
 
     await page.getByRole("button", { name: "プロフィール" }).click();
 
     await expect.soft(badge).toBeVisible();
+    await expect.soft(feed).toBeVisible();
+    await expect.soft(github).toBeVisible();
   });
 });
 
-// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログとプロジェクトへのリンクと資格の欄と RSS フィードへのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログとプロジェクトへのリンクと資格の欄と RSS フィードと GitHub へのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
 // 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行と資格の欄とリンクを検査から外すのもやめる
 test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
@@ -80,7 +86,7 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
     page,
   }): Promise<void> => {
     const drawerOnly =
-        "[data-testid=drawer-bar], [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-feed]",
+        "[data-testid=drawer-bar], [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-links]",
       inspect = async (
         selector: string,
         colorScheme: "dark" | "light",

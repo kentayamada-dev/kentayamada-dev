@@ -5,7 +5,6 @@ import MenuIcon from "@lucide/astro/icons/menu";
 import type { ComponentProps } from "astro/types";
 
 import DomainLink from "@/components/domain-link.astro";
-import GitHubLink from "@/components/github-link.astro";
 import LocaleMenu from "@/components/locale/menu.astro";
 import Profile from "@/components/profile.astro";
 import ThemeMenu from "@/components/theme/menu.astro";
@@ -84,7 +83,6 @@ const drawerId = "profile",
       <div class={styles.actions}>
         <ThemeMenu {...wording.theme} />
         <LocaleMenu label={wording.language} locale={locale} path={path} />
-        <GitHubLink />
       </div>
     </div>
     <Profile id={drawerId} locale={locale} path={path} />

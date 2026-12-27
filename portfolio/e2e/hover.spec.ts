@@ -18,7 +18,6 @@ const canHover = (): boolean => globalThis.matchMedia("(hover: hover)").matches,
     { path: "/ja/blog/", testId: "card", title: "ブログのカード" },
     { path: "/ja/projects/", testId: "card", title: "プロジェクトのカード" },
     { path: "/ja/projects/", testId: "drawer-nav", title: "名前の下のリンク" },
-    { path: "/ja/", testId: "drawer-feed", title: "RSS フィードへのリンク" },
     { path: article, testId: "toc", title: "記事の目次" },
   ];
 
