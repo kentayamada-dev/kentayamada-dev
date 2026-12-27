@@ -3,17 +3,17 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
-interface Point {
-  readonly x: number;
-  readonly y: number;
+interface Position {
+  readonly left: number;
+  readonly top: number;
 }
 
 // どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
 // 要素の中心の、画面のなかでの位置を返す
-const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): Point => {
+const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): Position => {
     const half = 0.5,
       { height, left, top, width } = element.getBoundingClientRect();
-    return { x: left + width * half, y: top + height * half };
+    return { left: left + width * half, top: top + height * half };
   },
   // ドロワーで動いているアニメーションの状態を返す。終わったアニメーションは含まれないため、動きが終わると空になる
   readDrawerAnimations = (): string[] => {
@@ -98,9 +98,9 @@ test.describe("開いたドロワーの後ろ", { tag: "@pages" }, (): void => {
     page,
   }): Promise<void> => {
     await page.goto("/ja/");
-    const { x, y } = await page.getByRole("button", { name: "テーマ" }).evaluate(readCenter);
+    const { left, top } = await page.getByRole("button", { name: "テーマ" }).evaluate(readCenter);
     await page.getByRole("button", { name: "プロフィール" }).click();
-    await page.mouse.click(x, y);
+    await page.mouse.click(left, top);
 
     await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
     await expect.soft(page.getByRole("menu")).toBeHidden();

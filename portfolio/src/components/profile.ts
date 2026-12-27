@@ -1,14 +1,13 @@
-const drawer = document.querySelector("[data-drawer]");
-
-if (drawer instanceof HTMLElement) {
-  // ドロワーとその祖先を除く、body のなかの要素をすべて止めるか、元に戻す
-  const blockBehind = (blocked: boolean): void => {
-    for (const behind of document.querySelectorAll(
+for (const drawer of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
+  // body のなかの要素のうち、ドロワーとその祖先を除いたもの
+  const behind = document.querySelectorAll(
       ":is(body, body :has([data-drawer])) > :not([data-drawer], :has([data-drawer]))",
-    )) {
-      behind.toggleAttribute("inert", blocked);
-    }
-  };
+    ),
+    blockBehind = (blocked: boolean): void => {
+      for (const element of behind) {
+        element.toggleAttribute("inert", blocked);
+      }
+    };
 
   // ポップオーバーは、背景を暗くしても後ろを操作できるため、開いているあいだは後ろを止める
   drawer.addEventListener("toggle", (toggled): void => {
