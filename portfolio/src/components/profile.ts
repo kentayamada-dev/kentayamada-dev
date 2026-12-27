@@ -1,5 +1,5 @@
 for (const drawer of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
-  // body のなかの要素のうち、ドロワーとその祖先を除いたもの
+  // ドロワーとその祖先を除く、body のなかの要素
   const behind = document.querySelectorAll(
       ":is(body, body :has([data-drawer])) > :not([data-drawer], :has([data-drawer]))",
     ),
