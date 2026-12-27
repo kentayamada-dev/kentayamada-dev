@@ -27,14 +27,13 @@ const baseURL = "https://127.0.0.1:4321",
           launchOptions: chromiumLaunchOptions,
         }),
       },
+      { name: "firefox", use: devices["Desktop Firefox"] },
       {
-        name: "firefox",
-        // 検証用: firefox の test:e2e だけを失敗させる。マージしない
-        use: Object.assign(structuredClone(devices["Desktop Firefox"]), {
-          extraHTTPHeaders: { "Accept-Language": "en" },
-        }),
+        // 検証用: webkit の見た目の比較だけを失敗させる。マージしない
+        expect: { toHaveScreenshot: { threshold: 0 } },
+        name: "webkit",
+        use: devices["Desktop Safari"],
       },
-      { name: "webkit", use: devices["Desktop Safari"] },
       // Playwright の端末の定義に Firefox のスマートフォンはないため、Android の Chrome と iOS の Safari だけをまねる
       // https://github.com/microsoft/playwright/blob/v1.65.1/packages/isomorphic/deviceDescriptorsSource.json
       // いちばん幅の狭い端末を変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅も合わせる
