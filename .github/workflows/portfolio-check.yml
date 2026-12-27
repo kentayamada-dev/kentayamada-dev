@@ -99,8 +99,9 @@ jobs:
           if [[ -n ${preset} ]]; then
             args+=(--collect.settings.preset="${preset}")
           fi
-          # 検証用: 1 回目の計測だけ、基準に届かせない。マージしない
-          docker compose run --rm lighthouse "${args[@]}" --collect.numberOfRuns=1 --collect.settings.throttling.cpuSlowdownMultiplier=100 \
+          # 検証用: 計測し直しても、基準に届かせない。マージしない
+          args+=(--collect.settings.throttling.cpuSlowdownMultiplier=100)
+          docker compose run --rm lighthouse "${args[@]}" --collect.numberOfRuns=1 \
             || docker compose run --rm lighthouse "${args[@]}"
       # 通ったときも点数と配信サイズを見られるよう、成否によらずレポートを上げる
       - if: "${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}"
