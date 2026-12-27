@@ -10,14 +10,22 @@ interface Target {
   readonly title: string;
 }
 
-// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// canHover と readBackgrounds はページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
 const canHover = (): boolean => globalThis.matchMedia("(hover: hover)").matches,
   // 記事を足すか消しても直さずに済むよう、目次を検査する記事は、ビルドしたページから選ぶ
   { path: article } = pages.find(({ path }): boolean => /\/blog\/./v.test(path)) ?? { path: "" },
+  // サイドバーのリンクのうち、いまのページのリンクと、マウスを乗せたリンクの背景色を返す
+  readBackgrounds = (): string[] =>
+    [
+      ...globalThis.document.querySelectorAll(
+        "[data-testid=drawer-nav] :is(a[aria-current=page], a:hover)",
+      ),
+    ].map((element): string => globalThis.getComputedStyle(element).backgroundColor),
   targets: readonly Target[] = [
     { path: "/ja/blog/", testId: "card", title: "ブログのカード" },
     { path: "/ja/projects/", testId: "card", title: "プロジェクトのカード" },
     { path: "/ja/projects/", testId: "drawer-nav", title: "名前の下のリンク" },
+    { path: "/ja/blog/", testId: "post-tree", title: "サイドバーの記事へのリンク" },
     { path: article, testId: "toc", title: "記事の目次" },
   ];
 
@@ -51,4 +59,26 @@ test.describe("マウスを乗せても、アクセシビリティの違反が�
         .toMatchObject({ incomplete: [], violations: [] });
     });
   }
+});
+
+test.describe("サイドバーで、いまのページの隣にマウスを乗せたとき", { tag: "@pages" }, (): void => {
+  test.use({ hasTouch: false, isMobile: false, viewport: devices["Desktop Chrome"].viewport });
+
+  // 同じ色だと、すき間なく並ぶ 2 つのリンクがつながって見え、境目がわからなくなる。色は配色ごとに決めるため、両方で見る
+  test("ライトとダークの配色で、2 つのリンクの背景を違う色にする", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto("/ja/blog/");
+    const anchors = page.getByTestId("post-tree").getByRole("link"),
+      [anchor = anchors] = await anchors.all(),
+      both = 2,
+      countColors = async (colorScheme: "dark" | "light"): Promise<number> => {
+        await page.emulateMedia({ colorScheme });
+        await anchor.hover();
+        return new Set(await page.evaluate(readBackgrounds)).size;
+      };
+
+    expect.soft(await countColors("light"), "ライト").toBe(both);
+    expect.soft(await countColors("dark"), "ダーク").toBe(both);
+  });
 });

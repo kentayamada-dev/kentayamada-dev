@@ -1,0 +1,81 @@
+---
+import ChevronIcon from "@lucide/astro/icons/chevron-right";
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+import { blogPath } from "@/blog.ts";
+import type { Locale } from "@/locales.ts";
+import { getPosts } from "@/posts.ts";
+
+interface Item {
+  readonly target: string;
+  readonly title: string;
+}
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const allPosts = await getPosts(),
+  {
+    props: { locale, path },
+  } = Astro,
+  items = allPosts
+    .filter((post): boolean => post.locale === locale)
+    .map(({ entry, slug }): Item => ({
+      target: `${blogPath}/${slug}`,
+      title: entry.data.title,
+    })),
+  labels: Readonly<Record<Locale, string>> = { en: "Blog posts", ja: "ブログの記事" },
+  styles = {
+    // ドロワーも group で、開いていると group-open に当たるため、名前を付けて分ける
+    chevron: `
+      group-open/tree:rotate-90
+      motion-safe:transition-[rotate]
+    `,
+    label: "sr-only",
+    // フォーカスの枠は、外側に描くと、すき間なく並ぶ隣のリンクに重なるため、内側に描く。
+    // いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする
+    link: `
+      block truncate rounded-md px-2 py-1.5 text-caption text-muted
+      hover:bg-hover hover:text-foreground
+      focus-visible:-outline-offset-2
+      aria-[current=page]:bg-selected aria-[current=page]:text-foreground
+    `,
+    // 記事のリンクの左端を、上のリンクの文字の左端にそろえる。src/components/nav.astro の link の余白かアイコンの大きさを変えるときは、合わせる
+    list: "ms-9",
+    root: "group/tree",
+    // summary のなかにリンクを置くと、押したときに開け閉めと移動が重なるため、上のリンクとは分け、その右に並べて置く。
+    // 高さは上のリンクと同じにする。src/components/nav.astro の link の余白を変えるときは、合わせる
+    toggle: `
+      absolute inset-e-0 inset-bs-0 block cursor-pointer rounded-md p-3 text-muted
+      hover:bg-hover hover:text-foreground
+      focus-visible:-outline-offset-2
+    `,
+  },
+  [section] = path.split("/"),
+  { [locale]: label } = labels;
+---
+
+{items.length > 0 && (
+  <details class={styles.root} open={section === blogPath}>
+    <summary class={styles.toggle} data-testid="post-tree-toggle">
+      <ChevronIcon class={styles.chevron} size={16} />
+      <span class={styles.label}>{label}</span>
+    </summary>
+    <ul class={styles.list} data-testid="post-tree">
+      {items.map(({ target, title }) => (
+        <li>
+          <a
+            class={styles.link}
+            href={getRelativeLocaleUrl(locale, target)}
+            title={title}
+            aria-current={path === target ? "page" : undefined}
+          >
+            {title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
