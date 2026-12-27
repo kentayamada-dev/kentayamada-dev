@@ -21,20 +21,13 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
       drawer = doc.querySelector("#profile") ?? doc.documentElement;
     return drawer.getAnimations().map(({ playState }): string => playState);
   },
-  // ドロワーを閉じ、画面の外へ滑る途中で止めて、ページのカードと重なるところで、ドロワーが手前にあるかを返す
-  stopWhileClosing = (): boolean => {
+  // ページのカードと重なるところで、ドロワーが手前にあるかを返す
+  readDrawerInFront = (): boolean => {
     const { document: doc } = globalThis,
       card = doc.querySelector("[data-testid=card]") ?? doc.documentElement,
-      drawer = doc.querySelector<HTMLElement>("#profile") ?? doc.documentElement,
-      // src/components/profile.astro の drawer の動きの長さを変えるときは、それより短くする
-      elapsed = 40,
-      half = 0.5;
-    drawer.hidePopover();
-    for (const animation of drawer.getAnimations({ subtree: true })) {
-      animation.pause();
-      animation.currentTime = elapsed;
-    }
-    const { height, top } = card.getBoundingClientRect(),
+      drawer = doc.querySelector("#profile") ?? doc.documentElement,
+      half = 0.5,
+      { height, top } = card.getBoundingClientRect(),
       { right } = drawer.getBoundingClientRect();
     return drawer.contains(doc.elementFromPoint(right * half, top + height * half));
   },
@@ -45,6 +38,23 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
     return [...doc.querySelectorAll("a, button")]
       .filter((element): boolean => element === doc.activeElement && !drawer.contains(element))
       .map(({ textContent }): string => textContent.trim());
+  },
+  // ドロワーを閉じ、画面の外へ滑る途中で止める。開ききる前に閉じると、動きが短くなり、止める前に終わることがあるため、開ききるのを待ってから閉じる
+  stopWhileClosing = async (): Promise<void> => {
+    const { document: doc } = globalThis,
+      drawer = doc.querySelector<HTMLElement>("#profile") ?? doc.documentElement,
+      // 動きの長さ（src/components/profile.astro の drawer の transition）を変えるときは、それより短くする
+      elapsed = 40;
+    await Promise.all(
+      drawer.getAnimations().map(async ({ finished }): Promise<void> => {
+        await finished;
+      }),
+    );
+    drawer.hidePopover();
+    for (const animation of drawer.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = elapsed;
+    }
   };
 
 // ドロワーは画面が md より狭いときだけ使うため、このファイルのテストは、どのプロジェクトでも狭い画面で動かす
@@ -62,26 +72,6 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await page.getByRole("button", { name: "プロフィール" }).click();
 
     await expect.soft(name).toBeInViewport();
-  });
-
-  test("閉じて滑っているあいだも、中身を見せたまま、ページのカードの手前に出す", async ({
-    page,
-  }): Promise<void> => {
-    await page.goto("/ja/blog/");
-    await page.getByRole("button", { name: "プロフィール" }).click();
-    // 開ききる前に閉じると、動きが短くなり、止める前に終わることがあるため、開ききるのを待つ
-    await expect
-      .poll(async (): Promise<string[]> => {
-        const states = await page.evaluate(readDrawerAnimations);
-        return states;
-      })
-      .toStrictEqual([]);
-
-    expect.soft(await page.evaluate(stopWhileClosing)).toBe(true);
-    await expect.soft(page.getByTestId("drawer-bar")).toBeVisible();
-    await expect.soft(page.getByTestId("drawer-nav")).toBeVisible();
-    await expect.soft(page.getByTestId("drawer-certifications")).toBeVisible();
-    await expect.soft(page.getByTestId("drawer-links")).toBeVisible();
   });
 
   test("開いたまま画面を md 以上に広げると閉じる", async ({ page }): Promise<void> => {
@@ -108,6 +98,23 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
 
     await expect.soft(domain).toBeHidden();
+  });
+});
+
+// 閉じ終わったあとの表示を確かめるだけでは、滑っているあいだに中身が先に消えても、カードの後ろに回っても気づけない
+test.describe("閉じて滑っているドロワー", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
+  test("中身を見せたまま、ページのカードの手前に出す", async ({ page }): Promise<void> => {
+    await page.goto("/ja/blog/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    await page.evaluate(stopWhileClosing);
+
+    expect.soft(await page.evaluate(readDrawerInFront)).toBe(true);
+    await expect.soft(page.getByTestId("drawer-bar")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-nav")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-certifications")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-links")).toBeVisible();
   });
 });
 

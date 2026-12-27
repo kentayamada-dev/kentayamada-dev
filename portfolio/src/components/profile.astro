@@ -1,16 +1,13 @@
 ---
-import CloseIcon from "@lucide/astro/icons/x";
 import { Image as AstroImage } from "astro:assets";
 
 import avatar from "@/assets/avatar.png";
 import Certifications from "@/components/certifications.astro";
-import DomainLink from "@/components/domain-link.astro";
+import DrawerBar from "@/components/drawer-bar.astro";
 import Links from "@/components/links.astro";
 import Nav from "@/components/nav.astro";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
-import { classes as drawerOnly } from "@/styles/drawer-only.ts";
-import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
   id: string;
@@ -18,24 +15,14 @@ interface Props {
   path: string;
 }
 
-interface Wording {
-  close: string;
-}
-
 const styles = {
     avatar: "rounded-full border border-line",
-    // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
-    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
-    bar: `
-      flex items-center justify-between
-      md:hidden
-    `,
-    close: iconButton,
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
     // 影は、閉じたドロワーにも付けると画面の左の端にはみ出すため、開いたときだけ付ける
     // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
     // https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
+    // 画面が md 以上でも残すと、axe が、サイドバーが開いたメニューに重なると読み違えるため、md:z-auto で戻す
     // 滑る長さを変えるときは、src/styles/drawer-only.ts の transition も合わせる
     // 画面が md 以上のときは、下端に寄せるリンクがサイドバーの下端に来るよう、サイドバーの残りの高さいっぱいに広げる。
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
@@ -47,45 +34,23 @@ const styles = {
       backdrop:bg-backdrop
       open:translate-x-0 open:shadow-drawer
       motion-safe:transition-[translate,box-shadow]
-      md:static md:-mx-1 md:flex-1 md:translate-none md:rounded-none md:border-0 md:px-1 md:py-0
-      md:block-auto md:inline-auto
+      md:static md:z-auto md:-mx-1 md:flex-1 md:translate-none md:rounded-none md:border-0 md:px-1
+      md:py-0 md:block-auto md:inline-auto
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: "text-caption text-muted",
-    label: "sr-only",
     name: "text-title font-semibold text-foreground",
-  },
-  wordings: Readonly<Record<Locale, Wording>> = {
-    en: {
-      close: "Close",
-    },
-    ja: {
-      close: "閉じる",
-    },
   },
   {
     props: { id, locale, path },
   } = Astro,
-  { [locale]: wording } = wordings,
   {
     [locale]: { fullName, jobTitle },
   } = person;
 ---
 
 <div class={styles.drawer} id={id} popover="auto" data-drawer>
-  <div class:list={[drawerOnly, styles.bar]} data-testid="drawer-bar">
-    <DomainLink locale={locale} />
-    <button
-      class={styles.close}
-      type="button"
-      popovertarget={id}
-      popovertargetaction="hide"
-      autofocus
-    >
-      <CloseIcon />
-      <span class={styles.label}>{wording.close}</span>
-    </button>
-  </div>
+  <DrawerBar drawerId={id} locale={locale} />
   <div class={styles.items}>
     {/*
       画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
