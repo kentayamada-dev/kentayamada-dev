@@ -1,6 +1,7 @@
 ---
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 
+import { feedPath, indexSummary } from "@/blog.ts";
 import Header from "@/components/header.astro";
 import Base from "@/layouts/base.astro";
 import type { Locale } from "@/locales.ts";
@@ -30,7 +31,10 @@ const styles = {
   },
   {
     props: { description, locale, path, title },
-  } = Astro;
+  } = Astro,
+  {
+    [locale]: { title: feedTitle },
+  } = indexSummary;
 ---
 
 <Base class={styles.body} description={description} locale={locale} title={title}>
@@ -47,6 +51,16 @@ const styles = {
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    {/*
+      サイトの URL を渡された RSS リーダーが、フィードを見つけられるようにする
+      https://www.rssboard.org/rss-autodiscovery
+    */}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={feedTitle}
+      href={new URL(feedPath(locale), Astro.site).href}
+    />
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />

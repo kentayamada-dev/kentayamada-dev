@@ -1,0 +1,46 @@
+---
+import FeedIcon from "@lucide/astro/icons/rss";
+
+import GitHubMark from "@/assets/github.svg";
+import { feedPath } from "@/blog.ts";
+import type { Locale } from "@/locales.ts";
+import { githubUrl } from "@/person.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const styles = {
+    label: "sr-only",
+    // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
+    link: "focus-visible:-outline-offset-2",
+    // GitHub のマークは図形の塗りを黒と書いているため、ダークの背景でも見えるよう、中の図形まで文字の色で塗る
+    mark: `
+      block-6 inline-6
+      **:fill-current
+    `,
+    // 上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
+    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
+    // 位置の基準にする relative を外すと、label（sr-only は absolute）がドロワーのスクロールに付いてこず、サイドバーの外にはみ出してページを伸ばす
+    root: `
+      invisible relative mbs-auto flex items-center gap-1 border-bs border-line pbs-2
+      group-open:visible
+      md:visible
+    `,
+  },
+  {
+    props: { locale },
+  } = Astro;
+---
+
+<div class={styles.root} data-testid="drawer-links">
+  <a class:list={[iconButton, styles.link]} href={feedPath(locale)}>
+    <FeedIcon />
+    <span class={styles.label}>RSS</span>
+  </a>
+  <a class:list={[iconButton, styles.link]} href={githubUrl}>
+    <GitHubMark class={styles.mark} aria-hidden="true" />
+    <span class={styles.label}>GitHub</span>
+  </a>
+</div>

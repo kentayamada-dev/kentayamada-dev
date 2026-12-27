@@ -45,13 +45,14 @@
 
 /*
  * サイトで使う色を、役割ごとにここだけで決める。ほかの色で書けないように、Tailwind の既定の色を消す。
- * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover の上で見えるかと、hover と card-hover が page と見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは、e2e/theme-menu.spec.ts の値も合わせる
+ * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover の上で見えるかと、枠の focus が page と hover の上で見えるかと、hover と card-hover が page と見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは e2e/theme-menu.spec.ts の値も、focus を変えるときは e2e/focus.spec.ts の値も合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/colors.mdx?plain=1#L576-L593
  */
 @theme {
   --color-*: initial;
   --color-backdrop: #c8d1da66;
   --color-card-hover: #f6f8fa;
+  --color-focus: #1f2328;
   --color-foreground: #1f2328;
   --color-hover: #f2f3f4;
   --color-line: #d1d9e0;
@@ -65,6 +66,7 @@
     @variant dark {
       --color-backdrop: #21283066;
       --color-card-hover: #656c7626;
+      --color-focus: #f0f6fc;
       --color-foreground: #f0f6fc;
       --color-hover: #656c7626;
       --color-line: #3d444db3;
@@ -143,7 +145,7 @@
  */
 @layer base {
   :focus-visible {
-    outline: 2px solid currentcolor;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }

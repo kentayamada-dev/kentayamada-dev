@@ -5,7 +5,6 @@ import MenuIcon from "@lucide/astro/icons/menu";
 import type { ComponentProps } from "astro/types";
 
 import DomainLink from "@/components/domain-link.astro";
-import GitHubLink from "@/components/github-link.astro";
 import LocaleMenu from "@/components/locale/menu.astro";
 import Profile from "@/components/profile.astro";
 import ThemeMenu from "@/components/theme/menu.astro";
@@ -38,7 +37,7 @@ const drawerId = "profile",
     // ドメインかボタンを変えるときは、この幅に収まるか確かめる
     header: `
       px-4 pbs-4
-      md:shrink-0 md:px-0 md:pbs-0 md:inline-85
+      md:shrink-0 md:px-0 md:pbs-0 md:inline-72
     `,
     label: "sr-only",
     // アイコンを下の年表の文字の左端にそろえるため、ボタンの余白の分だけ左に出す。src/styles/icon-button.ts の余白を変えるときは、合わせる
@@ -46,8 +45,9 @@ const drawerId = "profile",
       -ms-2
       md:hidden
     `,
-    // 画面が md 以上のときは、ドメインの行と年表の見出しの高さをそろえるため、上の余白を年表と同じにする。src/layouts/page.astro の main の余白を変えるときは、合わせる
-    sidebar: "md:sticky md:inset-bs-0 md:py-4",
+    // 画面が md 以上のときは、ドメインの行と年表の見出しの高さをそろえるため、上の余白を年表と同じにする。src/layouts/page.astro の main の余白を変えるときは、合わせる。
+    // 高さを画面と同じにし、中身の末尾のリンクを画面の下端に置く。低い画面では、src/components/profile.astro の drawer のなかをスクロールさせる
+    sidebar: "md:sticky md:inset-bs-0 md:flex md:flex-col md:py-4 md:block-dvh",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
@@ -83,7 +83,6 @@ const drawerId = "profile",
       <div class={styles.actions}>
         <ThemeMenu {...wording.theme} />
         <LocaleMenu label={wording.language} locale={locale} path={path} />
-        <GitHubLink />
       </div>
     </div>
     <Profile id={drawerId} locale={locale} path={path} />
