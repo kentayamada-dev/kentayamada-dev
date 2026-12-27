@@ -8,6 +8,8 @@ const baseURL = "https://127.0.0.1:4321",
   // ブラウザに args を渡させる compose.yaml の playwright のサービスの --unsafe を外すときは、ここも外す
   // https://github.com/chromium/chromium/blob/159.0.8154.6/net/socket/ssl_client_socket_impl.cc#L1236-L1254 https://github.com/chromium/chromium/blob/159.0.8154.6/components/network_session_configurator/browser/network_session_configurator.cc#L827-L828
   chromiumLaunchOptions = { args: ["--ignore-certificate-errors"] },
+  // 検証用: webkit の見た目の比較だけを失敗させる。マージしない
+  compareThreshold = 0,
   config: PlaywrightTestConfig = defineConfig({
     // 再試行を設定しても、再試行で通ったテスト（flaky）を成功として扱わせないため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L113-L117 https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-retries-js.md?plain=1#L83
@@ -29,8 +31,7 @@ const baseURL = "https://127.0.0.1:4321",
       },
       { name: "firefox", use: devices["Desktop Firefox"] },
       {
-        // 検証用: webkit の見た目の比較だけを失敗させる。マージしない
-        expect: { toHaveScreenshot: { threshold: 0 } },
+        expect: { toHaveScreenshot: { threshold: compareThreshold } },
         name: "webkit",
         use: devices["Desktop Safari"],
       },
