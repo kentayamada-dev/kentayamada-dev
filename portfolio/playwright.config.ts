@@ -15,6 +15,10 @@ const baseURL = "https://127.0.0.1:4321",
     // テストに test.only が残ると、ほかのテストを動かさないまま通るため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L131-L135
     forbidOnly: true,
+    // 既定では同じファイルのテストを 1 つの worker で順に動かし、テストの多い e2e/pages.spec.ts が終わるまで、ほかの worker が空くため
+    // https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/test-parallel-js.md?plain=1#L8
+    fullyParallel: true,
+    // CI ではプロジェクトごとにジョブを分けて動かすため、projects を変えるときは、.github/workflows/portfolio-check.yml の matrix も合わせる
     projects: [
       {
         name: "chromium",
