@@ -4,7 +4,7 @@ if (drawer instanceof HTMLElement) {
   // ドロワーとその祖先を除く、body のなかの要素をすべて止めるか、元に戻す
   const blockBehind = (blocked: boolean): void => {
     for (const behind of document.querySelectorAll(
-      ":is(body, body :has([data-drawer])) > :not([data-drawer], :has([data-drawer]))",
+      "[popovertarget=profile]:not([popovertargetaction])",
     )) {
       behind.toggleAttribute("inert", blocked);
     }
@@ -18,7 +18,7 @@ if (drawer instanceof HTMLElement) {
   });
   // ブラウザは、閉じたあとの toggle を送る前に、開くボタンへフォーカスを戻す。止めたままのボタンには戻せないため、閉じる前の beforetoggle で元に戻す
   // https://html.spec.whatwg.org/multipage/popover.html#hide-popover-algorithm
-  drawer.addEventListener("beforetoggle", (toggled): void => {
+  drawer.addEventListener("toggle", (toggled): void => {
     if (toggled.newState === "closed") {
       blockBehind(false);
     }
