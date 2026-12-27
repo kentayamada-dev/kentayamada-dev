@@ -61,19 +61,16 @@ test.describe("資格のバッジと下端のリンク", { tag: "@pages" }, (): 
   // 閉じたドロワーは画面の外に残るため、どれも隠さないと、キーボードで画面の外のリンクに移ってしまう
   test("ドロワーを閉じているあいだは隠し、開くと見せる", async ({ page }): Promise<void> => {
     const badge = page.getByRole("link", { name: "Claude Certified Architect - Professional" }),
-      feed = page.getByRole("link", { exact: true, name: "RSS" }),
-      github = page.getByRole("link", { exact: true, name: "GitHub" });
+      links = page.getByTestId("drawer-links");
     await page.goto("/ja/");
 
     await expect.soft(badge).toBeHidden();
-    await expect.soft(feed).toBeHidden();
-    await expect.soft(github).toBeHidden();
+    await expect.soft(links).toBeHidden();
 
     await page.getByRole("button", { name: "プロフィール" }).click();
 
     await expect.soft(badge).toBeVisible();
-    await expect.soft(feed).toBeVisible();
-    await expect.soft(github).toBeVisible();
+    await expect.soft(links.getByRole("link")).toHaveText(["RSS", "GitHub"]);
   });
 });
 

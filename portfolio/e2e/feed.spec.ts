@@ -43,7 +43,11 @@ const readFeed = (xml: string): Feed => {
     ].map(({ href }): string => href),
   // 要素の下端から、画面の下端までの距離を返す
   readGap = (element: Readonly<Pick<Element, "getBoundingClientRect">>): string => {
-    const { clientHeight } = globalThis.document.documentElement,
+    const {
+        document: {
+          documentElement: { clientHeight },
+        },
+      } = globalThis,
       { bottom } = element.getBoundingClientRect();
     return `${String(clientHeight - bottom)}px`;
   },
@@ -101,7 +105,9 @@ test.describe("ブログの RSS フィード", { tag: "@pages" }, (): void => {
       }),
     );
   });
+});
 
+test.describe("サイドバーの RSS フィードへのリンク", { tag: "@pages" }, (): void => {
   test("広い画面では、開いているページの言語のフィードへのリンクを、画面の下端に置く", async ({
     page,
   }): Promise<void> => {
