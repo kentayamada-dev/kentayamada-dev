@@ -1,3 +1,5 @@
+import { matchBreakpoint } from "@/breakpoint.ts";
+
 interface Section {
   readonly heading: HTMLElement;
   readonly link: HTMLAnchorElement;
@@ -16,9 +18,8 @@ for (const toc of document.querySelectorAll("[data-toc]")) {
     // 拡大した画面などでは位置が小数になり、リンクで移った見出しがちょうどの位置に来ないため、1px のずれを許す
     slack = 1,
     start = 0,
-    // 見出しの位置を調べると、ブラウザがレイアウトをその場で計算し、読み込みが遅くなるため、目次を出す幅のときだけ調べる。
-    // ブレークポイントの xl（src/styles/global.css の --breakpoint-xl）を変えるときは、ここの幅も合わせる
-    tocShown = globalThis.matchMedia("(width >= 80rem)"),
+    // 見出しの位置を調べると、ブラウザがレイアウトをその場で計算し、読み込みが遅くなるため、目次を出す幅のときだけ調べる
+    tocShown = matchBreakpoint("xl"),
     // リンクで移ったときに止まる位置を、最後に越えた見出しを返す
     trackedSection = (): Section | undefined => {
       const bottom = globalThis.scrollY + globalThis.innerHeight,

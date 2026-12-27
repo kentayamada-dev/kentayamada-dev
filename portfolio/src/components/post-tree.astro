@@ -31,6 +31,7 @@ const allPosts = await getPosts(),
   styles = {
     // ドロワーも group で、開いていると group-open に当たるため、名前を付けて分ける
     chevron: `
+      block-nav-chevron inline-nav-chevron
       group-open/tree:rotate-90
       motion-safe:transition-[rotate]
     `,
@@ -42,15 +43,14 @@ const allPosts = await getPosts(),
       focus-visible:-outline-offset-2
       aria-[current=page]:bg-selected aria-[current=page]:text-foreground
     `,
-    // 記事のリンクの左端を、上のリンクの文字の左端にそろえる。src/components/nav.astro の link の余白かアイコンの大きさを変えるときは、合わせる
-    list: "ms-9",
+    // 記事のリンクの左端を、上のリンクの文字の左端にそろえる
+    list: "ms-nav-text",
     root: "group/tree",
     // リンクを summary のなかに置くと、押したときに開け閉めと移動が重なるため、上のリンクとは分け、その右に負の余白で引き上げて並べる。
-    // 高さと引き上げる幅は、上のリンクの高さと同じにする。src/components/nav.astro の link の余白を変えるときは、合わせる。
     // 上のリンクを relative で包んで absolute で置くと、axe が、開いたメニューに上のリンクが重なると読み違える
     // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/commons/dom/create-grid.js#L336-L358
     toggle: `
-      ms-auto -mbs-10 block cursor-pointer rounded-md p-3 text-muted inline-fit
+      ms-auto -mbs-nav-row block cursor-pointer rounded-md p-nav-toggle text-muted inline-fit
       hover:bg-hover hover:text-foreground
       focus-visible:-outline-offset-2
     `,
@@ -62,7 +62,7 @@ const allPosts = await getPosts(),
 {items.length > 0 && (
   <details class={styles.root} open={section === blogPath}>
     <summary class={styles.toggle} aria-label={label} data-testid="post-tree-toggle">
-      <ChevronIcon class={styles.chevron} size={16} />
+      <ChevronIcon class={styles.chevron} />
     </summary>
     <ul class={styles.list} data-testid="post-tree">
       {items.map(({ target, title }) => (

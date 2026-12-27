@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import PinCard from "@/components/pin-card.astro";
 import Page from "@/layouts/page.astro";
 import type { Locale } from "@/locales.ts";
-import { person } from "@/person.ts";
+import { person, sentenceJobTitle } from "@/person.ts";
 import { projectsPath, projectsTitle } from "@/projects.ts";
 import { styles as card } from "@/styles/card.ts";
 
@@ -30,14 +30,12 @@ const entries = await getCollection("pins"),
   // 本人の名前と職種は、画面ではメニューに出るため、description だけに書く
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
-      description:
-        "Personal projects that software engineer Kenta Yamada builds and publishes on GitHub. The source code for each project is available in its GitHub repository.",
+      description: `Personal projects that ${sentenceJobTitle} ${person.en.fullName} builds and publishes on GitHub. The source code for each project is available in its GitHub repository.`,
       intro:
         "A list of personal projects published on GitHub. The source code for each project is available in its GitHub repository.",
     },
     ja: {
-      description:
-        "ソフトウェアエンジニア山田健太が個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
+      description: `${person.ja.jobTitle}${person.ja.fullName}が個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。`,
       intro:
         "個人で開発し、GitHub で公開しているプロジェクトの一覧。各プロジェクトのソースコードは、GitHub のリポジトリで見られます。",
     },

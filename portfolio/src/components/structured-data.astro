@@ -4,7 +4,7 @@ import type { ProfilePage, WithContext } from "schema-dts";
 
 import avatar from "@/assets/avatar.png";
 import type { Locale } from "@/locales.ts";
-import { githubUrl, marketplaceUrl, person } from "@/person.ts";
+import { githubUrl, marketplaceUrl, person, sentenceJobTitle } from "@/person.ts";
 
 interface Props {
   locale: Locale;
@@ -17,11 +17,11 @@ interface Wording {
 
 const wordings: Readonly<Record<Locale, Wording>> = {
     en: {
-      description: "A software engineer in Tokyo building an AI data analysis service.",
+      description: `A ${sentenceJobTitle} in Tokyo building an AI data analysis service.`,
       school: "University of Toronto",
     },
     ja: {
-      description: "東京で AI を使ったデータ分析のサービスを作るソフトウェアエンジニア。",
+      description: `東京で AI を使ったデータ分析のサービスを作る${person.ja.jobTitle}。`,
       school: "トロント大学",
     },
   },

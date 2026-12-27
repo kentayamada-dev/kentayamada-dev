@@ -1,4 +1,4 @@
 export const classes = `
-  rounded-md p-2 text-muted
+  rounded-md p-control text-muted
   hover:bg-hover
 `;

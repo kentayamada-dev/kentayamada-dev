@@ -1,3 +1,5 @@
+import { matchBreakpoint } from "@/breakpoint.ts";
+
 for (const drawer of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
   // ドロワーとその祖先を除く、body のなかの要素
   const behind = document.querySelectorAll(
@@ -34,9 +36,8 @@ for (const drawer of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
       blockBehind(false);
     }
   });
-  // 開いたドロワーは最上位のレイヤーに残り、サイドバーの見た目に戻らないため、画面が md 以上に広がったら閉じる。
-  // ブレークポイントの md（src/styles/global.css の --breakpoint-md）を変えるときは、ここの幅も合わせる
-  globalThis.matchMedia("(width >= 48rem)").addEventListener("change", (changed): void => {
+  // 開いたドロワーは最上位のレイヤーに残り、サイドバーの見た目に戻らないため、画面が md 以上に広がったら閉じる
+  matchBreakpoint("md").addEventListener("change", (changed): void => {
     if (changed.matches && drawer.matches(":popover-open")) {
       drawer.hidePopover();
     }

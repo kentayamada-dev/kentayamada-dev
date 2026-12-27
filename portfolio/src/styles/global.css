@@ -8,7 +8,7 @@
 
 /*
  * 変数は Tailwind ではなく src/layouts/base.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
- * 変数の名前を変えるときは、astro.config.ts と src/layouts/base.astro も合わせる
+ * 変数の名前を変えるときは、src/build-names.ts も合わせる
  * https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/fonts.mdx?plain=1
  */
 @theme inline {
@@ -20,8 +20,10 @@
  * ブレークポイントを変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅と、e2e/pages.spec.ts で見た目を比べる画面の大きさも合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/responsive-design.mdx?plain=1#L333-L362
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/theme.css#L328-L330
+ * 値は src/breakpoint.ts がブラウザで読む。クラスからは参照されず、既定では変数が CSS に書き出されないため、static を付ける
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/theme.mdx?plain=1#L520-L527
  */
-@theme {
+@theme static {
   --breakpoint-*: initial;
   --breakpoint-md: 48rem;
   --breakpoint-xl: 80rem;
@@ -29,7 +31,7 @@
 
 /*
  * メニューで選んだ配色（html の dark・light のクラス）を優先し、選んでいなければ OS の設定に従う。JS が動く前の表示も OS の設定に合わせるため、メディアクエリを使う。
- * クラス名を変えるときは、src/components/theme/restore.ts と src/components/theme/menu.ts も合わせる
+ * クラス名を変えるときは、src/components/theme/storage.ts も合わせる
  */
 @custom-variant dark {
   &:where(.dark, .dark *) {
@@ -141,10 +143,38 @@
 }
 
 /*
- * 閉じたドロワーを、幅の分だけ左へずらしてちょうど画面の外に置くため、幅と左端の位置の両方に使う
+ * 片方だけ変えると位置や長さがずれるものを、ここで 1 か所に決める。ほかの値から決まるものは、計算で出す
  */
 @theme {
+  /* 画面の端と中身のあいだ。ヘッダー・本文・目次・ドロワーで違うと、端や最初の行の高さがそろわず、ドロワーがサイドバーに切り替わるときに中身が上下にずれる */
+  --spacing-gutter: 1rem;
+
+  /* ボタンとリンクの内側の余白と、アイコンと文字のあいだ */
+  --spacing-control: 0.5rem;
+
+  /* 区切り線と、その上下の中身のあいだ。ボタンとリンクは内側にも余白を持つため、線の隣に置くときは、その分を引いた rule-control を使う */
+  --spacing-rule: 1rem;
+  --spacing-rule-control: calc(var(--spacing-rule) - var(--spacing-control));
+
+  /* サイドバーのリンク。row は 1 行の高さ、text は左端から文字までの幅、toggle は、記事を開け閉めする矢印のボタンを row と同じ大きさの正方形にする余白 */
+  --spacing-nav-icon: 1.25rem;
+  --spacing-nav-chevron: 1rem;
+  --spacing-nav-row: calc(
+    var(--text-body) * var(--text-body--line-height) + var(--spacing-control) * 2
+  );
+  --spacing-nav-text: calc(var(--spacing-nav-icon) + var(--spacing-control) * 2);
+  --spacing-nav-toggle: calc((var(--spacing-nav-row) - var(--spacing-nav-chevron)) / 2);
+
+  /* ドロワーの幅。閉じたドロワーを、幅の分だけ左へずらしてちょうど画面の外に置くため、左端の位置にも使う */
   --spacing-drawer: 18rem;
+
+  /* ドロワーが滑る長さ。中身を隠すのが先に終わると、枠だけが残って滑る */
+  --transition-duration-drawer: 150ms;
+
+  /* フォーカスの枠の太さとすき間と、枠が要素の外にはみ出す幅 */
+  --focus-ring-width: 2px;
+  --focus-ring-gap: 2px;
+  --spacing-focus-ring: calc(var(--focus-ring-width) + var(--focus-ring-gap));
 }
 
 /*
@@ -154,8 +184,8 @@
  */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-gap);
   }
 }
 

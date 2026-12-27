@@ -5,6 +5,13 @@ import Moon from "@lucide/astro/icons/moon";
 import Sun from "@lucide/astro/icons/sun";
 
 import Menu from "@/components/menu.astro";
+import type { ThemeChoice } from "@/components/theme/storage.ts";
+
+interface Choice {
+  readonly checked: boolean;
+  readonly text: string;
+  readonly value: ThemeChoice;
+}
 
 interface Props {
   dark: string;
@@ -17,7 +24,7 @@ const {
     props: { dark, label, light, system },
   } = Astro,
   // 選んだ配色は、ページを開いたあとに script がチェックを付ける
-  choices = [
+  choices: readonly Choice[] = [
     { checked: false, text: light, value: "light" },
     { checked: false, text: dark, value: "dark" },
     { checked: false, text: system, value: "system" },

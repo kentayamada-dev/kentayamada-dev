@@ -19,11 +19,11 @@ const styles = {
     list: "border-s border-line",
     nested: "ps-8",
     // 画面が xl より狭いときは、本文の横に置く幅がないため隠す。
-    // 上の位置は src/layouts/page.astro の main の上の余白と同じにし、スクロールしても動かないようにする。main の余白を変えるときは、合わせる
+    // スクロールしても動かないよう、上の位置は、本文の上の余白と同じ gutter にする
     root: `
       hidden
-      xl:sticky xl:inset-bs-4 xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto xl:inline-55
-      xl:max-block-[calc(100dvh-2rem)]
+      xl:sticky xl:inset-bs-gutter xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto
+      xl:inline-55 xl:max-block-[calc(100dvh-var(--spacing-gutter)*2)]
     `,
     title: "pbe-2 text-caption font-semibold",
     top: "ps-4",

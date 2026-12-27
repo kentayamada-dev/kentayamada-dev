@@ -116,7 +116,7 @@ test.describe("サイドバーの RSS フィードへのリンク", { tag: "@pag
     await page.goto("/en/");
 
     await expect.soft(link).toHaveAttribute("href", "/en/rss.xml");
-    // サイドバーの下の余白。src/components/header.astro の sidebar の余白を変えるときは、合わせる
+    // サイドバーの下の余白。src/styles/global.css の --spacing-gutter を変えるときは、合わせる
     expect.soft(await link.evaluate(readGap)).toBe("16px");
   });
 });

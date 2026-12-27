@@ -1,12 +1,14 @@
 import css from "@eslint/css";
 import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
+import browserslist from "browserslist";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
 import { tailwind4 } from "tailwind-csstree";
 
-// 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
-const baselineYear = 2025,
+// 対象のブラウザがそろって対応している機能だけを許すため、年は .browserslistrc から読む
+const [range = ""] = browserslist.loadConfig({ path: import.meta.dirname }) ?? [],
+  baselineYear = Number(range.replace("baseline ", "")),
   config: Config[] = defineConfig(
     {
       // 既定では、使われていない eslint-disable などのコメントは、警告が出るか何も出ないかで、終了コードが 0 のため

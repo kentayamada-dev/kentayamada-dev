@@ -1,7 +1,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 import type { Locale } from "@/locales.ts";
-import { person } from "@/person.ts";
+import { person, sentenceJobTitle } from "@/person.ts";
 
 export interface Summary {
   readonly description: string;
@@ -18,11 +18,11 @@ export const blogPath = "blog",
   // ブログの一覧のページと RSS フィードの、title と description
   indexSummary: Readonly<Record<Locale, Summary>> = {
     en: {
-      description: "Blog of Kenta Yamada, a software engineer.",
+      description: `Blog of ${person.en.fullName}, a ${sentenceJobTitle}.`,
       title: `${blogTitle.en} | ${person.en.fullName}`,
     },
     ja: {
-      description: "ソフトウェアエンジニア山田健太のブログ。",
+      description: `${person.ja.jobTitle}${person.ja.fullName}のブログ。`,
       title: `${blogTitle.ja} | ${person.ja.fullName}`,
     },
   };

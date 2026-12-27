@@ -7,7 +7,6 @@ interface Person {
 
 export const githubUrl = "https://github.com/kentayamada-dev",
   marketplaceUrl = "https://marketplace.visualstudio.com/publishers/kentayamada",
-  // 名前と職種を変えるときは、src/blog.ts・src/layouts/home.astro・src/layouts/projects.astro の description の文と、src/components/structured-data.astro の説明も合わせる
   person: Readonly<Record<Locale, Person>> = {
     en: {
       fullName: "Kenta Yamada",
@@ -17,4 +16,6 @@ export const githubUrl = "https://github.com/kentayamada-dev",
       fullName: "山田健太",
       jobTitle: "ソフトウェアエンジニア",
     },
-  };
+  },
+  // 英語の文のなかで使う職種。AI のように大文字で書く語や、前に付く a が an になる語を職種に入れるときは、使う文も見直す
+  sentenceJobTitle: string = person.en.jobTitle.toLowerCase();
