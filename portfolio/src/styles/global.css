@@ -45,7 +45,7 @@
 
 /*
  * サイトで使う色を、役割ごとにここだけで決める。ほかの色で書けないように、Tailwind の既定の色を消す。
- * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover の上で見えるかと、枠の focus が page と hover の上で見えるかと、hover と card-hover が page と見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは e2e/theme-menu.spec.ts の値も、focus を変えるときは e2e/focus.spec.ts の値も合わせる
+ * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover と selected の上で見えるかと、枠の focus が page と hover と selected の上で見えるかと、hover と card-hover と selected が page と見分けられるかと、selected と hover が見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは e2e/theme-menu.spec.ts の値も、focus を変えるときは e2e/focus.spec.ts の値も合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/colors.mdx?plain=1#L576-L593
  */
 @theme {
@@ -58,6 +58,7 @@
   --color-line: #d1d9e0;
   --color-muted: #4d565f;
   --color-page: #fff;
+  --color-selected: #e6e8eb;
   --color-shade: rgb(0 0 0 / 25%);
 }
 
@@ -72,6 +73,7 @@
       --color-line: #3d444db3;
       --color-muted: #abb2b9;
       --color-page: #151b23;
+      --color-selected: #656c7640;
       --color-shade: rgb(0 0 0 / 60%);
     }
   }

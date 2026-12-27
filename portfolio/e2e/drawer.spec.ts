@@ -186,7 +186,7 @@ test.describe("資格のバッジと下端のリンク", { tag: "@pages" }, (): 
   });
 });
 
-// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログとプロジェクトへのリンクと資格の欄と RSS フィードと GitHub へのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログ・記事・プロジェクトへのリンクと資格の欄と RSS フィードと GitHub へのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
 // 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行と資格の欄とリンクを検査から外すのもやめる
 test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
@@ -204,7 +204,8 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
         return new AxeBuilder({ page }).include(selector).options({ rules: axeRules }).analyze();
       },
       opener = "[popovertarget=profile]:not([popovertargetaction])";
-    await page.goto("/ja/");
+    // 記事へのリンクも検査するため、最初から開いているブログのページで見る
+    await page.goto("/ja/blog/");
 
     expect
       .soft(await inspect(opener, "light"), "開く・ライト")
