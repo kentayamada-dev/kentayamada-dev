@@ -31,20 +31,17 @@ export const GET: APIRoute<Props> = async (context: FeedContext): Promise<Respon
     const feed = context.props,
       posts = await getPosts();
     return rss({
-      customData: `<language>ja</language>`,
+      customData: `<language>${feed.locale}</language>`,
       description: feed.description,
-      items: (feed.locale === "ja"
-        ? posts.filter((post: FeedPost): boolean => post.locale === "ja").toReversed()
-        : posts
-      )
+      items: posts
+        .filter((post: FeedPost): boolean => post.locale === feed.locale)
         .map((post: FeedPost): RSSFeedItem => ({
           description: post.entry.data.description,
-          link: getAbsoluteLocaleUrl(feed.locale, `${blogPath}/${post.slug}`),
-          pubDate: post.entry.data.date,
-          title: post.entry.data.title,
+          link: getAbsoluteLocaleUrl(feed.locale, post.slug),
+          title: post.entry.data.description,
         })),
       // フィードの元のページとして載る URL。トップページではなく、その言語のブログの一覧を指す
-      site: getAbsoluteLocaleUrl(feed.locale),
+      site: getAbsoluteLocaleUrl(feed.locale, blogPath),
       title: feed.title,
     });
   },
