@@ -4,7 +4,7 @@ export const restoreTheme = (
   values: Readonly<Record<string, string>>,
 ): void => {
   const stored = localStorage.getItem(storageKey);
-  for (const [name, value] of Object.entries(values)) {
-    document.documentElement.classList.toggle(name, stored === value);
+  for (const [theme, value] of Object.entries(values)) {
+    document.documentElement.classList.toggle(theme, stored === value);
   }
 };

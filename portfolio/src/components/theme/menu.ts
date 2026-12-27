@@ -5,16 +5,16 @@ const choices = Object.entries(themeValues),
   items = document.querySelectorAll<HTMLElement>("[data-menu=theme] [role=menuitemradio]"),
   readChoice = (): string => {
     const stored = localStorage.getItem(themeStorageKey),
-      [name = "system"] = choices.find(([, value]): boolean => value === stored) ?? [];
-    return name;
+      [theme = "system"] = choices.find(([, value]): boolean => value === stored) ?? [];
+    return theme;
   },
   root = document.documentElement,
   // システムを選んだら、クラスと保存した値を消し、src/styles/global.css の dark の variant に OS の設定を使わせる
   saveChoice = (choice?: string): void => {
     localStorage.removeItem(themeStorageKey);
-    for (const [name, value] of choices) {
-      root.classList.toggle(name, name === choice);
-      if (name === choice) {
+    for (const [theme, value] of choices) {
+      root.classList.toggle(theme, theme === choice);
+      if (theme === choice) {
         localStorage.setItem(themeStorageKey, value);
       }
     }
