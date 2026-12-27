@@ -1,5 +1,10 @@
 import { devices, expect, test } from "@playwright/test";
 
+interface BadgeRing {
+  readonly cut: boolean;
+  readonly focusVisible: boolean;
+}
+
 interface FocusRing {
   readonly focusVisible: boolean;
   readonly inTextColor: boolean;
@@ -12,22 +17,52 @@ interface Focused {
   readonly text: string;
 }
 
-// フォーカスのある要素の文字と、その枠を返す。キーボードで移したときに枠を出す状態かも、:focus-visible に当たるかで返す。
-// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-const readFocus = (): Focused => {
-  const { document: doc } = globalThis,
-    element = doc.activeElement ?? doc.documentElement,
-    { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
-  return {
-    ring: {
-      focusVisible: element.matches(":focus-visible"),
-      inTextColor: outlineColor === color,
-      style: outlineStyle,
-      width: outlineWidth,
-    },
-    text: element.textContent.trim(),
+interface FocusedBadge {
+  readonly names: readonly string[];
+  readonly ring: BadgeRing;
+}
+
+// どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// フォーカスのある資格のバッジの名前と、その枠が、スクロールを指定したサイドバーの縁で切れるかを返す
+const readBadge = (): FocusedBadge => {
+    const { document: doc } = globalThis,
+      badge = doc.activeElement ?? doc.documentElement,
+      box = badge.getBoundingClientRect(),
+      drawer = doc.querySelector("#profile") ?? doc.documentElement,
+      edge = drawer.getBoundingClientRect(),
+      { outlineOffset, outlineWidth } = globalThis.getComputedStyle(badge),
+      // バッジの上下左右の端が、縁からどれだけ外に出ているか。縁の内側にあるときは負になる
+      overs = [
+        edge.top - box.top,
+        box.right - edge.right,
+        box.bottom - edge.bottom,
+        edge.left - box.left,
+      ],
+      reach = Number(outlineOffset.replace("px", "")) + Number(outlineWidth.replace("px", ""));
+    return {
+      names: [...badge.querySelectorAll("img")].map(({ alt }): string => alt),
+      ring: {
+        // 位置は小数になるため、四捨五入して比べる
+        cut: overs.some((over): boolean => Math.round(over) > -reach),
+        focusVisible: badge.matches(":focus-visible"),
+      },
+    };
+  },
+  // フォーカスのある要素の文字と、その枠を返す。キーボードで移したときに枠を出す状態かも、:focus-visible に当たるかで返す
+  readFocus = (): Focused => {
+    const { document: doc } = globalThis,
+      element = doc.activeElement ?? doc.documentElement,
+      { color, outlineColor, outlineStyle, outlineWidth } = globalThis.getComputedStyle(element);
+    return {
+      ring: {
+        focusVisible: element.matches(":focus-visible"),
+        inTextColor: outlineColor === color,
+        style: outlineStyle,
+        width: outlineWidth,
+      },
+      text: element.textContent.trim(),
+    };
   };
-};
 
 // ブラウザの既定の枠は、描き方がブラウザごとに違うため、どのブラウザでも同じ実線になるかを見る
 test.describe("キーボードで移ったときの枠", { tag: "@pages" }, (): void => {
@@ -89,5 +124,36 @@ test.describe("狭い画面でキーボードで移ったときの枠", { tag: "
     await page.keyboard.press("Enter");
 
     expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "閉じる" });
+  });
+});
+
+test.describe("サイドバーの縁で見る枠", { tag: "@pages" }, (): void => {
+  // 枠の色と太さが合っていても、縁で切れると、どこにいるのかがわかりにくくなるため。
+  // 低い画面では、移ったときのスクロールが縁で止まって上下も切れやすいため、サイドバーが出る幅で、高さを横向きのスマートフォンにそろえる
+  test("低い画面で資格のバッジに移っても、枠が切れない", async ({ page }): Promise<void> => {
+    const ring = { cut: false, focusVisible: true };
+    await page.setViewportSize({
+      height: devices["iPhone 17 landscape"].viewport.height,
+      width: devices["Desktop Chrome"].viewport.width,
+    });
+    await page.goto("/ja/");
+    await page.getByRole("link", { exact: true, name: "プロジェクト" }).focus();
+    await page.keyboard.press("Tab");
+
+    expect
+      .soft(await page.evaluate(readBadge))
+      .toStrictEqual({ names: ["Claude Certified Architect - Professional"], ring });
+
+    await page.keyboard.press("Tab");
+
+    expect
+      .soft(await page.evaluate(readBadge))
+      .toStrictEqual({ names: ["Claude Certified Associate - Foundations"], ring });
+
+    await page.keyboard.press("Tab");
+
+    expect
+      .soft(await page.evaluate(readBadge))
+      .toStrictEqual({ names: ["Claude Certified Developer - Foundations"], ring });
   });
 });
