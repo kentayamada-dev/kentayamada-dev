@@ -31,6 +31,15 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
       { right } = drawer.getBoundingClientRect();
     return drawer.contains(doc.elementFromPoint(right * half, top + height * half));
   },
+  // ドロワーとサイドバーの両方に出す中身の、画面のなかでの上端の位置を返す
+  readDrawerTops = (): number[] => {
+    const { document: doc } = globalThis;
+    return [
+      ...doc.querySelectorAll(
+        "#profile img, [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-links]",
+      ),
+    ].map((element): number => Math.round(element.getBoundingClientRect().top));
+  },
   // ドロワーの後ろにあるリンクとボタンのうち、フォーカスのあるものの文字を返す
   readFocusBehind = (): string[] => {
     const { document: doc } = globalThis,
@@ -107,23 +116,54 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
   });
 });
 
-// 開け閉めの動きが画面の幅の切り替わりにも付くと、閉じたドロワーが一瞬だけ見える。すぐに終わる動きは見逃すため、延ばしてから幅を変える
 test.describe("画面の幅で切り替わるサイドバーとドロワー", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Desktop Chrome"].viewport });
 
-  test("md より狭めるとすぐに画面の外に置き、md 以上に広げるとすぐに画面に入れる", async ({
-    page,
-  }): Promise<void> => {
+  // 開け閉めの動きが画面の幅の切り替わりにも付くと、閉じたドロワーが一瞬だけ見える。すぐに終わる動きは見逃すため、延ばしてから幅を変える
+  test("md より狭めると、すぐに画面の外に置く", async ({ page }): Promise<void> => {
     const name = page.getByRole("heading", { name: "山田健太" });
     await page.goto("/ja/");
     await page.evaluate(slowDrawer);
     await page.setViewportSize(devices["Pixel 10"].viewport);
 
     await expect.soft(name).not.toBeInViewport();
+  });
 
+  // 狭めたあとに続けて広げると、動きが途中から戻るだけで画面に残り、滑り込んでも気づけないため、狭い画面で読み込んでから広げる
+  test("md 以上に広げると、すぐに画面に入れる", async ({ page }): Promise<void> => {
+    const name = page.getByRole("heading", { name: "山田健太" });
+    await page.setViewportSize(devices["Pixel 10"].viewport);
+    await page.goto("/ja/");
+    await page.evaluate(slowDrawer);
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
 
     await expect.soft(name).toBeInViewport();
+  });
+
+  // 英語のページでは、名前がドロワーでだけ 2 行に折り返し、その下の位置が変わるため、日本語のページで見る。下端のリンクの位置は画面の高さで変わるため、幅だけを変える
+  test("ドロワーを開いたまま md 以上に広げても、中身の縦の位置を変えない", async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(devices["Pixel 10"].viewport);
+    await page.goto("/ja/blog/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    const before = await page.evaluate(readDrawerTops),
+      {
+        viewport: { height },
+      } = devices["Pixel 10"],
+      {
+        viewport: { width },
+      } = devices["Desktop Chrome"];
+    await page.setViewportSize({ height, width });
+
+    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
+    // 幅が変わってからドロワーが閉じるまでのあいだに読むと、途中の位置になることがあるため、そろうのを待つ
+    await expect
+      .poll(async (): Promise<number[]> => {
+        const tops = await page.evaluate(readDrawerTops);
+        return tops;
+      })
+      .toStrictEqual(before);
   });
 });
 
