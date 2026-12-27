@@ -76,6 +76,27 @@
 }
 
 /*
+ * サイトで使う文字サイズを、役割ごとにここだけで決める。ほかのサイズで書けないように、Tailwind の既定のサイズを消す。
+ * 名前は、上で決めた色と重ねない。text- のクラスは、同じ名前の色があると、サイズではなく色になるため。
+ * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる
+ * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/theme.mdx?plain=1#L405
+ * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5337-L5352
+ */
+@theme {
+  --text-*: initial;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: calc(1.25 / 0.875);
+  --text-body: 1rem;
+  --text-body--line-height: calc(1.5 / 1);
+  --text-heading: 1.125rem;
+  --text-heading--line-height: calc(1.75 / 1.125);
+  --text-title: 1.5rem;
+  --text-title--line-height: calc(2 / 1.5);
+  --text-display: 3.75rem;
+  --text-display--line-height: 1;
+}
+
+/*
  * 記事の色も、上で決めた色だけにする。書かない変数はプラグインの既定の灰色のまま残るため、プラグインを上げて変数が増えたら、ここにも足す。
  * 上で決めた色はダークで変わるため、ダーク用の --tw-prose-invert-* と prose-invert は使わない
  * https://github.com/tailwindlabs/tailwindcss-typography/blob/v0.5.20/src/styles.js#L1142-L1159
