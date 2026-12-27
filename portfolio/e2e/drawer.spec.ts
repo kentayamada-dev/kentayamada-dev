@@ -147,14 +147,11 @@ test.describe("画面の幅で切り替わるサイドバーとドロワー", { 
     await page.setViewportSize(devices["Pixel 10"].viewport);
     await page.goto("/ja/blog/");
     await page.getByRole("button", { name: "プロフィール" }).click();
-    const before = await page.evaluate(readDrawerTops),
-      {
-        viewport: { height },
-      } = devices["Pixel 10"],
-      {
-        viewport: { width },
-      } = devices["Desktop Chrome"];
-    await page.setViewportSize({ height, width });
+    const before = await page.evaluate(readDrawerTops);
+    await page.setViewportSize({
+      height: devices["Pixel 10"].viewport.height,
+      width: devices["Desktop Chrome"].viewport.width,
+    });
 
     await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
     // 幅が変わってからドロワーが閉じるまでのあいだに読むと、途中の位置になることがあるため、そろうのを待つ
