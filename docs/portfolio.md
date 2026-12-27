@@ -217,6 +217,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
 デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
 影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。
+文字サイズも、同じファイルで決めた名前だけを使える。
+デフォルトで Tailwind にある `text-sm` などのクラスや、`text-[13px]` のようにサイズを直接書いたクラスは、lint で止まる。
+記事の本文では、[`portfolio/src/styles/prose.ts`](../portfolio/src/styles/prose.ts) で、見出しやコードなどの要素ごとにサイズを割り当てる。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
@@ -231,7 +234,9 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 docker compose up --detach --wait playwright
 ```
 
-エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）の `playwright-report` に上げる。
+PR の検査では、時間を短くするため、ブラウザごとにジョブを分けて並べて動かす。
+エラー・アクセシビリティの違反・リンク切れがあると、PR の検査が失敗し、原因を見るためのレポートを成果物（artifact）に上げる。
+成果物の名前は、`playwright-report-firefox` のように、ブラウザごとに分ける。
 
 HTML と Lighthouse の検査も、`compose.yaml` のサービスで動かす。
 どちらも、CSS の検査と同じく、ビルドしたものを読むため、手元では先にビルドしておく。
@@ -261,7 +266,7 @@ docker compose run --rm lighthouse --collect.settings.preset=desktop
 - ブログとプロジェクトのカードも、折り返さずに撮り、折り返す位置は比べない。説明の行数が、ブラウザによって変わるため
 - プロジェクトのページでは、紹介文も折り返さずに撮る。文字幅がわずかに違うだけで、行数が変わるため
 - 画像も、ブラウザによって画素が違うため、塗りつぶして撮り、位置と大きさだけを比べる。 `alt` を空にした飾りの画像も塗りつぶす
-- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物の `playwright-visual-report` に上げる
+- 違うと PR の検査が失敗し、差分の画像を見るためのレポートを成果物に上げる。名前は `playwright-visual-report-firefox` のように、ブラウザごとに分ける
 
 手元で確認するときも、先にブラウザのサービスを起動し、ビルドに使うトークンを環境変数に入れておく。
 

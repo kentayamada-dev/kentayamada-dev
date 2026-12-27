@@ -49,6 +49,7 @@ jobs:
     name: "portfolio-check"
     needs:
       - "portfolio-changes"
+      - "portfolio-e2e"
       - "portfolio-lighthouse"
       - "portfolio-lint-test"
     permissions: {}
@@ -65,6 +66,66 @@ jobs:
           | ., (.["portfolio-changes"] == "success" and all(del(.["portfolio-changes"])[]; . == $expected))
           ' <<<"${needs_json}"
     timeout-minutes: 5
+  # 時間のかかるブラウザのテストを並べて動かすため、playwright.config.ts のプロジェクトごとにジョブを分ける
+  portfolio-e2e:
+    # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
+    if: "needs.portfolio-changes.outputs.changed != 'false'"
+    name: "portfolio-e2e (${{ matrix.browser }})"
+    needs: "portfolio-changes"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - uses: "$/.github/actions/setup-pnpm-project"
+        with:
+          project: "portfolio"
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare・テストのレポート・見た目の比較に使う画像を作れるようにする
+      - run: "chmod a+w portfolio portfolio/e2e"
+      # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
+      - run: "docker compose up --detach --wait playwright"
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          browser: "${{ matrix.browser }}"
+        id: "e2e"
+        run: >-
+          docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:e2e --project "${browser}"
+      # 失敗したときは、原因を見られるレポートを上げる
+      - if: "failure() && steps.e2e.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
+        with:
+          name: "playwright-report-${{ matrix.browser }}"
+          path: "portfolio/playwright-report/"
+      # --project は test:visual の最後のコマンドにだけ付く。基準をどのジョブでも Chromium で撮るため、package.json の test:visual を変えるときは、比べるコマンドを最後に置く
+      - env:
+          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          browser: "${{ matrix.browser }}"
+        id: "visual"
+        run: >-
+          docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:visual --project "${browser}"
+      # 失敗したときは、Chromium との差分の画像を見られるレポートを上げる
+      - if: "failure() && steps.visual.outcome == 'failure'"
+        uses: "actions/upload-artifact@v7.0.2"
+        with:
+          name: "playwright-visual-report-${{ matrix.browser }}"
+          path: "portfolio/playwright-report/"
+    strategy:
+      # 1 つのブラウザで失敗しても、ほかのブラウザの結果も見られるよう、残りのジョブを取り消させない
+      fail-fast: false
+      matrix:
+        # playwright.config.ts の projects を変えるときは、ここも合わせる。足し忘れたプロジェクトのテストは、動かないまま検査が通る
+        browser:
+          - "chromium"
+          - "firefox"
+          - "webkit"
+          - "mobile-chrome"
+          - "mobile-safari"
+    timeout-minutes: 15
   # 計測に時間のかかる Lighthouse を、ほかの検査と並べて動かすため、ジョブを分ける。モバイルとデスクトップも、別のランナーで並べて計測する
   portfolio-lighthouse:
     # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
@@ -140,8 +201,8 @@ jobs:
           cache_dir: "${{ steps.setup.outputs.pnpm_cache_dir }}"
         run: >-
           docker compose run --rm --volume "${cache_dir}:${cache_dir}" --env PNPM_CONFIG_CACHE_DIR="${cache_dir}" portfolio pnpm dedupe --check
-      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare・見た目の比較に使う画像を作れるようにする
-      - run: "chmod a+w portfolio portfolio/e2e"
+      # コンテナの dev の uid はランナーの uid と一致するとは限らないため、どの uid でも .astro・.cloudflare を作れるようにする
+      - run: "chmod a+w portfolio"
       - run: "docker compose run --rm portfolio pnpm fmt:check"
       - run: "docker compose run --rm portfolio pnpm lint"
       - run: "docker compose run --rm portfolio pnpm test:unit"
@@ -152,37 +213,17 @@ jobs:
       # --strict は本番のコードと依存だけを見る production のモードも兼ね、設定のヒントを出さないため、既定のモードとは別に動かす
       # https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L113-L114 https://github.com/webpro-nl/knip/blob/knip%406.46.1/packages/knip/src/util/create-options.ts#L172
       - run: "docker compose run --rm portfolio pnpm knip:strict"
-      # ブラウザのサーバーは portfolio の node_modules にある Playwright で動くため、pnpm install の後に起動する
-      - run: "docker compose up --detach --wait playwright"
-      # テストはビルドし直したページを開くので、ビルドも兼ねる。整形・lint・型の検査が通っても、ビルドでページを事前にレンダリングするときに初めて失敗することもある
+      # CSS・HTML・デプロイの検査はビルドしたものを読むため、先にビルドする。
+      # 整形・lint・型の検査が通っても、ビルドでページを事前にレンダリングするときに初めて失敗することもある
       - env:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        id: "e2e"
-        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:e2e"
-      # 失敗したときは、原因を見られるレポートを上げる
-      - if: "failure() && steps.e2e.outcome == 'failure'"
-        uses: "actions/upload-artifact@v7.0.2"
-        with:
-          name: "playwright-report"
-          path: "portfolio/playwright-report/"
-      # CSS・HTML・デプロイの検査は、ビルドし直さずに、テストのステップでビルドしたものを検査する
+        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
       - run: "docker compose run --rm portfolio pnpm lint:css"
       - run: "docker compose run --rm html-checker"
       # cf が読めない設定やビルドを、マージ後のデプロイより前に見つける。API を呼ばず、トークンも要らない
       # https://developers.cloudflare.com/cf/ci/#check-pull-requests-with-a-dry-run
       - run: "docker compose run --rm portfolio pnpm exec cf deploy --prebuilt --dry-run"
-      - env:
-          # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        id: "visual"
-        run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:visual"
-      # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
-      - if: "failure() && steps.visual.outcome == 'failure'"
-        uses: "actions/upload-artifact@v7.0.2"
-        with:
-          name: "playwright-visual-report"
-          path: "portfolio/playwright-report/"
     timeout-minutes: 15
 name: "portfolio の型・静的解析・ビルド・ページの検査"
 on:

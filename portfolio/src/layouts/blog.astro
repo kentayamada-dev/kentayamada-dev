@@ -23,7 +23,7 @@ const allPosts = await getPosts(),
   posts = allPosts.filter((post): boolean => post.locale === locale),
   styles = {
     empty: "text-muted",
-    heading: "text-lg font-semibold",
+    heading: "text-title font-semibold",
     root: "flex flex-col gap-4",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
