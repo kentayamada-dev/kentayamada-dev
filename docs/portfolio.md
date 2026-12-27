@@ -252,7 +252,7 @@ docker compose run --rm lighthouse --collect.settings.preset=desktop
 
 - `lint:css`: ESLint で、対象のブラウザが対応しない機能を CSS に使っていないことを確認する。Tailwind がクラスから作る CSS も検査するため、元のファイルではなく、ビルドした CSS を読む
 - `html-checker`: Nu Html Checker で、HTML・CSS・SVG の誤りと警告がないことを確認する
-- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する
+- `lighthouse`: Lighthouse CI で、性能・アクセシビリティ・ベストプラクティス・SEO・Agentic Browsing の点数が満点であることを確認する。種類ごとの配信サイズが上限を超えず、ほかのオリジンへのリクエストがないことも確認する。CI では、モバイルの設定と、デスクトップのプリセットを引数で渡した設定の、2 とおりを計測する。どちらも、まず 1 回ずつ計測し、基準に届かないページがあったときだけ、回数を増やして計測し直す
 
 基準は [`portfolio/lighthouserc.yaml`](../portfolio/lighthouserc.yaml) にある。 Lighthouse のレポートは、成否によらず、成果物の `lighthouse-report-mobile` と `lighthouse-report-desktop` に上げる。
 

@@ -13,7 +13,8 @@ ci:
       "categories:best-practices":
         - "error"
         - minScore: 1
-      # 性能の点数はマシンの負荷で揺れるが、既定の集計（optimistic）は計測した回のうち最も高い点数で判定するので、満点を求める。集計の方法を変えるときは、基準も見直す
+      # 性能の点数はマシンの負荷で揺れるが、既定の集計（optimistic）は計測した回のうち最も高い点数で判定するので、満点を求める。
+      # 集計の方法を変えるときは、基準を見直し、portfolio-check.yml で先に 1 回だけ計測するのもやめる
       # https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/utils/src/assertions.js#L86-L97 https://github.com/GoogleChrome/lighthouse-ci/blob/v0.16.1/packages/utils/src/assertions.js#L169
       "categories:performance":
         - "error"

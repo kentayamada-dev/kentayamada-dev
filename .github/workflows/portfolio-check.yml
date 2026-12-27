@@ -149,6 +149,8 @@ jobs:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         run: "docker compose run --rm --env GITHUB_TOKEN portfolio pnpm build"
+      # 判定には計測した回のうち最もよい値を使うため、1 回で基準を満たせば、回数を増やしても合否は変わらない。
+      # そこで、まず 1 回ずつ計測し、基準に届かないページがあったときだけ、lighthouserc.yaml の numberOfRuns の回数で計測し直す
       - env:
           form_factor: "${{ matrix.form-factor }}"
           preset: "${{ matrix.preset }}"
@@ -158,7 +160,8 @@ jobs:
           if [[ -n ${preset} ]]; then
             args+=(--collect.settings.preset="${preset}")
           fi
-          docker compose run --rm lighthouse "${args[@]}"
+          docker compose run --rm lighthouse "${args[@]}" --collect.numberOfRuns=1 \
+            || docker compose run --rm lighthouse "${args[@]}"
       # 通ったときも点数と配信サイズを見られるよう、成否によらずレポートを上げる
       - if: "${{ !cancelled() && steps.lighthouse.outcome != 'skipped' }}"
         uses: "actions/upload-artifact@v7.0.2"
