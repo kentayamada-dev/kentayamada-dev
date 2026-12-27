@@ -21,7 +21,6 @@ const allPosts = await getPosts(),
     props: { locale, path },
   } = Astro,
   items = allPosts
-    .filter((post): boolean => post.locale === locale)
     .map(({ entry, slug }): Item => ({
       target: `${blogPath}/${slug}`,
       title: entry.data.title,
@@ -38,13 +37,13 @@ const allPosts = await getPosts(),
     // いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする
     link: `
       block truncate rounded-md px-2 py-1.5 text-caption text-muted
-      hover:bg-hover hover:text-foreground
+      hover:bg-hover hover:text-line
       focus-visible:-outline-offset-2
       aria-[current=page]:bg-selected aria-[current=page]:text-foreground
     `,
     // 記事のリンクの左端を、上のリンクの文字の左端にそろえる。src/components/nav.astro の link の余白かアイコンの大きさを変えるときは、合わせる
     list: "ms-9",
-    root: "group/tree",
+    root: "group/tree visible",
     // リンクを summary のなかに置くと、押したときに開け閉めと移動が重なるため、上のリンクとは分け、その右に負の余白で引き上げて並べる。
     // 高さと引き上げる幅は、上のリンクの高さと同じにする。src/components/nav.astro の link の余白を変えるときは、合わせる。
     // 上のリンクを relative で包んで absolute で置くと、axe が、開いたメニューに上のリンクが重なると読み違える
@@ -55,12 +54,11 @@ const allPosts = await getPosts(),
       focus-visible:-outline-offset-2
     `,
   },
-  [section] = path.split("/"),
   { [locale]: label } = labels;
 ---
 
 {items.length > 0 && (
-  <details class={styles.root} open={section === blogPath}>
+  <details class={styles.root} open>
     <summary class={styles.toggle} aria-label={label} data-testid="post-tree-toggle">
       <ChevronIcon class={styles.chevron} size={16} />
     </summary>
@@ -71,7 +69,6 @@ const allPosts = await getPosts(),
             class={styles.link}
             href={getRelativeLocaleUrl(locale, target)}
             title={title}
-            aria-current={path === target ? "page" : undefined}
           >
             {title}
           </a>
