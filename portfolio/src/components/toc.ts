@@ -26,17 +26,20 @@ for (const toc of document.querySelectorAll("[data-toc]")) {
           (section): boolean =>
             section.heading.getBoundingClientRect().top <=
             Number(getComputedStyle(section.heading).scrollMarginTop.replace("px", "")) + slack,
+        ),
+        selected = sections.find(
+          (section): boolean =>
+            section.link.hash === globalThis.location.hash && !passed.includes(section),
         );
-      // ページの終わりに近い見出しは、下までスクロールしても止まる位置に届かないため、リンクで選んだ見出しか、最後の見出しにする
-      if (globalThis.scrollY > start && bottom >= document.documentElement.scrollHeight - slack) {
-        return (
-          sections.find(
-            (section): boolean =>
-              section.link.hash === globalThis.location.hash && !passed.includes(section),
-          ) ?? sections.at(last)
-        );
+      if (bottom < document.documentElement.scrollHeight - slack) {
+        return passed.at(last);
       }
-      return passed.at(last);
+      // ページの終わりに近い見出しは、下までスクロールしても止まる位置に届かないため、リンクで選んだ見出しか、最後の見出しにする
+      if (globalThis.scrollY > start) {
+        return selected ?? sections.at(last);
+      }
+      // スクロールしないページでは、開いただけで終わりまで見えているため、リンクで選ぶまでは最後の見出しにしない
+      return selected ?? passed.at(last);
     },
     update = (): void => {
       if (!tocShown.matches) {
@@ -53,7 +56,7 @@ for (const toc of document.querySelectorAll("[data-toc]")) {
     };
 
   update();
-  // ページの終わりでほかの見出しを選んでも、スクロールの位置が変わらず scroll が送られないことがあるため、hashchange でも更新する
+  // ページの終わりや、スクロールしないページでほかの見出しを選んでも、スクロールの位置が変わらず scroll が送られないことがあるため、hashchange でも更新する
   for (const type of ["hashchange", "resize", "scroll"]) {
     globalThis.addEventListener(type, update);
   }
