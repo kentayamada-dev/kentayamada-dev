@@ -21,6 +21,23 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
       drawer = doc.querySelector("#profile") ?? doc.documentElement;
     return drawer.getAnimations().map(({ playState }): string => playState);
   },
+  // ドロワーを閉じ、画面の外へ滑る途中で止めて、ページのカードと重なるところで、ドロワーが手前にあるかを返す
+  stopWhileClosing = (): boolean => {
+    const { document: doc } = globalThis,
+      card = doc.querySelector("[data-testid=card]") ?? doc.documentElement,
+      drawer = doc.querySelector<HTMLElement>("#profile") ?? doc.documentElement,
+      // src/components/profile.astro の drawer の動きの長さを変えるときは、それより短くする
+      elapsed = 40,
+      half = 0.5;
+    drawer.hidePopover();
+    for (const animation of drawer.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = elapsed;
+    }
+    const { height, top } = card.getBoundingClientRect(),
+      { right } = drawer.getBoundingClientRect();
+    return drawer.contains(doc.elementFromPoint(right * half, top + height * half));
+  },
   // ドロワーの後ろにあるリンクとボタンのうち、フォーカスのあるものの文字を返す
   readFocusBehind = (): string[] => {
     const { document: doc } = globalThis,
@@ -45,6 +62,26 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await page.getByRole("button", { name: "プロフィール" }).click();
 
     await expect.soft(name).toBeInViewport();
+  });
+
+  test("閉じて滑っているあいだも、中身を見せたまま、ページのカードの手前に出す", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto("/ja/blog/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    // 開ききる前に閉じると、動きが短くなり、止める前に終わることがあるため、開ききるのを待つ
+    await expect
+      .poll(async (): Promise<string[]> => {
+        const states = await page.evaluate(readDrawerAnimations);
+        return states;
+      })
+      .toStrictEqual([]);
+
+    expect.soft(await page.evaluate(stopWhileClosing)).toBe(true);
+    await expect.soft(page.getByTestId("drawer-bar")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-nav")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-certifications")).toBeVisible();
+    await expect.soft(page.getByTestId("drawer-links")).toBeVisible();
   });
 
   test("開いたまま画面を md 以上に広げると閉じる", async ({ page }): Promise<void> => {

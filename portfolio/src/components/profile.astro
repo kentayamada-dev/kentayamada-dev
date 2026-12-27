@@ -9,6 +9,7 @@ import Links from "@/components/links.astro";
 import Nav from "@/components/nav.astro";
 import type { Locale } from "@/locales.ts";
 import { person } from "@/person.ts";
+import { classes as drawerOnly } from "@/styles/drawer-only.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
@@ -23,25 +24,29 @@ interface Wording {
 
 const styles = {
     avatar: "rounded-full border border-line",
-    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクとボタンに移らないよう、開いたときだけ出す。
-    // 画面が md 以上ではドロワーを開かないため、サイドバーにはドメインが 2 つ並ばない
+    // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
+    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
     bar: `
-      hidden items-center justify-between
-      group-open:flex
+      flex items-center justify-between
+      md:hidden
     `,
     close: iconButton,
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白だけ src/components/header.astro の header の上の余白と同じにする。header の余白を変えるときは、合わせる
     // 影は、閉じたドロワーにも付けると画面の左の端にはみ出すため、開いたときだけ付ける
+    // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
+    // https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
+    // 滑る長さを変えるときは、src/styles/drawer-only.ts の transition も合わせる
     // 画面が md 以上のときは、下端に寄せるリンクがサイドバーの下端に来るよう、サイドバーの残りの高さいっぱいに広げる。
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
     // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
     drawer: `
-      group fixed inset-s-0 inset-bs-0 flex -translate-x-full scroll-py-1 flex-col overflow-y-auto
-      rounded-e-xl border-e border-line bg-page px-6 pbs-4 pbe-6 text-foreground block-dvh inline-72
+      group fixed inset-s-0 inset-bs-0 z-10 flex -translate-x-full scroll-py-1 flex-col
+      overflow-y-auto rounded-e-xl border-e border-line bg-page px-6 pbs-4 pbe-6 text-foreground
+      block-dvh inline-72
       backdrop:bg-backdrop
       open:translate-x-0 open:shadow-drawer
-      motion-safe:transition-transform
+      motion-safe:transition-[translate,box-shadow]
       md:static md:-mx-1 md:flex-1 md:translate-none md:rounded-none md:border-0 md:px-1 md:py-0
       md:block-auto md:inline-auto
     `,
@@ -68,7 +73,7 @@ const styles = {
 ---
 
 <div class={styles.drawer} id={id} popover="auto" data-drawer>
-  <div class={styles.bar} data-testid="drawer-bar">
+  <div class:list={[drawerOnly, styles.bar]} data-testid="drawer-bar">
     <DomainLink locale={locale} />
     <button
       class={styles.close}

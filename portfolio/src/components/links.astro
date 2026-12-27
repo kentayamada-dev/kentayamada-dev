@@ -5,6 +5,7 @@ import GitHubMark from "@/assets/github.svg";
 import { feedPath } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
 import { githubUrl } from "@/person.ts";
+import { classes as drawerOnly } from "@/styles/drawer-only.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
 interface Props {
@@ -21,20 +22,15 @@ const styles = {
       **:fill-current
     `,
     // 上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
-    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
     // 位置の基準にする relative を外すと、label（sr-only は absolute）がドロワーのスクロールに付いてこず、サイドバーの外にはみ出してページを伸ばす
-    root: `
-      invisible relative mbs-auto flex items-center gap-1 border-bs border-line pbs-2
-      group-open:visible
-      md:visible
-    `,
+    root: "relative mbs-auto flex items-center gap-1 border-bs border-line pbs-2",
   },
   {
     props: { locale },
   } = Astro;
 ---
 
-<div class={styles.root} data-testid="drawer-links">
+<div class:list={[drawerOnly, styles.root]} data-testid="drawer-links">
   <a class:list={[iconButton, styles.link]} href={feedPath(locale)}>
     <FeedIcon />
     <span class={styles.label}>RSS</span>
