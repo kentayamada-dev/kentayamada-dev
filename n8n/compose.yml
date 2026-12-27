@@ -12,7 +12,6 @@ services:
     # https://docs.n8n.io/release-notes/v20-breaking-changes
     image: "n8nio/n8n:3.7.6@sha256:159f0a34add1ebc16dfc788997f2c2d7efafc505527ce735564245520df7d7b4"
     # Cloudflare のトンネルの転送先にも使うため、container_name を変えたら、infra/n8n で terraform apply もする
-    container_name: "n8n"
     restart: "unless-stopped"
     logging: *logging
     # ホストにはポートを開けず、cf のコンテナから Docker のネットワークのなかで届ける
