@@ -10,7 +10,7 @@ interface Target {
   readonly title: string;
 }
 
-// canHover と readBackgrounds はページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// ページのなかで動く関数（canHover と readBackgrounds）も、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
 const canHover = (): boolean => globalThis.matchMedia("(hover: hover)").matches,
   // 記事を足すか消しても直さずに済むよう、目次を検査する記事は、ビルドしたページから選ぶ
   { path: article } = pages.find(({ path }): boolean => /\/blog\/./v.test(path)) ?? { path: "" },

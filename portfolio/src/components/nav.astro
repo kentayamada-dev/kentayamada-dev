@@ -31,16 +31,16 @@ const {
   ],
   styles = {
     icon: "text-muted",
-    // src/components/post-tree.astro の toggle を置く位置の基準にする
-    item: "group/item relative",
+    // 記事を開け閉めする矢印は、負の余白でリンクの右に引き上げる（src/components/post-tree.astro の toggle）。flex を外すと、その余白が details の外に出て、記事の一覧まで引き上がる
+    item: "group/item flex flex-col",
     // フォーカスの枠は、外側に描くと、すき間なく並ぶ隣のリンクに重なるため、内側に描く。
     // いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする。
     // 記事を開け閉めする矢印があるときは、矢印の幅だけ右を空ける。src/components/post-tree.astro の toggle の余白かアイコンの大きさを変えるときは、合わせる
     link: `
       flex items-center gap-2 rounded-md p-2
-      group-has-[details]/item:me-10
       hover:bg-hover
       focus-visible:-outline-offset-2
+      group-has-[details]/item:me-10
       aria-[current=page]:bg-selected aria-[current=page]:font-semibold
     `,
     // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、src/components/certifications.astro の root の余白も合わせる
