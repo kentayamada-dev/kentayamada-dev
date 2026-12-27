@@ -18,7 +18,6 @@ output "cloudflare_tunnel_token" {
 }
 
 # ホストにポートを開けていないため、同じ Docker のネットワークにいる cf のコンテナから、コンテナの名前で n8n に届ける
-# compose.yml の n8n の container_name を変えるときは、service のホスト名も合わせる
 resource "cloudflare_zero_trust_tunnel_cloudflared_config" "n8n" {
   account_id = var.cloudflare_account_id
   tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.n8n.id
@@ -27,7 +26,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "n8n" {
     ingress = [
       {
         hostname = var.n8n_hostname
-        service  = "http://n8n:5678"
+        service  = "http://${local.n8n_compose.services.n8n.container_name}:5678"
       },
       # 最後には、どのホスト名にも当てはまらなかったときのルールが要る
       # https://github.com/cloudflare/cloudflare-docs/blob/39a00b0ffb01edc3860c4ca5a52fa5db9d6eac34/src/content/docs/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file.mdx#L57
@@ -56,6 +55,9 @@ resource "cloudflare_dns_record" "n8n" {
 }
 
 locals {
+  # トンネルの転送先にする、n8n のコンテナの名前を読む
+  n8n_compose = yamldecode(file("${path.module}/../../n8n/compose.yml"))
+
   # Slack のように、Cloudflare にログインできない外部のサービスから受ける Webhook のパス。ここに書いたものだけ Access を通さない
   # パスは /webhook/<webhookId>/webhook。ワークフローを作り直して n8n/workflows の JSON の webhookId が変わったら、ここも直す
   public_webhook_paths = [

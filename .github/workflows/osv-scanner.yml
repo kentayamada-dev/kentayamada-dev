@@ -19,9 +19,9 @@ jobs:
     # with で runs-on を渡すと Renovate の github-actions マネージャーが検出せず、ランナーの版が古いまま残るため、両方のジョブで再利用ワークフローの既定の ubuntu-latest を使う
     # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/manager/github-actions/extract.ts#L311-L316
     uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
-    # 非推奨（deprecated）の版の依存も見つけて失敗させる。scan-args を渡すと既定の -r ./ が置き換わるため、--recursive ./ も渡す。変えるときは osv-scanner-full も合わせる
-    # https://github.com/google/osv-scanner/blob/v2.7.1/cmd/osv-scanner/internal/helper/flags.go#L194-L197 https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable-pr.yml#L23-L28
-    with:
+    # 非推奨（deprecated）の版の依存も見つけて失敗させる。scan-args を渡すと既定の -r ./ が置き換わるため、--recursive ./ も渡す
+    # https://github.com/google/osv-scanner/blob/v2.7.1/cmd/osv-scanner/internal/helper/flags.go#L194-L197 https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable-pr.yml#L23-L28 https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable.yml#L23-L28
+    with: &scan-inputs
       scan-args: |-
         --x-flag-deprecated-packages
         --recursive
@@ -33,13 +33,7 @@ jobs:
       contents: "read"
       security-events: "write" # 再利用ワークフローが SARIF を code scanning に上げるため
     uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
-    # 非推奨の版の依存も見つけて失敗させる。scan-args を渡すと既定の -r ./ が置き換わるため、--recursive ./ も渡す。変えるときは osv-scanner も合わせる
-    # https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable.yml#L23-L28
-    with:
-      scan-args: |-
-        --x-flag-deprecated-packages
-        --recursive
-        ./
+    with: *scan-inputs
   # main に後から公開された脆弱性では PR の検査が落ちず、失敗の通知も起動した人（定期実行ならワークフローを作った人）にしか届かないため、issue で知らせる
   # https://google.github.io/osv-scanner/github-action/#scan-on-pull-request https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs
   osv-scanner-full-report:

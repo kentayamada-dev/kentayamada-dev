@@ -34,6 +34,7 @@ jobs:
           .github/workflows/infra-check.yml
           compose.yaml
           infra
+          n8n/compose.yml
     timeout-minutes: 5
   # 判定と検査のジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
   # 検査のジョブを足すときは、needs にも足す
