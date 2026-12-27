@@ -1,0 +1,43 @@
+---
+import CloseIcon from "@lucide/astro/icons/x";
+
+import DomainLink from "@/components/domain-link.astro";
+import type { Locale } from "@/locales.ts";
+import { classes as drawerOnly } from "@/styles/drawer-only.ts";
+import { classes as iconButton } from "@/styles/icon-button.ts";
+
+interface Props {
+  drawerId: string;
+  locale: Locale;
+}
+
+const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じる" },
+  styles = {
+    close: iconButton,
+    label: "sr-only",
+    // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
+    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
+    root: `
+      flex items-center justify-between
+      md:hidden
+    `,
+  },
+  {
+    props: { drawerId, locale },
+  } = Astro,
+  { [locale]: closeLabel } = closeLabels;
+---
+
+<div class:list={[drawerOnly, styles.root]} data-testid="drawer-bar">
+  <DomainLink locale={locale} />
+  <button
+    class={styles.close}
+    type="button"
+    popovertarget={drawerId}
+    popovertargetaction="hide"
+    autofocus
+  >
+    <CloseIcon />
+    <span class={styles.label}>{closeLabel}</span>
+  </button>
+</div>

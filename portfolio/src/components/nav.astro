@@ -6,6 +6,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { blogPath, blogTitle } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
 import { projectsPath, projectsTitle } from "@/projects.ts";
+import { classes as drawerOnly } from "@/styles/drawer-only.ts";
 
 interface Item {
   readonly Icon: typeof BlogIcon;
@@ -36,17 +37,12 @@ const {
       focus-visible:-outline-offset-2
       aria-[current=page]:bg-hover aria-[current=page]:font-semibold
     `,
-    // 閉じたドロワーは画面の外に置くだけなので、キーボードで画面の外のリンクに移らないよう、画面が md より狭いときは、開いたときだけ見せる。
     // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、src/components/certifications.astro の root の余白も合わせる
-    root: `
-      invisible mbs-4 border-bs border-line pbs-2
-      group-open:visible
-      md:visible
-    `,
+    root: "mbs-4 border-bs border-line pbs-2",
   };
 ---
 
-<nav class={styles.root} data-testid="drawer-nav">
+<nav class:list={[drawerOnly, styles.root]} data-testid="drawer-nav">
   {items.map(({ Icon, label, target }) => (
     <a
       class={styles.link}
