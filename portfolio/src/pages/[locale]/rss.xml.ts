@@ -37,8 +37,9 @@ export const GET: APIRoute<Props> = async (context: FeedContext): Promise<Respon
         .filter((post: FeedPost): boolean => post.locale === feed.locale)
         .map((post: FeedPost): RSSFeedItem => ({
           description: post.entry.data.description,
-          link: getAbsoluteLocaleUrl(feed.locale, post.slug),
-          title: post.entry.data.description,
+          link: getAbsoluteLocaleUrl(feed.locale, `${blogPath}/${post.slug}`),
+          pubDate: post.entry.data.date,
+          title: post.entry.data.title,
         })),
       // フィードの元のページとして載る URL。トップページではなく、その言語のブログの一覧を指す
       site: getAbsoluteLocaleUrl(feed.locale, blogPath),

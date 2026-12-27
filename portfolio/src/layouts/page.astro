@@ -61,12 +61,6 @@ const styles = {
       title={feedTitle}
       href={new URL(feedPath(locale), Astro.site).href}
     />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={feedTitle}
-      href={new URL(feedPath(locale), Astro.site).href}
-    />
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />
