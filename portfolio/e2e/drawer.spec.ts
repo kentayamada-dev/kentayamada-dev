@@ -3,13 +3,32 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
-// ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-// ドロワーで動いているアニメーションの状態を返す。終わったアニメーションは含まれないため、動きが終わると空になる
-const readDrawerAnimations = (): string[] => {
-  const { document: doc } = globalThis,
-    drawer = doc.querySelector("#profile") ?? doc.documentElement;
-  return drawer.getAnimations().map(({ playState }): string => playState);
-};
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+// どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
+// 要素の中心の、画面のなかでの位置を返す
+const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): Point => {
+    const half = 0.5,
+      { height, left, top, width } = element.getBoundingClientRect();
+    return { x: left + width * half, y: top + height * half };
+  },
+  // ドロワーで動いているアニメーションの状態を返す。終わったアニメーションは含まれないため、動きが終わると空になる
+  readDrawerAnimations = (): string[] => {
+    const { document: doc } = globalThis,
+      drawer = doc.querySelector("#profile") ?? doc.documentElement;
+    return drawer.getAnimations().map(({ playState }): string => playState);
+  },
+  // ドロワーの後ろにあるリンクとボタンのうち、フォーカスのあるものの文字を返す
+  readFocusBehind = (): string[] => {
+    const { document: doc } = globalThis,
+      drawer = doc.querySelector("#profile") ?? doc.documentElement;
+    return [...doc.querySelectorAll("a, button")]
+      .filter((element): boolean => element === doc.activeElement && !drawer.contains(element))
+      .map(({ textContent }): string => textContent.trim());
+  };
 
 // ドロワーは画面が md より狭いときだけ使うため、このファイルのテストは、どのプロジェクトでも狭い画面で動かす
 test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void => {
@@ -52,6 +71,55 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
 
     await expect.soft(domain).toBeHidden();
+  });
+});
+
+// 開いたドロワーは、背景を暗くしてページに重ねる。後ろを操作できると、見えにくいところにフォーカスが移るか、閉じるつもりで押した場所のボタンが動く
+test.describe("開いたドロワーの後ろ", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
+  test("ドロワーの端から Tab で移っても、後ろのリンクとボタンに移らない", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    await page.getByTestId("drawer-links").getByRole("link", { name: "GitHub" }).focus();
+    await page.keyboard.press("Tab");
+
+    expect.soft(await page.evaluate(readFocusBehind), "末尾から先へ").toStrictEqual([]);
+
+    await page.getByTestId("drawer-bar").getByRole("link", { name: "kentayamada.dev" }).focus();
+    await page.keyboard.press("Shift+Tab");
+
+    expect.soft(await page.evaluate(readFocusBehind), "先頭から前へ").toStrictEqual([]);
+  });
+
+  test("後ろのボタンに重なるところを押すと、ボタンは動かさずに閉じる", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto("/ja/");
+    const { x, y } = await page.getByRole("button", { name: "テーマ" }).evaluate(readCenter);
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    await page.mouse.click(x, y);
+
+    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
+    await expect.soft(page.getByRole("menu")).toBeHidden();
+  });
+
+  // 後ろを止めたまま閉じると、フォーカスを戻せず、ページのどこも操作できなくなる
+  test("キーボードで開いて閉じると、開くボタンにフォーカスを戻す", async ({
+    page,
+  }): Promise<void> => {
+    const opener = page.getByRole("button", { name: "プロフィール" });
+    await page.goto("/ja/");
+    await opener.focus();
+    await page.keyboard.press("Enter");
+
+    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+
+    await expect.soft(opener).toBeFocused();
   });
 });
 
