@@ -171,9 +171,7 @@
   /* ドロワーが滑る長さ。中身を隠すのが先に終わると、枠だけが残って滑る */
   --transition-duration-drawer: 150ms;
 
-  /* フォーカスの枠の太さとすき間と、枠が要素の外にはみ出す幅 */
-  --focus-ring-width: 2px;
-  --focus-ring-gap: 2px;
+  /* フォーカスの枠が、要素の外にはみ出す幅 */
   --spacing-focus-ring: calc(var(--focus-ring-width) + var(--focus-ring-gap));
 }
 
@@ -183,6 +181,11 @@
  * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties
  */
 @layer base {
+  :root {
+    --focus-ring-width: 2px;
+    --focus-ring-gap: 2px;
+  }
+
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-gap);
