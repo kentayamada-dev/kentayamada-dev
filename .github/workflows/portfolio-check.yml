@@ -29,16 +29,8 @@ jobs:
         id: "changes"
         # 渡し忘れたパスがあっても main で見つけられるよう、main への push では判定せず、いつも検査を動かす
         if: "github.event_name == 'pull_request'"
-        run: >-
-          "${detect_changes_dir}/detect-changes.sh"
-          "${detect_changes_dir}"
-          .devcontainer/portfolio
-          .editorconfig
-          .github/actions/setup-pnpm-project
-          .github/workflows/portfolio-check.yml
-          .gitignore
-          compose.yaml
-          portfolio
+        # 検証用: 判定のジョブを失敗させる。マージしない
+        run: "exit 1"
     timeout-minutes: 5
   # 判定と、検査を分けたジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
   # 検査のジョブを足すときは、needs にも足す
