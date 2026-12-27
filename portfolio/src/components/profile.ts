@@ -7,14 +7,26 @@ for (const drawer of document.querySelectorAll<HTMLElement>("[data-drawer]")) {
       for (const element of behind) {
         element.toggleAttribute("inert", blocked);
       }
-    };
+    },
+    closeButton = drawer.querySelector("[autofocus]"),
+    openButtons = document.querySelectorAll(
+      `[popovertarget="${drawer.id}"]:not([popovertargetaction])`,
+    );
 
-  // ポップオーバーは、背景を暗くしても後ろを操作できるため、開いているあいだは後ろを止める
-  drawer.addEventListener("toggle", (toggled): void => {
-    if (toggled.newState === "open") {
+  for (const openButton of openButtons) {
+    // ポップオーバーは、背景を暗くしても後ろを操作できるため、開いているあいだは後ろを止める。
+    // 開いたあとの toggle で止めると、別のタスクで送られるまでに押した後ろのボタンが動くため、既定の動作を止めてここで開き、すぐに止める
+    openButton.addEventListener("click", (clicked): void => {
+      clicked.preventDefault();
+      drawer.showPopover();
+      // WebKit の autofocus は、開く前の見た目で閉じるボタンを隠れていると見なして移さないため、開いてから移す
+      // https://github.com/WebKit/WebKit/blob/1470acfb28069bb6430fe3fe6f6de0b9778d62cf/Source/WebCore/dom/Element.cpp#L995-L1009
+      if (closeButton instanceof HTMLElement) {
+        closeButton.focus();
+      }
       blockBehind(true);
-    }
-  });
+    });
+  }
   // ブラウザは、閉じたあとの toggle を送る前に、開くボタンへフォーカスを戻す。止めたままのボタンには戻せないため、閉じる前の beforetoggle で元に戻す
   // https://html.spec.whatwg.org/multipage/popover.html#hide-popover-algorithm
   drawer.addEventListener("beforetoggle", (toggled): void => {
