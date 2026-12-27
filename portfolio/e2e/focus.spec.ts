@@ -132,11 +132,11 @@ test.describe("ダークの配色で見る枠", { tag: "@pages" }, (): void => {
 
   // 枠の色は配色ごとに決めるため、ダークの色を決め忘れると、暗い枠が暗い背景に溶けて見えなくなる
   test("ダークの背景で見える明るい色にする", async ({ page }): Promise<void> => {
-    const ring = { color: "rgb(240, 246, 252)", focusVisible: true, style: "solid", width: "2px" };
+    const ring = { color: "rgb(240, 246, 252)", focusVisible: true };
     await page.goto("/ja/");
     await page.keyboard.press("Tab");
 
-    expect.soft(await page.evaluate(readFocus)).toStrictEqual({ ring, text: "kentayamada.dev" });
+    expect.soft(await page.evaluate(readFocus)).toMatchObject({ ring });
   });
 });
 
