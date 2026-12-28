@@ -62,7 +62,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 ルールセットの ID は、Cloudflare API の「Get a zone entry point ruleset」で調べる。
 取り込むルールセットの名前は、[`redirect.tf`](../infra/portfolio/redirect.tf) の `name` と同じにする。違うと作り直しになる。
 
-Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+Terraform は Worker の入れ物・ドメイン・www からのリダイレクトを管理し、コードはワークフローがデプロイする。 `www.<ホスト名>` への要求は、パスとクエリを保ったまま、`https://<ホスト名>` へ 301 でリダイレクトする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/portfolio/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに `cf` が `cloudflare.config.ts` の値にする。
 
 ## デプロイのシークレットを登録する
 

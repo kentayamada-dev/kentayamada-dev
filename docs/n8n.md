@@ -49,7 +49,7 @@ docker compose run --rm infra openssl passwd -6
 
 ## インスタンスを作り直す
 
-インスタンスとブロックボリュームは、`prevent_destroy` で削除を禁止している。 OS のイメージを変えるときなど、インスタンスを作り直すときは、次の手順にする。
+インスタンス・ブロックボリューム・Cloudflare Tunnel は、`prevent_destroy` で削除を禁止している。 OS のイメージを変えるときなど、インスタンスを作り直すときは、次の手順にする。
 
 1. [`compute.tf`](../infra/n8n/compute.tf) にあるインスタンスの `prevent_destroy` を、いったん `false` にする（コミットしない）
 2. `terraform apply -replace=oci_core_instance.n8n` を実行する。ブロックボリュームは残り、新しいインスタンスに付け直される

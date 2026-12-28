@@ -1,9 +1,13 @@
 # 転送先などの設定を Cloudflare 側に置き、サーバーの cloudflared をトークンだけで動かす
-# 作り直すとトークンが変わるため、サーバーの .env の CF_TUNNEL_TOKEN も入れ替える
 resource "cloudflare_zero_trust_tunnel_cloudflared" "n8n" {
   account_id = var.cloudflare_account_id
   name       = "n8n"
   config_src = "cloudflare"
+
+  lifecycle {
+    # 作り直すとトークンが変わり、サーバーの .env の CF_TUNNEL_TOKEN を入れ替えるまで n8n に届かなくなるため、destroy を含む plan はエラーにする
+    prevent_destroy = true
+  }
 }
 
 data "cloudflare_zero_trust_tunnel_cloudflared_token" "n8n" {
