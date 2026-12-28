@@ -14,6 +14,7 @@ interface Scene {
 }
 
 interface View extends Scene {
+  readonly maxDiffPixels: number;
   readonly size: string;
   readonly viewport: ViewportSize;
 }
@@ -62,16 +63,18 @@ const cardStyle =
       title: `${weather}/${slot}`,
     })),
   ),
-  // Chromium のほかのブラウザは、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 20 画素）。
-  // ブラウザどうしの比較で許す差を、画像の画素に占める割合で決める。画面の幅ごとに画像の大きさが違うため、画素数では決めない
-  tolerance = 0.005,
+  // ブラウザどうしの比較で許す差の画素数。デスクトップの幅では、どのブラウザも同じ絵を描くため、差を許さない
+  strict = 0,
+  // Chromium のほかのブラウザは、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 20 画素）
+  tolerance = 40,
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
-  viewports: readonly (readonly [string, ViewportSize])[] = [
-    ["desktop", devices["Desktop Chrome"].viewport],
-    ["mobile", devices["Pixel 10"].viewport],
+  viewports: readonly (readonly [string, ViewportSize, number])[] = [
+    ["desktop", devices["Desktop Chrome"].viewport, strict],
+    ["mobile", devices["Pixel 10"].viewport, tolerance],
   ],
   views: readonly View[] = scenes.flatMap(({ screenshot, svg, title }): View[] =>
-    viewports.map(([size, viewport]): View => ({
+    viewports.map(([size, viewport, maxDiffPixels]): View => ({
+      maxDiffPixels,
       screenshot,
       size,
       svg,
@@ -106,14 +109,14 @@ test.describe("img で埋め込んだカードが、インラインと同じ", {
 test.describe("カードの空の絵が、どのブラウザでも同じ", { tag: "@visual" }, (): void => {
   // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
   // https://github.com/kentayamada-dev/kentayamada-dev/pull/380
-  for (const { screenshot, size, svg, title, viewport } of views) {
+  for (const { maxDiffPixels, screenshot, size, svg, title, viewport } of views) {
     test(title, async ({ page }): Promise<void> => {
       await page.setViewportSize(viewport);
       await page.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
 
       await expect
         .soft(page.getByTestId("card"))
-        .toHaveScreenshot([size, ...screenshot], { maxDiffPixelRatio: tolerance });
+        .toHaveScreenshot([size, ...screenshot], { maxDiffPixels });
     });
   }
 });

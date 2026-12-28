@@ -1,3 +1,4 @@
+---
 # .astro のコードを文章として検査しないよう、英語の文を 1 行に 1 つずつ書いた行だけを取り出す。
 # 英語の文の書き方を変えるときは、この形も合わせる。合わない行は取り出されず、検査されないまま通る
 engine: "textfsm"
@@ -6,6 +7,9 @@ scopes:
     name: "wording"
     # 書かないと、vale.ini の TokenIgnores が効かない https://github.com/vale-cli/vale/blob/v3.31.0/internal/lint/data.go#L153-L172
     type: "md"
+# textfsm は、最初の空行までを Value の定義として読むため、空行を消せない
+# https://github.com/vale-cli/vale/blob/v3.31.0/internal/textfsm/textfsm.go#L82-L98
+# yamllint disable rule:empty-lines
 template: |
   Value List Text (.+)
 
