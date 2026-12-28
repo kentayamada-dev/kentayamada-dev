@@ -36,6 +36,7 @@ jobs:
           infra
           n8n/compose.yml
           portfolio/worker.json
+          weather/domain.json
           weather/wrangler.jsonc
     timeout-minutes: 5
   # 判定と検査のジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。

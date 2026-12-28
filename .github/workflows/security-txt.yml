@@ -18,12 +18,11 @@ jobs:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       # エラーは標準エラー出力に出るため、issue の本文にも残す
-      - env:
-          # Cloudflare は、ゾーンのどのホスト名にも同じ security.txt を返すため、1 つだけ検査する
-          url: "https://kentayamada.dev/.well-known/security.txt"
-        id: "check"
-        run: >-
-          .github/scripts/check-security-txt/check-security-txt.sh "${url}" 30 2>&1 | tee "${RUNNER_TEMP}/${report_name}"
+      # Cloudflare は、ゾーンのどのホスト名にも同じ security.txt を返すため、portfolio のホスト名だけで検査する
+      - id: "check"
+        run: |
+          hostname=$(jq --exit-status --raw-output .hostname portfolio/worker.json)
+          .github/scripts/check-security-txt/check-security-txt.sh "https://${hostname}/.well-known/security.txt" 30 2>&1 | tee "${RUNNER_TEMP}/${report_name}"
         # 未指定時の bash -e {0} は pipefail がなく、tee の前の失敗を見逃す https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#defaultsrunshell
         shell: "bash"
       - env:

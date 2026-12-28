@@ -17,19 +17,3 @@ variable "cloudflare_zone_id" {
     error_message = "ゾーン ID（32 文字の 16 進数）を指定してください。"
   }
 }
-
-# 変えるときは、portfolio/astro.config.ts の site と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
-variable "hostname" {
-  description = "サイトを公開するホスト名（例: example.com）。cloudflare_zone_id のゾーンのなかの名前にする。www.<このホスト名> から、このホスト名へリダイレクトする"
-  type        = string
-
-  validation {
-    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.hostname))
-    error_message = "https:// や末尾の / を付けず、ホスト名だけ（例: example.com）を指定してください。"
-  }
-
-  validation {
-    condition     = !startswith(var.hostname, "www.")
-    error_message = "www. で始まらないホスト名を指定してください。www.<このホスト名> から、このホスト名へリダイレクトします。"
-  }
-}

@@ -1,7 +1,7 @@
 # Custom Domain はホスト名が完全に一致する要求にしか働かず、www への要求は Worker に届かないため、リダイレクトのルールで公開するホスト名へ移す
 # https://github.com/cloudflare/cloudflare-docs/blob/6486a835f361cdca5c5a013ee9b9eb92e0ee74a2/src/content/docs/workers/configuration/routing/custom-domains.mdx?plain=1#L177-L189
 locals {
-  www_hostname = "www.${var.hostname}"
+  www_hostname = "www.${local.worker.hostname}"
 }
 
 # リダイレクトのルールを当てるためのレコード。プロキシするので、要求はこのアドレス（オリジンがないときに使う予約済みのアドレス）には届かない
@@ -39,7 +39,7 @@ resource "cloudflare_ruleset" "redirects" {
         from_value = {
           status_code = 301
           target_url = {
-            expression = "concat(\"https://${var.hostname}\", http.request.uri.path)"
+            expression = "concat(\"https://${local.worker.hostname}\", http.request.uri.path)"
           }
           preserve_query_string = true
         }

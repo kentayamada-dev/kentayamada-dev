@@ -48,7 +48,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
    terraform init -backend-config=../r2.tfbackend -backend-config=backend.tfbackend
    ```
 
-Terraform は Worker の入れ物とドメインを管理し、コードはワークフローがデプロイする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/weather/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
+Terraform は Worker の入れ物とドメインを管理し、コードはワークフローがデプロイする。 公開するホスト名は、[`weather/domain.json`](../weather/domain.json) の `hostname` に書く。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/weather/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
 
 ## デプロイのトークン
 

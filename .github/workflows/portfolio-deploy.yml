@@ -10,8 +10,8 @@ jobs:
     # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
     environment:
       name: "portfolio-production"
-      # デプロイの一覧からサイトを開けるよう、URL を記録する。変えるときは、portfolio/astro.config.ts の site と、infra/portfolio の terraform.tfvars の hostname も合わせる
-      url: "https://kentayamada.dev"
+      # デプロイの一覧からサイトを開けるよう、URL を記録する
+      url: "${{ steps.site.outputs.url }}"
     name: "portfolio-deploy"
     runs-on: "ubuntu-26.04-arm"
     steps:
@@ -19,6 +19,10 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
+      - id: "site"
+        run: |
+          hostname=$(jq --exit-status --raw-output .hostname portfolio/worker.json)
+          echo "url=https://${hostname}" >>"${GITHUB_OUTPUT}"
       # 検査と同じく、Dev Container と同じイメージのなかでビルドする。Dockerfile の ARG の値は compose.yaml から渡すため、Compose でビルドする
       - run: "docker compose build portfolio"
       - run: "docker compose run --rm portfolio pnpm install --frozen-lockfile"

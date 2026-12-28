@@ -1,4 +1,4 @@
-# 別のドメインのゾーンに変えるときは、.github/workflows/security-txt.yml の url も合わせる
+# 別のドメインのゾーンに変えるときは、.github/workflows/security-txt.yml で検査するホスト名も合わせる
 variable "cloudflare_zone_id" {
   description = "設定を管理するゾーンの ID。ダッシュボードでドメインを開いた概要ページにある"
   type        = string

@@ -10,8 +10,8 @@ jobs:
     # https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#environment-secrets
     environment:
       name: "weather-production"
-      # デプロイの一覧から画像を開けるよう、URL を記録する。変えるときは、infra/weather の terraform.tfvars の hostname と、README.md の画像の URL も合わせる
-      url: "https://weather.kentayamada.dev/tokyo.svg"
+      # デプロイの一覧から画像を開けるよう、URL を記録する
+      url: "${{ steps.site.outputs.url }}/tokyo.svg"
     name: "weather-deploy"
     runs-on: "ubuntu-26.04-arm"
     steps:
@@ -19,6 +19,10 @@ jobs:
         with:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
+      - id: "site"
+        run: |
+          hostname=$(jq --exit-status --raw-output .hostname weather/domain.json)
+          echo "url=https://${hostname}" >>"${GITHUB_OUTPUT}"
       # 検査と同じく、Dev Container と同じイメージのなかでデプロイする。Dockerfile の ARG の値は compose.yaml から渡すため、Compose でビルドする
       - run: "docker compose build weather"
       - run: "docker compose run --rm weather pnpm install --frozen-lockfile"
