@@ -1,4 +1,6 @@
 locals {
+  oci = jsondecode(file("${path.module}/oci.json"))
+
   # リソースはすべて、テナンシそのものであるルートコンパートメントに置く
   # https://docs.oracle.com/en-us/iaas/Content/GSG/Concepts/settinguptenancy.htm
   compartment_id = var.tenancy_ocid

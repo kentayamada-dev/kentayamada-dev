@@ -20,7 +20,7 @@ backend の namespace と変数の値は、テナンシやアカウントを特�
 
 1. [`backend.tfbackend.example`](../infra/n8n/backend.tfbackend.example) を `backend.tfbackend` にコピーし、namespace を書き換える
 2. [`terraform.tfvars.example`](../infra/n8n/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/n8n/variables.tf) にある
-3. `terraform init -backend-config=backend.tfbackend` で初期化する
+3. `terraform init -backend-config=oci.json -backend-config=backend.tfbackend` で初期化する
 
 シリアル・コンソールのパスワードハッシュ（`console_password_hash`）は、infra のコンテナで作る。 macOS に入っている `openssl` は LibreSSL で、SHA-512 のハッシュを作る `-6` に対応していないため。
 パスワードを入れると表示される、`$6$` で始まる文字列を書く。
