@@ -93,6 +93,27 @@ jobs:
             docker compose run --rm infra terraform -chdir="${name}" validate
           done
     timeout-minutes: 10
+  verify:
+    name: "verify (${{ matrix.script }})"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          persist-credentials: false
+      - env:
+          script: "${{ matrix.script }}"
+        run: '".github/scripts/verify-shared-values/${script}.bash"'
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - "deploy-url"
+          - "devcontainer"
+          - "hostname"
+          - "oci"
+    timeout-minutes: 20
 name: "Terraform の書式・構文"
 on:
   pull_request: {}

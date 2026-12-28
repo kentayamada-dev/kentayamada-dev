@@ -15,7 +15,7 @@
     "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true },
     "branch_policies": [{ "name": "main", "type": "branch" }]
   },
-  { "name": "weather-preview", "deployment_branch_policy": null },
+  { "name": "weather-previews", "deployment_branch_policy": null },
   {
     "name": "weather-production",
     "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true },
