@@ -63,6 +63,12 @@ services:
       # cf はデプロイのたびに package.json の依存の名前と版を Cloudflare に送り、CF_SEND_TELEMETRY では止まらないため。"true" と "false" のほかの値はエラーになる
       # https://github.com/cloudflare/cf/blob/cf%401.3.0/packages/cli/src/lib/dependencies-instrumentation.ts https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L481-L487
       CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION: "false"
+      # テストのブラウザは playwright のサービスで動かすため、そこにつなぐ。ポートは、playwright のサーバーもこの値から取る
+      # https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/docker.md?plain=1#L137
+      PW_TEST_CONNECT_WS_ENDPOINT: &playwright-ws-endpoint "ws://playwright:3000/"
+      # テストを動かすこのコンテナのループバックで待ち受ける preview のサーバーに、ブラウザから届くようにする
+      # https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright/src/index.ts#L615-L625
+      PW_TEST_CONNECT_EXPOSE_NETWORK: "<loopback>"
   # portfolio のテストからつなぐ、Playwright のブラウザのサーバー
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   playwright:
@@ -76,10 +82,10 @@ services:
       - "sh"
       - "-c"
       - >-
-        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0 --unsafe
-    # SERVER_PORT を変えるときは、portfolio と weather の playwright.config.ts の connectOptions も合わせる
-    environment: &playwright-server-environment
-      SERVER_PORT: 3000
+        port="$${WS_ENDPOINT##*:}";
+        exec node_modules/.bin/playwright run-server --port "$${port%/}" --host 0.0.0.0 --unsafe
+    environment:
+      WS_ENDPOINT: *playwright-ws-endpoint
     volumes:
       - type: "volume"
         source: "portfolio-node-modules"
@@ -92,7 +98,7 @@ services:
       test:
         - "CMD-SHELL"
         - >-
-          curl --fail --silent --output /dev/null "http://127.0.0.1:$$SERVER_PORT/"
+          curl --fail --silent --output /dev/null "http:$${WS_ENDPOINT#ws:}"
       start_period: "30s"
       start_interval: "1s"
   # portfolio のビルドしたページを、Lighthouse CI で検査する。docker compose run の引数は、lhci autorun に渡る
@@ -184,6 +190,9 @@ services:
       # wrangler は "true" と "false" のほかの値をエラーにするため、1 にせず文字列の false にする
       # https://github.com/cloudflare/workers-sdk/blob/wrangler%404.168.0/packages/workers-utils/src/environment-variables/factory.ts
       WRANGLER_SEND_METRICS: "false"
+      # テストのブラウザは weather-playwright のサービスで動かすため、そこにつなぐ。ポートは、weather-playwright のサーバーもこの値から取る
+      # https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/docker.md?plain=1#L137
+      PW_TEST_CONNECT_WS_ENDPOINT: &weather-playwright-ws-endpoint "ws://weather-playwright:3000/"
   # weather のテストからつなぐ、Playwright のブラウザのサーバー。portfolio をなくしても動くよう、playwright のサービスとは分ける
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   weather-playwright:
@@ -196,8 +205,10 @@ services:
       - "sh"
       - "-c"
       - >-
-        exec node_modules/.bin/playwright run-server --port "$$SERVER_PORT" --host 0.0.0.0
-    environment: *playwright-server-environment
+        port="$${WS_ENDPOINT##*:}";
+        exec node_modules/.bin/playwright run-server --port "$${port%/}" --host 0.0.0.0
+    environment:
+      WS_ENDPOINT: *weather-playwright-ws-endpoint
     volumes:
       - type: "volume"
         source: "weather-node-modules"

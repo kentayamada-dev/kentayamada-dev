@@ -25,11 +25,9 @@ const config: PlaywrightTestConfig = defineConfig({
   // 画像はリポジトリに置かず、package.json の test:embed と test:visual がその場で撮る。場所を変えるときは、.gitignore も合わせる
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   testDir: "e2e",
+  // つなぐブラウザのサーバーは compose.yaml が環境変数で渡し、use に connectOptions を書いても使われない
+  // https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright/src/index.ts#L215-L217
   use: {
-    // ブラウザは compose.yaml の weather-playwright のサービスで動かすため、そこにつなぐ。
-    // つなぐ先のサービス名か SERVER_PORT を変えるときは、ここも合わせる
-    // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/api/class-browsertype.md?plain=1#L124-L138
-    connectOptions: { wsEndpoint: "ws://weather-playwright:3000/" },
     // CI で落ちたテストを、上げたレポートのトレースで追えるようにする。既定の off では、エラーと差分の画像しか残らない
     // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/index.ts#L82
     trace: "retain-on-failure",

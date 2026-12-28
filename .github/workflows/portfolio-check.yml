@@ -10,6 +10,7 @@ jobs:
   portfolio-changes:
     name: "portfolio-changes"
     outputs:
+      browsers: "${{ steps.browsers.outputs.browsers }}"
       changed: "${{ steps.changes.outputs.changed }}"
     permissions:
       contents: "read"
@@ -39,6 +40,11 @@ jobs:
           .gitignore
           compose.yaml
           portfolio
+      # portfolio-e2e のジョブを、Playwright のプロジェクトごとに分けるため
+      - id: "browsers"
+        run: |
+          browsers=$(jq --compact-output 'map(.name)' portfolio/playwright.projects.json)
+          echo "browsers=${browsers}" >>"${GITHUB_OUTPUT}"
     timeout-minutes: 5
   # 判定と、検査を分けたジョブの結果をまとめる。必須チェックの名前はこのジョブ名のため、変えるときは rulesets/main.json も合わせる。
   # 検査のジョブを足すときは、needs にも足す
@@ -66,7 +72,7 @@ jobs:
           | ., (.["portfolio-changes"] == "success" and all(del(.["portfolio-changes"])[]; . == $expected))
           ' <<<"${needs_json}"
     timeout-minutes: 5
-  # 時間のかかるブラウザのテストを並べて動かすため、playwright.config.ts のプロジェクトごとにジョブを分ける
+  # 時間のかかるブラウザのテストを並べて動かすため、Playwright のプロジェクトごとにジョブを分ける
   portfolio-e2e:
     # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
     if: "needs.portfolio-changes.outputs.changed != 'false'"
@@ -118,13 +124,7 @@ jobs:
       # 1 つのブラウザで失敗しても、ほかのブラウザの結果も見られるよう、残りのジョブを取り消させない
       fail-fast: false
       matrix:
-        # playwright.config.ts の projects を変えるときは、ここも合わせる。足し忘れたプロジェクトのテストは、動かないまま検査が通る
-        browser:
-          - "chromium"
-          - "firefox"
-          - "webkit"
-          - "mobile-chrome"
-          - "mobile-safari"
+        browser: "${{ fromJSON(needs.portfolio-changes.outputs.browsers) }}"
     timeout-minutes: 15
   # 計測に時間のかかる Lighthouse を、ほかの検査と並べて動かすため、ジョブを分ける。モバイルとデスクトップも、別のランナーで並べて計測する
   portfolio-lighthouse:
