@@ -11,7 +11,7 @@ aws_dir="${RUNNER_TEMP}/aws"
 mkdir "${aws_dir}"
 printf '[default]\naws_access_key_id = profiledefault\naws_secret_access_key = dummy\n[r2]\naws_access_key_id = profiler2\naws_secret_access_key = dummy\n' >"${aws_dir}/credentials"
 log="${RUNNER_TEMP}/s3.log"
-python3 .github/scripts/verify-shared-constants/fake_s3.py >"${log}" &
+python3 .github/scripts/verify-shared-constants/fake_s3.py >>"${log}" &
 trap 'kill %1' EXIT
 for name in portfolio weather zone; do
   echo 'endpoints = { s3 = "http://127.0.0.1:9000" }' >"infra/${name}/backend.tfbackend"
