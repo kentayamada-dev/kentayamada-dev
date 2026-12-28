@@ -35,7 +35,7 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
     # データはブロックボリュームに置き、インスタンスを作り直しても残す。マウントしていないときに空の data で始めないよう、起動に失敗させる
-    # source を変えるときは、setup-data-volume.sh の mount_point も合わせる
+    # setup-data-volume.sh は source を読み、その 1 つ上のディレクトリにボリュームをマウントする
     volumes:
       - type: "bind"
         source: "/srv/n8n/data"

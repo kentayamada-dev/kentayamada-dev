@@ -18,7 +18,8 @@ packages:
 # runcmd は packages を入れたあとに動く
 # https://github.com/canonical/cloud-init/blob/26.2/doc/module-docs/cc_runcmd/data.yaml#L7-L13
 runcmd:
-  - &setup-instance "/usr/local/sbin/setup-instance"
+  - - &setup-instance "/usr/local/sbin/setup-instance"
+    - &sysctl-conf "/etc/sysctl.d/99-cloudflared-quic.conf"
 # SSH を開けないため、パスワードでの SSH のログインを許さない
 ssh_pwauth: false
 write_files:
@@ -26,17 +27,17 @@ write_files:
   # https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes/a3327deff89d2428d48596ce0e643531f9944f99
   # 上限はカーネル全体で 1 つの値で、コンテナのなかでは読み取り専用のため、ホストで上げる。次の起動からは systemd-sysctl が読む
   # https://github.com/torvalds/linux/blob/v7.0/net/core/sysctl_net_core.c#L709-L727
-  # パスと値を変えるときは、setup-instance.sh の sysctl_conf と min_buffer も合わせる
+  # setup-instance.sh が 1 行ずつ読んで、値が効いたかを確かめるため、<名前>=<値> の行だけを書く
   - content: |
       net.core.rmem_max=7500000
       net.core.wmem_max=7500000
-    path: "/etc/sysctl.d/99-cloudflared-quic.conf"
+    path: *sysctl-conf
   # 乗っ取られたワークフローに、メタデータ（user_data のパスワードのハッシュなど）を読ませないため、コンテナからメタデータの 80 番への接続を拒否する
   # DOCKER-USER はコンテナの通信だけに効き、Docker は中身を変えないため、ホストの cloud-init や Oracle Cloud Agent は読める
   # https://github.com/docker/docs/blob/670073947d7b7046bc419b40a27c5a448d9b6c9b/content/manuals/engine/network/firewall-iptables.md#L22-L54
   # 同じアドレスの 53 番は VCN の DNS で、コンテナの名前解決に要るため止めない
   # https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/dns.htm
-  # ルールは再起動で消えるため、コンテナが動き出す前に、起動のたびに入れる。ルールを変えるときは、setup-instance.sh の iptables -C も合わせる
+  # ルールは再起動で消えるため、コンテナが動き出す前に、起動のたびに入れる。入っていなければ、ExecStartPost でサービスを失敗させる
   - content: |
       [Unit]
       Description=Block containers from the instance metadata service
@@ -44,7 +45,9 @@ write_files:
       [Service]
       Type=oneshot
       RemainAfterExit=yes
-      ExecStart=/bin/sh -c 'iptables -N DOCKER-USER 2>/dev/null || true; iptables -C DOCKER-USER -d 169.254.169.254/32 -p tcp --dport 80 -j REJECT --reject-with tcp-reset 2>/dev/null || iptables -I DOCKER-USER -d 169.254.169.254/32 -p tcp --dport 80 -j REJECT --reject-with tcp-reset'
+      Environment="RULE=DOCKER-USER -d 169.254.169.254/32 -p tcp --dport 80 -j REJECT --reject-with tcp-reset"
+      ExecStart=/bin/sh -c 'iptables -N DOCKER-USER 2>/dev/null || true; iptables -C $RULE 2>/dev/null || iptables -I $RULE'
+      ExecStartPost=iptables -C $RULE
       [Install]
       WantedBy=docker.service
     path: "/etc/systemd/system/block-container-imds.service"

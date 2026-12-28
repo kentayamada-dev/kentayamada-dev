@@ -16,9 +16,6 @@ script_dir=$(dirname "${BASH_SOURCE[0]}")
 compose_file="${script_dir}/../compose.yml"
 # デバイス名（/dev/sdb など）は付ける順番で変わることがあるため、ファイルシステムのラベルで見分ける
 label=n8n-data
-# mount_point を変えるときは、compose.yml の n8n の volumes の source も合わせる
-mount_point=/srv/n8n
-data_dir="${mount_point}/data"
 # n8n_service を変えるときは、compose.yml のサービス名も合わせる
 n8n_service=n8n
 
@@ -38,6 +35,20 @@ if [[ ! ${n8n_owner} =~ ^[0-9]+:[0-9]+$ ]]; then
   exit 1
 fi
 echo "n8n runs as ${n8n_owner} (${n8n_image})"
+
+# データの置き場所は、compose.yml の bind マウントから読む。サーバーに jq があるとは限らないため、n8n のイメージにある node で取り出す
+compose_json=$(docker compose --file "${compose_file}" config --format json --no-interpolate)
+data_dir=$(docker run --rm --interactive --entrypoint node "${n8n_image}" -e '
+  const { services } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+  const binds = services[process.argv[1]].volumes.filter(({ type }) => type === "bind");
+  console.log(binds.map(({ source }) => source).join("\n"));
+' "${n8n_service}" <<<"${compose_json}")
+# 1 つ上のディレクトリにボリュームをマウントするため、/ にマウントすることになる /data のようなパスは受け付けない
+if [[ ! ${data_dir} =~ ^(/[[:alnum:]_.-]+){2,}$ ]]; then
+  echo "Expected one bind mount like /srv/n8n/data in ${compose_file}: ${data_dir}" >&2
+  exit 1
+fi
+mount_point=$(dirname "${data_dir}")
 
 # blkid -L は、そのラベルのファイルシステムがなければ何も出さずに失敗する
 device=$(blkid -L "${label}" || true)
