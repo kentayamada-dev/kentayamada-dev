@@ -16,6 +16,9 @@ inspect() {
 }
 # 照合の検査のためにずらしたマウント先を戻す
 sed -i "s#/home/old/#/home/dev/#" .devcontainer/compose.credentials.yaml
+# Docker のビルドは、作業ディレクトリの外にある Dockerfile を読むことを拒むため、CLI の一時ファイルをなかに置く
+TMPDIR=$(mktemp -d "${PWD}/verify-tmp.XXXXXX")
+export TMPDIR
 echo "ランナーの uid: $(id -u)"
 # 並行で動かすため、開く設定をファイルの名前から決める
 target=${0##*/devcontainer-}
