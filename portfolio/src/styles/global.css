@@ -25,11 +25,13 @@
  * クラス名を変えるときは、src/components/theme/storage.ts も合わせる
  */
 @custom-variant dark {
+  /* eslint-disable-next-line css/use-layers -- 変種の定義で、層に入れるものではないため */
   &:where(.dark, .dark *) {
     @slot;
   }
 
   @media (prefers-color-scheme: dark) {
+    /* eslint-disable-next-line css/use-layers -- 変種の定義で、層に入れるものではないため */
     &:where(:root:not(.light), :root:not(.light) *) {
       @slot;
     }
@@ -192,4 +194,9 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* 検証用: 層の外に書いた、ふつうの CSS */
+a {
+  color: var(--color-muted);
 }

@@ -373,13 +373,13 @@ EOF
   ]'
 }
 
-@test "osv-scanner で、開いているアラートがなければ、表の代わりに、非推奨の依存を実行のログで確認するよう促す" {
+@test "osv-scanner で、開いているアラートがなければ、表の代わりに、アラートにならないものを実行のログで確認するよう促す" {
   : >"${BATS_TEST_TMPDIR}/alerts.json"
 
   run -0 "${script}" osv-scanner "${BATS_TEST_TMPDIR}/alerts.json"
 
   assert_github_issues '[
-    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\nなし。非推奨（deprecated）の依存は Code scanning のアラートにならないため、[実行のログ](https://example.com/owner/repo/actions/runs/123) にある「Deprecated packages」の表を確認してください。表もなければ、検査そのものが失敗していないかを確認してください。\n", "labels": ["dependencies", "security"]}
+    {"number": 1, "title": "fix: main の依存関係の検査で見つかった脆弱性と非推奨の依存を直す", "state": "open", "body": "[main の依存関係の検査](https://example.com/owner/repo/actions/runs/123) が失敗しました。脆弱性のある依存や、非推奨（deprecated）になった版の依存は、パッケージを上げてください。すぐに上げられなければ、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外してください。脆弱性は [`IgnoredVulns`](https://google.github.io/osv-scanner/configuration/#ignore-vulnerabilities-by-id)、非推奨の依存は [`PackageOverrides`](https://google.github.io/osv-scanner/configuration/#override-packages) で除外します。\n\n[Code scanning で開いているアラート](https://example.com/owner/repo/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3Aosv-scanner):\n\nなし。非推奨（deprecated）の依存と、非推奨で除外した依存の脆弱性は Code scanning のアラートにならないため、[実行のログ](https://example.com/owner/repo/actions/runs/123) にある脆弱性の表と「Deprecated packages」の表を確認してください。どちらの表もなければ、検査そのものが失敗していないかを確認してください。\n", "labels": ["dependencies", "security"]}
   ]'
 }
 

@@ -63,6 +63,7 @@ PR では、OSV-Scanner で依存関係の脆弱性とライセンスを検査�
 - これまでにない種類のライセンスが依存関係に入ると失敗する。許可するライセンスの一覧は [ワークフロー](../.github/workflows/osv-scanner.yml) にある
 - OSV-Scanner がライセンスを判定できないパッケージは、[`.github/osv-scanner-licenses.toml`](../.github/osv-scanner-licenses.toml) でライセンスを指定する
 - 脆弱性や非推奨の依存をすぐに直せないときは、ロックファイルと同じディレクトリの `osv-scanner.toml` で、理由と期限を付けて除外する
+- 非推奨で除外した依存は、PR では脆弱性も検査しない。あとから公開された脆弱性は、main の定期検査で見つける
 
 ### 英語の文法と言い回し
 
@@ -99,7 +100,7 @@ PR の検査では見つからない問題を、main で定期的に検査する
 どの検査も、Actions の画面か `gh workflow run` から手動で実行できる。
 
 - [リンク切れ](../.github/workflows/lychee.yml): 外部のリンクを検査する。応答が `429`・`502`・`503`・`504` のリンクは、切れていないものとして扱う。PR の検査は、ネットワークを使わずに、リポジトリ内のリンクだけを検査する
-- [依存関係の脆弱性とライセンス](../.github/workflows/osv-scanner.yml): main の依存関係に、あとから公開された脆弱性と、あとから非推奨になった版を見つける。main への push でも動き、見つけた脆弱性は Code scanning のアラートにも出る。非推奨の版はアラートに出ないため、issue の本文から実行のログを確認する
+- [依存関係の脆弱性とライセンス](../.github/workflows/osv-scanner.yml): main の依存関係に、あとから公開された脆弱性と、あとから非推奨になった版を見つける。main への push でも動き、見つけた脆弱性は Code scanning のアラートにも出る。非推奨の版と、非推奨で除外した依存の脆弱性はアラートに出ないため、issue の本文から実行のログを確認する
 - [GitHub の設定と定義のずれ](../.github/workflows/settings-drift.yml): GitHub 上で変えた設定や、定義の反映し忘れを見つける。定義は [`.github/settings/`](../.github/settings/) にある
 - [security.txt の期限](../.github/workflows/security-txt.yml): 本番で配信している `security.txt` の `Expires` を読む。期限まで 30 日を切ったときと、`security.txt` を取得できないか読めないときに失敗する。延ばし方は [zone](zone.md) にある
 

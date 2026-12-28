@@ -61,3 +61,5 @@ Building things like these means keeping up with new technology. Frontend tools 
 This blog is where I'll keep notes from those experiments. I'll write about what went well, where I got stuck, and how I fixed it. I hope it helps anyone with the same problem.
 
 Thanks for reading.
+
+I designed an api in tokyo. I also built a kanban board with Next.js.
