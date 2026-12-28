@@ -42,7 +42,11 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 
 1. [`backend.tfbackend.example`](../infra/weather/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
 2. [`terraform.tfvars.example`](../infra/weather/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/weather/variables.tf) にある
-3. `terraform init -backend-config=../r2.tfbackend -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
+3. 次のコマンドで初期化してから、`terraform apply` で作る
+
+   ```bash
+   terraform init -backend-config=../r2.tfbackend -backend-config=backend.tfbackend
+   ```
 
 Terraform は Worker の入れ物とドメインを管理し、コードはワークフローがデプロイする。 Worker とドメインは、消すか作り直すことのないよう、[`workers.tf`](../infra/weather/workers.tf) で `prevent_destroy` を付けている。 `hostname` や `cloudflare_zone_id` を変えるときと、Worker を消すときは、先に `prevent_destroy` を外す。 workers.dev・プレビューの URL と observability は、デプロイのたびに wrangler が `wrangler.jsonc` の値にする。
 

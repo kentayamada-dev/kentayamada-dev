@@ -14,7 +14,7 @@ n8n が使う OCI の provider と backend は、`~/.oci/config` にある API �
 portfolio・weather・zone の backend は、R2 の API トークンで認証する。
 
 - トークンは、Cloudflare のドキュメントにある [手順](https://developers.cloudflare.com/r2/api/tokens/) で作る。権限は `Object Read & Write` にし、state を置くバケットだけに絞る
-- 作ったときに表示される鍵を、ホストにある `~/.aws/credentials` に書く。プロファイルの名前は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `profile` にする。Access Key ID は `aws_access_key_id` に、Secret Access Key は `aws_secret_access_key` に書く。ファイルの形式は、AWS の [shared config and credentials files](https://docs.aws.amazon.com/sdkref/latest/guide/file-format.html) にある
+- 作ったときに表示される鍵を、ホストの `~/.aws/credentials` に書く。プロファイルの名前は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `profile` にする。Access Key ID は `aws_access_key_id` に、Secret Access Key は `aws_secret_access_key` に書く。ファイルの形式は、AWS の [shared config and credentials files](https://docs.aws.amazon.com/sdkref/latest/guide/file-format.html) にある
 - ホストの `~/.aws` を、infra の Dev Container に読み取り専用でマウントする
 
 Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトークンを使う。
@@ -39,7 +39,7 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 
 ## state のバケット
 
-Terraform の state は、管理するリソースと同じサービスに置く。 OCI と Cloudflare のリソースを管理する n8n の state は、OCI Object Storage のバケット `terraform-state` に置く。 Cloudflare のリソースだけを管理する portfolio・weather・zone の state は、R2 のバケットに、別々の key で置く。 R2 のバケットの名前は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `bucket` にある。
+Terraform の state は、管理するリソースと同じサービスに置く。 OCI と Cloudflare のリソースを管理する n8n の state は、OCI Object Storage のバケット `terraform-state` に置く。 Cloudflare のリソースだけを管理する portfolio・weather・zone の state は、R2 のバケットに、別々の key で置く。 バケット名は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `bucket` にある。
 
 どちらのバケットも Terraform で管理しないため、先に作る。
 
