@@ -52,7 +52,7 @@ pass "2: Slack トリガーを消すと、validate が落ちる"
 
 echo "=== 3. トンネルの作り直し"
 address=cloudflare_zero_trust_tunnel_cloudflared
-version=$(tf providers schema -json | jq ".provider_schemas[\"registry.terraform.io/cloudflare/cloudflare\"].resource_schemas.${address}.version // 0")
+version=$(tf providers schema -json | grep '^{' | jq ".provider_schemas[\"registry.terraform.io/cloudflare/cloudflare\"].resource_schemas.${address}.version // 0")
 jq --null-input --arg account "${account}" --argjson version "${version}" --arg type "${address}" '{
   version: 4, terraform_version: "1.17.3", serial: 1, lineage: "11111111-1111-4111-8111-111111111111", outputs: {},
   resources: [{ mode: "managed", type: $type, name: "n8n", provider: "provider[\"registry.terraform.io/cloudflare/cloudflare\"]",
