@@ -9,7 +9,7 @@ devcontainer() { npx --yes --registry=https://npm.flatt.tech/ @devcontainers/cli
 inspect() {
   local name=$1
   local options=(--workspace-folder . --config ".devcontainer/${name}/devcontainer.json")
-  devcontainer up "${options[@]}" --skip-post-create --remove-existing-container >"${RUNNER_TEMP}/up.log" 2>&1 || { cat "${RUNNER_TEMP}/up.log"; return 1; }
+  devcontainer up "${options[@]}" --skip-post-create --remove-existing-container >"${RUNNER_TEMP}/up.log" 2>&1 || { cat "${RUNNER_TEMP}/up.log" >&2; return 1; }
   grep -E '"outcome"' "${RUNNER_TEMP}/up.log" >&2
   # shellcheck disable=SC2016 # コンテナのなかで展開する
   devcontainer exec "${options[@]}" sh -c 'echo "user=$(id -un) uid=$(id -u) home=${HOME} pwd=$(pwd)"' | tail -1
@@ -17,7 +17,9 @@ inspect() {
 # 照合の検査のためにずらしたマウント先を戻す
 sed -i "s#/home/old/#/home/dev/#" .devcontainer/compose.credentials.yaml
 echo "ランナーの uid: $(id -u)"
-for name in infra portfolio weather; do
+# 並行で動かすため、開く設定をファイルの名前から決める
+target=${0##*/devcontainer-}
+for name in "${target%.bash}"; do
   config=".devcontainer/${name}/devcontainer.json"
   if grep -q remoteUser "${config}"; then fail "${config} に remoteUser がある"; fi
   without=$(inspect "${name}") || fail "${name}: 開けない"

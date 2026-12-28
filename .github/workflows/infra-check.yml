@@ -104,13 +104,16 @@ jobs:
           persist-credentials: false
       - env:
           script: "${{ matrix.script }}"
-        run: '".github/scripts/verify-shared-values/${script}.bash"'
+        run: >-
+          ".github/scripts/verify-shared-values/${script}.bash"
     strategy:
       fail-fast: false
       matrix:
         script:
           - "deploy-url"
-          - "devcontainer"
+          - "devcontainer-infra"
+          - "devcontainer-portfolio"
+          - "devcontainer-weather"
           - "hostname"
           - "oci"
     timeout-minutes: 20
