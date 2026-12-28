@@ -64,9 +64,12 @@ const cardStyle =
     })),
   ),
   // ブラウザどうしの比較で許す差の画素数。デスクトップの幅では、どのブラウザも同じ絵を描くため、差を許さない
+  // 検証用: Chromium 以外で星を消す
+  starless = (name: string): string =>
+    new Map([["chromium", ""]]).get(name) ?? ".stars { display: none; }",
   strict = 0,
   // Chromium のほかのブラウザは、スマートフォンの幅のみぞれと雪を、Chromium と数画素だけ違えて描く（CI で 360×90 の画像のうち最大 20 画素）
-  tolerance = 40,
+  tolerance = 0,
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。大きさは、デスクトップとスマートフォンの 2 とおり
   viewports: readonly (readonly [string, ViewportSize, number])[] = [
     ["desktop", devices["Desktop Chrome"].viewport, strict],
@@ -110,9 +113,9 @@ test.describe("カードの空の絵が、どのブラウザでも同じ", { tag
   // 全場面のタブを 1 つのブラウザで同時に開いて撮ったとき、Firefox が止まって撮影が時間切れになったため、場面ごとにテストを分ける
   // https://github.com/kentayamada-dev/kentayamada-dev/pull/380
   for (const { maxDiffPixels, screenshot, size, svg, title, viewport } of views) {
-    test(title, async ({ page }): Promise<void> => {
+    test(title, async ({ page }, { project }): Promise<void> => {
       await page.setViewportSize(viewport);
-      await page.setContent(documentOf(svg, `${cardStyle} ${hideText}`));
+      await page.setContent(documentOf(svg, `${cardStyle} ${hideText} ${starless(project.name)}`));
 
       await expect
         .soft(page.getByTestId("card"))

@@ -3,8 +3,8 @@
 # 英語の文の書き方を変えるときは、この形も合わせる。合わない行は取り出されず、検査されないまま通る
 engine: "textfsm"
 scopes:
-  - expr: "Text"
-    name: "wording"
+  - name: "wording"
+    expr: "Text"
     # 書かないと、vale.ini の TokenIgnores が効かない https://github.com/vale-cli/vale/blob/v3.31.0/internal/lint/data.go#L153-L172
     type: "md"
 # textfsm は、最初の空行までを Value の定義として読むため、空行を消せない
