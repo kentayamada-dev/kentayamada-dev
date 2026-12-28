@@ -1,9 +1,13 @@
+locals {
+  # jsondecode はコメントのある JSON を読めないため、// で始まる行を除いてから渡す
+  wrangler_config = jsondecode(replace(file("${path.module}/../../weather/wrangler.jsonc"), "/(?m)^\\s*//.*$/", ""))
+}
+
 # コードはデプロイのワークフローが wrangler でアップロードするため、Terraform は Worker のコードを持たず、入れ物と公開するドメインを作る
 # https://github.com/cloudflare/cloudflare-docs/blob/6486a835f361cdca5c5a013ee9b9eb92e0ee74a2/src/content/docs/workers/platform/infrastructure-as-code.mdx?plain=1#L76
-# name を変えるときは、weather/wrangler.jsonc の name も合わせる
 resource "cloudflare_worker" "weather" {
   account_id = var.cloudflare_account_id
-  name       = "weather"
+  name       = local.wrangler_config.name
 
   lifecycle {
     # workers.dev・プレビューの URL と observability は、wrangler がデプロイのたびに weather/wrangler.jsonc の値にするため、Terraform では変えない

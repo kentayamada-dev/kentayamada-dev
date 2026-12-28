@@ -102,10 +102,11 @@ jobs:
         run: |
           set -o pipefail
           log_file="${RUNNER_TEMP}/preview-delete.log"
+          worker_name=$(jq --raw-output .name portfolio/worker.json)
           if docker compose run --rm \
             --env CLOUDFLARE_API_TOKEN \
             --env CLOUDFLARE_ACCOUNT_ID \
-            portfolio pnpm exec cf previews delete "${preview_name}" --worker portfolio --force 2>&1 | tee "${log_file}"; then
+            portfolio pnpm exec cf previews delete "${preview_name}" --worker "${worker_name}" --force 2>&1 | tee "${log_file}"; then
             exit 0
           fi
           if grep --quiet --extended-regexp '"code":10025[,}]' "${log_file}"; then

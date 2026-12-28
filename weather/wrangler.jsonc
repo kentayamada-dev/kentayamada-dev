@@ -1,6 +1,5 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // 変えるときは、infra/weather/workers.tf の cloudflare_worker の name も合わせる
   "name": "weather",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-23",

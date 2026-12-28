@@ -1,6 +1,8 @@
 import type { CloudflareConfig } from "cf/config";
 import { defineConfig } from "cf/config";
 
+import worker from "./worker.json" with { type: "json" };
+
 const config: CloudflareConfig = defineConfig({
   worker: {
     assets: {
@@ -12,8 +14,8 @@ const config: CloudflareConfig = defineConfig({
       runWorkerFirst: ["/"],
     },
     compatibilityDate: "2026-11-23",
-    // 変えるときは、infra/portfolio/workers.tf の cloudflare_worker の name と、.github/workflows/portfolio-preview.yml の --worker も合わせる
-    name: "portfolio",
+    // Terraform と、プレビューを消すワークフローも同じ名前を読めるよう、JSON に書く
+    name: worker.name,
     // 書かないと、デプロイのたびに無効にされるため
     // https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L662-L670
     observability: { enabled: true },

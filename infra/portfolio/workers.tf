@@ -1,9 +1,8 @@
 # コードはデプロイのワークフローが cf でアップロードするため、Terraform は Worker のコードを持たず、入れ物と公開するドメインを作る
 # https://github.com/cloudflare/cloudflare-docs/blob/6486a835f361cdca5c5a013ee9b9eb92e0ee74a2/src/content/docs/workers/platform/infrastructure-as-code.mdx?plain=1#L76
-# name を変えるときは、portfolio/cloudflare.config.ts の name も合わせる
 resource "cloudflare_worker" "portfolio" {
   account_id = var.cloudflare_account_id
-  name       = "portfolio"
+  name       = jsondecode(file("${path.module}/../../portfolio/worker.json")).name
 
   lifecycle {
     # workers.dev・プレビューの URL と observability は、cf がデプロイのたびに portfolio/cloudflare.config.ts の値にするため、Terraform では変えない
