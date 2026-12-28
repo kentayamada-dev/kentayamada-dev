@@ -23,7 +23,7 @@
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.8.2",
-    "eslint-plugin-playwright": "2.12.2",
+    "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.56.0",
     "msw": "3.0.10",
