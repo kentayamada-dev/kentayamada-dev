@@ -15,17 +15,6 @@ const baseURL = new URL("https://127.0.0.1:4321"),
   // ブラウザに args を渡させる compose.yaml の playwright のサービスの --unsafe を外すときは、ここも外す
   // https://github.com/chromium/chromium/blob/159.0.8154.6/net/socket/ssl_client_socket_impl.cc#L1236-L1254 https://github.com/chromium/chromium/blob/159.0.8154.6/components/network_session_configurator/browser/network_session_configurator.cc#L827-L828
   chromiumLaunchOptions = { args: ["--ignore-certificate-errors"] },
-  projectFrom = ({ device, name }: Target): PlaywrightTestProject => {
-    // Playwright の devices の定義を書き換えないよう、複製してから足す
-    const use = structuredClone(devices[device]);
-    if (typeof use !== "object") {
-      throw new TypeError(`Playwright に ${device} という端末の定義がありません`);
-    }
-    if (use.defaultBrowserType === "chromium") {
-      return { name, use: Object.assign(use, { launchOptions: chromiumLaunchOptions }) };
-    }
-    return { name, use };
-  },
   config: PlaywrightTestConfig = defineConfig({
     // 再試行を設定しても、再試行で通ったテスト（flaky）を成功として扱わせないため
     // https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-api/class-testconfig.md?plain=1#L113-L117 https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/test-retries-js.md?plain=1#L83
@@ -40,7 +29,17 @@ const baseURL = new URL("https://127.0.0.1:4321"),
     // Playwright の端末の定義に Firefox のスマートフォンはないため、Android の Chrome と iOS の Safari だけをまねる
     // https://github.com/microsoft/playwright/blob/v1.65.1/packages/isomorphic/deviceDescriptorsSource.json
     // いちばん幅の狭い端末を変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅も合わせる
-    projects: targets.map((target: Target): PlaywrightTestProject => projectFrom(target)),
+    projects: targets.map(({ device, name }: Target): PlaywrightTestProject => {
+      // Playwright の devices の定義を書き換えないよう、複製してから足す
+      const use = structuredClone(new Map(Object.entries(devices)).get(device));
+      if (typeof use !== "object") {
+        throw new TypeError(`Playwright に ${device} という端末の定義がありません`);
+      }
+      if (use.defaultBrowserType === "chromium") {
+        return { name, use: Object.assign(use, { launchOptions: chromiumLaunchOptions }) };
+      }
+      return { name, use };
+    }),
     // CI で失敗したときに差分の画像を見られるよう、HTML のレポートも書き出す。
     // コンテナのなかで開いてもホストのブラウザからは届かず、閉じるまでテストが終わらないため、開かせない
     // https://github.com/microsoft/playwright/blob/v1.65.1/packages/playwright/src/reporters/html.ts#L173-L177
