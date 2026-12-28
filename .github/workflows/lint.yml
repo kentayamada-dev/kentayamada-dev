@@ -33,7 +33,7 @@ jobs:
         with:
           # actionlint は PATH に shellcheck があるときだけ、run: のスクリプトも shellcheck で検査する
           # https://github.com/rhysd/actionlint/blob/v1.7.12/docs/checks.md#check-shellcheck-integ
-          # bats のテストは gh をスタブに置き換えるが、スクリプトとスタブが使う jq は本物なので入れる
+          # bats のテストは gh をスタブに置き換えるが、スクリプトとスタブが使う jq は本物なので入れる。check-shared-values でも使う
           install_args: >-
             actionlint betterleaks bats editorconfig-checker github:crate-ci/typos github:mvdan/sh
             github:suzuki-shunsuke/ghalint github:vale-cli/vale hadolint jq lychee shellcheck uv zizmor
@@ -161,6 +161,9 @@ jobs:
         if: "${{ !cancelled() }}"
         name: "bats"
         run: "bats -r --errexit ."
+      - if: "${{ !cancelled() }}"
+        name: "check-shared-values"
+        run: ".github/scripts/check-shared-values/check-shared-values.sh"
       - if: "${{ !cancelled() }}"
         name: "typos"
         run: "typos --config .github/typos.toml"

@@ -23,6 +23,7 @@ CI は GitHub Actions で動かし、PR での検査・定期検査・依存関�
 | [weather の型・静的解析・テスト・ビルドの検査](../.github/workflows/weather-check.yml) | pnpm・oxfmt・oxlint・Knip・Vitest・wrangler・Playwright | ✓ | - |
 | [Terraform の書式・構文](../.github/workflows/infra-check.yml) | Terraform | ✓ | - |
 | [シェルスクリプトの静的解析・テスト](../.github/workflows/lint.yml) | ShellCheck・shfmt・Bats | ✓ | - |
+| [複数の場所に書く値の一致](../.github/workflows/lint.yml) | [自作のスクリプト](../.github/scripts/check-shared-values/check-shared-values.sh) | ✓ | - |
 | [Dockerfile の書き方](../.github/workflows/lint.yml) | hadolint | ✓ | - |
 | [ワークフローの構文](../.github/workflows/lint.yml) | actionlint | ✓ | - |
 | [ワークフローの規約](../.github/workflows/lint.yml) | ghalint | ✓ | - |
