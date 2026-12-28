@@ -94,6 +94,31 @@ jobs:
             docker compose run --rm infra terraform -chdir="${name}" validate
           done
     timeout-minutes: 10
+  verify:
+    name: "verify (${{ matrix.target }})"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          persist-credentials: false
+      - if: "matrix.target == 'tests'"
+        uses: "$/.github/actions/setup-mise"
+        with:
+          install_args: "bats jq"
+      - env:
+          LC_ALL: "${{ matrix.target == 'tests' && 'C' || 'C.UTF-8' }}"
+          TARGET: "${{ matrix.target }}"
+        run: '".github/scripts/verify-guards/${TARGET}.bash"'
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - "n8n-docs"
+          - "terraform"
+          - "tests"
+    timeout-minutes: 10
 name: "Terraform の書式・構文"
 on:
   pull_request: {}
