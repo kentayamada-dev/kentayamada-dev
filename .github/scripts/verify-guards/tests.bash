@@ -22,6 +22,6 @@ mutate() {
   pass "${reason}: ${count} 件だけ落ちる"
 }
 mutate "state の key の照合を消す" "${check}" '/^check_state_keys$/d' 2 "state の key がほかのディレクトリと重なると"
-mutate "ブランチの照合を消す" "${check}" '/^check_backup_branch$/d' 1 "バックアップの作るブランチと違うと"
-mutate "main との比較を消す" "${import}" 's/^if ! git diff .*; then$/if false; then/' 1 "main に手元より新しいワークフローがあれば"
+mutate "git pull を消す" "${import}" '/^git pull --quiet --ff-only origin main$/d' 2 "main に手元より新しいワークフローがあれば"
 mutate "バックアップの PR の確認を消す" "${import}" 's/^if \[\[ -n \${pending} \]\]; then$/if false; then/' 1 "マージしていないバックアップの PR があれば"
+mutate "名前を読めないときの確認を消す" "${import}" 's/^if ! pending=\(.*\); then$/pending=\1 || true; if false; then/' 1 "ブランチの名前を読み取れなければ"

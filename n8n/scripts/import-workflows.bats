@@ -15,6 +15,7 @@ setup() {
   # shellcheck disable=SC2154 # BATS_TEST_DIRNAME は bats が設定する。ShellCheck の check-unassigned-uppercase は未代入と判定する
   cp "${BATS_TEST_DIRNAME}/import-workflows.sh" "${github}/n8n/scripts/"
   echo '{ "id": "1", "name": "old" }' >"${github}/n8n/workflows/家計簿.json"
+  echo '{ "name": "branch", "value": "chore/backup" }' >"${github}/n8n/workflows/ワークフローバックアップ.json"
   git -C "${github}" add --all
   git -C "${github}" commit --quiet --message "最初のワークフロー"
 
@@ -43,40 +44,34 @@ commit_new_workflow() {
   git -C "${github}" commit --quiet --all --message "新しいワークフロー"
 }
 
-@test "手元が main と同じで、バックアップの PR もなければ、取り込む" {
-  run -0 "${script}" <<<"y"
-
-  run -0 calls
-  [[ ${output} == *"n8n import:workflow"* ]]
-}
-
-@test "main に手元より新しいワークフローがあれば、git pull するよう示し、何もせずに失敗する" {
+@test "main に手元より新しいワークフローがあれば、その内容を取り込む" {
   commit_new_workflow
-
-  run -1 "${script}" <<<"y"
-
-  [[ ${output} == *"git pull"* ]]
-  run -0 calls
-  [[ -z ${output} ]]
-}
-
-@test "git pull して main に追いつけば、取り込む" {
-  commit_new_workflow
-  git -C "${server}" pull --quiet
 
   run -0 "${script}" <<<"y"
 
+  [[ $(<"${server}/n8n/workflows/家計簿.json") == *'"new"'* ]]
   run -0 calls
   [[ ${output} == *"n8n import:workflow"* ]]
 }
 
 @test "マージしていないバックアップの PR があれば、マージするよう示し、何もせずに失敗する" {
-  git -C "${github}" switch --quiet --create chore/n8n-workflows
+  git -C "${github}" switch --quiet --create chore/backup
   commit_new_workflow
 
   run -1 "${script}" <<<"y"
 
-  [[ ${output} == *"Merge its pull request"* ]]
+  [[ ${output} == *"chore/backup has workflow changes"* ]]
+  run -0 calls
+  [[ -z ${output} ]]
+}
+
+@test "バックアップの PR のブランチの名前を読み取れなければ、何もせずに失敗する" {
+  git -C "${github}" rm --quiet n8n/workflows/ワークフローバックアップ.json
+  git -C "${github}" commit --quiet --message "バックアップのワークフローを消す"
+
+  run -1 "${script}" <<<"y"
+
+  [[ ${output} == *"Cannot tell if a backup pull request is open"* ]]
   run -0 calls
   [[ -z ${output} ]]
 }
