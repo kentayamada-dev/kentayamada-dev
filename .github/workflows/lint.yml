@@ -175,13 +175,8 @@ jobs:
           vale --config "${vale_config_file}" sync
           cp "${vale_config_file}" "${RUNNER_TEMP}/base.ini"
           patterns=(
-            '(\$\{[^}]+\.[^}]+\})'
-            '(\$\{[^}.]+\.[^}]+\})'
-            '(\$\{\w+\.[^}]+\})'
-            '(\$\{\w+(?:\.\w+)+\})'
-            '(\$\{[\w.]+\.\w+\})'
             '(\w+\.[\w.]+)(?=\})'
-            '(\$\{[^}]+\})'
+            '(\$\{[^}]+\.[^}]+\}|\$(?=\{))'
           )
           for pattern in "${patterns[@]}"; do
             echo "=== ${pattern}"
