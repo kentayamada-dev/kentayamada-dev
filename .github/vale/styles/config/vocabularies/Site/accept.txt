@@ -1,8 +1,10 @@
 AI
 [Bb]ackend
 [Ff]rontends?
+fullName
 Kanban
 Kenta
 [Pp]roptech
+technologyLists
 Toronto
 Yamada

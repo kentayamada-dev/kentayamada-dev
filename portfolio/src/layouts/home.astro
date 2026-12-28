@@ -4,7 +4,7 @@ import StructuredData from "@/components/structured-data.astro";
 import Timeline from "@/components/timeline.astro";
 import Page from "@/layouts/page.astro";
 import type { Locale } from "@/locales.ts";
-import { person, sentenceJobTitle } from "@/person.ts";
+import { person, sentenceJobTitle, technologyLists } from "@/person.ts";
 
 interface Props {
   locale: Locale;
@@ -19,10 +19,10 @@ const styles = {
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
-      description: `Portfolio of ${person.en.fullName}, a ${sentenceJobTitle} in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.`,
+      description: `Portfolio of ${person.en.fullName}, a ${sentenceJobTitle} in Tokyo building an AI data analysis service. Studied computer science at the ${person.en.school} and built apps with ${technologyLists.en} at a North American proptech company.`,
     },
     ja: {
-      description: `東京で AI を使ったデータ分析のサービスを作る、${person.ja.jobTitle}${person.ja.fullName}のポートフォリオ。トロント大学でコンピュータサイエンスを専攻し、北米の不動産テック企業で React・Next.js・TypeScript を使ったアプリを開発。`,
+      description: `東京で AI を使ったデータ分析のサービスを作る、${person.ja.jobTitle}${person.ja.fullName}のポートフォリオ。${person.ja.school}でコンピュータサイエンスを専攻し、北米の不動産テック企業で ${technologyLists.ja} を使ったアプリを開発。`,
     },
   },
   {

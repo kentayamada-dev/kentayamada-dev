@@ -4,7 +4,7 @@ import type { ProfilePage, WithContext } from "schema-dts";
 
 import avatar from "@/assets/avatar.png";
 import type { Locale } from "@/locales.ts";
-import { githubUrl, marketplaceUrl, person, sentenceJobTitle } from "@/person.ts";
+import { githubUrl, marketplaceUrl, person, sentenceJobTitle, technologies } from "@/person.ts";
 
 interface Props {
   locale: Locale;
@@ -12,17 +12,14 @@ interface Props {
 
 interface Wording {
   description: string;
-  school: string;
 }
 
 const wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description: `A ${sentenceJobTitle} in Tokyo building an AI data analysis service.`,
-      school: "University of Toronto",
     },
     ja: {
       description: `東京で AI を使ったデータ分析のサービスを作る${person.ja.jobTitle}。`,
-      school: "トロント大学",
     },
   },
   {
@@ -30,7 +27,7 @@ const wordings: Readonly<Record<Locale, Wording>> = {
   } = Astro,
   { [locale]: wording } = wordings,
   {
-    [locale]: { fullName, jobTitle },
+    [locale]: { fullName, jobTitle, school },
   } = person,
   writeProfile = async (): Promise<string> => {
     // Google は幅と高さを掛けて 5 万画素以上の画像を勧めるため、表示する大きさに縮めず、元の大きさで作る
@@ -46,12 +43,12 @@ const wordings: Readonly<Record<Locale, Wording>> = {
             .map(([, other]): string => other.fullName),
           alumniOf: {
             "@type": "CollegeOrUniversity",
-            name: wording.school,
+            name: school,
           },
           description: wording.description,
           image: new URL(src, Astro.site).href,
           jobTitle,
-          knowsAbout: ["React", "Next.js", "TypeScript"],
+          knowsAbout: technologies,
           name: fullName,
           sameAs: [githubUrl, marketplaceUrl],
         },

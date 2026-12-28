@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "@/locales.ts";
+import { person, technologyLists } from "@/person.ts";
 
 interface Milestone {
   readonly description: string;
@@ -30,20 +31,18 @@ const {
     root: "flex flex-col gap-4",
     title: "font-semibold",
   },
-  // 学歴と仕事の経歴を変えるときは、src/layouts/home.astro の description の文と、src/components/structured-data.astro の説明・学校・技術も合わせる
+  // 学歴と仕事の経歴を変えるときは、src/layouts/home.astro の description の文と、src/components/structured-data.astro の説明も合わせる
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       heading: "A brief timeline",
       milestones: [
         {
-          description:
-            "Attended a language school at the University of Toronto, then majored in computer science at the same university. Covered everything from basic theory to AI and system development.",
+          description: `Attended a language school at the ${person.en.school}, then majored in computer science at the same university. Covered everything from basic theory to AI and system development.`,
           period: "2017–2022",
           title: "Studied abroad",
         },
         {
-          description:
-            "At a North American proptech company, built a work management app for real estate appraisers with React, Next.js, and TypeScript. Handled everything from requirements to testing for a Kanban board that shows the progress of every job. Also sped up screens with large amounts of data and redesigned existing ones.",
+          description: `At a North American proptech company, built a work management app for real estate appraisers with ${technologyLists.en}. Handled everything from requirements to testing for a Kanban board that shows the progress of every job. Also sped up screens with large amounts of data and redesigned existing ones.`,
           period: "2022–2025",
           title: "Frontend engineer",
         },
@@ -60,14 +59,12 @@ const {
       heading: "略歴",
       milestones: [
         {
-          description:
-            "トロント大学付属の語学学校を経て、同じ大学でコンピュータサイエンスを専攻。基礎の理論から AI やシステム開発まで幅広く学ぶ。",
+          description: `${person.ja.school}付属の語学学校を経て、同じ大学でコンピュータサイエンスを専攻。基礎の理論から AI やシステム開発まで幅広く学ぶ。`,
           period: "2017–2022",
           title: "留学",
         },
         {
-          description:
-            "北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを React・Next.js・TypeScript で開発。案件の進み具合を一覧できるカンバンボードを、要件の整理からテストまで担当。大量のデータを並べる画面の高速化や、既存の画面の刷新にも取り組む。",
+          description: `北米の不動産テック企業で、不動産鑑定士向けの業務管理アプリを ${technologyLists.ja} で開発。案件の進み具合を一覧できるカンバンボードを、要件の整理からテストまで担当。大量のデータを並べる画面の高速化や、既存の画面の刷新にも取り組む。`,
           period: "2022–2025",
           title: "フロントエンドエンジニア",
         },
