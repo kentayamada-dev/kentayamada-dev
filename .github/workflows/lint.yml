@@ -173,11 +173,23 @@ jobs:
         run: |
           shopt -s globstar
           vale --config "${vale_config_file}" sync
-          alerts=$(vale --config "${vale_config_file}" --no-exit --output line README.md portfolio/src/content/blog/*/en.md portfolio/src/**/*.astro)
-          if [[ -n ${alerts} ]]; then
-            echo "${alerts}" >&2
-            exit 1
-          fi
+          cp "${vale_config_file}" "${RUNNER_TEMP}/base.ini"
+          patterns=(
+            '(\$\{[^}]+\.[^}]+\})'
+            '(\$\{[^}.]+\.[^}]+\})'
+            '(\$\{\w+\.[^}]+\})'
+            '(\$\{\w+(?:\.\w+)+\})'
+            '(\$\{[\w.]+\.\w+\})'
+            '(\w+\.[\w.]+)(?=\})'
+            '(\$\{[^}]+\})'
+          )
+          for pattern in "${patterns[@]}"; do
+            echo "=== ${pattern}"
+            P="TokenIgnores = ${pattern}" perl -pe 's/^TokenIgnores.*/$ENV{P}/' "${RUNNER_TEMP}/base.ini" >"${vale_config_file}"
+            grep '^TokenIgnores' "${vale_config_file}"
+            vale --config "${vale_config_file}" --no-exit --output line README.md portfolio/src/content/blog/*/en.md portfolio/src/**/*.astro
+          done
+          exit 1
       - if: "${{ !cancelled() }}"
         name: "yamllint"
         run: >-
