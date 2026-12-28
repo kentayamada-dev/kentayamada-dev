@@ -7,15 +7,6 @@
 @plugin "@tailwindcss/typography";
 
 /*
- * 変数は Tailwind ではなく src/layouts/base.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
- * 変数の名前を変えるときは、src/build-names.ts も合わせる
- * https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/fonts.mdx?plain=1
- */
-@theme inline {
-  --font-sans: var(--font-noto-sans-jp);
-}
-
-/*
  * 表示を切り替える幅を、ここで決めたものだけにするため、既定のほかのブレークポイントを消す。残すものの値は既定と同じにする
  * ブレークポイントを変えるときは、e2e/overflow.spec.ts で横のはみ出しを見る幅と、e2e/pages.spec.ts で見た目を比べる画面の大きさも合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/responsive-design.mdx?plain=1#L333-L362
