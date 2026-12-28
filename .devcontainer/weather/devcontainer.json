@@ -11,7 +11,6 @@
   // https://containers.dev/implementors/json_reference/
   // tsconfig の types で読む worker-configuration.d.ts は git で管理しないため、ここでも書き出す。ないと、開いた時点の oxc と TypeScript が tsconfig をエラーにする
   "updateContentCommand": "pnpm install && pnpm exec wrangler types",
-  "remoteUser": "dev",
   "customizations": {
     "vscode": {
       "settings": {

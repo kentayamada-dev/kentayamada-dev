@@ -115,7 +115,7 @@ https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-f
 
 - 書く:「`429`・`502`・`503`・`504` は成功として扱う」（挙動）
 - 書かない:「レート制限の `429` は、リンク切れとは限らないため」（理由。コメントにある）
-- 書かない:「`USER_NAME` を変えるときは、両方の `devcontainer.json` にある `remoteUser` も合わせる」（編集する人向け。コメントにある）
+- 書かない:「`USER_NAME` を変えるときは、認証情報のマウント先も合わせる」（編集する人向け。コメントにある）
 - 書く:「版は [portfolio の Dockerfile](../../.devcontainer/portfolio/Dockerfile) と [`package.json`](../../portfolio/package.json) に書き、Renovate が同じ PR で上げる」（pnpm の版。使う人と編集する人の両方が要る）
 - 書く: mise の設定を [`.github`](../../.github) に置く理由（複数のワークフローにまたがり、1 か所のコードに結びつかない）
 - 書かない: ターゲットごとの動作やコマンドを並べた表（ファイルで見ればわかる）

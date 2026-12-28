@@ -7,7 +7,6 @@
   "runServices": ["infra"],
   "shutdownAction": "none",
   "workspaceFolder": "/workspace/infra",
-  "remoteUser": "dev",
   "customizations": {
     "vscode": {
       "settings": {
