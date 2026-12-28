@@ -124,6 +124,12 @@ const bulletinSaitama = `<Report>
     [bulletinTokyoNoonUrl]: bulletinTokyoNoon,
     [feedUrl]: feedTokyo,
   },
+  // 引数の url から読んだ結果をキャッシュに残す時間を、Cache-Control の値で返す。何も残っていなければ空文字
+  lifetimeOf = async (url: string): Promise<string> => {
+    const cache = await caches.open("jma"),
+      { headers } = (await cache.match(url)) ?? new Response("");
+    return headers.get("Cache-Control") ?? "";
+  },
   // 東京都の電文の URL に、電文でないページが返るとき
   maintenance = { [bulletinTokyoUrl]: "<html>メンテナンス中</html>", [feedUrl]: feed },
   // 気象庁に届かないとき
@@ -211,14 +217,27 @@ describe("気象庁から読めないときの天気と気温", (): void => {
       weather: "clear",
     });
   });
+});
 
-  test("電文でない応答は残さず、次に読むときに取り直す", async (): Promise<void> => {
+describe("気象庁から読めなかったあとの読み直し", (): void => {
+  test("読めなかった直後は、気象庁に届くようになっても取り直さない", async (): Promise<void> => {
     await reset();
-    const readings = [await weatherWith(maintenance, tokyo), await weatherWith(published, tokyo)];
+    const readings = [await weatherWith(offline, tokyo), await weatherWith(published, tokyo)];
 
     expect(readings).toStrictEqual([
       { high: "", low: "", weather: "unknown" },
-      { high: "10", low: "6", weather: "clear" },
+      { high: "", low: "", weather: "unknown" },
     ]);
+  });
+
+  test("電文でない応答は、読めなかったこととして 1 分だけ残す", async (): Promise<void> => {
+    await reset();
+
+    await expect(weatherWith(maintenance, tokyo)).resolves.toStrictEqual({
+      high: "",
+      low: "",
+      weather: "unknown",
+    });
+    await expect(lifetimeOf(bulletinTokyoUrl)).resolves.toBe("max-age=60");
   });
 });
