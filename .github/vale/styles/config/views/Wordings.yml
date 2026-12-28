@@ -1,10 +1,11 @@
 # .astro のコードを文章として検査しないよう、英語の文を 1 行に 1 つずつ書いた行だけを取り出す。
-# 変数を埋め込んだ文は、変数の名前も文の語として検査されるため、辞書にない名前は accept.txt に足す
 # 英語の文の書き方を変えるときは、この形も合わせる。合わない行は取り出されず、検査されないまま通る
 engine: "textfsm"
 scopes:
   - expr: "Text"
     name: "wording"
+    # 書かないと、vale.ini の TokenIgnores が効かない https://github.com/vale-cli/vale/blob/v3.31.0/internal/lint/data.go#L153-L172
+    type: "md"
 template: |
   Value List Text (.+)
 
