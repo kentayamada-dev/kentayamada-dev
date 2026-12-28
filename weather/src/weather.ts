@@ -23,13 +23,6 @@ const cacheName = "jma",
     }
     return response.text();
   },
-  expiring = (text: string, seconds: number): Response =>
-    new Response(text, { headers: { "Cache-Control": `max-age=${String(seconds)}` } }),
-  // 読めなかったことを表す、電文や一覧の代わりに残す目印。空文字は、何も残っていないことを表す
-  failure = "failure",
-  // 気象庁から読めないあいだ、画像のリクエストごとに取りに行って待たせないよう、読めなかったことを 1 分（秒）残す。
-  // 長くすると、一度の失敗で天気のない画像が続く
-  failureSeconds = 60,
   // 一覧は数日分で数 MB あり、すべてを読むと Worker の CPU 時間がかさむため、先頭の 1 MiB だけを取る。夜は 31 時間ほど前に出た前日 17 時の電文まで要り、
   // 2026 年 12 月に見た一覧では、1 MiB に 40 時間ほどの電文と、56 の予報区すべての電文が入っていた
   feedRange = "bytes=0-1048575",
@@ -51,15 +44,12 @@ const cacheName = "jma",
   // https://xml.kishou.go.jp/xmlpull.html
   forecastSeconds = 172_800,
   keep = async (url: string, seconds: number, load: Load): Promise<string> => {
-    const cache = await caches.open(cacheName);
-    try {
-      const text = await load(url);
-      await cache.put(url, expiring(text, seconds));
-      return text;
-    } catch (error) {
-      await cache.put(url, expiring(failure, failureSeconds));
-      throw new Error(`${url} を読めなかった`, { cause: error });
-    }
+    const [cache, text] = await Promise.all([caches.open(cacheName), load(url)]);
+    await cache.put(
+      url,
+      new Response(text, { headers: { "Cache-Control": `max-age=${String(seconds)}` } }),
+    );
+    return text;
   },
   otherwise = (value: string, fallback: string): string => {
     if (value === "") {
@@ -80,9 +70,6 @@ const cacheName = "jma",
       stored = await ((await cache.match(url)) ?? new Response("")).text();
     if (stored === "") {
       return keep(url, seconds, load);
-    }
-    if (stored === failure) {
-      throw new Error(`${url} は読めなかったばかりのため、取り直さない`);
     }
     return stored;
   },
