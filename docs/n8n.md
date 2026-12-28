@@ -96,7 +96,7 @@ git pull \
   && sudo docker compose up -d
 ```
 
-`mkdir` より後で失敗したら、原因を直し、途中までのコピー `/srv/n8n/data-backup` を消してからやり直す。
+`mkdir` よりあとで失敗したら、原因を直し、途中までのコピー `/srv/n8n/data-backup` を消してからやり直す。
 
 SQLite のファイルは、書き込み中にコピーすると壊れることがあるため、n8n を止めてからコピーする。
 
@@ -172,6 +172,6 @@ n8n にある「依存関係の更新」が、[Renovate のワークフロー](.
 Slack のように Cloudflare にログインできないサービスからの Webhook は、Access を通さずに受ける。
 通すワークフローの名前は、[`cloudflare.tf`](../infra/n8n/cloudflare.tf) の `public_webhook_workflows` に書く。
 
-- 通すのは、書いたワークフローの Slack トリガーのパスだけ。パスは、[`n8n/workflows/`](../n8n/workflows/) の JSON にある `webhookId` から作る
+- 通すのは、書いたワークフローにある Slack トリガーのパスだけ。パスは、[`n8n/workflows/`](../n8n/workflows/) の JSON にある `webhookId` から作る
 - ワークフローを作り直すと `webhookId` が変わる。バックアップの PR をマージしてから、`infra/n8n` で `terraform apply` を実行する。実行するまで、Slack からの Webhook は届かない
 - n8n にある Slack の認証情報に、Slack アプリの Signing Secret を入れる。入っていないと、Slack からの Webhook を受け取れない
