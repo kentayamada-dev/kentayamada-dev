@@ -6,6 +6,12 @@ ignore = true
 effectiveUntil = 2027-02-01
 reason = "非推奨（deprecated）で、textlint 16.1.3 の依存の範囲が ^13.0.7 のため、非推奨でない 14 系に上げられず、13 系はすべて非推奨になっている。非推奨の扱いだけを外す設定はないため、パッケージごと検査から外し、脆弱性は main の検査で別に見る。期限が来たら、textlint が glob を使わなくなったかを https://github.com/textlint/textlint/pull/2252 で確かめる https://github.com/textlint/textlint/blob/v16.1.3/pnpm-workspace.yaml#L50 https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27"
 
+# 使われていない除外と警告されても消さない。非推奨の除外を無効にして脆弱性を見る main の検査だけが使うため
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+effectiveUntil = 2027-02-01
+reason = "glob の修正版 14.0.6 は、textlint 16.1.4 の依存の範囲 ^13.0.7 から外れ、13 系には修正版がない。ignore のパターンにだけ brace 展開の上限がなく、CPU を使い果たす問題で、textlint が ignore に渡すのは固定の 2 つのパターンと .textlintignore にあるパターンだけ。fork の PR に .textlintignore を足せば細工したパターンを渡せるが、止まるのはその PR の検査だけで、PR でワークフローを書き換えてもできることより害は増えない。textlint を動かすジョブに秘密の値か書き込みの権限を渡すときは、この除外を見直す https://github.com/textlint/textlint/blob/v16.1.4/packages/textlint/src/util/find-util.ts#L8 https://github.com/textlint/textlint/blob/v16.1.4/packages/textlint/src/util/find-util.ts#L43-L85"
+
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 effectiveUntil = 2027-02-01
