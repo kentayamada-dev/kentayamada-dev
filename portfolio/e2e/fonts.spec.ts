@@ -8,6 +8,6 @@ test.describe("フォント", { tag: "@pages" }, (): void => {
 
     await expect
       .soft(page.getByRole("main"))
-      .toHaveCSS("font-family", /^"Noto Sans JP-[^"]+", sans-serif$/v);
+      .toHaveCSS("font-family", /^"?Noto Sans JP-[\da-f]+"?, sans-serif$/v);
   });
 });
