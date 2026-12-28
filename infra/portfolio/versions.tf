@@ -3,15 +3,12 @@ terraform {
   # 版を変えるときは、infra の Dockerfile の terraform のイメージと、infra/ にあるほかの versions.tf の required_version も合わせる
   required_version = "1.17.3"
 
-  # state は、R2 に置くほかの backend と同じバケットに置く。bucket と profile を変えるときは、ほかの backend と docs/infra.md も合わせ、
-  # key はほかの key と重ねない。重ねると、互いの state を上書きする
+  # state は、R2 に置くほかの backend と同じバケットに置くため、key はほかの key と重ねない。重ねると、互いの state を上書きする
   # R2 の S3 互換 API に合わせた設定は、Cloudflare の手順にあるもの https://developers.cloudflare.com/terraform/advanced-topics/remote-backend/
-  # エンドポイントの URL はアカウントを特定できる値のため、ここには書かずに terraform init -backend-config で渡す
+  # bucket と profile は infra/r2.tfbackend に書き、terraform init -backend-config で渡す。エンドポイントの URL も、アカウントを特定できる値のため、ここには書かずに渡す
   backend "s3" {
-    bucket                      = "terraform-state"
     key                         = "portfolio/terraform.tfstate"
     region                      = "auto"
-    profile                     = "r2"
     use_path_style              = true
     skip_credentials_validation = true
     skip_metadata_api_check     = true

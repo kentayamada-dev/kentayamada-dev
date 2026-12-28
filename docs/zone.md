@@ -18,7 +18,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 
 1. [`backend.tfbackend.example`](../infra/zone/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
 2. [`terraform.tfvars.example`](../infra/zone/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/zone/variables.tf) にある
-3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform plan` で変更を確認する
+3. `terraform init -backend-config=../r2.tfbackend -backend-config=backend.tfbackend` で初期化してから、`terraform plan` で変更を確認する
 4. 意図した変更だけなら、`terraform apply` で反映する
 
 初めて apply するときは、ゾーンにある HTTPS の設定を取り込んでから、コードの値に合わせる。

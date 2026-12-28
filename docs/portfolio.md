@@ -55,7 +55,7 @@ backend のエンドポイントと変数の値は、アカウントを特定で
 
 1. [`backend.tfbackend.example`](../infra/portfolio/backend.tfbackend.example) を `backend.tfbackend` にコピーし、アカウント ID を書き換える
 2. [`terraform.tfvars.example`](../infra/portfolio/terraform.tfvars.example) を `terraform.tfvars` にコピーし、値を書き換える。値の意味は [`variables.tf`](../infra/portfolio/variables.tf) にある
-3. `terraform init -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
+3. `terraform init -backend-config=../r2.tfbackend -backend-config=backend.tfbackend` で初期化してから、`terraform apply` で作る
 
 ゾーンにリダイレクトのルールセット（`http_request_dynamic_redirect` にある入口のルールセット）がすでにあると、作れずに失敗する。
 そのときは、apply の前に `terraform import cloudflare_ruleset.redirects zones/<ゾーン ID>/<ルールセット ID>` で取り込む。

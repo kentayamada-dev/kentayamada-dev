@@ -1,0 +1,4 @@
+# R2 に置く state の backend で共通の値。backend には変数を書けないため、terraform init -backend-config で渡す
+# https://developer.hashicorp.com/terraform/language/backend#define-a-backend-block
+bucket  = "terraform-state"
+profile = "r2"
