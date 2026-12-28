@@ -14,9 +14,14 @@ const config: CloudflareConfig = defineConfig({
     compatibilityDate: "2026-11-23",
     // 変えるときは、infra/portfolio/workers.tf の cloudflare_worker の name と、.github/workflows/portfolio-preview.yml の --worker も合わせる
     name: "portfolio",
-    // 書かないと、デプロイのたびに無効にされるため
-    // https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L662-L670
-    observability: { enabled: true },
+    observability: {
+      // 書かないと、デプロイのたびに無効にされるため
+      // https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/deploy-helpers%400.37.1/packages/deploy-helpers/src/deploy/deploy.ts#L662-L670
+      enabled: true,
+      // 書かないと、ダッシュボードで有効にしても、次のデプロイで無効にされる
+      // https://github.com/cloudflare/cloudflare-docs/blob/1116c5724d9acf52d671cda17bab39d72b420d6e/src/content/docs/workers/observability/issues/index.mdx?plain=1#L84
+      issues: { enabled: true },
+    },
     // PR のプレビュー（cf previews deploy）を workers.dev の URL で開くため。本番のバージョンごとの URL（Version URLs）も、同じ設定で有効になる
     // https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/config%401.3.1/packages/config/src/types.ts#L787-L793
     previewUrls: true,

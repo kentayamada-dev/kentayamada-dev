@@ -21,9 +21,14 @@
   // wrangler preview は、このブロックがないと止まる。中身は空でよく、静的アセットと互換性の設定はトップレベルのものが使われる
   // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/preview/ensure-config.ts#L89 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/preview/ensure-config.ts#L169
   "previews": {},
-  // 設定ファイルがあると、書かなければデプロイのたびに無効にされるため、設定ファイルがないときの既定の値を書く
-  // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/deploy/deploy.ts#L590-L598 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/workers-utils/src/config/config.ts#L439
-  "observability": { "enabled": true },
+  "observability": {
+    // 設定ファイルがあると、書かなければデプロイのたびに無効にされるため、設定ファイルがないときの既定の値を書く
+    // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/deploy-helpers/src/deploy/deploy.ts#L590-L598 https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/workers-utils/src/config/config.ts#L439
+    "enabled": true,
+    // 書かないと、ダッシュボードで有効にしても、次のデプロイで無効にされる
+    // https://github.com/cloudflare/cloudflare-docs/blob/1116c5724d9acf52d671cda17bab39d72b420d6e/src/content/docs/workers/observability/issues/index.mdx?plain=1#L84
+    "issues": { "enabled": true }
+  },
   // 書かないと、環境変数 WRANGLER_SEND_METRICS のないところで動かしたときに、利用状況を送る。環境変数があれば、そちらが優先される
   // https://github.com/cloudflare/workers-sdk/blob/4dff55a55a5d801c2cd5cd5321eb3272092ccdb7/packages/wrangler/src/metrics/metrics-config.ts#L70-L107
   "send_metrics": false,
