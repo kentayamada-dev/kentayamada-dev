@@ -124,7 +124,7 @@ const bulletinSaitama = `<Report>
     [bulletinTokyoNoonUrl]: bulletinTokyoNoon,
     [feedUrl]: feedTokyo,
   },
-  // url から読んだ結果をキャッシュに残す時間を、Cache-Control の値で返す。何も残っていなければ空文字
+  // 引数の url から読んだ結果をキャッシュに残す時間を、Cache-Control の値で返す。何も残っていなければ空文字
   lifetimeOf = async (url: string): Promise<string> => {
     const cache = await caches.open("jma"),
       { headers } = (await cache.match(url)) ?? new Response("");
