@@ -29,8 +29,7 @@ message='configuration file did not contain profile: oci.json を terraform init
 
 cp infra/n8n/backend.tfbackend.example infra/n8n/backend.tfbackend
 init n8n -backend-config=backend.tfbackend
-flat=$(tr -s '\n│ ' ' ' <<<"${output}")
-[[ ${flat} == *"${message}"* ]] || fail "1: 狙いのエラーではない"
+[[ ${output} == *"${message}"* ]] || fail "1: 狙いのエラーではない"
 [[ ${output} != *us-ashburn-1* && ${output} != *oraclecloud* ]] || fail "1: つなぎに行っている"
 pass "1: oci.json を渡さないと、つなぎに行く前に止まる"
 
