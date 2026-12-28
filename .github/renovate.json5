@@ -29,8 +29,10 @@
     {
       customType: "regex",
       managerFilePatterns: [".github/vale/vale.ini"],
+      // lychee はこのファイルも検査し、正規表現に :// を書くと、そこから linkify が URL を切り出して開けないと報告するので、スキームの後ろの / は \\/ と書く
+      // https://github.com/robinst/linkify/blob/0.11.0/src/url.rs#L40-L43
       matchStrings: [
-        "https://github\\.com/(?<depName>vale-cli/[^/]+)/releases/download/(?<currentValue>[^/]+)/[^/#]+\\.zip#sha256:(?<currentDigest>[a-f0-9]{64})",
+        "https:\\/\\/github\\.com/(?<depName>vale-cli/[^/]+)/releases/download/(?<currentValue>[^/]+)/[^/#]+\\.zip#sha256:(?<currentDigest>[a-f0-9]{64})",
       ],
       datasourceTemplate: "github-release-attachments",
     },
