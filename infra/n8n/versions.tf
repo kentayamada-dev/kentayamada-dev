@@ -10,6 +10,9 @@ terraform {
     bucket = "terraform-state"
     key    = "n8n/terraform.tfstate"
     auth   = "APIKey"
+    # oci.json を渡し忘れたときに、~/.oci/config の DEFAULT でつながず、この名前のプロファイルがないというエラーで止めるため。渡せば、その値で上書きされる
+    # https://github.com/hashicorp/terraform/blob/v1.17.3/internal/backend/remote-state/oci/auth.go#L298-L307
+    config_file_profile = "oci.json を terraform init -backend-config で渡してください"
   }
 
   # Renovate のロックファイルの更新は、公開からの日数を待たずに .terraform.lock.hcl の constraints の範囲で最新版を選ぶため、版を固定して日数を待つ通常の更新でだけ上げる。
