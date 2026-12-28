@@ -31,8 +31,7 @@ rules:
     max: 0
   empty-values: "enable"
   float-values:
-    # portfolio/lighthouserc.yaml で、フォルダの深さの上限を外すのに .inf を使うため。使わなくなったら true にする
-    forbid-inf: false
+    forbid-inf: true
     forbid-nan: true
     forbid-scientific-notation: true
     require-numeral-before-decimal: true

@@ -71,9 +71,9 @@ const [range = ""] = browserslist.loadConfig({ path: import.meta.dirname }) ?? [
       plugins: { css },
       rules: {
         "css/use-baseline": ["error", { available: baselineYear }],
-        // Tailwind の @import は読み込む側で層を分けていて、@custom-variant のなかは変種の定義で、どちらも層に入れるものではないため
+        // Tailwind は、@import で読み込む側で層を分けているため
         // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/index.css
-        "css/use-layers": "off",
+        "css/use-layers": ["error", { requireImportLayers: false }],
       },
     },
     {
