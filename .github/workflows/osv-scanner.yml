@@ -34,6 +34,26 @@ jobs:
       security-events: "write" # 再利用ワークフローが SARIF を code scanning に上げるため
     uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
     with: *scan-inputs
+  # 非推奨の扱いだけを外す設定がなく、osv-scanner.toml で非推奨の依存を除外すると、脆弱性まで見なくなる。その除外を無効にして、脆弱性だけを検査する
+  # https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27
+  osv-scanner-full-excluded:
+    if: "github.event_name != 'pull_request'"
+    name: "osv-scanner-full-excluded"
+    permissions:
+      contents: "read"
+    runs-on: "ubuntu-26.04-arm"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
+          persist-credentials: false
+      - run: "find . -name osv-scanner.toml -exec sed -i 's/^ignore = true$/ignore = false/' {} +"
+      - uses: "google/osv-scanner-action/osv-scanner-action@v2.7.1"
+        with:
+          scan-args: |-
+            --recursive
+            ./
+    timeout-minutes: 10
   # main に後から公開された脆弱性では PR の検査が落ちず、失敗の通知も起動した人（定期実行ならワークフローを作った人）にしか届かないため、issue で知らせる
   # https://google.github.io/osv-scanner/github-action/#scan-on-pull-request https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs
   osv-scanner-full-report:
@@ -46,9 +66,11 @@ jobs:
     # main 以外で手動実行した結果で、main の issue を書き換えたり閉じたりしない。取り消されたときは結果がないため何もしない
     if: >-
       always() && github.ref == 'refs/heads/main'
-      && (needs.osv-scanner-full.result == 'success' || needs.osv-scanner-full.result == 'failure')
+      && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped')
     name: "osv-scanner-full-report"
-    needs: "osv-scanner-full"
+    needs:
+      - "osv-scanner-full"
+      - "osv-scanner-full-excluded"
     permissions:
       contents: "read"
       issues: "write" # report-scheduled-check.sh が、検査が失敗したら issue を作るか書き換え、通ったら閉じるため
@@ -76,7 +98,7 @@ jobs:
       - env:
           GH_REPO: "${{ github.repository }}"
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        if: "needs.osv-scanner-full.result == 'failure' && steps.head.outputs.latest == 'true'"
+        if: "contains(needs.*.result, 'failure') && steps.head.outputs.latest == 'true'"
         run: |
           gh api --paginate "repos/{owner}/{repo}/code-scanning/alerts?tool_name=osv-scanner&ref=${GITHUB_REF}&state=open&per_page=100" \
             --jq '.[]' >"${RUNNER_TEMP}/${report_name}"
@@ -84,7 +106,7 @@ jobs:
       - env:
           GH_REPO: "${{ github.repository }}"
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        if: "needs.osv-scanner-full.result == 'success' && steps.head.outputs.latest == 'true'"
+        if: "!contains(needs.*.result, 'failure') && steps.head.outputs.latest == 'true'"
         run: >-
           "${report_script}" osv-scanner --resolved
     timeout-minutes: 5

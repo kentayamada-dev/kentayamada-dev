@@ -62,9 +62,9 @@ osv-scanner)
     # セルの中の | で列が分かれないようにする
     def cell: gsub("\\|"; "\\|");
     if length == 0 then
-      # SARIF は脆弱性ごとにしか結果を作らず、非推奨の依存だけで失敗したときはアラートがないため、OSV-Scanner がログに出す表を案内する
+      # SARIF は脆弱性ごとにしか結果を作らず、非推奨で除外した依存の検査は SARIF を上げないため、どちらかだけで失敗したときはアラートがない。OSV-Scanner がログに出す表を案内する
       # https://github.com/google/osv-scanner/blob/v2.7.1/internal/output/sarif.go#L253-L268 https://github.com/google/osv-scanner/blob/v2.7.1/internal/output/table.go#L449
-      "なし。非推奨（deprecated）の依存は Code scanning のアラートにならないため、[実行のログ](\($run_url)) にある「Deprecated packages」の表を確認してください。表もなければ、検査そのものが失敗していないかを確認してください。"
+      "なし。非推奨（deprecated）の依存と、非推奨で除外した依存の脆弱性は Code scanning のアラートにならないため、[実行のログ](\($run_url)) にある脆弱性の表と「Deprecated packages」の表を確認してください。どちらの表もなければ、検査そのものが失敗していないかを確認してください。"
     else
       "| アラート | 重大度 | パッケージ | 概要 | ファイル |",
       "| --- | --- | --- | --- | --- |",
