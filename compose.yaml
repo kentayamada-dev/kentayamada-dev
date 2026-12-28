@@ -65,7 +65,7 @@ services:
       CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION: "false"
       # テストのブラウザは playwright のサービスで動かすため、そこにつなぐ。ポートは、playwright のサーバーもこの値から取る
       # https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/docker.md?plain=1#L137
-      PW_TEST_CONNECT_WS_ENDPOINT: &playwright-ws-endpoint "ws://playwright:3000/"
+      PW_TEST_CONNECT_WS_ENDPOINT: &playwright-ws-endpoint "ws://playwright:4100/"
       # テストを動かすこのコンテナのループバックで待ち受ける preview のサーバーに、ブラウザから届くようにする
       # https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright/src/index.ts#L615-L625
       PW_TEST_CONNECT_EXPOSE_NETWORK: "<loopback>"
@@ -192,7 +192,7 @@ services:
       WRANGLER_SEND_METRICS: "false"
       # テストのブラウザは weather-playwright のサービスで動かすため、そこにつなぐ。ポートは、weather-playwright のサーバーもこの値から取る
       # https://github.com/microsoft/playwright/blob/v1.66.0/docs/src/docker.md?plain=1#L137
-      PW_TEST_CONNECT_WS_ENDPOINT: &weather-playwright-ws-endpoint "ws://weather-playwright:3000/"
+      PW_TEST_CONNECT_WS_ENDPOINT: &weather-playwright-ws-endpoint "ws://weather-playwright:4200/"
   # weather のテストからつなぐ、Playwright のブラウザのサーバー。portfolio をなくしても動くよう、playwright のサービスとは分ける
   # https://github.com/microsoft/playwright/blob/v1.65.1/docs/src/docker.md#remote-connection
   weather-playwright:

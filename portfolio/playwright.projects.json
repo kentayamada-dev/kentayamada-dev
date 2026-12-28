@@ -1,5 +1,6 @@
 [
   { "name": "chromium", "device": "Desktop Chrome" },
+  { "name": "edge", "device": "Desktop Edge" },
   { "name": "firefox", "device": "Desktop Firefox" },
   { "name": "webkit", "device": "Desktop Safari" },
   { "name": "mobile-chrome", "device": "Pixel 10" },
