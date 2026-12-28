@@ -16,9 +16,10 @@ const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じ
     close: iconButton,
     label: "sr-only",
     // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
-    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
+    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す。
+    // 開いたまま md 以上に広げたときに、下の名前が上下にずれないよう、線と下の余白を src/components/header.astro の bar と同じにする。bar を変えるときは、合わせる
     root: `
-      flex items-center justify-between
+      flex items-center justify-between border-be border-line pbe-2
       md:hidden
     `,
   },
