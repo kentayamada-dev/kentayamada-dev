@@ -18,17 +18,14 @@ script_dir=$(dirname "${BASH_SOURCE[0]}")
 cd "${script_dir}/.."
 
 # 同じ ID のワークフローを上書きするため、n8n のほうが新しいまま取り込むと、その変更が消える。
-# 手元が main と同じで、バックアップの PR も残っていないときだけ進める
-git fetch --quiet origin main
-if ! git diff --quiet FETCH_HEAD -- workflows; then
-  echo 'workflows/ differs from main on GitHub. Run git pull, then try again.' >&2
+# main の最新を取り込み、マージすると消えるバックアップの PR のブランチが残っていれば止める
+git pull --quiet --ff-only origin main
+if ! pending=$(grep --only-matching '"chore/[^"]*"' workflows/ワークフローバックアップ.json | xargs git ls-remote --heads origin); then
+  echo 'Cannot tell if a backup pull request is open. Check the connection to GitHub and the branch name in the backup workflow.' >&2
   exit 1
 fi
-# バックアップの PR をマージすると消えるブランチ。n8n の「ワークフローバックアップ」で名前を変えるときは、ここも合わせる
-backup_branch=chore/n8n-workflows
-pending=$(git ls-remote --heads origin "refs/heads/${backup_branch}")
 if [[ -n ${pending} ]]; then
-  echo "${backup_branch} has workflow changes that are not in main. Merge its pull request, run git pull, then try again." >&2
+  echo "${pending##*refs/heads/} has workflow changes that are not in main. Merge its pull request, then try again." >&2
   exit 1
 fi
 
