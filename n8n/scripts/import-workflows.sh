@@ -17,6 +17,21 @@ script_dir=$(dirname "${BASH_SOURCE[0]}")
 # compose.yml と workflows/ は、1 つ上の n8n/ にある
 cd "${script_dir}/.."
 
+# 同じ ID のワークフローを上書きするため、n8n のほうが新しいまま取り込むと、その変更が消える。
+# 手元が main と同じで、バックアップの PR も残っていないときだけ進める
+git fetch --quiet origin main
+if ! git diff --quiet FETCH_HEAD -- workflows; then
+  echo 'workflows/ differs from main on GitHub. Run git pull, then try again.' >&2
+  exit 1
+fi
+# バックアップの PR をマージすると消えるブランチ。n8n の「ワークフローバックアップ」で名前を変えるときは、ここも合わせる
+backup_branch=chore/n8n-workflows
+pending=$(git ls-remote --heads origin "refs/heads/${backup_branch}")
+if [[ -n ${pending} ]]; then
+  echo "${backup_branch} has workflow changes that are not in main. Merge its pull request, run git pull, then try again." >&2
+  exit 1
+fi
+
 # ubuntu ユーザーは docker グループに入っていないため、docker を直接使えなければ sudo を付ける
 docker=(sudo docker)
 if docker info >/dev/null 2>&1; then

@@ -39,7 +39,7 @@ Cloudflare の provider は、環境変数 `CLOUDFLARE_API_TOKEN` のトーク�
 
 ## state のバケット
 
-Terraform の state は、管理するリソースと同じサービスに置く。 OCI と Cloudflare のリソースを管理する n8n の state は、OCI Object Storage のバケット `terraform-state` に置く。 Cloudflare のリソースだけを管理する portfolio・weather・zone の state は、R2 のバケットに、別々の key で置く。 バケット名は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `bucket` にある。
+Terraform の state は、管理するリソースと同じサービスに置く。 OCI と Cloudflare のリソースを管理する n8n の state は、OCI Object Storage のバケット `terraform-state` に置く。 Cloudflare のリソースだけを管理する portfolio・weather・zone の state は、R2 のバケットに、別々の key で置く。 key は、ディレクトリの名前で始める。 バケット名は、[`infra/r2.tfbackend`](../infra/r2.tfbackend) の `bucket` にある。
 
 どちらのバケットも Terraform で管理しないため、先に作る。
 

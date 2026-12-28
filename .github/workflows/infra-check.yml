@@ -35,6 +35,7 @@ jobs:
           compose.yaml
           infra
           n8n/compose.yml
+          n8n/workflows
           portfolio/worker.json
           weather/domain.json
           weather/wrangler.jsonc

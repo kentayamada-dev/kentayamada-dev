@@ -12,7 +12,7 @@ setup() {
   git init --quiet "${BATS_TEST_TMPDIR}/repo"
   cd "${BATS_TEST_TMPDIR}/repo" || return 1
 
-  mkdir -p .claude/rules .devcontainer .github/check-yaml .github/scripts/create-token .github/settings .github/workflows app docs weather
+  mkdir -p .claude/rules .devcontainer .github/check-yaml .github/scripts/create-token .github/settings .github/workflows app docs infra/app infra/sky n8n/scripts n8n/workflows weather
   echo '  minimumReleaseAgePackageManager: "3 days",' >.github/renovate.json5
   echo 'minimumReleaseAge: 4320' >app/pnpm-workspace.yaml
   echo 'minimumReleaseAge: 4320' >weather/pnpm-workspace.yaml
@@ -65,6 +65,12 @@ BASH
   printf 'volumes:\n  - source: "~/.aws"\n    target: "/home/dev/.aws"\n' >.devcontainer/compose.credentials.yaml
   echo '{ "hostname": "weather.example.com" }' >weather/domain.json
   echo '![天気の画像](https://weather.example.com/tokyo.svg)' >README.md
+  printf 'terraform {\n  backend "s3" {\n    key    = "app/terraform.tfstate"\n    region = "auto"\n  }\n}\n' >infra/app/versions.tf
+  printf 'terraform {\n  backend "s3" {\n    key = "sky/terraform.tfstate"\n  }\n}\n' >infra/sky/versions.tf
+  # bash の版の確認の対象になるため、版の条件も書く
+  cp app/setup.sh n8n/scripts/import-workflows.sh
+  echo 'backup_branch=chore/backup' >>n8n/scripts/import-workflows.sh
+  printf '{\n  "name": "branch",\n  "value": "chore/backup",\n  "type": "string"\n}\n' >n8n/workflows/ワークフローバックアップ.json
   git add --all
 }
 
@@ -197,6 +203,31 @@ replace() {
   run -1 --separate-stderr "${script}"
 
   [[ ${stderr} == *"README.md の値（weather.example.com）を、weather/domain.json の hostname（sky.example.com）に合わせてください"* ]]
+}
+
+@test "state の key がほかのディレクトリと重なると、失敗する" {
+  replace infra/sky/versions.tf sky/terraform.tfstate app/terraform.tfstate
+
+  run -1 --separate-stderr "${script}"
+
+  [[ ${stderr} == *"infra/sky/versions.tf の値（app/terraform.tfstate）を、ディレクトリの名前で決まる state の置き場所（sky/terraform.tfstate）に合わせてください"* ]]
+  [[ ${stderr} != *"infra/app/versions.tf"* ]]
+}
+
+@test "state の key が書かれていないと、失敗する" {
+  replace infra/app/versions.tf 'key    = "app/terraform.tfstate"' 'bucket = "state"'
+
+  run -1 --separate-stderr "${script}"
+
+  [[ ${stderr} == *"infra/app/versions.tf に、"*"と照合する値が見つかりません"* ]]
+}
+
+@test "ワークフローの取り込みが確かめるブランチが、バックアップの作るブランチと違うと、失敗する" {
+  replace n8n/workflows/ワークフローバックアップ.json chore/backup chore/n8n-backup
+
+  run -1 --separate-stderr "${script}"
+
+  [[ ${stderr} == *"ワークフローバックアップ.json の値（chore/n8n-backup）を、n8n/scripts/import-workflows.sh の backup_branch（chore/backup）に合わせてください"* ]]
 }
 
 @test "引数を渡すと、使い方を示して失敗する" {

@@ -83,17 +83,20 @@ cloudflared の年が変わる更新（major）は、自動マージの対象外
 - PR のコメントを読み、上げる前の作業があれば済ませる
 - `sudo docker compose images n8n` で、いま動いている版を控える
 - `/srv/n8n` の空きが、`/srv/n8n/data` の大きさより多い。`df -h /srv/n8n` と `sudo du -sh /srv/n8n/data` で見る
-- 前のコピー `/srv/n8n/data-backup` が残っていない。残っていると、新しいコピーがそのなかに入る
+- 前のコピー `/srv/n8n/data-backup` が残っていない。残っていると、n8n を止める前に `mkdir` が失敗する
 
-サーバーで `n8n/` に移り、次のコマンドを順に実行する。 Renovate の起動と重なる時刻は避ける。
+サーバーで `n8n/` に移り、次のコマンドを実行する。途中で失敗すると、残りは実行しない。 Renovate の起動と重なる時刻は避ける。
 
 ```bash
-git pull
-sudo docker compose pull n8n
-sudo docker compose stop n8n
-sudo cp -a /srv/n8n/data /srv/n8n/data-backup
-sudo docker compose up -d
+git pull \
+  && sudo docker compose pull n8n \
+  && sudo mkdir /srv/n8n/data-backup \
+  && sudo docker compose stop n8n \
+  && sudo cp -aT /srv/n8n/data /srv/n8n/data-backup \
+  && sudo docker compose up -d
 ```
+
+`mkdir` より後で失敗したら、原因を直し、途中までのコピー `/srv/n8n/data-backup` を消してからやり直す。
 
 SQLite のファイルは、書き込み中にコピーすると壊れることがあるため、n8n を止めてからコピーする。
 
@@ -104,14 +107,14 @@ SQLite のファイルは、書き込み中にコピーすると壊れること�
 
 版を戻すだけでは、データベースの形は元に戻らない。 n8n を止め、更新する前にコピーしたデータと入れ替えてから、元の版で起動する。更新した後の変更は失われる。
 
-サーバーで `n8n/` に移り、次のコマンドを順に実行する。 `<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
+サーバーで `n8n/` に移り、次のコマンドを実行する。途中で失敗すると、残りは実行しない。 `<コミット>` には、`git log --oneline -- compose.yml` で調べた、更新する前のコミットを入れる。
 
 ```bash
-sudo docker compose stop n8n
-sudo mv /srv/n8n/data /srv/n8n/data-failed
-sudo cp -a /srv/n8n/data-backup /srv/n8n/data
-git checkout <コミット> -- compose.yml
-sudo docker compose up -d
+sudo docker compose stop n8n \
+  && sudo mv -T /srv/n8n/data /srv/n8n/data-failed \
+  && sudo cp -aT /srv/n8n/data-backup /srv/n8n/data \
+  && git checkout <コミット> -- compose.yml \
+  && sudo docker compose up -d
 ```
 
 コピーを今のデータに重ねると、新しい版で増えたファイルが混ざるため、入れ替えにする。
@@ -148,6 +151,7 @@ n8n の「ワークフローバックアップ」が、毎日 n8n のワーク�
 
 ワークフローを取り込む前に、開いているバックアップの PR をマージし、サーバーで `git pull` する。
 マージしていない変更は main にないため、古いワークフローで上書きしてしまう。
+どちらかが済んでいないと、`import-workflows.sh` は何も取り込まずに止まる。
 
 ## Renovate を起動する
 
@@ -166,8 +170,8 @@ n8n にある「依存関係の更新」が、[Renovate のワークフロー](.
 ## Webhook を Access の外に出す
 
 Slack のように Cloudflare にログインできないサービスからの Webhook は、Access を通さずに受ける。
-通すパスは、[`cloudflare.tf`](../infra/n8n/cloudflare.tf) の `public_webhook_paths` に書く。
+通すワークフローの名前は、[`cloudflare.tf`](../infra/n8n/cloudflare.tf) の `public_webhook_workflows` に書く。
 
-- パスは `/webhook/<webhookId>/webhook` の形で、`webhookId` はワークフローの JSON にある
-- ワークフローを作り直して `webhookId` が変わったら、`public_webhook_paths` も直す
+- 通すのは、書いたワークフローの Slack トリガーのパスだけ。パスは、[`n8n/workflows/`](../n8n/workflows/) の JSON にある `webhookId` から作る
+- ワークフローを作り直すと `webhookId` が変わる。バックアップの PR をマージしてから、`infra/n8n` で `terraform apply` を実行する。実行するまで、Slack からの Webhook は届かない
 - n8n にある Slack の認証情報に、Slack アプリの Signing Secret を入れる。入っていないと、Slack からの Webhook を受け取れない

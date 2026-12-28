@@ -1,9 +1,13 @@
 # 転送先などの設定を Cloudflare 側に置き、サーバーの cloudflared をトークンだけで動かす
-# 作り直すとトークンが変わるため、サーバーの .env の CF_TUNNEL_TOKEN も入れ替える
 resource "cloudflare_zero_trust_tunnel_cloudflared" "n8n" {
   account_id = var.cloudflare_account_id
   name       = "n8n"
   config_src = "cloudflare"
+
+  lifecycle {
+    # 作り直すとトークンが変わり、サーバーの .env の CF_TUNNEL_TOKEN を入れ替えるまで n8n に届かなくなるため、destroy を含む plan はエラーにする
+    prevent_destroy = true
+  }
 }
 
 data "cloudflare_zero_trust_tunnel_cloudflared_token" "n8n" {
@@ -58,11 +62,17 @@ locals {
   # トンネルの転送先にする、n8n のコンテナの名前を読む
   n8n_compose = yamldecode(file("${path.module}/../../n8n/compose.yml"))
 
-  # Slack のように、Cloudflare にログインできない外部のサービスから受ける Webhook のパス。ここに書いたものだけ Access を通さない
-  # パスは /webhook/<webhookId>/webhook。ワークフローを作り直して n8n/workflows の JSON の webhookId が変わったら、ここも直す
-  public_webhook_paths = [
-    "/webhook/a283f8b9-ae5a-48c8-93b3-1b30806e073a/webhook", # 支出記録「Slackメッセージを受け取る」（Slack トリガー）
+  # Slack トリガーの Webhook を外から受けるワークフロー。Slack は Cloudflare にログインできないため、ここに書いたものだけ Access を通さない
+  public_webhook_workflows = ["支出記録"]
+
+  # webhookId は、n8n でワークフローを作り直すと変わる。Slack トリガーがなければ null になり、パスに埋め込めずにエラーになる
+  public_webhook_ids = [
+    for name in local.public_webhook_workflows : one([
+      for node in jsondecode(file("${path.module}/../../n8n/workflows/${name}.json")).nodes : node.webhookId
+      if node.type == "n8n-nodes-base.slackTrigger"
+    ])
   ]
+  public_webhook_paths = [for id in local.public_webhook_ids : "/webhook/${id}/webhook"]
 }
 
 resource "cloudflare_zero_trust_access_policy" "n8n_owner" {

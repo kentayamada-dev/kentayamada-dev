@@ -171,11 +171,34 @@ check_image_url() {
   expect_value README.md '^!\[.*\]\(https://([^/]+)/' "${hostname}" "${config} の hostname"
 }
 
+# key が重なると互いの state を上書きするため、ディレクトリごとに違う値になる形だけを認める
+check_state_keys() {
+  local files file directory
+  files=$(git ls-files -- ':(glob)infra/*/versions.tf')
+  if [[ -z ${files} ]]; then
+    report "infra/*/versions.tf に合うファイルがありません"
+    return
+  fi
+  while IFS= read -r file; do
+    directory=${file#infra/}
+    directory=${directory%/*}
+    expect_value "${file}" '^ +key += "([^"]+)"$' "${directory}/terraform.tfstate" "ディレクトリの名前で決まる state の置き場所"
+  done <<<"${files}"
+}
+
+check_backup_branch() {
+  local script=n8n/scripts/import-workflows.sh branch
+  branch=${ capture '^backup_branch=(.+)$' "${script}";}
+  expect_value n8n/workflows/ワークフローバックアップ.json '^ *"value": "(chore/[^"]+)",?$' "${branch}" "${script} の backup_branch"
+}
+
 check_release_age
 check_environments
 check_bash_version
 check_container_user
 check_image_url
+check_state_keys
+check_backup_branch
 
 if ((failures > 0)); then
   echo "複数の場所に書く値の食い違いが ${failures} 件あります" >&2
