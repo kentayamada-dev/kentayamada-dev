@@ -20,7 +20,9 @@ const styles = {
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白を src/components/header.astro の header の上の余白と同じにする。
     // 開いたまま md 以上に広げたときに下端のリンクが上下にずれないよう、下の余白は sidebar の下の余白と同じにする。どちらかの余白を変えるときは、合わせる
-    // 画面の外には translate で動かさない。サイドバーでは打ち消すことになり、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。inset は static のサイドバーに効かず、打ち消さずに済む
+    // 閉じたドロワーは、translate ではなく左端の位置で画面の外に置く。translate の値がサイドバーと違うと、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。左端の位置は static のサイドバーに効かない
+    // 左端の位置を動かすと、フレームごとにレイアウトの計算が要るため、開け閉めで動かすのは translate だけにする https://web.dev/articles/animations-guide
+    // JS が動かないと、開いたまま md 以上に広げても閉じず、static にしても最上位のレイヤーで absolute になる。画面の外に出ないよう、md 以上では左端の位置を戻し、translate も付けない https://www.w3.org/TR/2025/WD-css-position-4-20251007/#top-styling
     // 名前がドロワーでだけ折り返すと、開いたまま md 以上に広げたときに下の中身が上下にずれるため、幅は、どの言語の名前も 1 行に収まる大きさにする。幅（inline-*）を変えるときは、閉じたときの位置（-inset-s-*）も同じ大きさにする
     // 影は、閉じたドロワーにも付けると画面の左の端にはみ出すため、開いたときだけ付ける。開いたまま md 以上に広げたとき、消えていく影がサイドバーのまわりに見えないよう、md:transition-none ですぐに消す
     // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
@@ -34,10 +36,11 @@ const styles = {
       group fixed -inset-s-76 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
       border-e border-line bg-page px-6 py-4 text-foreground block-dvh inline-76
       backdrop:bg-backdrop
-      open:inset-s-0 open:shadow-drawer
-      motion-safe:transition-[inset-inline-start,box-shadow]
-      md:static md:z-auto md:-mx-1 md:flex-1 md:rounded-none md:border-0 md:px-1 md:py-0
-      md:transition-none md:block-auto md:inline-auto
+      open:shadow-drawer
+      motion-safe:transition-[translate,box-shadow]
+      max-md:open:translate-x-full
+      md:static md:inset-s-0 md:z-auto md:-mx-1 md:flex-1 md:rounded-none md:border-0 md:px-1
+      md:py-0 md:transition-none md:block-auto md:inline-auto
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: "text-caption text-muted",
