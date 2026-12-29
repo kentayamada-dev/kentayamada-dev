@@ -29,15 +29,51 @@
 
 /*
  * 複数のコンポーネントでそろえる余白を、ここで決める。
- * edge は、画面の上下の端からの余白。ドメインの行・年表の見出し・目次の上の端がそろい、目次はスクロールしても動かない。
+ * edge は、画面の上下の端からの余白。ドメインの行と年表の見出しの上の端がそろう。目次は、スクロールするとこの位置で止まる。
  * ドロワーを開いたときも、開いたまま md 以上に広げたときも、ドメインの行と下端のリンクが上下にずれない。
  * gutter は、画面が md より狭いときの左右の余白。ヘッダーと年表の端をそろえる。
- * icon-button は、アイコンのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる
+ * icon-button は、アイコンのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる。
+ * box は、カード・目次・記事の本文の枠の内側の余白。box-wide は、目次を横に並べるときの、記事の本文の枠の内側の余白。
+ * main は、ページの中身の上下の余白。画面が md 以上のときは、サイドバーと上の端がそろうよう edge にする。
+ * section は、記事の見出しの上と下の空き。見出しの上には main との差だけを足すため、main より小さくすると、上と下がそろわない
  */
 @theme {
+  --spacing-box: 1rem;
+  --spacing-box-wide: 2rem;
   --spacing-edge: 1rem;
   --spacing-gutter: 1rem;
   --spacing-icon-button: 0.5rem;
+  --spacing-main: 2rem;
+  --spacing-section: 2.5rem;
+}
+
+@layer base {
+  :root {
+    @variant md {
+      --spacing-main: var(--spacing-edge);
+      --spacing-section: 3.75rem;
+    }
+
+    @variant xl {
+      --spacing-section: 5rem;
+    }
+  }
+}
+
+/*
+ * メニューのリンクの大きさを、ここで決める。
+ * nav-item は、リンクの余白と、アイコンと文字のあいだの幅。nav-icon は、アイコンの大きさ。
+ * nav-label は、リンクの左端から文字までの幅で、記事のリンクの左端を文字にそろえる。nav-row は、リンクの高さで、記事を開け閉めするボタンの縦と横の大きさにも使う。
+ * nav-item を変えるときは、src/components/nav.astro と src/components/certifications.astro の root の余白も合わせる
+ */
+@theme {
+  --spacing-nav-icon: 1.25rem;
+  --spacing-nav-item: 0.5rem;
+  --spacing-nav-label: calc(2 * var(--spacing-nav-item) + var(--spacing-nav-icon));
+  --spacing-nav-row: calc(
+    2 * var(--spacing-nav-item) +
+      max(var(--spacing-nav-icon), var(--text-body) * var(--text-body--line-height))
+  );
 }
 
 /*
@@ -120,6 +156,8 @@
   --text-heading--line-height: calc(1.75 / 1.125);
   --text-title: 1.5rem;
   --text-title--line-height: calc(2 / 1.5);
+  --text-headline: 2.25rem;
+  --text-headline--line-height: calc(3 / 2.25);
   --text-display: 3.75rem;
   --text-display--line-height: 1;
 }
@@ -168,11 +206,20 @@
  * ブラウザの既定の枠（outline-style: auto）は、描き方がブラウザに任され、太さの指定も効かないため、実線を指定してどのブラウザでもそろえる。
  * box-shadow で描く枠は Windows の強制カラーで消えるため、outline で描く
  * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties
+ * focus-gap は、要素と枠のすき間。inside は、枠を要素の縁の内側に描くときに使う。
+ * spacing-focus は、枠が要素の外にはみ出す幅で、スクロールする要素の縁で枠が切れないように空ける
  */
+@theme {
+  --focus-gap: 2px;
+  --focus-width: 2px;
+  --outline-offset-inside: calc(-1 * var(--focus-width));
+  --spacing-focus: calc(var(--focus-gap) + var(--focus-width));
+}
+
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-gap);
   }
 }
 

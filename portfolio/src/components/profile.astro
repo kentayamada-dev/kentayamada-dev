@@ -29,16 +29,17 @@ const styles = {
     // 滑る長さを変えるときは、src/styles/drawer-only.ts の長さも合わせる
     // 画面が md 以上のときは、下端に寄せるリンクがサイドバーの下端に来るよう、サイドバーの残りの高さいっぱいに広げる。
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
-    // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
+    // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする
     drawer: `
-      group fixed -inset-s-drawer-offset inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto
-      rounded-e-xl border-e border-line bg-page px-6 py-edge text-foreground block-dvh inline-drawer
+      group fixed -inset-s-drawer-offset inset-bs-0 z-10 flex scroll-py-focus flex-col
+      overflow-y-auto rounded-e-xl border-e border-line bg-page px-6 py-edge text-foreground
+      block-dvh inline-drawer
       backdrop:bg-backdrop
       motion-safe:transition-[translate]
       max-md:shadow-drawer
       max-md:open:translate-x-drawer-offset
-      md:static md:inset-s-0 md:z-auto md:-mx-1 md:flex-1 md:rounded-none md:border-0 md:px-1
-      md:py-0 md:transition-none md:block-auto md:inline-auto
+      md:static md:inset-s-0 md:z-auto md:-mx-focus md:flex-1 md:rounded-none md:border-0
+      md:px-focus md:py-0 md:transition-none md:block-auto md:inline-auto
     `,
     items: "flex items-center gap-4 pbs-4",
     jobTitle: "text-caption text-muted",

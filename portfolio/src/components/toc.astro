@@ -9,19 +9,19 @@ interface Props {
 }
 
 const styles = {
-    // 線の左端に重ねて、いまの見出しの線を描く。リンクは root の縁に接していて、フォーカスの枠を外側に描くと切れるため、内側に描く
+    // 線の左端に重ねて、いまの見出しの線を描く。目次をスクロールして端に来たリンクは、フォーカスの枠を外側に描くと切れるため、内側に描く
     link: `
       -ms-px block border-s border-transparent py-1 text-caption wrap-anywhere text-muted
       hover:text-foreground
-      focus-visible:-outline-offset-2
+      focus-visible:outline-offset-inside
       aria-[current=location]:border-current aria-[current=location]:text-foreground
     `,
     list: "border-s border-line",
     nested: "ps-8",
     // 画面が xl より狭いときは、本文の横に置く幅がないため隠す
     root: `
-      hidden
-      xl:sticky xl:inset-bs-edge xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto xl:inline-55
+      hidden rounded-md border border-line p-box
+      xl:sticky xl:inset-bs-edge xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto xl:inline-64
       xl:max-block-[calc(100dvh-2*var(--spacing-edge))]
     `,
     title: "pbe-2 text-caption font-semibold",

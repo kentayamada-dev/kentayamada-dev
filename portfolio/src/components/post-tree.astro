@@ -39,20 +39,19 @@ const allPosts = await getPosts(),
     link: `
       block truncate rounded-md px-2 py-1.5 text-caption text-muted
       hover:bg-hover hover:text-foreground
-      focus-visible:-outline-offset-2
+      focus-visible:outline-offset-inside
       aria-[current=page]:bg-selected aria-[current=page]:text-foreground
     `,
-    // 記事のリンクの左端を、上のリンクの文字の左端にそろえる。src/components/nav.astro の link の余白かアイコンの大きさを変えるときは、合わせる
-    list: "ms-9",
+    list: "ms-nav-label",
     root: "group/tree",
     // リンクを summary のなかに置くと、押したときに開け閉めと移動が重なるため、上のリンクとは分け、その右に負の余白で引き上げて並べる。
-    // 高さと引き上げる幅は、上のリンクの高さと同じにする。src/components/nav.astro の link の余白を変えるときは、合わせる。
     // 上のリンクを relative で包んで absolute で置くと、axe が、開いたメニューに上のリンクが重なると読み違える
     // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/commons/dom/create-grid.js#L336-L358
     toggle: `
-      ms-auto -mbs-10 block cursor-pointer rounded-md p-3 text-muted inline-fit
+      ms-auto -mbs-nav-row grid cursor-pointer place-items-center rounded-md text-muted
+      block-nav-row inline-nav-row
       hover:bg-hover hover:text-foreground
-      focus-visible:-outline-offset-2
+      focus-visible:outline-offset-inside
     `,
   },
   [section] = path.split("/"),

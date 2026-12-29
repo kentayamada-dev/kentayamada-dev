@@ -30,17 +30,17 @@ const {
     { Icon: ProjectsIcon, label: projectsLabel, target: projectsPath },
   ],
   styles = {
-    icon: "text-muted",
+    icon: "text-muted block-nav-icon inline-nav-icon",
     // 記事を開け閉めする矢印は、負の余白でリンクの右に引き上げる（src/components/post-tree.astro の toggle）。flex を外すと、その余白が details の外に出て、記事の一覧まで引き上がる
     item: "group/item flex flex-col",
     // フォーカスの枠は、外側に描くと、すき間なく並ぶ隣のリンクに重なるため、内側に描く。
     // いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする。
-    // 記事を開け閉めする矢印があるときは、矢印の幅だけ右を空ける。src/components/post-tree.astro の toggle の余白かアイコンの大きさを変えるときは、合わせる
+    // 記事を開け閉めする矢印があるときは、矢印の幅だけ右を空ける
     link: `
-      flex items-center gap-2 rounded-md p-2
+      flex items-center gap-nav-item rounded-md p-nav-item
       hover:bg-hover
-      focus-visible:-outline-offset-2
-      group-has-[details]/item:me-10
+      focus-visible:outline-offset-inside
+      group-has-[details]/item:me-nav-row
       aria-[current=page]:bg-selected aria-[current=page]:font-semibold
     `,
     // リンクは文字の上にも余白を持つため、線の下の余白はそれと足して、線の上の余白と同じ幅になるようにする。どれかの余白を変えるときは、src/components/certifications.astro の root の余白も合わせる
@@ -56,7 +56,7 @@ const {
         href={getRelativeLocaleUrl(locale, target)}
         aria-current={path === target ? "page" : undefined}
       >
-        <Icon class={styles.icon} size={20} />
+        <Icon class={styles.icon} />
         {label}
       </a>
       {target === blogPath && <PostTree locale={locale} path={path} />}

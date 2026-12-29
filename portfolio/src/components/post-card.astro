@@ -17,6 +17,7 @@ const {
   } = Astro,
   { data } = entry,
   styles = {
+    date: "text-caption",
     // タイトルの行数がカードごとに違っても説明の位置がそろうよう、カードの下に寄せる
     description: "mbs-auto line-clamp-3 text-caption wrap-anywhere text-muted",
     root: "min-block-72",
@@ -25,7 +26,7 @@ const {
 ---
 
 <li class:list={[card.root, styles.root]} data-testid="card">
-  <PostDate date={data.date} locale={locale} />
+  <PostDate class={styles.date} date={data.date} locale={locale} />
   <h2 class={styles.title}>
     <a class={card.link} href={getRelativeLocaleUrl(locale, `${blogPath}/${slug}`)}>
       {data.title}

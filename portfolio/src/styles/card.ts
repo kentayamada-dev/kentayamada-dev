@@ -6,7 +6,7 @@ export const styles = {
     xl:grid-cols-2
   `,
   root: `
-    relative flex flex-col gap-3 rounded-md border border-line p-4
+    relative flex flex-col gap-3 rounded-md border border-line p-box
     hover:bg-card-hover
   `,
 };
