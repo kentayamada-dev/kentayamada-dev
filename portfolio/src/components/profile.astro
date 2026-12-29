@@ -18,8 +18,6 @@ interface Props {
 const styles = {
     avatar: "rounded-full border border-line",
     // 閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
-    // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白を src/components/header.astro の header の上の余白と同じにする。
-    // 開いたまま md 以上に広げたときに下端のリンクが上下にずれないよう、下の余白は sidebar の下の余白と同じにする。どちらかの余白を変えるときは、合わせる
     // 閉じたドロワーは、translate ではなく左端の位置で画面の外に置く。translate の値がサイドバーと違うと、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。左端の位置は static のサイドバーに効かない
     // 左端の位置を動かすと、フレームごとにレイアウトの計算が要るため、開け閉めで動かすのは translate だけにする https://web.dev/articles/animations-guide
     // JS が動かないと、開いたまま md 以上に広げても閉じず、static にしても最上位のレイヤーで absolute になる。画面の外に出ないよう、md 以上では左端の位置を戻し、translate も付けない https://www.w3.org/TR/2025/WD-css-position-4-20251007/#top-styling
@@ -36,7 +34,7 @@ const styles = {
     // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
     drawer: `
       group fixed -inset-s-88 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
-      border-e border-line bg-page px-6 py-4 text-foreground block-dvh inline-76
+      border-e border-line bg-page px-6 py-edge text-foreground block-dvh inline-76
       backdrop:bg-backdrop
       motion-safe:transition-[translate]
       max-md:shadow-drawer

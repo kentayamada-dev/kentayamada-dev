@@ -1,14 +1,13 @@
-import { themeStorageKey } from "@/components/theme/storage-key.ts";
+import { darkTheme, lightTheme, themeStorageKey } from "@/components/theme/saved-theme.ts";
 
-// 保存した配色は src/components/theme/script.astro が当てるため、このメニューを使うページでは、それも head に置く。
-// 保存する値を変えるときは src/components/theme/restore.ts も、クラス名の dark・light を変えるときはそれに加えて src/styles/global.css の dark の variant も合わせる
+// 保存した配色は src/components/theme/script.astro が当てるため、このメニューを使うページでは、それも head に置く
 const items = document.querySelectorAll<HTMLElement>("[data-menu=theme] [role=menuitemradio]"),
   readChoice = (): string => {
     const stored = localStorage.getItem(themeStorageKey);
-    if (stored === "true") {
+    if (stored === darkTheme.stored) {
       return "dark";
     }
-    if (stored === "false") {
+    if (stored === lightTheme.stored) {
       return "light";
     }
     return "system";
@@ -18,10 +17,12 @@ const items = document.querySelectorAll<HTMLElement>("[data-menu=theme] [role=me
   saveChoice = (choice?: string): void => {
     const isDark = choice === "dark",
       isLight = choice === "light";
-    root.classList.toggle("dark", isDark);
-    root.classList.toggle("light", isLight);
-    if (isDark || isLight) {
-      localStorage.setItem(themeStorageKey, String(isDark));
+    root.classList.toggle(darkTheme.className, isDark);
+    root.classList.toggle(lightTheme.className, isLight);
+    if (isDark) {
+      localStorage.setItem(themeStorageKey, darkTheme.stored);
+    } else if (isLight) {
+      localStorage.setItem(themeStorageKey, lightTheme.stored);
     } else {
       localStorage.removeItem(themeStorageKey);
     }

@@ -8,7 +8,7 @@
 
 /*
  * 変数は Tailwind ではなく src/layouts/base.astro の Font が head に書くため、Astro のドキュメントのとおり、@theme inline で値ではなく変数を参照させる。
- * 変数の名前を変えるときは、astro.config.ts と src/layouts/base.astro も合わせる
+ * 変数の名前を変えるときは、src/font.ts も合わせる
  * https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/fonts.mdx?plain=1
  */
 @theme inline {
@@ -28,8 +28,21 @@
 }
 
 /*
+ * 複数のコンポーネントでそろえる余白を、ここで決める。
+ * edge は、画面の上下の端からの余白。ドメインの行・年表の見出し・目次の上の端がそろい、目次はスクロールしても動かない。
+ * ドロワーを開いたときも、開いたまま md 以上に広げたときも、ドメインの行と下端のリンクが上下にずれない。
+ * gutter は、画面が md より狭いときの左右の余白。ヘッダーと年表の端をそろえる。
+ * icon-button は、アイコンのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる
+ */
+@theme {
+  --spacing-edge: 1rem;
+  --spacing-gutter: 1rem;
+  --spacing-icon-button: 0.5rem;
+}
+
+/*
  * メニューで選んだ配色（html の dark・light のクラス）を優先し、選んでいなければ OS の設定に従う。JS が動く前の表示も OS の設定に合わせるため、メディアクエリを使う。
- * クラス名を変えるときは、src/components/theme/restore.ts と src/components/theme/menu.ts も合わせる
+ * クラス名を変えるときは、src/components/theme/saved-theme.ts も合わせる
  */
 @custom-variant dark {
   &:where(.dark, .dark *) {

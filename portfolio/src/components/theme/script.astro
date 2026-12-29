@@ -1,8 +1,9 @@
 ---
 import { restoreTheme } from "@/components/theme/restore.ts";
-import { themeStorageKey } from "@/components/theme/storage-key.ts";
+import { darkTheme, lightTheme, themeStorageKey } from "@/components/theme/saved-theme.ts";
 
-const script = `(${restoreTheme.toString()})(${JSON.stringify(themeStorageKey)});`;
+const restoreArguments = JSON.stringify([themeStorageKey, darkTheme, lightTheme]),
+  script = `(${restoreTheme.toString()})(...${restoreArguments});`;
 ---
 
 {/*

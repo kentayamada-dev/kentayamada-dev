@@ -3,6 +3,7 @@ import CloseIcon from "@lucide/astro/icons/x";
 
 import DomainLink from "@/components/domain-link.astro";
 import type { Locale } from "@/locales.ts";
+import { classes as bar } from "@/styles/bar.ts";
 import { classes as drawerOnly } from "@/styles/drawer-only.ts";
 import { classes as iconButton } from "@/styles/icon-button.ts";
 
@@ -16,10 +17,9 @@ const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じ
     close: iconButton,
     label: "sr-only",
     // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
-    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す。
-    // 開いたまま md 以上に広げたときに、下の名前が上下にずれないよう、線と下の余白を src/components/header.astro の bar と同じにする。bar を変えるときは、合わせる
+    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
     root: `
-      flex items-center justify-between border-be border-line pbe-2
+      justify-between
       md:hidden
     `,
   },
@@ -29,7 +29,7 @@ const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じ
   { [locale]: closeLabel } = closeLabels;
 ---
 
-<div class:list={[drawerOnly, styles.root]} data-testid="drawer-bar">
+<div class:list={[drawerOnly, bar, styles.root]} data-testid="drawer-bar">
   <DomainLink locale={locale} />
   <button
     class={styles.close}

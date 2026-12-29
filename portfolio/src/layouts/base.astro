@@ -3,6 +3,7 @@ import "@/styles/global.css";
 import { Font } from "astro:assets";
 
 import ThemeScript from "@/components/theme/script.astro";
+import { fontVariable } from "@/font.ts";
 import type { Locale } from "@/locales.ts";
 
 interface Props {
@@ -32,7 +33,7 @@ const styles = {
     <slot name="head" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    <Font cssVariable="--font-noto-sans-jp" />
+    <Font cssVariable={fontVariable} />
     <ThemeScript />
   </head>
   <body class:list={[styles.body, layout]}>
