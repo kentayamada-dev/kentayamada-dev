@@ -48,7 +48,7 @@ for (const toc of document.querySelectorAll("[data-toc]")) {
         }
       }
     },
-    // scroll のたびに位置を読むと、いまの見出しが変わらなくても計算が走るため、境目を越えたときだけブラウザに知らせてもらう
+    // スクロールのたびに位置を読むと、いまの見出しが変わらなくても計算が走るため、境目を越えたときだけブラウザに知らせてもらう
     // https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API
     watch = (): void => {
       // 見出しによって scroll-margin を変えるときは、見張る範囲も見出しごとに分ける
@@ -91,11 +91,19 @@ for (const toc of document.querySelectorAll("[data-toc]")) {
       }
     };
 
-  if (tocShown.matches) {
-    watch();
-  } else {
-    tocShown.addEventListener("change", watch, { once: true });
-  }
+  // WebKit は、スタイルシートの読み込みを待たずにモジュールを動かすことがあり、見出しの scroll-margin を正しく読めないため、load まで待つ
+  // https://github.com/WebKit/WebKit/blob/956ade84f0fac485d2ba4d8b60431796b05c59bc/Source/WebCore/html/parser/HTMLScriptRunner.cpp#L194-L210
+  globalThis.addEventListener(
+    "load",
+    (): void => {
+      if (tocShown.matches) {
+        watch();
+      } else {
+        tocShown.addEventListener("change", watch, { once: true });
+      }
+    },
+    { once: true },
+  );
   // ページの終わりでほかの見出しを選んでも、スクロールの位置が変わらず、境目を越えないことがあるため、hashchange でも更新する
   globalThis.addEventListener("hashchange", update);
 }

@@ -155,10 +155,10 @@ test.describe("記事の目次が示す、いまの見出し", { tag: "@pages" }
 
     await expect.poll(readCurrent).toStrictEqual([first]);
   });
+});
 
-  test("リンクを選ばずにスクロールしても、いまの見出しを変える", async ({
-    page,
-  }): Promise<void> => {
+test.describe("リンクを選ばずにスクロールしたときの、記事の目次", { tag: "@pages" }, (): void => {
+  test("見出しを越えるといまの見出しにし、上に戻ると外す", async ({ page }): Promise<void> => {
     await page.setViewportSize(devices["Desktop Chrome"].viewport);
     await page.goto(firstArticle);
     const links = page.getByTestId("toc").getByRole("link"),
@@ -167,8 +167,8 @@ test.describe("記事の目次が示す、いまの見出し", { tag: "@pages" }
         return current;
       },
       [first = ""] = await links.evaluateAll(readTexts),
-      heading = page.getByRole("main").getByRole("heading", { exact: true, name: first });
-    await heading.evaluate((element): void => {
+      target = page.getByRole("main").getByRole("heading", { exact: true, name: first });
+    await target.evaluate((element): void => {
       element.scrollIntoView();
     });
 
