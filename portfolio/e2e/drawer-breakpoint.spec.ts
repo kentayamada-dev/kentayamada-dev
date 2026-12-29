@@ -1,5 +1,12 @@
 import { devices, expect, test } from "@playwright/test";
 
+interface Language {
+  readonly closeLabel: string;
+  readonly openLabel: string;
+  readonly path: string;
+  readonly title: string;
+}
+
 const {
     "Desktop Chrome": {
       viewport: { width },
@@ -14,14 +21,30 @@ const {
       element.style.transitionDelay = "60s";
     }
   },
+  languages: readonly Language[] = [
+    {
+      closeLabel: "Close",
+      openLabel: "Profile",
+      path: "/en/blog/",
+      title: "英語のページで md 以上に広げても、中身の縦の位置を変えない",
+    },
+    {
+      closeLabel: "閉じる",
+      openLabel: "プロフィール",
+      path: "/ja/blog/",
+      title: "日本語のページで md 以上に広げても、中身の縦の位置を変えない",
+    },
+  ],
   readShadow = (): string => {
     const { document: doc } = globalThis,
       drawer = doc.querySelector("#profile") ?? doc.documentElement;
     return globalThis.getComputedStyle(drawer).boxShadow;
   },
   // ドロワーとサイドバーの両方に出す中身の、画面のなかでの上端の位置を返す
-  readTops = (): number[] => {
+  readTops = async (): Promise<number[]> => {
     const { document: doc } = globalThis;
+    // 代わりのフォントで描かれているあいだは、文字の幅が違い、名前の折り返しが変わることがあるため、フォントを読み終えてから測る
+    await doc.fonts.ready;
     return [
       ...doc.querySelectorAll(
         "#profile img, [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-links]",
@@ -54,23 +77,25 @@ test.describe("閉じたまま切り替わるサイドバーとドロワー", { 
 });
 
 test.describe("開いたままサイドバーに切り替わるドロワー", { tag: "@pages" }, (): void => {
-  // 英語のページでは、名前がドロワーでだけ 2 行に折り返し、その下の位置が変わるため、日本語のページで見る
-  test("md 以上に広げても、中身の縦の位置を変えない", async ({ page }): Promise<void> => {
-    await page.setViewportSize(narrow);
-    await page.goto("/ja/blog/");
-    await page.getByRole("button", { name: "プロフィール" }).click();
-    const before = await page.evaluate(readTops);
-    await page.setViewportSize(wide);
+  // 名前の長さは言語で違い、ドロワーでだけ折り返すと、その下の位置が変わるため、どちらの言語でも見る
+  for (const { closeLabel, openLabel, path, title } of languages) {
+    test(title, async ({ page }): Promise<void> => {
+      await page.setViewportSize(narrow);
+      await page.goto(path);
+      await page.getByRole("button", { name: openLabel }).click();
+      const before = await page.evaluate(readTops);
+      await page.setViewportSize(wide);
 
-    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
-    // 幅が変わってからドロワーが閉じるまでのあいだに読むと、途中の位置になることがあるため、そろうのを待つ
-    await expect
-      .poll(async (): Promise<number[]> => {
-        const tops = await page.evaluate(readTops);
-        return tops;
-      })
-      .toStrictEqual(before);
-  });
+      await expect.soft(page.getByRole("button", { name: closeLabel })).toBeHidden();
+      // 幅が変わってからドロワーが閉じるまでのあいだに読むと、途中の位置になることがあるため、そろうのを待つ
+      await expect
+        .poll(async (): Promise<number[]> => {
+          const tops = await page.evaluate(readTops);
+          return tops;
+        })
+        .toStrictEqual(before);
+    });
+  }
 
   test("md 以上に広げると、影をすぐに消す", async ({ page }): Promise<void> => {
     await page.setViewportSize(narrow);

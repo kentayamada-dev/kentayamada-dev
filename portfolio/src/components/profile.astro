@@ -21,7 +21,7 @@ const styles = {
     // 開いたときにドメインと × の行がページのヘッダーの行と同じ高さに来るよう、上の余白を src/components/header.astro の header の上の余白と同じにする。
     // 開いたまま md 以上に広げたときに下端のリンクが上下にずれないよう、下の余白は sidebar の下の余白と同じにする。どちらかの余白を変えるときは、合わせる
     // 画面の外には translate で動かさない。サイドバーでは打ち消すことになり、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。inset は static のサイドバーに効かず、打ち消さずに済む
-    // 幅（inline-72）を変えるときは、閉じたときの位置（-inset-s-72）も同じ大きさにする
+    // 名前がドロワーでだけ折り返すと、開いたまま md 以上に広げたときに下の中身が上下にずれるため、幅は、どの言語の名前も 1 行に収まる大きさにする。幅（inline-*）を変えるときは、閉じたときの位置（-inset-s-*）も同じ大きさにする
     // 影は、閉じたドロワーにも付けると画面の左の端にはみ出すため、開いたときだけ付ける。開いたまま md 以上に広げたとき、消えていく影がサイドバーのまわりに見えないよう、md:transition-none ですぐに消す
     // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
     // https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
@@ -31,8 +31,8 @@ const styles = {
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
     // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
     drawer: `
-      group fixed -inset-s-72 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
-      border-e border-line bg-page px-6 py-4 text-foreground block-dvh inline-72
+      group fixed -inset-s-76 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
+      border-e border-line bg-page px-6 py-4 text-foreground block-dvh inline-76
       backdrop:bg-backdrop
       open:inset-s-0 open:shadow-drawer
       motion-safe:transition-[inset-inline-start,box-shadow]
