@@ -74,6 +74,16 @@ report_defined_drift() {
   report_drift "${subject}" "${desired}" "${actual}"
 }
 
+validate_names() {
+  local file
+  for file in "$@"; do
+    if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
+      echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
+      return 1
+    fi
+  done
+}
+
 # 名前の配列の JSON を標準入力から読み、2 回以上ある名前を 1 行に 1 つずつ返す
 duplicate_names() {
   jq -r 'group_by(.) | map(select(length > 1) | .[0]) | .[]'
@@ -90,12 +100,7 @@ sync_rulesets() {
   # 途中まで適用した状態で止まらないよう、作成・更新・削除の前にすべての定義と照合先を検査する
   local file names='[]' duplicates
   if ${has_definitions}; then
-    for file in "${files[@]}"; do
-      if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
-        echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
-        return 1
-      fi
-    done
+    validate_names "${files[@]}"
     names=$(jq -cs 'map(.name)' "${files[@]}")
   fi
   duplicates=${ duplicate_names <<<"${names}";}
@@ -286,16 +291,11 @@ sync_actions() {
 actions_policies_dir="${settings_dir}/actions-policies"
 
 validate_actions_policies() {
-  local files=("${actions_policies_dir}"/*.json) file names duplicates
+  local files=("${actions_policies_dir}"/*.json) names duplicates
   if ((${#files[@]} == 0)); then
     return 0
   fi
-  for file in "${files[@]}"; do
-    if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
-      echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
-      return 1
-    fi
-  done
+  validate_names "${files[@]}"
   names=$(jq -cs 'map(.name)' "${files[@]}")
   duplicates=${ duplicate_names <<<"${names}";}
   if [[ -n ${duplicates} ]]; then
