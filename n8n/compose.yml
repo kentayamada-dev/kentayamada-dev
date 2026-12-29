@@ -27,8 +27,8 @@ services:
       # n8n の前にあるリバースプロキシ（cloudflared）の数
       # https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/configure-webhook-urls-with-reverse-proxy
       N8N_PROXY_HOPS: "1"
-      GENERIC_TIMEZONE: "Asia/Tokyo"
-      TZ: "Asia/Tokyo"
+      GENERIC_TIMEZONE: &timezone "Asia/Tokyo"
+      TZ: *timezone
       N8N_WEBHOOK_URL: "https://${SUBDOMAIN:?.env に設定してください}.${DOMAIN_NAME:?.env に設定してください}/"
       # 匿名の利用状況を n8n に送らせない。版は Renovate で上げるため、新しい版の確認もさせない
       # https://github.com/n8n-io/n8n/blob/n8n@2.48.4/packages/@n8n/config/src/configs/diagnostics.config.ts#L16-L18 https://github.com/n8n-io/n8n/blob/n8n@2.48.4/packages/@n8n/config/src/configs/version-notifications.config.ts#L5-L7

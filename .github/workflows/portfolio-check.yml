@@ -99,7 +99,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-report-${{ matrix.browser }}"
-          path: "portfolio/playwright-report/"
+          path: &playwright-report "portfolio/playwright-report/"
       # --project は test:visual の最後のコマンドにだけ付く。基準をどのジョブでも Chromium で撮るため、package.json の test:visual を変えるときは、比べるコマンドを最後に置く
       - env:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
@@ -113,7 +113,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-visual-report-${{ matrix.browser }}"
-          path: "portfolio/playwright-report/"
+          path: *playwright-report
     strategy:
       # 1 つのブラウザで失敗しても、ほかのブラウザの結果も見られるよう、残りのジョブを取り消させない
       fail-fast: false
@@ -128,6 +128,9 @@ jobs:
     timeout-minutes: 15
   # 計測に時間のかかる Lighthouse を、ほかの検査と並べて動かすため、ジョブを分ける。モバイルとデスクトップも、別のランナーで並べて計測する
   portfolio-lighthouse:
+    env:
+      # portfolio/ から見たパス。変えるときは、lighthouserc.yaml の outputDir と、portfolio/.gitignore も合わせる
+      lighthouse_report_dir: "lighthouse-report"
     # 判定が失敗したときも飛ばされるが、portfolio-check が失敗と報告する
     if: "needs.portfolio-changes.outputs.changed != 'false'"
     name: "portfolio-lighthouse (${{ matrix.form-factor }})"
@@ -156,7 +159,7 @@ jobs:
           preset: "${{ matrix.preset }}"
         id: "lighthouse"
         run: |
-          args=(--upload.outputDir="lighthouse-report/${form_factor}")
+          args=(--upload.outputDir="${lighthouse_report_dir}/${form_factor}")
           if [[ -n ${preset} ]]; then
             args+=(--collect.settings.preset="${preset}")
           fi
@@ -167,7 +170,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "lighthouse-report-${{ matrix.form-factor }}"
-          path: "portfolio/lighthouse-report/"
+          path: "portfolio/${{ env.lighthouse_report_dir }}/"
     strategy:
       # モバイルで失敗しても、デスクトップの結果も見られるよう、もう一方の計測を取り消させない
       fail-fast: false

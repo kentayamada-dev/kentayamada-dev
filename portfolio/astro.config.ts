@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
+import { fontVariable } from "./src/font.ts";
 import type { Locale } from "./src/locales.ts";
 import { defaultLocale, locales } from "./src/locales.ts";
 
@@ -47,8 +48,7 @@ const bodyFontWeight = 400,
     // https://github.com/unjs/unifont/blob/v1.0.3/src/providers/npm.ts https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/assets/fonts/infra/cached-font-fetcher.ts#L38-L41
     fonts: [
       {
-        // 変えるときは、src/layouts/base.astro の Font と src/styles/global.css の --font-sans も合わせる
-        cssVariable: "--font-noto-sans-jp",
+        cssVariable: fontVariable,
         name: "Noto Sans JP",
         // Astro は代わりの Arial の size-adjust を Noto Sans JP の 1 つのファイルで測った文字の幅から決め、ここでは 197% になる。
         // 読み込むまで文字が約 2 倍で描かれ、横にはみ出すため、拡大しない sans-serif で描かせる

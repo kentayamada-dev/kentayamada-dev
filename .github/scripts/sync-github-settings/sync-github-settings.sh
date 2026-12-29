@@ -74,6 +74,21 @@ report_defined_drift() {
   report_drift "${subject}" "${desired}" "${actual}"
 }
 
+validate_names() {
+  local file
+  for file in "$@"; do
+    if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
+      echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
+      return 1
+    fi
+  done
+}
+
+# 名前の配列の JSON を標準入力から読み、2 回以上ある名前を 1 行に 1 つずつ返す
+duplicate_names() {
+  jq -r 'group_by(.) | map(select(length > 1) | .[0]) | .[]'
+}
+
 settings_dir=.github/settings
 
 sync_rulesets() {
@@ -85,15 +100,10 @@ sync_rulesets() {
   # 途中まで適用した状態で止まらないよう、作成・更新・削除の前にすべての定義と照合先を検査する
   local file names='[]' duplicates
   if ${has_definitions}; then
-    for file in "${files[@]}"; do
-      if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
-        echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
-        return 1
-      fi
-    done
+    validate_names "${files[@]}"
     names=$(jq -cs 'map(.name)' "${files[@]}")
   fi
-  duplicates=$(jq -r 'group_by(.) | map(select(length > 1) | .[0]) | .[]' <<<"${names}")
+  duplicates=${ duplicate_names <<<"${names}";}
   if [[ -n ${duplicates} ]]; then
     echo "エラー: 同じ name のルールセットが複数のファイルにあります: ${duplicates}" >&2
     return 1
@@ -101,9 +111,10 @@ sync_rulesets() {
 
   # includes_parents のデフォルトは true で、Organization のルールセットも返り、名前が同じだと誤って照合するため外す
   # https://docs.github.com/en/rest/repos/rules?apiVersion=2022-11-28#get-all-repository-rulesets
-  local existing
+  local existing matched_names
   existing=${ gh_get 'ルールセットの一覧の取得' --paginate --slurp 'repos/{owner}/{repo}/rulesets?includes_parents=false&per_page=100';}
-  duplicates=$(jq -r --argjson names "${names}" '[.[][] | .name | select(IN($names[]))] | group_by(.) | map(select(length > 1) | .[0]) | .[]' <<<"${existing}")
+  matched_names=$(jq -c --argjson names "${names}" '[.[][] | .name | select(IN($names[]))]' <<<"${existing}")
+  duplicates=${ duplicate_names <<<"${matched_names}";}
   if [[ -n ${duplicates} ]]; then
     echo "エラー: GitHub に同じ名前のルールセットが複数あり、更新先を決められません: ${duplicates}" >&2
     return 1
@@ -280,17 +291,13 @@ sync_actions() {
 actions_policies_dir="${settings_dir}/actions-policies"
 
 validate_actions_policies() {
-  local files=("${actions_policies_dir}"/*.json) file duplicates
+  local files=("${actions_policies_dir}"/*.json) names duplicates
   if ((${#files[@]} == 0)); then
     return 0
   fi
-  for file in "${files[@]}"; do
-    if ! jq -e '.name | type == "string" and length > 0' "${file}" >/dev/null; then
-      echo "エラー: ${file} は name（空でない文字列）を持つ JSON オブジェクトではありません" >&2
-      return 1
-    fi
-  done
-  duplicates=$(jq -rs 'map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' "${files[@]}")
+  validate_names "${files[@]}"
+  names=$(jq -cs 'map(.name)' "${files[@]}")
+  duplicates=${ duplicate_names <<<"${names}";}
   if [[ -n ${duplicates} ]]; then
     echo "エラー: 同じ name の Actions のポリシーが複数のファイルにあります: ${duplicates}" >&2
     return 1
@@ -353,8 +360,9 @@ validate_labels() {
     echo "エラー: ${labels_definition} は、name（空でない文字列）・color（6 桁の 16 進数）・description（文字列。省略可）だけを持つオブジェクトの配列ではありません" >&2
     return 1
   fi
-  local duplicates
-  duplicates=$(jq -r 'map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' "${labels_definition}")
+  local names duplicates
+  names=$(jq -c 'map(.name)' "${labels_definition}")
+  duplicates=${ duplicate_names <<<"${names}";}
   if [[ -n ${duplicates} ]]; then
     echo "エラー: 同じ名前のラベルが ${labels_definition} に複数あります: ${duplicates}" >&2
     return 1
@@ -438,8 +446,9 @@ validate_environments() {
     echo "エラー: ${environments_definition} は、name（空でない文字列）・deployment_branch_policy（null か、protected_branches と custom_branch_policies の一方だけが true のオブジェクト）・branch_policies（custom_branch_policies が true のときだけ書く、name と type（branch か tag）を持つオブジェクトの配列）だけを持つオブジェクトの配列ではありません" >&2
     return 1
   fi
-  local duplicates
-  duplicates=$(jq -r 'map(.name) | group_by(.) | map(select(length > 1) | .[0]) | .[]' "${environments_definition}")
+  local names duplicates
+  names=$(jq -c 'map(.name)' "${environments_definition}")
+  duplicates=${ duplicate_names <<<"${names}";}
   if [[ -n ${duplicates} ]]; then
     echo "エラー: 同じ名前の environment が ${environments_definition} に複数あります: ${duplicates}" >&2
     return 1
