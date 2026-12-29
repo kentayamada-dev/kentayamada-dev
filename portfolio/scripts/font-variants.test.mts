@@ -17,7 +17,7 @@ describe("並べる範囲", (): void => {
     ]);
   });
 
-  // ÿ（U+FF）は latin の U+0000-00FF の終わり、Ā（U+100）は latin-ext の U+0100-02BA の始まり。どちらも、59 番の U+fe-102 にも入る
+  // 範囲の端の文字を試す。ÿ（U+FF）は latin の終わり、Ā（U+100）は latin-ext の始まりで、どちらも 59 番の範囲にも入る
   test("範囲の両端の文字も、その範囲に入れる", (): void => {
     expect(notoSansJpVariants([400], ["ÿ"])).toMatchObject([
       { src: ["@fontsource/noto-sans-jp/files/noto-sans-jp-59-400-normal.woff2"] },
@@ -32,17 +32,17 @@ describe("並べる範囲", (): void => {
 
 describe("並べる範囲がないとき", (): void => {
   test("文章がないか空なら、失敗する", (): void => {
-    expect((): unknown => notoSansJpVariants([400], [])).toThrow(
-      "@fontsource/noto-sans-jp の範囲に入る文字がありません",
-    );
-    expect((): unknown => notoSansJpVariants([400], [""])).toThrow(
-      "@fontsource/noto-sans-jp の範囲に入る文字がありません",
-    );
+    expect((): void => {
+      notoSansJpVariants([400], []);
+    }).toThrow("@fontsource/noto-sans-jp の範囲に入る文字がありません");
+    expect((): void => {
+      notoSansJpVariants([400], [""]);
+    }).toThrow("@fontsource/noto-sans-jp の範囲に入る文字がありません");
   });
 
-  test("Noto Sans JP にない文字だけなら、失敗する", (): void => {
-    expect((): unknown => notoSansJpVariants([400], ["😀"])).toThrow(
-      "@fontsource/noto-sans-jp の範囲に入る文字がありません",
-    );
+  test("フォントにない文字だけなら、失敗する", (): void => {
+    expect((): void => {
+      notoSansJpVariants([400], ["😀"]);
+    }).toThrow("@fontsource/noto-sans-jp の範囲に入る文字がありません");
   });
 });

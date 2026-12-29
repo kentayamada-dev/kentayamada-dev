@@ -9,7 +9,7 @@ interface FontVariant {
 }
 
 const hexadecimal = 16,
-  // unicode.json の範囲（"U+4e9c,U+5f27-5f29" のように、1 文字か両端をカンマで並べたもの）に、文字のどれかが入るかを返す
+  // 範囲（"U+4e9c,U+5f27-5f29" のように、1 文字か両端をカンマで並べたもの）に、文字のどれかが入るかを返す
   includesAny = (unicodeRange: string, codePoints: readonly number[]): boolean =>
     unicodeRange.split(",").some((part): boolean => {
       const [from = "", to = from] = part.replace("U+", "").split("-"),

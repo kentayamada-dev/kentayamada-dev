@@ -16,7 +16,7 @@ const readUncovered = (): string[] => {
     } = globalThis,
     characters = [...new Set(body.textContent)],
     hexadecimal = 16,
-    // unicodeRange は、"U+0-FF, U+131" のように、1 文字か両端の 16 進数をカンマで並べた文字列
+    // 範囲は、"U+0-FF, U+131" のように、1 文字か両端の 16 進数をカンマで並べた文字列
     ranges = [...fonts].flatMap(({ unicodeRange }): string[] => unicodeRange.split(","));
   return characters.filter((character): boolean => {
     const codePoint = Number(character.codePointAt(beginning));
