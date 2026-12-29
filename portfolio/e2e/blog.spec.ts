@@ -157,6 +157,32 @@ test.describe("記事の目次が示す、いまの見出し", { tag: "@pages" }
   });
 });
 
+test.describe("リンクを選ばずにスクロールしたときの、記事の目次", { tag: "@pages" }, (): void => {
+  test("見出しを越えるといまの見出しにし、上に戻ると外す", async ({ page }): Promise<void> => {
+    await page.setViewportSize(devices["Desktop Chrome"].viewport);
+    await page.goto(firstArticle);
+    const links = page.getByTestId("toc").getByRole("link"),
+      readCurrent = async (): Promise<string[]> => {
+        const current = await links.evaluateAll(readCurrentLinks);
+        return current;
+      },
+      [first = ""] = await links.evaluateAll(readTexts),
+      target = page.getByRole("main").getByRole("heading", { exact: true, name: first });
+    await target.evaluate((element): void => {
+      element.scrollIntoView();
+    });
+
+    await expect.poll(readCurrent).toStrictEqual([first]);
+
+    await page.evaluate((): void => {
+      const { document: doc } = globalThis;
+      doc.documentElement.scrollIntoView();
+    });
+
+    await expect.poll(readCurrent).toStrictEqual([]);
+  });
+});
+
 test.describe("記事の目次のアクセシビリティ", { tag: "@pages" }, (): void => {
   // 狭い画面では隠れていて、ページ全体の検査では調べられないため、見える状態で検査する。このテストをやめるときは、e2e/pages.spec.ts で目次を検査から外すのもやめる
   test("いまの見出しを示した状態で、ライトとダークの配色で、アクセシビリティの違反がない", async ({

@@ -26,13 +26,13 @@ for (const container of document.querySelectorAll("[data-menu]")) {
       // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
       // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
       place = (): void => {
+        // 書いたあとに読むと、ブラウザがレイアウトをその場で計算し直すため、すべて読んでから書く
+        // https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing
         const box = button.getBoundingClientRect(),
-          pageWidth = document.documentElement.clientWidth;
-        menu.style.setProperty(
-          "--menu-x",
-          `${String(pageWidth - box.right - globalThis.scrollX)}px`,
-        );
-        menu.style.setProperty("--menu-y", `${String(box.bottom + globalThis.scrollY)}px`);
+          menuX = document.documentElement.clientWidth - box.right - globalThis.scrollX,
+          menuY = box.bottom + globalThis.scrollY;
+        menu.style.setProperty("--menu-x", `${String(menuX)}px`);
+        menu.style.setProperty("--menu-y", `${String(menuY)}px`);
       };
 
     menu.addEventListener("beforetoggle", (toggled): void => {
