@@ -23,7 +23,7 @@
     "@astrojs/rss": "4.0.20",
     "@lucide/astro": "1.93.0",
     "@tailwindcss/typography": "0.5.20",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
