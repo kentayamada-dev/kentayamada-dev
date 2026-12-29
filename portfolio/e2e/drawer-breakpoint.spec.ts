@@ -7,6 +7,11 @@ interface Language {
   readonly title: string;
 }
 
+interface Side {
+  readonly left: number;
+  readonly shadow: string;
+}
+
 const {
     "Desktop Chrome": {
       viewport: { width },
@@ -35,10 +40,14 @@ const {
       title: "日本語のページで md 以上に広げても、中身の縦の位置を変えない",
     },
   ],
-  readShadow = (): string => {
+  readSide = (): Side => {
     const { document: doc } = globalThis,
-      drawer = doc.querySelector("#profile") ?? doc.documentElement;
-    return globalThis.getComputedStyle(drawer).boxShadow;
+      drawer = doc.querySelector("#profile") ?? doc.documentElement,
+      image = drawer.querySelector("img") ?? doc.documentElement;
+    return {
+      left: Math.round(image.getBoundingClientRect().left),
+      shadow: globalThis.getComputedStyle(drawer).boxShadow,
+    };
   },
   // ドロワーとサイドバーの両方に出す中身の、画面のなかでの上端の位置を返す
   readTops = async (): Promise<number[]> => {
@@ -97,18 +106,22 @@ test.describe("開いたままサイドバーに切り替わるドロワー", { 
     });
   }
 
-  test("md 以上に広げると、影をすぐに消す", async ({ page }): Promise<void> => {
-    await page.setViewportSize(narrow);
+  test("md 以上に広げると、横に滑らせず、影も残さない", async ({ page }): Promise<void> => {
+    await page.setViewportSize(wide);
     await page.goto("/ja/");
+    const { left } = await page.evaluate(readSide);
+    await page.setViewportSize(narrow);
     await page.getByRole("button", { name: "プロフィール" }).click();
+    // 開ききる前に広げると、動く差が小さく、横に滑っても気づけないことがあるため、名前がすべて見えるまで待つ
+    await expect(page.getByRole("heading", { name: "山田健太" })).toBeInViewport({ ratio: 1 });
     await page.evaluate(holdTransitions);
     await page.setViewportSize(wide);
 
     await expect
-      .poll(async (): Promise<string> => {
-        const shadow = await page.evaluate(readShadow);
-        return shadow;
+      .poll(async (): Promise<Side> => {
+        const side = await page.evaluate(readSide);
+        return side;
       })
-      .toBe("none");
+      .toStrictEqual({ left, shadow: "none" });
   });
 });
