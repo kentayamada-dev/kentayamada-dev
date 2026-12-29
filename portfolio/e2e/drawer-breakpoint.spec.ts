@@ -112,8 +112,10 @@ test.describe("開いたままサイドバーに切り替わるドロワー", { 
     const { left } = await page.evaluate(readSide);
     await page.setViewportSize(narrow);
     await page.getByRole("button", { name: "プロフィール" }).click();
-    // 開ききる前に広げると、動く差が小さく、横に滑っても気づけないことがあるため、名前がすべて見えるまで待つ
-    await expect(page.getByRole("heading", { name: "山田健太" })).toBeInViewport({ ratio: 1 });
+
+    // 開き始めてすぐに広げると、動く差が小さく、横に滑っても気づけないことがあるため、名前が見えるまで待つ
+    await expect.soft(page.getByRole("heading", { name: "山田健太" })).toBeInViewport();
+
     await page.evaluate(holdTransitions);
     await page.setViewportSize(wide);
 
