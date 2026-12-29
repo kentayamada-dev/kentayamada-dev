@@ -1,7 +1,11 @@
 import { devices, expect, test } from "@playwright/test";
 
-const { viewport: narrow } = devices["Pixel 10"],
-  { width } = devices["Desktop Chrome"].viewport,
+const {
+    "Desktop Chrome": {
+      viewport: { width },
+    },
+    "Pixel 10": { viewport: narrow },
+  } = devices,
   // どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
   // ドロワーと中身のトランジションの始まりを、テストが終わるまで遅らせ、動く前の見た目で止める
   holdTransitions = (): void => {
