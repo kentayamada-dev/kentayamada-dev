@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
+import { siteTexts } from "./scripts/site-texts.mts";
 import { fontVariable } from "./src/font.ts";
 import type { Locale } from "./src/locales.ts";
 import { defaultLocale, locales } from "./src/locales.ts";
@@ -54,7 +55,7 @@ const bodyFontWeight = 400,
         // 読み込むまで文字が約 2 倍で描かれ、横にはみ出すため、拡大しない sans-serif で描かせる
         // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/core/collect-component-data.ts#L47-L63 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/core/optimize-fallbacks.ts#L145 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/infra/capsize-font-metrics-resolver.ts#L50-L51 https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/assets/fonts/infra/capsize-font-metrics-resolver.ts#L72-L78
         optimizedFallbacks: false,
-        options: { variants: notoSansJpVariants([bodyFontWeight, boldFontWeight]) },
+        options: { variants: notoSansJpVariants([bodyFontWeight, boldFontWeight], siteTexts) },
         provider: fontProviders.local(),
       },
     ],
