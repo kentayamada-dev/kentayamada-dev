@@ -21,9 +21,7 @@ const styles = {
     // 閉じたドロワーは、translate ではなく左端の位置で画面の外に置く。translate の値がサイドバーと違うと、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。左端の位置は static のサイドバーに効かない
     // 左端の位置を動かすと、フレームごとにレイアウトの計算が要るため、開け閉めで動かすのは translate だけにする https://web.dev/articles/animations-guide
     // JS が動かないと、開いたまま md 以上に広げても閉じず、static にしても最上位のレイヤーで absolute になる。画面の外に出ないよう、md 以上では左端の位置を戻し、translate も付けない https://www.w3.org/TR/2025/WD-css-position-4-20251007/#top-styling
-    // 名前がドロワーでだけ折り返すと、開いたまま md 以上に広げたときに下の中身が上下にずれるため、幅は、どの言語の名前も 1 行に収まる大きさにする
     // 影は、開け閉めに合わせて濃さを変えると、フレームごとに描き直しになるため、閉じたドロワーにも付けたままにする https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas
-    // 閉じたドロワーの影が画面の左の端にはみ出さないよう、閉じたときの位置（-inset-s-*）と動かす長さ（translate-x-*）は、幅（inline-*）に影の広がりを足した大きさにする。影は、ぼかしの大きさの 1.5 倍ほど先まで薄く残る。幅か、src/styles/global.css の --shadow-drawer を変えるときは、どちらも合わせる
     // 開いたまま md 以上に広げると translate が none に戻るため、サイドバーが横に滑って見えないよう、md:transition-none で止める
     // 閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
     // https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
@@ -33,12 +31,12 @@ const styles = {
     // 資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
     // 低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする。src/styles/global.css の枠の太さかすき間を変えるときは、どちらも合わせる
     drawer: `
-      group fixed -inset-s-88 inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto rounded-e-xl
-      border-e border-line bg-page px-6 py-edge text-foreground block-dvh inline-76
+      group fixed -inset-s-drawer-offset inset-bs-0 z-10 flex scroll-py-1 flex-col overflow-y-auto
+      rounded-e-xl border-e border-line bg-page px-6 py-edge text-foreground block-dvh inline-drawer
       backdrop:bg-backdrop
       motion-safe:transition-[translate]
       max-md:shadow-drawer
-      max-md:open:translate-x-88
+      max-md:open:translate-x-drawer-offset
       md:static md:inset-s-0 md:z-auto md:-mx-1 md:flex-1 md:rounded-none md:border-0 md:px-1
       md:py-0 md:transition-none md:block-auto md:inline-auto
     `,
