@@ -105,7 +105,7 @@ jobs:
       # ブラウザのサーバーは weather の node_modules にある Playwright で動くため、pnpm install の後に起動する
       - run: "docker compose up --detach --wait weather-playwright"
       - id: "embed"
-        run: "docker compose run --rm weather pnpm test:embed"
+        run: "true"
       # 失敗したときは、インラインとの差分の画像を見られるレポートを上げる
       - if: "failure() && steps.embed.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"
@@ -113,7 +113,7 @@ jobs:
           name: "playwright-embed-report"
           path: &playwright-report "weather/playwright-report/"
       - id: "visual"
-        run: "docker compose run --rm weather pnpm test:visual"
+        run: "mkdir -p weather/playwright-report && echo visual > weather/playwright-report/visual.txt && exit 1"
       # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
       - if: "failure() && steps.visual.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"

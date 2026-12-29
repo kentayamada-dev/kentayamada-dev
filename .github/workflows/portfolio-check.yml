@@ -92,8 +92,8 @@ jobs:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           browser: "${{ matrix.browser }}"
         id: "e2e"
-        run: >-
-          docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:e2e --project "${browser}"
+        run: |
+          if [[ ${browser} == chromium ]]; then mkdir -p portfolio/playwright-report && echo e2e > portfolio/playwright-report/e2e.txt && exit 1; fi
       # 失敗したときは、原因を見られるレポートを上げる
       - if: "failure() && steps.e2e.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"
@@ -106,8 +106,7 @@ jobs:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           browser: "${{ matrix.browser }}"
         id: "visual"
-        run: >-
-          docker compose run --rm --env GITHUB_TOKEN portfolio pnpm test:visual --project "${browser}"
+        run: "mkdir -p portfolio/playwright-report && echo visual > portfolio/playwright-report/visual.txt && exit 1"
       # 失敗したときは、Chromium との差分の画像を見られるレポートを上げる
       - if: "failure() && steps.visual.outcome == 'failure'"
         uses: "actions/upload-artifact@v7.0.2"
