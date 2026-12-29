@@ -9,7 +9,7 @@ data "oci_core_images" "ubuntu" {
   compartment_id           = local.compartment_id
   operating_system         = "Canonical Ubuntu"
   operating_system_version = "26.04 Minimal aarch64"
-  shape                    = "VM.Standard.A1.Flex"
+  shape                    = local.instance_shape
   sort_by                  = "TIMECREATED"
   sort_order               = "DESC"
 
@@ -25,7 +25,7 @@ resource "oci_core_instance" "n8n" {
   compartment_id      = local.compartment_id
   availability_domain = local.availability_domain
   fault_domain        = "FAULT-DOMAIN-2"
-  shape               = "VM.Standard.A1.Flex"
+  shape               = local.instance_shape
   extended_metadata   = {}
   freeform_tags       = local.tags
   security_attributes = {}

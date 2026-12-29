@@ -111,7 +111,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-embed-report"
-          path: "weather/playwright-report/"
+          path: &playwright-report "weather/playwright-report/"
       - id: "visual"
         run: "docker compose run --rm weather pnpm test:visual"
       # 失敗したときは、ブラウザごとの差分の画像を見られるレポートを上げる
@@ -119,7 +119,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-visual-report"
-          path: "weather/playwright-report/"
+          path: *playwright-report
     timeout-minutes: 15
 name: "weather の型・静的解析・テスト・ビルドの検査"
 on:

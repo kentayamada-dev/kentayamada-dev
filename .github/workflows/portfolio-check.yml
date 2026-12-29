@@ -99,7 +99,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-report-${{ matrix.browser }}"
-          path: "portfolio/playwright-report/"
+          path: &playwright-report "portfolio/playwright-report/"
       # --project は test:visual の最後のコマンドにだけ付く。基準をどのジョブでも Chromium で撮るため、package.json の test:visual を変えるときは、比べるコマンドを最後に置く
       - env:
           # プロジェクトのページに並べるピンを、ビルドのときに GitHub から取るため
@@ -113,7 +113,7 @@ jobs:
         uses: "actions/upload-artifact@v7.0.2"
         with:
           name: "playwright-visual-report-${{ matrix.browser }}"
-          path: "portfolio/playwright-report/"
+          path: *playwright-report
     strategy:
       # 1 つのブラウザで失敗しても、ほかのブラウザの結果も見られるよう、残りのジョブを取り消させない
       fail-fast: false
