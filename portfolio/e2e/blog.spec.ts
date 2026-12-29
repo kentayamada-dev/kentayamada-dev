@@ -155,6 +155,32 @@ test.describe("記事の目次が示す、いまの見出し", { tag: "@pages" }
 
     await expect.poll(readCurrent).toStrictEqual([first]);
   });
+
+  test("リンクを選ばずにスクロールしても、いまの見出しを変える", async ({
+    page,
+  }): Promise<void> => {
+    await page.setViewportSize(devices["Desktop Chrome"].viewport);
+    await page.goto(firstArticle);
+    const links = page.getByTestId("toc").getByRole("link"),
+      readCurrent = async (): Promise<string[]> => {
+        const current = await links.evaluateAll(readCurrentLinks);
+        return current;
+      },
+      [first = ""] = await links.evaluateAll(readTexts),
+      heading = page.getByRole("main").getByRole("heading", { exact: true, name: first });
+    await heading.evaluate((element): void => {
+      element.scrollIntoView();
+    });
+
+    await expect.poll(readCurrent).toStrictEqual([first]);
+
+    await page.evaluate((): void => {
+      const { document: doc } = globalThis;
+      doc.documentElement.scrollIntoView();
+    });
+
+    await expect.poll(readCurrent).toStrictEqual([]);
+  });
 });
 
 test.describe("記事の目次のアクセシビリティ", { tag: "@pages" }, (): void => {
