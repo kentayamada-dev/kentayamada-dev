@@ -16,7 +16,7 @@ data "oci_core_images" "ubuntu" {
   lifecycle {
     postcondition {
       condition     = length(self.images) > 0
-      error_message = "Canonical Ubuntu 26.04 Minimal aarch64 のイメージが見つかりません。"
+      error_message = "${self.operating_system} ${self.operating_system_version} のイメージが見つかりません。"
     }
   }
 }
