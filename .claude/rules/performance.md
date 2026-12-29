@@ -10,7 +10,7 @@ JS と、ブラウザによるレイアウトや描画の計算を、できる�
 - HTML と CSS だけでできることに、JS を使わない。ポップオーバー・`<details>`・メディアクエリなどで作れないかを、先に調べる
 - JS は、フォーカスの移動やキーボードの操作など、HTML と CSS だけでは足りないところにだけ使う
 - 動かすのは `translate`・`rotate`・`scale`・`opacity` だけにする。ほかのプロパティを動かすと、フレームごとにレイアウトの計算か描き直しが要る
-  - `visibility` は途中の値がなく、切り替わるときに描き直すだけなので、動きに合わせて遅らせてよい
+  - `visibility` は途中の値がなく、切り替わるときに描き直すだけなので、動きが終わるまで遅らせてよい
 - スクロールのたびに要素の位置を調べない。`IntersectionObserver` などを使い、変わったときだけ処理する
 - JS で位置や大きさを読む処理は、スタイルを書く処理より前にまとめる。あとに読むと、その場でレイアウトの計算が走る
 - 減らすと見た目やアクセシビリティを損なうか、対象のブラウザで動かなくなるときは、その内容を示して、ユーザーに選んでもらう
@@ -43,9 +43,10 @@ JS で位置を渡すときは、次のように、すべて読んでから書�
 
 ```ts
 const box = button.getBoundingClientRect(),
-  { scrollX, scrollY } = globalThis;
-menu.style.setProperty("--menu-x", `${String(box.left + scrollX)}px`);
-menu.style.setProperty("--menu-y", `${String(box.bottom + scrollY)}px`);
+  menuX = box.left + globalThis.scrollX,
+  menuY = box.bottom + globalThis.scrollY;
+menu.style.setProperty("--menu-x", `${String(menuX)}px`);
+menu.style.setProperty("--menu-y", `${String(menuY)}px`);
 ```
 
 次のようには書かない。1 つ目を書いたあとに `scrollY` を読むので、計算が 1 回増える。
