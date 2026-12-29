@@ -62,6 +62,6 @@ ci:
     # https://github.com/cloudflare/workers-sdk/blob/%40cloudflare/vite-plugin%402.2.3/packages/build-output-utils/src/paths.ts#L169-L177
     staticDistDir: ".cloudflare/output/v1/workers/default/assets"
   upload:
-    # 変えるときは、portfolio/.gitignore と、portfolio-check.yml の --upload.outputDir と成果物の path も合わせる
+    # 変えるときは、portfolio/.gitignore と、portfolio-check.yml の lighthouse_report_dir も合わせる
     outputDir: "lighthouse-report"
     target: "filesystem"
