@@ -1,0 +1,105 @@
+---
+import Check from "@lucide/astro/icons/check";
+import Copy from "@lucide/astro/icons/copy";
+
+import MarkdownMark from "@/assets/markdown.svg";
+import type { Locale } from "@/locales.ts";
+import type { Post } from "@/posts.ts";
+
+interface Props {
+  class?: string;
+  post: Post;
+}
+
+interface Wording {
+  readonly copy: string;
+  readonly done: string;
+  readonly view: string;
+}
+
+const {
+    props: {
+      class: look,
+      post: {
+        entry: { filePath = "" },
+        locale,
+      },
+    },
+  } = Astro,
+  // ページは workerd のなかで作られ、ファイルを読めないため、記事のファイルの中身をビルドのときに取り込む。
+  // 記事を置く場所（src/content.config.ts の base）を変えるときは、ここも合わせる
+  files = import.meta.glob<string>("/src/content/blog/**/*.md", {
+    eager: true,
+    import: "default",
+    query: "?raw",
+  }),
+  markdown = files[`/${filePath}`],
+  // このリポジトリの main ブランチにある portfolio/
+  rawUrl =
+    "https://raw.githubusercontent.com/kentayamada-dev/kentayamada-dev/refs/heads/main/portfolio",
+  styles = {
+    action: `
+      flex items-center gap-1.5 rounded-md p-icon-button text-action text-muted
+      hover:bg-hover hover:text-foreground
+    `,
+    after: `
+      col-start-1 row-start-1 opacity-0
+      group-data-copied:opacity-100
+    `,
+    before: `
+      col-start-1 row-start-1
+      group-data-copied:opacity-0
+    `,
+    divider: "bg-line block-3 inline-px",
+    // マークの色は黒なので、ダークの背景でも見えるよう、塗りと枠の線を文字の色にする。枠の中まで塗ると文字が隠れるため、図形ごとの塗りは変えない
+    mark: `
+      block-3 inline-auto fill-current
+      [&>rect]:stroke-current
+    `,
+    // アイコンの左端が、タイトルや目次の枠の左端にそろうよう、ボタンの余白の分だけ左右に出す。
+    // 日本語では目次の幅にほぼいっぱいに並ぶため、文字や間を広げるときは、折り返さないかを確かめる
+    root: "group -mx-icon-button flex flex-wrap items-center gap-0.5",
+    // コピーの前とあとの表示を重ねて置き、文字の幅が変わっても、隣のリンクが動いて誤って押されないようにする
+    stack: "grid",
+    // コピーしたことを、フォーカスを動かさずに読み上げさせる
+    // https://www.w3.org/TR/WCAG22/#status-messages
+    status: "sr-only",
+  },
+  wordings: Readonly<Record<Locale, Wording>> = {
+    en: { copy: "Copy for LLM", done: "Copied", view: "View Markdown" },
+    ja: { copy: "LLM 用にコピー", done: "コピーしました", view: "Markdown を表示" },
+  },
+  {
+    [locale]: { copy, done, view },
+  } = wordings;
+
+if (typeof markdown !== "string") {
+  throw new TypeError(`ブログの記事 ${filePath} の中身を取り込めません`);
+}
+---
+
+<div
+  class:list={[styles.root, look]}
+  data-copy={markdown}
+  data-copy-done={done}
+  data-testid="post-markdown"
+>
+  <button class={styles.action} type="button">
+    <span class={styles.stack}>
+      <Copy class={styles.before} size={14} />
+      <Check class={styles.after} size={14} />
+    </span>
+    <span class={styles.stack}>
+      <span class={styles.before}>{copy}</span>
+      <span class={styles.after} aria-hidden="true" data-testid="post-markdown-done">{done}</span>
+    </span>
+  </button>
+  <span class={styles.divider}></span>
+  <a class={styles.action} href={`${rawUrl}/${filePath}`}>
+    <MarkdownMark class={styles.mark} aria-hidden="true" />
+    {view}
+  </a>
+  <span class={styles.status} role="status"></span>
+</div>
+
+<script src="./post-markdown.ts"></script>

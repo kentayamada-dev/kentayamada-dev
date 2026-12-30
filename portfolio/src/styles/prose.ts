@@ -10,7 +10,7 @@ export const classes = `
   marker:font-sans
   prose-headings:scroll-mbs-edge
   prose-h1:text-title
-  prose-h2:border-be prose-h2:border-line prose-h2:pbe-2 prose-h2:text-title
+  prose-h2:text-title
   prose-h3:text-heading
   prose-a:font-semibold
   prose-blockquote:[quotes:none]

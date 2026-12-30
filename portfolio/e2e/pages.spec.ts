@@ -42,8 +42,9 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     }
     return "[data-testid=theme-dark-icon]";
   },
-  // 見出しの文字の右に置くリンクのアイコンは、文字の幅で位置が変わり、塗りつぶす場所がブラウザごとにずれるため、消して撮る
-  hideShifted = "[data-testid=heading-link-icon] { display: none !important; }",
+  // 記事の見出しのリンクのアイコンと、Markdown をコピーするボタンの右に並ぶ要素は、文字の幅で位置が変わり、塗りつぶす場所がブラウザごとにずれるため、消して撮る
+  hideShifted =
+    "[data-testid=heading-link-icon], [data-testid=post-markdown] > :not(button) { display: none !important; }",
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -215,7 +216,7 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログ・記事・プロジェクトへのリンクと、資格の欄と、RSS フィードと GitHub へのリンクは e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログ・記事・プロジェクトへのリンクと、資格の欄と、RSS フィードと GitHub へのリンクは e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で、画面の幅によって隠れる、記事をコピーするボタンの行は e2e/post-markdown.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
       // 隠す要素を足すときも、表示した状態を検査してから外す
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
       const { incomplete, violations } = await new AxeBuilder({ page })
@@ -225,7 +226,8 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
         .exclude("[data-testid=drawer-nav]")
         .exclude("[data-testid=drawer-certifications]")
         .exclude("[data-testid=drawer-links]")
-        .exclude("[data-testid=toc]")
+        .exclude("[data-testid=toc-column]")
+        .exclude("[data-testid=post-markdown]")
         .exclude(hiddenIcon(colorScheme))
         .options({ rules: axeRules })
         .analyze();

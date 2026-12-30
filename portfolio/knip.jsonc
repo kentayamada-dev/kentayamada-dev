@@ -7,6 +7,7 @@
   "entry": [
     "cloudflare.config.ts",
     "src/components/menu.ts!",
+    "src/components/post-markdown.ts!",
     "src/components/profile.ts!",
     "src/components/toc.ts!",
     "src/components/locale/menu.ts!",
