@@ -50,6 +50,12 @@
           {
             "message": "フォーカスの枠の太さとすき間を直接書かず、src/styles/global.css で決めた名前で書く",
             "pattern": "(?:^|[!:])-?outline(?:!?$|-(?:offset-)?(?:\\d|\\[|\\())"
+          },
+          // p-[13px] のように長さを直接書いたクラスは、no-unknown-classes が止めないため。画面の大きさで決まる dvh や % と、変数だけの calc() は除く。
+          // 最後の否定先読みで、min-[600px]:p-4 のように条件に書いた長さを除く
+          {
+            "message": "余白や大きさなどの長さを直接書かず、src/styles/global.css で決めた名前で書く",
+            "pattern": "(?:^|[!:])(?!-?(?:text|outline(?:-offset)?)-\\[)(?:-?[a-z][a-z-]*-)?\\[[^\\]]*\\d(?i:px|r?em|r?lh|r?ch|r?ex|r?cap|r?ic|cm|mm|in|pt|pc|q)(?![\\da-z-])(?!.*\\][^\\[]*:)"
           }
         ]
       }

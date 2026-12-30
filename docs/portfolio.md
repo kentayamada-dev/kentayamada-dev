@@ -240,6 +240,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 記事の本文では、[`portfolio/src/styles/prose.ts`](../portfolio/src/styles/prose.ts) で、見出しやコードなどの要素ごとにサイズを割り当てる。
 フォーカスの枠も、太さとすき間は、`global.css` で決めた名前だけを使える。
 値を直接書いた `outline-2` や `outline-offset-[3px]` などのクラスは、lint で止まる。
+余白や大きさなどの長さは、`p-[13px]` のように値を直接書くと、lint で止まる。
+ほかの箇所とそろえる値は、`global.css` に名前を付けて置く。 1 か所だけで使う値には、`gap-4` のような数字のクラスを使える。
 
 ページは、[`portfolio/package.json`](../portfolio/package.json) の `preview` で、ビルドしたものを https で配信する。
 証明書は自己署名で、ブラウザには証明書のエラーを無視させる。 https で開く理由は、[`portfolio/playwright.config.ts`](../portfolio/playwright.config.ts) のコメントにある。
