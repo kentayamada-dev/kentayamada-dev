@@ -1,4 +1,3 @@
-import { createSatteriMarkdownProcessor, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import { describe, expect, test } from "vitest";
 
 import { withHeadingLinks } from "./heading-links.mts";
@@ -11,13 +10,11 @@ interface Rendered {
 const linkPattern = /<h[1-6][^>]*><a [^>]*href="(?<href>[^"]*)"/gv,
   // 見出しの文字を包むリンクの行き先と、目次に使う見出しの文字を返す
   render = async (markdown: string): Promise<Rendered> => {
-    const processor = await createSatteriMarkdownProcessor({
-        hastPlugins: [satteriHeadingIdsPlugin(), withHeadingLinks],
-      }),
-      { code, metadata } = await processor.render(markdown);
+    const renderer = await withHeadingLinks.createRenderer({}),
+      { code, metadata } = await renderer.render(markdown);
     return {
       headings: metadata.headings.map(({ text }): string => text),
-      links: [...code.matchAll(linkPattern)].map(({ groups }): string => groups?.["href"] ?? ""),
+      links: [...code.matchAll(linkPattern)].map(({ groups: { href = "" } = {} }): string => href),
     };
   };
 

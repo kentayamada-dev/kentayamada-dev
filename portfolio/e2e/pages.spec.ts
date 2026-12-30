@@ -42,6 +42,8 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     }
     return "[data-testid=theme-dark-icon]";
   },
+  // 見出しの文字の右に置くリンクのアイコンは、文字の幅で位置が変わり、塗りつぶす場所がブラウザごとにずれるため、消して撮る
+  hideShifted = "[data-testid=heading-link-icon] { display: none !important; }",
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -246,7 +248,9 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: `${hideText} ${unwrapLists} ${unwrapProse}` });
+      await page.addStyleTag({
+        content: `${hideText} ${hideShifted} ${unwrapLists} ${unwrapProse}`,
+      });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす

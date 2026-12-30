@@ -30,6 +30,7 @@ const articlesUnder = (blog: string): string[] =>
     elements
       .filter(({ ariaCurrent }): boolean => ariaCurrent === "location")
       .map(({ textContent }): string => textContent.trim()),
+  readHash = (): string => decodeURIComponent(globalThis.location.hash),
   readHeadings = (
     elements: readonly Readonly<Pick<Element, "id" | "tagName" | "textContent">>[],
   ): Entry[] =>
@@ -118,7 +119,7 @@ test.describe("記事の見出しのリンク", { tag: "@pages" }, (): void => {
 
     await link.click();
 
-    expect.soft(decodeURIComponent(new URL(page.url()).hash)).toBe(`#${String(id)}`);
+    expect.soft(await page.evaluate(readHash)).toBe(`#${String(id)}`);
   });
 });
 
