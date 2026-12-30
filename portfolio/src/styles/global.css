@@ -61,15 +61,17 @@
 }
 
 /*
- * メニューのリンクの大きさを、ここで決める。
+ * メニューのリンクの大きさと、その上と下に引く線の余白を、ここで決める。
  * nav-item は、リンクの余白と、アイコンと文字のあいだの幅。nav-icon は、アイコンの大きさ。
  * nav-label は、リンクの左端から文字までの幅で、記事のリンクの左端を文字にそろえる。nav-row は、リンクの高さで、記事を開け閉めするボタンの縦と横の大きさにも使う。
- * nav-item を変えるときは、src/components/nav.astro と src/components/certifications.astro の root の余白も合わせる
+ * nav-line は、リンクの上と下に引く線から、文字までの幅。nav-rest は、そこからリンクの余白を引いた残り
  */
 @theme {
   --spacing-nav-icon: 1.25rem;
   --spacing-nav-item: 0.5rem;
   --spacing-nav-label: calc(2 * var(--spacing-nav-item) + var(--spacing-nav-icon));
+  --spacing-nav-line: 1rem;
+  --spacing-nav-rest: calc(var(--spacing-nav-line) - var(--spacing-nav-item));
   --spacing-nav-row: calc(
     2 * var(--spacing-nav-item) +
       max(var(--spacing-nav-icon), var(--text-body) * var(--text-body--line-height))
