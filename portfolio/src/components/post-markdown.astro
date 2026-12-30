@@ -3,6 +3,7 @@ import Check from "@lucide/astro/icons/check";
 import Copy from "@lucide/astro/icons/copy";
 
 import MarkdownMark from "@/assets/markdown.svg";
+import { markdownPath } from "@/blog.ts";
 import type { Locale } from "@/locales.ts";
 import type { Post } from "@/posts.ts";
 
@@ -20,23 +21,9 @@ interface Wording {
 const {
     props: {
       class: look,
-      post: {
-        entry: { filePath = "" },
-        locale,
-      },
+      post: { locale, slug, source },
     },
   } = Astro,
-  // ページは workerd のなかで作られ、ファイルを読めないため、記事のファイルの中身をビルドのときに取り込む。
-  // 記事を置く場所（src/content.config.ts の base）を変えるときは、ここも合わせる
-  files = import.meta.glob<string>("/src/content/blog/**/*.md", {
-    eager: true,
-    import: "default",
-    query: "?raw",
-  }),
-  markdown = files[`/${filePath}`],
-  // このリポジトリの main ブランチにある portfolio/
-  rawUrl =
-    "https://raw.githubusercontent.com/kentayamada-dev/kentayamada-dev/refs/heads/main/portfolio",
   styles = {
     action: `
       flex items-center gap-1.5 rounded-md p-icon-button text-action text-muted
@@ -72,15 +59,11 @@ const {
   {
     [locale]: { copy, done, view },
   } = wordings;
-
-if (typeof markdown !== "string") {
-  throw new TypeError(`ブログの記事 ${filePath} の中身を取り込めません`);
-}
 ---
 
 <div
   class:list={[styles.root, look]}
-  data-copy={markdown}
+  data-copy={source}
   data-copy-done={done}
   data-testid="post-markdown"
 >
@@ -97,7 +80,7 @@ if (typeof markdown !== "string") {
     </span>
   </button>
   <span class={styles.divider}></span>
-  <a class={styles.action} href={`${rawUrl}/${filePath}`}>
+  <a class={styles.action} href={markdownPath(locale, slug)}>
     <MarkdownMark class={styles.mark} aria-hidden="true" />
     {view}
   </a>

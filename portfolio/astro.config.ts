@@ -94,7 +94,7 @@ const bodyFontWeight = 400,
     // セッションを使わないため、Cloudflare のアダプターに KV の binding を作らせない
     // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L376
     session: false,
-    // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
+    // 変えるときは、public/_headers と、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
     site: "https://kentayamada.dev",
     // 既定の ignore では、build.format が preserve のとき、hreflang とサイトマップの URL の末尾にスラッシュが付かず、Cloudflare が 307 で移す前の URL を指すため
     // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/util.ts#L29-L35

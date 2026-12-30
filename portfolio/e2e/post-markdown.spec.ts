@@ -8,7 +8,7 @@ import { axeRules } from "./axe-rules.ts";
 import { pages } from "./built-pages.ts";
 
 interface Article {
-  readonly file: string;
+  readonly markdown: string;
   readonly path: string;
   readonly source: string;
 }
@@ -75,29 +75,46 @@ const articles: Article[] = [],
 for (const { path } of pages) {
   const [, locale = "", section = "", slug = ""] = path.split("/");
   if (section === "blog" && slug !== "") {
-    const file = `src/content/blog/${slug}/${locale}.md`;
-    // 読むのは、ビルドしたページのもとになった記事だけのため
-    // oxlint-disable-next-line security/detect-non-literal-fs-filename
-    articles.push({ file, path, source: readFileSync(file, "utf8") });
+    articles.push({
+      markdown: `/${locale}/blog/${slug}.md`,
+      path,
+      // 読むのは、ビルドしたページのもとになった記事だけのため
+      // oxlint-disable-next-line security/detect-non-literal-fs-filename
+      source: readFileSync(`src/content/blog/${slug}/${locale}.md`, "utf8"),
+    });
   }
 }
 
-test.describe("狭い画面でコピーし、GitHub で開く記事のファイル", { tag: "@pages" }, (): void => {
+test.describe("狭い画面で、記事の Markdown をコピーするか開く", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
-  for (const { file, path, source } of articles) {
+  for (const { markdown, path, source } of articles) {
     test(path, async ({ page }): Promise<void> => {
       await openWith(page, recordCopy, path);
       const actions = findActions(page);
       await actions.getByRole("button").click();
 
       await expect.soft(page.getByRole("document")).toHaveAttribute("data-written", source);
-      await expect
-        .soft(actions.getByRole("link"))
-        .toHaveAttribute(
-          "href",
-          `https://raw.githubusercontent.com/kentayamada-dev/kentayamada-dev/refs/heads/main/portfolio/${file}`,
-        );
+
+      await actions.getByRole("link").click();
+
+      // ダウンロードになると、ページを移らない
+      await expect.soft(page).toHaveURL(markdown);
+    });
+  }
+});
+
+test.describe("サイトで配信する記事の Markdown", { tag: "@pages" }, (): void => {
+  for (const { markdown, path, source } of articles) {
+    test(markdown, async ({ request }): Promise<void> => {
+      const response = await request.get(markdown);
+
+      expect.soft(await response.text()).toBe(source);
+      // 正規の URL として、同じ内容のページを指すことも見る
+      expect.soft(response.headers()).toMatchObject({
+        "content-type": "text/markdown; charset=utf-8",
+        link: `<https://kentayamada.dev${path}>; rel="canonical"`,
+      });
     });
   }
 });
@@ -152,9 +169,7 @@ test.describe("記事をコピーしたときの表示", { tag: "@pages" }, (): 
 test.describe("目次を出さない、md 以上の画面", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["iPad Mini"].viewport });
 
-  test("記事をコピーするボタンと、元のファイルへのリンクを隠す", async ({
-    page,
-  }): Promise<void> => {
+  test("記事をコピーするボタンと、Markdown へのリンクを隠す", async ({ page }): Promise<void> => {
     await page.goto(post);
 
     await expect.soft(findActions(page)).toBeHidden();
