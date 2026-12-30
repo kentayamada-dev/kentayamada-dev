@@ -20,7 +20,8 @@ const deepest = 3,
     article: "flex flex-col gap-section",
     // 目次のない記事では、右に空きを残さないよう幅いっぱいに広げる。幅の下限をなくさないと、折り返さないコードの幅まで広がり、目次が横にはみ出す
     body: `
-      rounded-md border border-line p-box
+      -mx-gutter border-y border-line px-gutter py-box
+      md:mx-0 md:rounded-md md:border-x md:px-box
       xl:flex-1 xl:p-box-wide xl:min-inline-0
     `,
     columns: "xl:flex xl:gap-6",
