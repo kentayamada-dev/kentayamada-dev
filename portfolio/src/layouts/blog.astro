@@ -1,6 +1,7 @@
 ---
 import { blogPath, blogTitle, indexSummary } from "@/blog.ts";
 import PostCard from "@/components/post-card.astro";
+import Section from "@/components/section.astro";
 import Page from "@/layouts/page.astro";
 import type { Locale } from "@/locales.ts";
 import { getPosts } from "@/posts.ts";
@@ -17,8 +18,6 @@ const allPosts = await getPosts(),
   posts = allPosts.filter((post): boolean => post.locale === locale),
   styles = {
     empty: "text-muted",
-    heading: "text-title font-semibold",
-    root: "flex flex-col gap-4",
   },
   wordings: Readonly<Record<Locale, string>> = {
     en: "No posts yet.",
@@ -32,8 +31,7 @@ const allPosts = await getPosts(),
 ---
 
 <Page description={description} locale={locale} path={blogPath} title={title}>
-  <section class={styles.root}>
-    <h1 class={styles.heading}>{heading}</h1>
+  <Section heading={heading} tag="h1">
     {posts.length === 0 ? (
       <p class={styles.empty}>{empty}</p>
     ) : (
@@ -43,5 +41,5 @@ const allPosts = await getPosts(),
         ))}
       </ul>
     )}
-  </section>
+  </Section>
 </Page>

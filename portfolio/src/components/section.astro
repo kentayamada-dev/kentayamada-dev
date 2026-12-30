@@ -1,0 +1,20 @@
+---
+interface Props {
+  heading: string;
+  // ページの見出しなら h1、ページのなかの区切りなら h2 にする
+  tag: "h1" | "h2";
+}
+
+const {
+    props: { heading, tag: Heading },
+  } = Astro,
+  styles = {
+    heading: "text-title font-semibold",
+    root: "flex flex-col gap-4",
+  };
+---
+
+<section class={styles.root}>
+  <Heading class={styles.heading}>{heading}</Heading>
+  <slot />
+</section>

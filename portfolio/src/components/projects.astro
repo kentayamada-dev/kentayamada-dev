@@ -1,4 +1,5 @@
 ---
+import Section from "@/components/section.astro";
 import type { Locale } from "@/locales.ts";
 import { marketplaceUrl } from "@/person.ts";
 
@@ -23,10 +24,8 @@ const {
   } = Astro,
   repository = "https://github.com/kentayamada-dev/kentayamada-dev",
   styles = {
-    heading: "text-title font-semibold",
     link: "font-semibold underline underline-offset-4",
     list: "flex flex-col gap-4",
-    root: "flex flex-col gap-4",
   },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
@@ -69,8 +68,7 @@ const {
   { [locale]: wording } = wordings;
 ---
 
-<section class={styles.root}>
-  <h2 class={styles.heading}>{wording.heading}</h2>
+<Section heading={wording.heading} tag="h2">
   <ul class={styles.list}>
     {wording.projects.map(({ description, href, title }) => (
       <li>
@@ -82,4 +80,4 @@ const {
       </li>
     ))}
   </ul>
-</section>
+</Section>
