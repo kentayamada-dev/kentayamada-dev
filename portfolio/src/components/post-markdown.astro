@@ -91,7 +91,9 @@ if (typeof markdown !== "string") {
     </span>
     <span class={styles.stack}>
       <span class={styles.before}>{copy}</span>
-      <span class={styles.after} aria-hidden="true" data-testid="post-markdown-done">{done}</span>
+      <span class={styles.after} aria-hidden="true" data-testid="post-markdown-done">
+        {done}
+      </span>
     </span>
   </button>
   <span class={styles.divider}></span>
