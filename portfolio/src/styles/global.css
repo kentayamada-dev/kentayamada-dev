@@ -33,6 +33,7 @@
  * ドロワーを開いたときも、開いたまま md 以上に広げたときも、ドメインの行と下端のリンクが上下にずれない。
  * gutter は、画面が md より狭いときの左右の余白。ヘッダーと年表の端をそろえる。
  * icon-button は、アイコンのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる。
+ * line は、ヘッダー・ドロワー・サイドバーに引く線と、中身のあいだの幅。中身がボタンのときは、ボタンの余白を引いた残りの icon-rest だけを空ける。
  * box は、カード・目次・記事の本文の枠の内側の余白。box-wide は、目次を横に並べるときの、記事の本文の枠の内側の余白。
  * main は、ページの中身の上下の余白。画面が md 以上のときは、サイドバーと上の端がそろうよう edge にする。
  * section は、記事の見出しの上と下の空き。見出しの上には main との差だけを足すため、main より小さくすると、上と下がそろわない
@@ -43,6 +44,8 @@
   --spacing-edge: 1rem;
   --spacing-gutter: 1rem;
   --spacing-icon-button: 0.5rem;
+  --spacing-icon-rest: calc(var(--spacing-line) - var(--spacing-icon-button));
+  --spacing-line: 1rem;
   --spacing-main: 2rem;
   --spacing-section: 2.5rem;
 }
@@ -61,17 +64,16 @@
 }
 
 /*
- * メニューのリンクの大きさと、その上と下に引く線の余白を、ここで決める。
+ * メニューのリンクの大きさと、その上と下に引く線との余白を、ここで決める。
  * nav-item は、リンクの余白と、アイコンと文字のあいだの幅。nav-icon は、アイコンの大きさ。
  * nav-label は、リンクの左端から文字までの幅で、記事のリンクの左端を文字にそろえる。nav-row は、リンクの高さで、記事を開け閉めするボタンの縦と横の大きさにも使う。
- * nav-line は、リンクの上と下に引く線から、文字までの幅。nav-rest は、そこからリンクの余白を引いた残り
+ * nav-rest は、線と文字のあいだの幅（line）から、リンクの余白を引いた残り
  */
 @theme {
   --spacing-nav-icon: 1.25rem;
   --spacing-nav-item: 0.5rem;
   --spacing-nav-label: calc(2 * var(--spacing-nav-item) + var(--spacing-nav-icon));
-  --spacing-nav-line: 1rem;
-  --spacing-nav-rest: calc(var(--spacing-nav-line) - var(--spacing-nav-item));
+  --spacing-nav-rest: calc(var(--spacing-line) - var(--spacing-nav-item));
   --spacing-nav-row: calc(
     2 * var(--spacing-nav-item) +
       max(var(--spacing-nav-icon), var(--text-body) * var(--text-body--line-height))
@@ -79,14 +81,16 @@
 }
 
 /*
- * ドロワーの幅と、閉じたときの位置を、ここで決める。
+ * ドロワーの幅と、閉じたときの位置と、滑る長さを、ここで決める。
  * 名前がドロワーでだけ折り返すと、開いたまま md 以上に広げたときに下の中身が上下にずれるため、幅は、どの言語の名前も 1 行に収まる大きさにする。
- * offset は、閉じたときに左の外へ置く距離で、開くときに動かす長さにも使う。影が画面の左の端にはみ出さないよう、幅に影の広がりを足す。影は、ぼかしの大きさの 1.5 倍ほど先まで薄く残る
+ * offset は、閉じたときに左の外へ置く距離で、開くときに動かす長さにも使う。影が画面の左の端にはみ出さないよう、幅に影の広がりを足す。影は、ぼかしの大きさの 1.5 倍ほど先まで薄く残る。
+ * transition-duration は、滑る長さ。閉じるときに、中身を見せておく長さにも使う
  */
 @theme {
   --drawer-shadow-blur: 32px;
   --spacing-drawer: 19rem;
   --spacing-drawer-offset: calc(var(--spacing-drawer) + 1.5 * var(--drawer-shadow-blur));
+  --transition-duration-drawer: 150ms;
 }
 
 /*
