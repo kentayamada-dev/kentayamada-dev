@@ -210,13 +210,16 @@
  * spacing-focus は、枠が要素の外にはみ出す幅で、スクロールする要素の縁で枠が切れないように空ける
  */
 @theme {
-  --focus-gap: 2px;
-  --focus-width: 2px;
   --outline-offset-inside: calc(-1 * var(--focus-width));
   --spacing-focus: calc(var(--focus-gap) + var(--focus-width));
 }
 
 @layer base {
+  :root {
+    --focus-gap: 2px;
+    --focus-width: 2px;
+  }
+
   :focus-visible {
     outline: var(--focus-width) solid var(--color-focus);
     outline-offset: var(--focus-gap);
