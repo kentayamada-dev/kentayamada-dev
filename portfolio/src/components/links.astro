@@ -17,10 +17,7 @@ const styles = {
     // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
     link: "focus-visible:outline-offset-inside",
     // GitHub のマークは図形の塗りを黒と書いているため、ダークの背景でも見えるよう、中の図形まで文字の色で塗る
-    mark: `
-      block-6 inline-6
-      **:fill-current
-    `,
+    mark: "**:fill-current",
     // 上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
     // 位置の基準にする relative を外すと、label（sr-only は absolute）がドロワーのスクロールに付いてこず、サイドバーの外にはみ出してページを伸ばす
     root: "relative mbs-auto flex items-center gap-1 border-bs border-line pbs-icon-rest",

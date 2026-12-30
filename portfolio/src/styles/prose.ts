@@ -4,11 +4,11 @@
 // 文字サイズは、プラグインがサイズを決めている要素のすべてに、src/styles/global.css で決めたサイズを割り当てる。書かない要素はプラグインのサイズのまま残るため、プラグインを上げて増えたら、ここにも足す。
 // 本文より大きい見出しのなかのコードは、prose-code のサイズのままでは見出しより小さくなるため、見出しと同じサイズにする
 // https://github.com/tailwindlabs/tailwindcss-typography/blob/v0.5.20/src/styles.js#L235-L439
-// 目次から移った見出しが、窓の上の端に付かないよう、見出しに scroll-margin を付ける
+// 目次から移った見出しが、窓の上の端に付かず、目次の上の端とそろって止まるよう、見出しに scroll-margin を付ける
 export const classes = `
   prose text-body/7 wrap-anywhere prose-site [font-synthesis:none] max-inline-none
   marker:font-sans
-  prose-headings:scroll-mbs-4
+  prose-headings:scroll-mbs-edge
   prose-h1:text-title
   prose-h2:text-title
   prose-h3:text-heading
