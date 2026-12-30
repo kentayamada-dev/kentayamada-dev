@@ -19,7 +19,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-copy]")) {
           setTimeout(reset, period);
         }
       };
-    // addEventListener は Promise を待たないが、失敗は write のなかで受け取っているため
+    // 失敗は write のなかで受け取っており、addEventListener が Promise を待たなくてもよいため
     // oxlint-disable-next-line typescript/no-misused-promises, typescript/strict-void-return
     button.addEventListener("click", write);
   }

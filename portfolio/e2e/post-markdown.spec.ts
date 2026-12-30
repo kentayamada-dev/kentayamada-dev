@@ -24,6 +24,14 @@ const articles: Article[] = [],
   // ボタンは画面の幅で 2 か所に出し分けるため、見えているほうだけを選ぶ
   findActions = (page: Readonly<Pick<Page, "getByTestId">>): Locator =>
     page.getByTestId("post-markdown").filter({ visible: true }),
+  openWith = async (
+    page: Readonly<Pick<Page, "addInitScript" | "goto">>,
+    script: () => void,
+    path: string,
+  ): Promise<void> => {
+    await page.addInitScript(script);
+    await page.goto(path);
+  },
   places: readonly Place[] = [
     {
       testId: "post-header",
@@ -43,7 +51,7 @@ const articles: Article[] = [],
     const { document: doc, navigator: nav } = globalThis;
     Object.defineProperty(nav, "clipboard", {
       value: {
-        writeText: async (text: string): Promise<void> => {
+        async writeText(text: string): Promise<void> {
           await Promise.resolve();
           doc.documentElement.dataset["written"] = text;
         },
@@ -55,7 +63,7 @@ const articles: Article[] = [],
     const { document: doc, navigator: nav } = globalThis;
     Object.defineProperty(nav, "clipboard", {
       value: {
-        writeText: async (): Promise<void> => {
+        async writeText(): Promise<void> {
           await Promise.resolve();
           doc.documentElement.dataset["refused"] = "true";
           throw new Error("許可されていない");
@@ -79,8 +87,7 @@ test.describe("狭い画面でコピーし、GitHub で開く記事のファイ�
 
   for (const { file, path, source } of articles) {
     test(path, async ({ page }): Promise<void> => {
-      await page.addInitScript(recordCopy);
-      await page.goto(path);
+      await openWith(page, recordCopy, path);
       const actions = findActions(page);
       await actions.getByRole("button").click();
 
@@ -102,8 +109,7 @@ test.describe("広い画面で、目次の下に出すボタン", { tag: "@pages
     const [source = ""] = articles
       .filter(({ path }): boolean => path === post)
       .map((article): string => article.source);
-    await page.addInitScript(recordCopy);
-    await page.goto(post);
+    await openWith(page, recordCopy, post);
     await page.getByTestId("toc-column").getByRole("button").click();
 
     await expect.soft(page.getByRole("document")).toHaveAttribute("data-written", source);
@@ -120,8 +126,7 @@ test.describe("記事をコピーしたときの表示", { tag: "@pages" }, (): 
       done = actions.getByTestId("post-markdown-done");
     // 元に戻すまでの時間が、確かめているあいだに過ぎないよう、ページの時計を止めてから押す
     await page.clock.install({ time: "2026-01-01T00:00:00Z" });
-    await page.addInitScript(recordCopy);
-    await page.goto(post);
+    await openWith(page, recordCopy, post);
     await page.clock.pauseAt("2026-01-01T01:00:00Z");
     await actions.getByRole("button").click();
 
@@ -135,8 +140,7 @@ test.describe("記事をコピーしたときの表示", { tag: "@pages" }, (): 
   });
 
   test("ブラウザに拒否されたら、コピーしたことにしない", async ({ page }): Promise<void> => {
-    await page.addInitScript(refuseCopy);
-    await page.goto(post);
+    await openWith(page, refuseCopy, post);
     const actions = findActions(page);
     await actions.getByRole("button").click();
 
@@ -153,7 +157,7 @@ test.describe("目次を出さない、md 以上の画面", { tag: "@pages" }, (
   }): Promise<void> => {
     await page.goto(post);
 
-    await expect.soft(findActions(page)).toHaveCount(0);
+    await expect.soft(findActions(page)).toBeHidden();
   });
 });
 
