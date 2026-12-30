@@ -263,8 +263,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-baseline-js:
-        specifier: 0.7.7
-        version: 0.7.7(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
+        specifier: 0.7.8
+        version: 0.7.8(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-better-tailwindcss:
         specifier: 4.12.0
         version: 4.12.0(@eslint/css@2.0.1)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(oxlint@1.98.0)(tailwindcss@4.3.5)(typescript@6.0.3)
@@ -2741,8 +2741,8 @@ packages:
     engines: {node: '>=6.0'}
     hasBin: true
 
-  eslint-plugin-baseline-js@0.7.7:
-    resolution: {integrity: sha512-BACS9mwBXmtZaGzVeIlfKxjAw0KlJkZ9fBH3YYp6jKE6ZUMNkzrIwixuWnYtPEfDsD8EswCaK9FQLXKIMUuwgQ==}
+  eslint-plugin-baseline-js@0.7.8:
+    resolution: {integrity: sha512-UeFpza+p36tk41/+AF3vGGc9HqjjyVgqJFupqkHuZdphK/vOqAmsL00HK9Ux5wH8nlbGgrF8J6BmoRodPsuG7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       eslint: '>=9.29.0 <11'
@@ -6781,7 +6781,7 @@ snapshots:
     optionalDependencies:
       source-map: 0.6.1
 
-  eslint-plugin-baseline-js@0.7.7(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
+  eslint-plugin-baseline-js@0.7.8(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-es-x: 9.7.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
