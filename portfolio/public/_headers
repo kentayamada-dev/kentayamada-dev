@@ -1,0 +1,5 @@
+# 記事の Markdown はページと同じ内容のため、検索にはページのほうを載せるよう、正規の URL としてページを指す。
+# パスを変えるときは src/blog.ts の markdownPath も、ドメインを変えるときは astro.config.ts の site も合わせる
+# https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#rel-canonical-header-method
+/:locale/blog/:slug.md
+  Link: <https://kentayamada.dev/:locale/blog/:slug/>; rel="canonical"

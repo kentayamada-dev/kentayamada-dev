@@ -42,6 +42,9 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
     }
     return "[data-testid=theme-dark-icon]";
   },
+  // 記事の見出しのリンクのアイコンと、Markdown をコピーするボタンの右に並ぶ要素は、文字の幅で位置が変わり、塗りつぶす場所がブラウザごとにずれるため、消して撮る
+  hideShifted =
+    "[data-testid=heading-link-icon], [data-testid=post-markdown] > :not(button) { display: none !important; }",
   // 字形の細部や下線の位置はブラウザごとに違い、文字の形だけで見た目の比較が失敗するため、撮るときは文字と下線を透明にする。
   // 文字の color を透明にすると、currentColor を使う枠線も消えるため、文字の塗りだけを消す
   hideText =
@@ -79,10 +82,10 @@ const colorSchemes: readonly ("dark" | "light")[] = ["light", "dark"],
   // 折り返さない説明の幅までカードが広がらないよう、clip ではなく hidden にする
   unwrapLists =
     "[data-testid=card], [data-testid=intro] { overflow: hidden !important; white-space: nowrap !important; }",
-  // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の本文と目次を折り返さず、はみ出した分を切る。
+  // 文字の幅はブラウザごとにわずかに違い、記事の長い段落では行数が変わって比較が失敗するため、撮るときは記事の見出しと本文と目次を折り返さず、はみ出した分を切る。
   // 記事の本文のクラス（src/styles/prose.ts の prose）を変えるときは、ここも合わせる
   unwrapProse =
-    ".prose, [data-testid=toc] { overflow: clip !important; white-space: nowrap !important; }",
+    ".prose, [data-testid=post-header], [data-testid=toc] { overflow: clip !important; white-space: nowrap !important; }",
   // ブラウザどうしを比べるため、どのプロジェクトでも同じ大きさの画面にして撮る。レイアウトが変わる md と xl で分けた幅の範囲から、1 つずつ選ぶ
   viewports: readonly (readonly [string, ViewportSize])[] = [
     ["desktop", devices["Desktop Chrome"].viewport],
@@ -213,7 +216,7 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
       // 試験中の hidden-content は、ほかの規則が調べない隠れた要素を要確認に出すため、わざと隠す要素は、表示した状態を別に検査したうえで外す。
-      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログ・記事・プロジェクトへのリンクと、資格の欄と、RSS フィードと GitHub へのリンクは e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
+      // 閉じたメニューは e2e/menus.spec.ts で開いて、ドロワーを開くボタンと、ドメインと閉じるボタンの行と、ブログ・記事・プロジェクトへのリンクと、資格の欄と、RSS フィードと GitHub へのリンクは e2e/drawer.spec.ts で、狭い画面で隠れる目次は e2e/blog.spec.ts で、画面の幅によって隠れる、記事をコピーするボタンの行は e2e/post-markdown.spec.ts で見える状態にして検査し、アイコンはもう一方の配色で検査される。
       // 隠す要素を足すときも、表示した状態を検査してから外す
       // https://github.com/dequelabs/axe-core/blob/v4.14.1/lib/core/base/rule.js#L48-L49
       const { incomplete, violations } = await new AxeBuilder({ page })
@@ -223,7 +226,8 @@ test.describe("どの配色でも、アクセシビリティの違反がない",
         .exclude("[data-testid=drawer-nav]")
         .exclude("[data-testid=drawer-certifications]")
         .exclude("[data-testid=drawer-links]")
-        .exclude("[data-testid=toc]")
+        .exclude("[data-testid=toc-column]")
+        .exclude("[data-testid=post-markdown]")
         .exclude(hiddenIcon(colorScheme))
         .options({ rules: axeRules })
         .analyze();
@@ -246,7 +250,9 @@ test.describe("ページの見た目が、どのブラウザでも同じ", { tag
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme });
       await page.goto(path);
-      await page.addStyleTag({ content: `${hideText} ${unwrapLists} ${unwrapProse}` });
+      await page.addStyleTag({
+        content: `${hideText} ${hideShifted} ${unwrapLists} ${unwrapProse}`,
+      });
 
       // 同じ画像でも、WebKit では Chromium と画素が数ピクセル違い、見た目の比較が失敗するため、画像は塗りつぶして位置と大きさだけを比べる。
       // SVG は aria-hidden を付けても役割が img のままなので、隠した要素も含めて塗りつぶす。alt が空の画像は役割が img ではなく presentation になるため、それも塗りつぶす

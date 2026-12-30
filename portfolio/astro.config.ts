@@ -1,17 +1,19 @@
 import cloudflare from "@astrojs/cloudflare";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
-import type { AstroUserConfig } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
+import { withHeadingLinks } from "./scripts/heading-links.mts";
 import { siteTexts } from "./scripts/site-texts.mts";
 import { fontVariable } from "./src/font.ts";
 import type { Locale } from "./src/locales.ts";
 import { defaultLocale, locales } from "./src/locales.ts";
 
-type Config = AstroUserConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>;
+type Config = ReturnType<
+  typeof defineConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>
+>;
 
 // 配信する Noto Sans JP の太さ。本文は 400、font-semibold は 600。ほかの太さのクラスを使うときは、ここにも足す
 const bodyFontWeight = 400,
@@ -76,6 +78,7 @@ const bodyFontWeight = 400,
       }),
     ],
     markdown: {
+      processor: withHeadingLinks,
       // 既定の github-dark は、コメントなどの文字の色が薄く、アクセシビリティの検査が求めるコントラスト（7:1）に届かないため
       // https://github.com/withastro/astro/blob/astro%407.4.14/packages/internal-helpers/src/markdown.ts#L195
       shikiConfig: { theme: "github-dark-high-contrast" },
@@ -91,7 +94,7 @@ const bodyFontWeight = 400,
     // セッションを使わないため、Cloudflare のアダプターに KV の binding を作らせない
     // https://github.com/withastro/docs/blob/565bb9f56404e331deebb6d66594ebb43902cadc/src/content/docs/en/guides/integrations-guide/cloudflare.mdx?plain=1#L376
     session: false,
-    // 変えるときは、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
+    // 変えるときは、public/_headers と、infra/portfolio の terraform.tfvars の hostname と、.github/workflows/portfolio-deploy.yml の environment の url も合わせる
     site: "https://kentayamada.dev",
     // 既定の ignore では、build.format が preserve のとき、hreflang とサイトマップの URL の末尾にスラッシュが付かず、Cloudflare が 307 で移す前の URL を指すため
     // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/build/util.ts#L29-L35

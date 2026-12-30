@@ -217,6 +217,9 @@ importers:
       '@astrojs/compiler-rs':
         specifier: 0.5.3
         version: 0.5.3
+      '@astrojs/markdown-satteri':
+        specifier: 0.5.1
+        version: 0.5.1
       '@astrojs/sitemap':
         specifier: 3.7.8
         version: 3.7.8

@@ -9,49 +9,54 @@ interface Props {
 }
 
 const styles = {
-    // 線の左端に重ねて、いまの見出しの線を描く。リンクは root の縁に接していて、フォーカスの枠を外側に描くと切れるため、内側に描く
+    // 線の左端に重ねて、いまの見出しの線を描く。目次をスクロールして端に来たリンクは、フォーカスの枠を外側に描くと切れるため、内側に描く
     link: `
       -ms-px block border-s border-transparent py-1 text-caption wrap-anywhere text-muted
       hover:text-foreground
-      focus-visible:-outline-offset-2
+      focus-visible:outline-offset-inside
       aria-[current=location]:border-current aria-[current=location]:text-foreground
     `,
     list: "border-s border-line",
+    // 目次が長いときも、下に置くものが画面の外に出ないよう、目次だけをスクロールさせる
+    nav: "overflow-y-auto rounded-md border border-line p-box",
     nested: "ps-8",
     // 画面が xl より狭いときは、本文の横に置く幅がないため隠す
     root: `
       hidden
-      xl:sticky xl:inset-bs-edge xl:block xl:shrink-0 xl:self-start xl:overflow-y-auto xl:inline-55
-      xl:max-block-[calc(100dvh-2*var(--spacing-edge))]
+      xl:sticky xl:inset-bs-edge xl:flex xl:shrink-0 xl:flex-col xl:gap-icon-rest xl:self-start
+      xl:inline-64 xl:max-block-[calc(100dvh-2*var(--spacing-edge))]
     `,
     title: "pbe-2 text-caption font-semibold",
     top: "ps-4",
   },
   titleId = "toc-title",
   topDepth = 2,
-  wordings: Readonly<Record<Locale, string>> = { en: "On this page", ja: "目次" },
+  wordings: Readonly<Record<Locale, string>> = { en: "Table of Contents", ja: "目次" },
   {
     props: { entries, locale },
   } = Astro,
   { [locale]: title } = wordings;
 ---
 
-<nav class={styles.root} aria-labelledby={titleId} data-testid="toc" data-toc>
-  <p class={styles.title} id={titleId}>
-    {title}
-  </p>
-  <ul class={styles.list}>
-    {entries.map(({ depth, slug, text }) => (
-      <li>
-        <a
-          class:list={[styles.link, depth === topDepth ? styles.top : styles.nested]}
-          href={`#${slug}`}
-        >
-          {text}
-        </a>
-      </li>
-    ))}
-  </ul>
-</nav>
+<div class={styles.root} data-testid="toc-column">
+  <nav class={styles.nav} aria-labelledby={titleId} data-testid="toc" data-toc>
+    <p class={styles.title} id={titleId}>
+      {title}
+    </p>
+    <ul class={styles.list}>
+      {entries.map(({ depth, slug, text }) => (
+        <li>
+          <a
+            class:list={[styles.link, depth === topDepth ? styles.top : styles.nested]}
+            href={`#${slug}`}
+          >
+            {text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <slot />
+</div>
 
 <script src="./toc.ts"></script>

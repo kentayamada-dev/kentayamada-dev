@@ -43,7 +43,7 @@ const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): 
   stopWhileClosing = async (): Promise<void> => {
     const { document: doc } = globalThis,
       drawer = doc.querySelector<HTMLElement>("#profile") ?? doc.documentElement,
-      // 動きの長さ（src/components/profile.astro の drawer の transition）を変えるときは、それより短くする
+      // 動きの長さ（src/styles/global.css の --transition-duration-drawer）を変えるときは、それより短くする
       elapsed = 40;
     await Promise.all(
       drawer.getAnimations().map(async ({ finished }): Promise<void> => {

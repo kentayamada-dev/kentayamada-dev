@@ -8,7 +8,7 @@ export interface Summary {
   readonly title: string;
 }
 
-// ブログの URL のうち、言語の名前のあとに続く部分。変えるときは、src/pages/ のなかにある blog/ ディレクトリの名前もすべて合わせる
+// ブログの URL のうち、言語の名前のあとに続く部分。変えるときは、src/pages/ のなかにあるすべての blog/ ディレクトリの名前と、public/_headers のパスも合わせる
 export const blogPath = "blog",
   blogTitle: Readonly<Record<Locale, string>> = { en: "Blog", ja: "ブログ" },
   // RSS フィードのパス。変えるときは、src/pages/[locale]/rss.xml.ts の名前も合わせる。
@@ -25,4 +25,7 @@ export const blogPath = "blog",
       description: "ソフトウェアエンジニア山田健太のブログ。",
       title: `${blogTitle.ja} | ${person.ja.fullName}`,
     },
-  };
+  },
+  // 記事の Markdown のパス。変えるときは、src/pages/[locale]/blog/[slug].md.ts の名前と、public/_headers のパスも合わせる
+  markdownPath = (locale: Locale, slug: string): string =>
+    `${getRelativeLocaleUrl(locale, blogPath)}${slug}.md`;

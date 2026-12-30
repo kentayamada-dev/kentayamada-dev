@@ -41,9 +41,9 @@ const certifications: readonly Certification[] = [
     heading: "font-semibold",
     link: "block rounded-md",
     list: "flex flex-wrap gap-3",
-    // 上のページへのリンクは文字の下にも余白を持つため、線の上の余白はそれと足して、線の下の余白と同じ幅になるようにする。どれかの余白を変えるときは、合わせる。
+    // 上のページへのリンクは文字の下にも余白を持つため、線の上には残りの分だけを空ける。
     // 下の余白は、画面が低く、src/components/links.astro とのあいだが空かないときに、バッジが線に付かないようにする
-    root: "mbs-2 mbe-4 flex flex-col gap-3 border-bs border-line pbs-4",
+    root: "mbs-nav-rest mbe-line flex flex-col gap-3 border-bs border-line pbs-line",
   },
   {
     props: { locale },

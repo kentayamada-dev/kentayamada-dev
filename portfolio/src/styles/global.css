@@ -1,9 +1,10 @@
 /*
  * Tailwind は既定で作業ディレクトリの下のファイルをすべて文字として読み、テストのコメントや設定ファイルの語からも使わないクラスを作るため、クラスを書く src/ だけを読ませる。
- * src/ の外のファイルにクラスを書くときは、@source でそのパスを足す
+ * src/ の外のファイルにクラスを書くときは、@source でそのパスを足す。scripts/heading-links.mts は、記事の見出しに足すリンクのクラスを書いている
  * https://github.com/tailwindlabs/tailwindcss.com/blob/aa6ad9050773dcf5cc0dfc41234bae881a1c11ff/src/docs/detecting-classes-in-source-files.mdx?plain=1#L133-L170
  */
 @import "tailwindcss" source("../");
+@source "../../scripts/heading-links.mts";
 @plugin "@tailwindcss/typography";
 
 /*
@@ -28,27 +29,78 @@
 }
 
 /*
- * 複数のコンポーネントでそろえる余白を、ここで決める。
- * edge は、画面の上下の端からの余白。ドメインの行・年表の見出し・目次の上の端がそろい、目次はスクロールしても動かない。
+ * 複数のコンポーネントでそろえる余白と大きさを、ここで決める。
+ * edge は、画面の上下の端からの余白。ドメインの行と年表の見出しの上の端がそろう。目次と、目次から移った見出しは、この位置で止まる。
  * ドロワーを開いたときも、開いたまま md 以上に広げたときも、ドメインの行と下端のリンクが上下にずれない。
  * gutter は、画面が md より狭いときの左右の余白。ヘッダーと年表の端をそろえる。
- * icon-button は、アイコンのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる
+ * icon は、アイコンのボタンのなかのアイコンの大きさ。icon-button は、そのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる。
+ * line は、ヘッダー・ドロワー・サイドバー・記事の見出しの下に引く線や、目次の枠と、中身のあいだの幅。中身がボタンのときは、ボタンの余白を引いた残りの icon-rest だけを空ける。
+ * box は、カード・目次・記事の本文の枠の内側の余白。box-wide は、目次を横に並べるときの、記事の本文の枠の内側の余白。
+ * main は、ページの中身の上下の余白。画面が md 以上のときは、サイドバーと上の端がそろうよう edge にする。
+ * section は、記事の見出しの上の空きと、画面が md 以上のときの下の空き。画面が md より狭いときは、説明文と Markdown のボタンの文字のあいだにも使う。見出しの上には main との差だけを足すため、main より小さくすると、上と下がそろわない
  */
 @theme {
+  --spacing-box: 1rem;
+  --spacing-box-wide: 2rem;
   --spacing-edge: 1rem;
   --spacing-gutter: 1rem;
+  --spacing-icon: 1.5rem;
   --spacing-icon-button: 0.5rem;
+  --spacing-icon-rest: calc(var(--spacing-line) - var(--spacing-icon-button));
+  --spacing-line: 1rem;
+  --spacing-main: 2rem;
+  --spacing-section: 2.5rem;
+}
+
+@layer base {
+  :root {
+    @variant md {
+      --spacing-main: var(--spacing-edge);
+      --spacing-section: 3.75rem;
+    }
+
+    @variant xl {
+      --spacing-section: 5rem;
+    }
+  }
 }
 
 /*
- * ドロワーの幅と、閉じたときの位置を、ここで決める。
+ * メニューのリンクの大きさと、その上と下に引く線との余白を、ここで決める。
+ * nav-item は、リンクの余白と、アイコンと文字のあいだの幅。nav-icon は、アイコンの大きさ。
+ * nav-label は、リンクの左端から文字までの幅で、記事のリンクの左端を文字にそろえる。nav-row は、リンクの高さで、記事を開け閉めするボタンの縦と横の大きさにも使う。
+ * nav-rest は、線と文字のあいだの幅（line）から、リンクの余白を引いた残り
+ */
+@theme {
+  --spacing-nav-icon: 1.25rem;
+  --spacing-nav-item: 0.5rem;
+  --spacing-nav-label: calc(2 * var(--spacing-nav-item) + var(--spacing-nav-icon));
+  --spacing-nav-rest: calc(var(--spacing-line) - var(--spacing-nav-item));
+  --spacing-nav-row: calc(
+    2 * var(--spacing-nav-item) +
+      max(var(--spacing-nav-icon), var(--text-body) * var(--text-body--line-height))
+  );
+}
+
+/*
+ * ドロワーの幅と、閉じたときの位置と、滑る長さを、ここで決める。
  * 名前がドロワーでだけ折り返すと、開いたまま md 以上に広げたときに下の中身が上下にずれるため、幅は、どの言語の名前も 1 行に収まる大きさにする。
- * offset は、閉じたときに左の外へ置く距離で、開くときに動かす長さにも使う。影が画面の左の端にはみ出さないよう、幅に影の広がりを足す。影は、ぼかしの大きさの 1.5 倍ほど先まで薄く残る
+ * offset は、閉じたときに左の外へ置く距離で、開くときに動かす長さにも使う。影が画面の左の端にはみ出さないよう、幅に影の広がりを足す。影は、ぼかしの大きさの 1.5 倍ほど先まで薄く残る。
+ * transition-duration は、滑る長さ。閉じるときに、中身を見せておく長さにも使う
  */
 @theme {
   --drawer-shadow-blur: 32px;
   --spacing-drawer: 19rem;
   --spacing-drawer-offset: calc(var(--spacing-drawer) + 1.5 * var(--drawer-shadow-blur));
+  --transition-duration-drawer: 150ms;
+}
+
+/*
+ * 年表の、期間と説明の列の幅を、ここで決める。
+ * 行ごとに別のグリッドなので、期間の列の幅を中身で決めると、期間の文字の幅が行ごとに違い、説明の左端がそろわないため、幅を決めておく
+ */
+@theme {
+  --grid-template-columns-milestone: 5.5rem 1fr;
 }
 
 /*
@@ -106,12 +158,16 @@
 /*
  * サイトで使う文字サイズを、役割ごとにここだけで決める。ほかのサイズで書けないように、Tailwind の既定のサイズを消す。
  * 名前は、上で決めた色と重ねない。text- のクラスは、同じ名前の色があると、サイズではなく色になるため。
- * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる
+ * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる。
+ * action は、記事の見出しと目次に添えるボタンとリンク。日付や説明文より目立たないよう、caption より小さくする。
+ * headline は、記事のタイトル。行の高さは文字サイズに対する倍率なので、画面が md 以上のときは、文字サイズだけを変える
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/theme.mdx?plain=1#L405
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5337-L5352
  */
 @theme {
   --text-*: initial;
+  --text-action: 0.75rem;
+  --text-action--line-height: calc(1 / 0.75);
   --text-caption: 0.875rem;
   --text-caption--line-height: calc(1.25 / 0.875);
   --text-body: 1rem;
@@ -120,8 +176,18 @@
   --text-heading--line-height: calc(1.75 / 1.125);
   --text-title: 1.5rem;
   --text-title--line-height: calc(2 / 1.5);
+  --text-headline: 1.875rem;
+  --text-headline--line-height: calc(2.5 / 1.875);
   --text-display: 3.75rem;
   --text-display--line-height: 1;
+}
+
+@layer base {
+  :root {
+    @variant md {
+      --text-headline: 2.25rem;
+    }
+  }
 }
 
 /*
@@ -168,11 +234,23 @@
  * ブラウザの既定の枠（outline-style: auto）は、描き方がブラウザに任され、太さの指定も効かないため、実線を指定してどのブラウザでもそろえる。
  * box-shadow で描く枠は Windows の強制カラーで消えるため、outline で描く
  * https://www.w3.org/TR/2026/WD-css-ui-4-20260120/#outline-style https://www.w3.org/TR/2025/CR-css-color-adjust-1-20251216/#forced-colors-properties
+ * focus-gap は、要素と枠のすき間。inside は、枠を要素の縁の内側に描くときに使う。
+ * spacing-focus は、枠が要素の外にはみ出す幅で、スクロールする要素の縁で枠が切れないように空ける
  */
+@theme {
+  --outline-offset-inside: calc(-1 * var(--focus-width));
+  --spacing-focus: calc(var(--focus-gap) + var(--focus-width));
+}
+
 @layer base {
+  :root {
+    --focus-gap: 2px;
+    --focus-width: 2px;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-gap);
   }
 }
 

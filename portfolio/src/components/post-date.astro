@@ -3,6 +3,7 @@ import { dayOf } from "@/day.ts";
 import type { Locale } from "@/locales.ts";
 
 interface Props {
+  class?: string;
   date: Date;
   locale: Locale;
   updated?: Date | undefined;
@@ -13,11 +14,8 @@ interface Wording {
   opening: string;
 }
 
-const styles = {
-    dates: "text-caption",
-  },
-  {
-    props: { date, locale, updated },
+const {
+    props: { class: look, date, locale, updated },
   } = Astro,
   // 記事に書いた日付は UTC の 0 時として読まれるため、ビルドする環境のタイムゾーンによって前の日にならないよう、UTC で書く
   textOf = (day: Readonly<Date>): string =>
@@ -37,7 +35,7 @@ const styles = {
   { [locale]: wording } = wordings;
 ---
 
-<p class={styles.dates}>
+<p class={look}>
   <time datetime={dayOf(date)}>{textOf(date)}</time>
   {typeof updated === "object" && (
     <span>
