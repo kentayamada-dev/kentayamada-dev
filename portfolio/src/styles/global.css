@@ -157,7 +157,8 @@
 /*
  * サイトで使う文字サイズを、役割ごとにここだけで決める。ほかのサイズで書けないように、Tailwind の既定のサイズを消す。
  * 名前は、上で決めた色と重ねない。text- のクラスは、同じ名前の色があると、サイズではなく色になるため。
- * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる
+ * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる。
+ * headline は、記事のタイトル。行の高さは文字サイズに対する倍率なので、画面が md 以上のときは、文字サイズだけを変える
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/theme.mdx?plain=1#L405
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5337-L5352
  */
@@ -171,10 +172,18 @@
   --text-heading--line-height: calc(1.75 / 1.125);
   --text-title: 1.5rem;
   --text-title--line-height: calc(2 / 1.5);
-  --text-headline: 2.25rem;
-  --text-headline--line-height: calc(3 / 2.25);
+  --text-headline: 1.875rem;
+  --text-headline--line-height: calc(2.5 / 1.875);
   --text-display: 3.75rem;
   --text-display--line-height: 1;
+}
+
+@layer base {
+  :root {
+    @variant md {
+      --text-headline: 2.25rem;
+    }
+  }
 }
 
 /*
