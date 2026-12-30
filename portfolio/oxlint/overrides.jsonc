@@ -14,7 +14,9 @@
       // oxlint は frontmatter と <script> を切り出して別々に検査し、import・export のないものをスクリプトと見分けられないと報告する。
       // 中身のない <script> も報告されるため、検査させない
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32 https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/import/unambiguous.rs#L54-L58
-      "rules": { "import/unambiguous": "off" }
+      // no-implicit-globals も、import・export のない frontmatter の const を、グローバル変数の宣言と誤って報告するため、検査させない
+      // https://github.com/oxc-project/oxc/blob/oxlint_v1.94.0/crates/oxc_linter/src/rules/eslint/no_implicit_globals.rs#L97-L101
+      "rules": { "eslint/no-implicit-globals": "off", "import/unambiguous": "off" }
     },
     {
       // Astro・cf・ESLint・Playwright・Vite の設定ファイルは、設定を default export で渡す形のため
