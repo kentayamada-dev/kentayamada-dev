@@ -2,4 +2,7 @@
 # パスを変えるときは src/blog.ts の markdownPath も、ドメインを変えるときは astro.config.ts の site も合わせる
 # https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls#rel-canonical-header-method
 /:locale/blog/:slug.md
+  # 書かないと、本番の応答に charset が付かず、Chrome は charset のない UTF-8 を UTF-8 と判定しないため、日本語が文字化けする。値を変えるときは e2e/post-markdown.spec.ts も合わせる
+  # https://github.com/chromium/chromium/blob/0587ee923941dde46f28655b1e4bcc8c515fea1a/third_party/blink/renderer/platform/text/text_encoding_detector.cc#L112-L120
+  Content-Type: text/markdown; charset=UTF-8
   Link: <https://kentayamada.dev/:locale/blog/:slug/>; rel="canonical"

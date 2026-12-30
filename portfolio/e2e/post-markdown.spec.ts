@@ -112,7 +112,9 @@ test.describe("サイトで配信する記事の Markdown", { tag: "@pages" }, (
       expect.soft(await response.text()).toBe(source);
       // 正規の URL として、同じ内容のページを指すことも見る
       expect.soft(response.headers()).toMatchObject({
-        "content-type": "text/markdown; charset=utf-8",
+        // テスト用のサーバーは、_headers に指定がなくても小文字の utf-8 を付ける。指定が効いていることを見分けるため、大文字で比べる
+        // https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/packages/workers-shared/utils/helpers.ts#L22-L32
+        "content-type": "text/markdown; charset=UTF-8",
         link: `<https://kentayamada.dev${path}>; rel="canonical"`,
       });
     });
