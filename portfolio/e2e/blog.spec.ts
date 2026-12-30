@@ -94,6 +94,34 @@ test.describe("ブログの記事", { tag: "@pages" }, (): void => {
   });
 });
 
+test.describe("記事の見出しのリンク", { tag: "@pages" }, (): void => {
+  // Tailwind の hover: は、スマートフォンをまねる設定では効かないため、どのプロジェクトでも、マウスで操作する画面にする
+  // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/variants.ts#L781
+  test.use({ hasTouch: false, isMobile: false });
+
+  test("マウスを乗せるとアイコンが出て、押すとその見出しに移る", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto(firstArticle);
+    const depth = 2,
+      headings = page.getByRole("article").getByRole("heading", { level: depth }),
+      [heading = headings] = await headings.all(),
+      icon = heading.getByTestId("heading-link-icon"),
+      id = await heading.getAttribute("id"),
+      link = heading.getByRole("link");
+
+    await expect.soft(icon).toHaveCSS("opacity", "0");
+
+    await link.hover();
+
+    await expect.soft(icon).toHaveCSS("opacity", "1");
+
+    await link.click();
+
+    expect.soft(decodeURIComponent(new URL(page.url()).hash)).toBe(`#${String(id)}`);
+  });
+});
+
 test.describe("記事の目次", { tag: "@pages" }, (): void => {
   test("広い画面では、どの記事でも、本文の見出し 2 と 3 に順にリンクする", async ({
     context,

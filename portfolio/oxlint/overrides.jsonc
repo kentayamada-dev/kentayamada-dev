@@ -101,6 +101,14 @@
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }
+    },
+    {
+      // Markdown の変換のプラグインが受け取る引数の型は、Sätteri が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // https://github.com/bruits/satteri/blob/satteri-v0.11.7/packages/satteri/src/hast/hast-visitor.ts#L82
+      "files": ["scripts/heading-links.mts", "scripts/heading-links.test.mts"],
+      "rules": {
+        "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
+      }
     }
   ]
 }

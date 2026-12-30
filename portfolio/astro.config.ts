@@ -1,4 +1,5 @@
 import cloudflare from "@astrojs/cloudflare";
+import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroUserConfig } from "astro";
@@ -6,6 +7,7 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
 import { notoSansJpVariants } from "./scripts/font-variants.mts";
+import { withHeadingLinks } from "./scripts/heading-links.mts";
 import { siteTexts } from "./scripts/site-texts.mts";
 import { fontVariable } from "./src/font.ts";
 import type { Locale } from "./src/locales.ts";
@@ -76,6 +78,9 @@ const bodyFontWeight = 400,
       }),
     ],
     markdown: {
+      // Astro が見出しに id を付けるのは、ここに並べたプラグインより後なので、id を使う withHeadingLinks の前に、同じプラグインを並べる
+      // https://github.com/withastro/astro/blob/%40astrojs/markdown-satteri%400.5.1/packages/markdown/satteri/src/satteri-processor.ts#L377-L383
+      processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), withHeadingLinks] }),
       // 既定の github-dark は、コメントなどの文字の色が薄く、アクセシビリティの検査が求めるコントラスト（7:1）に届かないため
       // https://github.com/withastro/astro/blob/astro%407.4.14/packages/internal-helpers/src/markdown.ts#L195
       shikiConfig: { theme: "github-dark-high-contrast" },
