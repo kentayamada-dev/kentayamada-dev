@@ -42,7 +42,7 @@ describe("画像の描画", (): void => {
   test("右下のアイコンを、黒い背景で見える白で描く", async (): Promise<void> => {
     const drawCard = await prepareCards([]),
       image = await drawCard({ locale: "ja", title: "" }),
-      // stats は、続けて呼ぶと切り出す前の画像を集計するため、切り出した画像を読み直させる
+      // 切り出しに続けて stats を呼ぶと、切り出す前の画像を集計するため、切り出した画像を読み直させる
       // https://github.com/lovell/sharp/blob/v0.35.6/docs/src/content/docs/api-input.md?plain=1#L111-L112
       logo = await sharp(image).extract({ height: 64, left: 1043, top: 502, width: 93 }).toBuffer(),
       { channels } = await sharp(logo).stats();
