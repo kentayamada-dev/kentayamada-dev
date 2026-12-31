@@ -19,6 +19,12 @@ license.override = ["MIT"]
 reason = "package.json が古い形式の licenses の欄で MIT としていて判定できない（UNKNOWN）"
 
 [[PackageOverrides]]
+name = "suncalc"
+ecosystem = "npm"
+license.override = ["BSD-2-Clause"]
+reason = "package.json に license の欄がなくて判定できない（UNKNOWN）。LICENSE は BSD-2-Clause。Renovate が版を上げるたびに止まらないよう、版は限らない https://github.com/mourner/suncalc/blob/v2.1.4/package.json https://github.com/mourner/suncalc/blob/v2.1.4/LICENSE"
+
+[[PackageOverrides]]
 name = "check-jsonschema"
 ecosystem = "PyPI"
 license.override = ["Apache-2.0"]
