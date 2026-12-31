@@ -17,12 +17,12 @@
     "typecheck": "wrangler types && tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.11.3",
+    "@cloudflare/vitest-plugin": "1.12.1",
     "@msw/cloudflare": "0.2.0",
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
-    "eslint-plugin-jsdoc": "65.8.4",
+    "eslint-plugin-jsdoc": "65.8.5",
     "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.56.0",
@@ -33,12 +33,12 @@
     "typescript": "6.0.3",
     "vite": "8.4.4",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.29.0",
+      "version": "12.30.0",
       "onFail": "error"
     }
   }
