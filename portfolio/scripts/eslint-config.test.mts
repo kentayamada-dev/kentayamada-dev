@@ -18,7 +18,7 @@ const classOrStyle = "no-restricted-syntax",
     return places;
   };
 
-describe("テンプレートのクラスとスタイル", (): void => {
+describe("テンプレートのクラス", (): void => {
   test("変数や props で渡したクラスと、ほかの属性は報告しない", async (): Promise<void> => {
     await expect(
       placesOf(
@@ -58,7 +58,9 @@ describe("テンプレートのクラスとスタイル", (): void => {
       placesOf(classOrStyle, '<div class:list={["flex", { active: isActive }]}></div>'),
     ).resolves.toStrictEqual(["1:19", "1:29"]);
   });
+});
 
+describe("テンプレートのスタイル", (): void => {
   test("<style> と style 属性を、どの書き方でも報告する", async (): Promise<void> => {
     await expect(
       placesOf(

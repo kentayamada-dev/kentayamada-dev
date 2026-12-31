@@ -56,17 +56,15 @@ const baselineYear = 2025,
       },
     },
     {
-      // oxlint は .astro のテンプレートと <style> を読まないため、ESLint で検査する
+      // テンプレートと <style> は、oxlint が読まないため、ESLint で検査する
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
-      // プラグインの規則は、非推奨のものを除いてすべてかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする。
-      // jsx-a11y の付く規則は、プラグインが eslint-plugin-jsx-a11y-x を読み込んで動かすため、依存から外さない
+      // プラグインの規則を、すべてかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする。
+      // アクセシビリティの規則は、プラグインが eslint-plugin-jsx-a11y-x を読み込んで動かすため、依存から外さない
       // https://github.com/ota-meshi/eslint-plugin-astro/blob/v3.2.3/src/a11y/load.ts#L54-L73
       extends: [
         {
           rules: Object.fromEntries(
-            Object.keys(astroRules)
-              .filter((name): boolean => !Object.hasOwn(astroRules[name]?.meta ?? {}, "deprecated"))
-              .map((name): [string, "error"] => [`astro/${name}`, "error"]),
+            Object.keys(astroRules).map((name): [string, "error"] => [`astro/${name}`, "error"]),
           ),
         },
       ],
@@ -77,15 +75,20 @@ const baselineYear = 2025,
       },
       plugins: { astro: { rules: astroRules } },
       rules: {
+        // 非推奨の規則で、不具合があっても直されないため
+        // https://github.com/ota-meshi/eslint-plugin-astro/blob/v3.2.3/README.md?plain=1#L374-L382
+        "astro/no-omitted-end-tags": "off",
         // つなぐクラスがなく、値を 1 つ渡すだけの class も、class:list に書き換えさせるため
         "astro/prefer-class-list-directive": "off",
+        // 非推奨の規則のため
+        "astro/valid-compile": "off",
         // クラスを Tailwind の規則で検査するのは oxlint だけのため、oxlint が読まない場所に、クラスとスタイルを書かせない
         "no-restricted-syntax": [
           "error",
           {
             message:
               "テンプレートの class・class:list に、クラスを文字列で書かない。frontmatter の styles か classes に書き、その値を渡す",
-            // class:list のオブジェクトでは、[] で囲まないキーもクラス名になるため、文字列と一緒に止める
+            // オブジェクトを渡した class:list では、[] で囲まないキーもクラス名になるため、文字列と一緒に止める
             // https://docs.astro.build/en/reference/directives-reference/#classlist
             selector:
               ':matches([name.name="class"], [name.namespace.name="class"][name.name.name="list"]) :matches(Literal[value=/^/], TemplateLiteral, Property[computed=false] > .key)',

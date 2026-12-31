@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl } from "astro:i18n";
 import type { BlogPosting, WithContext } from "schema-dts";
 
 import { blogPath } from "@/blog.ts";
+import JsonLd from "@/components/json-ld.astro";
 import { dayOf } from "@/day.ts";
 import { person } from "@/person.ts";
 import type { Post } from "@/posts.ts";
@@ -22,7 +23,7 @@ const {
   {
     [locale]: { fullName },
   } = person,
-  writeArticle = (): string => {
+  writeArticle = (): WithContext<BlogPosting> => {
     // Google は時刻とタイムゾーンも書くよう勧めるが、記事には日付しか書かないため、時刻を作らずに日付だけを書く
     // https://developers.google.com/search/docs/appearance/structured-data/article
     const article: WithContext<BlogPosting> = {
@@ -42,12 +43,8 @@ const {
     if (typeof updated === "object") {
       article.dateModified = dayOf(updated);
     }
-    // 記事のタイトルや説明に </script> と書くと、そこで要素が閉じて残りがページに出てしまうため、< をエスケープする
-    // https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements
-    return JSON.stringify(article).replaceAll("<", String.raw`\u003c`);
+    return article;
   };
 ---
 
-{/* <script> のなかには式を書けず、作った JSON は set:html で渡すしかないため */}
-{/* eslint-disable-next-line astro/no-set-html-directive */}
-<script set:html={writeArticle()} type="application/ld+json" />
+<JsonLd data={writeArticle()} />

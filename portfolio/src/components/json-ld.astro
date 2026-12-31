@@ -1,0 +1,18 @@
+---
+import type { BlogPosting, ProfilePage, WithContext } from "schema-dts";
+
+interface Props {
+  data: WithContext<BlogPosting | ProfilePage>;
+}
+
+const {
+    props: { data },
+  } = Astro,
+  // 値に </script> と書くと、そこで要素が閉じて残りがページに出てしまうため、< をエスケープする
+  // https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements
+  json = JSON.stringify(data).replaceAll("<", String.raw`\u003c`);
+---
+
+{/* <script> のなかには式を書けず、作った JSON は set:html で渡すしかないため */}
+{/* eslint-disable-next-line astro/no-set-html-directive */}
+<script set:html={json} type="application/ld+json" />
