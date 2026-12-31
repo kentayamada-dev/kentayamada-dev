@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { browsersIn } from "./scripts/browser-range.mts";
-import { notoSansJpVariants } from "./scripts/font-variants.mts";
+import { bodyFontWeight, boldFontWeight, notoSansJpVariants } from "./scripts/font-variants.mts";
 import { withHeadingLinks } from "./scripts/heading-links.mts";
 import { siteTexts } from "./scripts/site-texts.mts";
 import { fontVariable } from "./src/font.ts";
@@ -15,12 +15,9 @@ type Config = ReturnType<
   typeof defineConfig<Locale[], never, [ReturnType<typeof fontProviders.local>]>
 >;
 
-// 配信する Noto Sans JP の太さ。本文は 400、font-semibold は 600。ほかの太さのクラスを使うときは、ここにも足す
-const bodyFontWeight = 400,
-  boldFontWeight = 600,
-  // 範囲は .browserslistrc から読む。ブラウザごとに最も古い版を選ぶのは Vite に任せる
-  // https://github.com/vitejs/vite/blob/v8.3.8/packages/vite/src/node/plugins/css.ts#L3670-L3691
-  browserTargets: string[] = browsersIn([
+// 範囲は .browserslistrc から読む。ブラウザごとに最も古い版を選ぶのは Vite に任せる
+// https://github.com/vitejs/vite/blob/v8.3.8/packages/vite/src/node/plugins/css.ts#L3670-L3691
+const browserTargets: string[] = browsersIn([
     // ブラウザ名を、Vite の cssTarget が受け付ける名前に読み替える。受け付けないブラウザ（Samsung Internet など）を渡すとビルドが止まるので除く
     // https://github.com/vitejs/vite/blob/v8.3.8/packages/vite/src/node/plugins/css.ts#L3584-L3598
     ["chrome", "chrome"],

@@ -43,14 +43,17 @@
       // scripts/ のスクリプトは、ブラウザではなく Node.js で動くため、使う組み込みモジュールだけを許す。ほかのモジュールを使うときは、ここに足す
       "files": ["scripts/**"],
       "rules": {
-        "import/no-nodejs-modules": ["error", { "allow": ["node:fs", "node:process"] }],
+        "import/no-nodejs-modules": [
+          "error",
+          { "allow": ["node:buffer", "node:fs", "node:process"] }
+        ],
         // src/ のファイルを、最上位で同期で集めて読むため
         "node/no-sync": ["error", { "allowAtRootLevel": true }]
       }
     },
     {
       // eslint/no-undef に未定義と判定させないため。env の node で許すと、node:process から import する process が、eslint/no-shadow に重複と報告される
-      "files": ["scripts/pins.mts", "scripts/pins.test.mts"],
+      "files": ["scripts/card-loader.mts", "scripts/pins.mts", "scripts/pins.test.mts"],
       "globals": {
         "AbortSignal": "readonly",
         "Response": "readonly",
@@ -60,7 +63,12 @@
     },
     {
       // scripts/ と src/ のあいだの import は、親のディレクトリを通すほかに書き方がないため
-      "files": ["scripts/pins.mts", "src/content.config.ts"],
+      "files": [
+        "scripts/card-loader.mts",
+        "scripts/card.mts",
+        "scripts/pins.mts",
+        "src/content.config.ts"
+      ],
       "rules": { "import/no-relative-parent-imports": "off" }
     },
     {
@@ -95,9 +103,9 @@
       "rules": { "import/unambiguous": "off" }
     },
     {
-      // ミドルウェアが受け取る APIContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
-      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60
-      "files": ["src/components/**/*.ts", "src/middleware.ts"],
+      // ミドルウェアが受け取る APIContext や、コンテンツのローダーが受け取る LoaderContext や、ブラウザのイベントの型は、Astro と TypeScript が決めていて readonly ではないため、型を書かない引数は対象にしない
+      // https://github.com/withastro/astro/blob/astro%407.4.13/packages/astro/src/types/public/context.ts#L60 https://github.com/withastro/astro/blob/astro%407.5.2/packages/astro/src/content/loaders/types.ts#L30-L62
+      "files": ["scripts/card-loader.mts", "src/components/**/*.ts", "src/middleware.ts"],
       "rules": {
         "typescript/prefer-readonly-parameter-types": ["error", { "ignoreInferredTypes": true }]
       }

@@ -1,0 +1,37 @@
+---
+import type { Locale } from "@/locales.ts";
+import { openGraphImage } from "@/open-graph.ts";
+import { person } from "@/person.ts";
+
+interface Props {
+  description: string;
+  locale: Locale;
+  // 記事の名前。記事でないページでは空にする
+  slug: string;
+  title: string;
+  url: string;
+}
+
+const {
+    props: { description, locale, slug, title, url },
+  } = Astro,
+  {
+    [locale]: { fullName, jobTitle },
+  } = person,
+  image = openGraphImage(locale, slug);
+---
+
+<meta property="og:type" content={slug === "" ? "website" : "article"} />
+<meta property="og:url" content={url} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{typeof image === "object" && (
+  <Fragment>
+    <meta property="og:image" content={new URL(image.src, Astro.site).href} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    {/* 記事でないページの画像は共通で、ページのタイトルではなく、名前と職種を描いているため */}
+    <meta property="og:image:alt" content={slug === "" ? `${fullName} | ${jobTitle}` : title} />
+  </Fragment>
+)}
+<meta name="twitter:card" content="summary_large_image" />

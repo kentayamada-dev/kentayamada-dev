@@ -3,6 +3,7 @@ import { getAbsoluteLocaleUrl } from "astro:i18n";
 
 import { feedPath, indexSummary } from "@/blog.ts";
 import Header from "@/components/header.astro";
+import OpenGraph from "@/components/open-graph.astro";
 import Base from "@/layouts/base.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
@@ -12,6 +13,8 @@ interface Props {
   locale: Locale;
   // URL のうち、言語の名前のあとに続く部分。言語ごとのトップページでは空にする
   path: string;
+  // 記事の名前。記事のページでだけ渡す
+  slug?: string;
   title: string;
 }
 
@@ -30,8 +33,9 @@ const styles = {
     `,
   },
   {
-    props: { description, locale, path, title },
+    props: { description, locale, path, slug = "", title },
   } = Astro,
+  { href: url } = new URL(Astro.url.pathname, Astro.site),
   {
     [locale]: { title: feedTitle },
   } = indexSummary;
@@ -50,7 +54,7 @@ const styles = {
       /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />
+    <link rel="canonical" href={url} />
     {/*
       サイトの URL を渡された RSS リーダーが、フィードを見つけられるようにする
       https://www.rssboard.org/rss-autodiscovery
@@ -61,6 +65,7 @@ const styles = {
       title={feedTitle}
       href={new URL(feedPath(locale), Astro.site).href}
     />
+    <OpenGraph description={description} locale={locale} slug={slug} title={title} url={url} />
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />

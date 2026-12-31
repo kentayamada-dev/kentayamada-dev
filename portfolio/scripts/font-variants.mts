@@ -8,7 +8,10 @@ interface FontVariant {
   weight: number;
 }
 
-const hexadecimal = 16,
+// 配信する Noto Sans JP の太さ。本文は 400、font-semibold は 600。ほかの太さのクラスを使うときは、ここに足し、astro.config.ts の variants にも並べる
+const bodyFontWeight = 400,
+  boldFontWeight = 600,
+  hexadecimal = 16,
   // 範囲（"U+4e9c,U+5f27-5f29" のように、1 文字か両端をカンマで並べたもの）に、文字のどれかが入るかを返す
   includesAny = (unicodeRange: string, codePoints: readonly number[]): boolean =>
     unicodeRange.split(",").some((part): boolean => {
@@ -51,4 +54,4 @@ const hexadecimal = 16,
     return [first, ...rest];
   };
 
-export { notoSansJpVariants };
+export { bodyFontWeight, boldFontWeight, notoSansJpVariants };
