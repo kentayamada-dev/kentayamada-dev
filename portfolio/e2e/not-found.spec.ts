@@ -12,7 +12,7 @@ interface Answer {
 }
 
 // ページの <html> の lang と、<title> の中身。書く文には、HTML でエスケープする文字が入らない
-const heading = /<html lang="(?<lang>[^"]+)".*?<title>(?<title>[^<]+)<\/title>/gsv,
+const heading = /<html[^>]* lang="(?<lang>[^"]+)".*?<title>(?<title>[^<]+)<\/title>/gsv,
   // Worker が動くと、Astro が末尾にスラッシュを付けた URL へ移してから 404 を返す。Worker を動かさずに返すことを確かめるため、移す先を追わない
   // https://github.com/withastro/astro/blob/astro%407.4.14/packages/astro/src/core/routing/trailing-slash-handler.ts#L77-L79
   noRedirects = 0,

@@ -28,35 +28,32 @@ const {
   items: readonly Item[] = [
     { Icon: BlogIcon, label: blogLabel, target: blogPath },
     { Icon: ProjectsIcon, label: projectsLabel, target: projectsPath },
-  ],
-  styles = {
-    icon: "text-muted block-nav-icon inline-nav-icon",
-    // 記事を開け閉めする矢印は、負の余白でリンクの右に引き上げる（src/components/post-tree.astro の toggle）。flex を外すと、その余白が details の外に出て、記事の一覧まで引き上がる
-    item: "group/item flex flex-col",
-    // フォーカスの枠は、外側に描くと、すき間なく並ぶ隣のリンクに重なるため、内側に描く。
-    // いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする。
-    // 記事を開け閉めする矢印があるときは、矢印の幅だけ右を空ける
-    link: `
-      flex items-center gap-nav-item rounded-md p-nav-item
-      hover:bg-hover
-      focus-visible:outline-offset-inside
-      group-has-[details]/item:me-nav-row
-      aria-[current=page]:bg-selected aria-[current=page]:font-semibold
-    `,
-    // リンクは文字の上にも余白を持つため、線の下には残りの分だけを空ける
-    root: "mbs-line border-bs border-line pbs-nav-rest",
-  };
+  ];
 ---
 
-<nav class:list={[drawerOnly, styles.root]} data-testid="drawer-nav">
+{/* リンクは文字の上にも余白を持つため、線の下には残りの分だけを空ける */}
+<nav
+  class:list={[drawerOnly, "mbs-line border-bs border-line pbs-nav-rest"]}
+  data-testid="drawer-nav"
+>
+  {/* 記事を開け閉めする矢印は、負の余白でリンクの右に引き上げる（src/components/post-tree.astro の summary）。flex を外すと、その余白が details の外に出て、記事の一覧まで引き上がる */}
   {items.map(({ Icon, label, target }) => (
-    <div class={styles.item}>
+    <div class="group/item flex flex-col">
+      {/*
+        フォーカスの枠は、外側に描くと、すき間なく並ぶ隣のリンクに重なるため、内側に描く。
+        いまのページは、マウスを乗せた隣のリンクとの境目が見えるよう、hover とは別の色にする。
+        記事を開け閉めする矢印があるときは、矢印の幅だけ右を空ける
+      */}
       <a
-        class={styles.link}
-        href={getRelativeLocaleUrl(locale, target)}
         aria-current={path === target ? "page" : undefined}
+        class="flex items-center gap-nav-item rounded-md p-nav-item
+          hover:bg-hover
+          focus-visible:outline-offset-inside
+          group-has-[details]/item:me-nav-row
+          aria-[current=page]:bg-selected aria-[current=page]:font-semibold"
+        href={getRelativeLocaleUrl(locale, target)}
       >
-        <Icon class={styles.icon} />
+        <Icon class="text-muted block-nav-icon inline-nav-icon" />
         {label}
       </a>
       {target === blogPath && <PostTree locale={locale} path={path} />}

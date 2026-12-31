@@ -52,16 +52,15 @@ const avatarSize = 72,
   }),
   cardHeight = 630,
   cardWidth = 1200,
-  clampedLines = 4,
-  colors = { foreground: "#fff", muted: "#a1a1a1", page: "#000" },
+  clampedLines = 3,
+  colors = { foreground: "#fff", muted: "#a1a1a1" },
   dataUrlPrefix = "data:image/png;base64,",
   // 英語の大きさにそろえると、文字数の少ない日本語の名前が職種より短くなる。日本語の大きさにそろえると、英語の名前が 1 行に入らない
   displayStyles: Readonly<Record<Locale, Style>> = {
-    en: { fontSize: "144px", fontWeight: boldFontWeight, lineHeight: "160px" },
-    ja: { fontSize: "200px", fontWeight: boldFontWeight, lineHeight: "220px" },
+    en: { fontSize: "120px", fontWeight: boldFontWeight, lineHeight: "136px" },
+    ja: { fontSize: "168px", fontWeight: boldFontWeight, lineHeight: "184px" },
   },
   fontStyles = {
-    caption: { color: colors.muted, fontSize: "64px", lineHeight: "88px", marginTop: "16px" },
     headline: {
       display: "block",
       fontSize: "72px",
@@ -81,6 +80,11 @@ const avatarSize = 72,
     type: "img",
   }),
   japaneseParser = loadDefaultJapaneseParser(),
+  // 同じ大きさにそろえると、日本語の職種が英語より大きく見える
+  jobTitleStyles: Readonly<Record<Locale, Style>> = {
+    en: { color: colors.muted, fontSize: "56px", lineHeight: "76px", marginTop: "16px" },
+    ja: { color: colors.muted, fontSize: "48px", lineHeight: "64px", marginTop: "16px" },
+  },
   // 文節の途中で折り返させないよう、文節のなかの日本語の文字の前後に、改行を禁じる幅のない文字（U+2060）を挟む。英単語のあいだの空白では折り返せる。
   // Satori の word-break は、auto-phrase が normal と同じで、keep-all でも「ビル」と「ド」のように語の途中で折り返すため
   // https://github.com/vercel/satori/blob/0.67.1/README.md?plain=1#L342
@@ -99,6 +103,10 @@ const avatarSize = 72,
   },
   loadAvatar = async (): Promise<string> => {
     const image = await sharp("src/assets/avatar.png").resize(avatarSize).png().toBuffer();
+    return `${dataUrlPrefix}${image.toString("base64")}`;
+  },
+  loadBackdrop = async (): Promise<string> => {
+    const image = await sharp("src/assets/card-backdrop.svg").png().toBuffer();
     return `${dataUrlPrefix}${image.toString("base64")}`;
   },
   loadFonts = async (texts: readonly string[]): Promise<Font[]> => {
@@ -121,7 +129,7 @@ const avatarSize = 72,
     return fonts;
   },
   loadIcon = async (): Promise<string> => {
-    // アイコンは黒で描かれていて、黒い背景では見えないため、白に反転する
+    // アイコンは黒で描かれていて、黒いカードの上では見えないため、白に反転する
     const image = await sharp("src/assets/ky.svg")
       .resize({ height: iconHeight })
       .negate({ alpha: false })
@@ -132,6 +140,7 @@ const avatarSize = 72,
   partsOf = (card: Card, { avatar, icon }: Images): Box[] => {
     const { locale, title } = card,
       { [locale]: displayStyle } = displayStyles,
+      { [locale]: jobTitleStyle } = jobTitleStyles,
       {
         [locale]: { fullName, jobTitle },
       } = person,
@@ -142,7 +151,7 @@ const avatarSize = 72,
         box(
           { marginBottom: "auto", marginTop: "auto" },
           box(displayStyle, fullName),
-          box(fontStyles.caption, jobTitle),
+          box(jobTitleStyle, jobTitle),
         ),
         box(footerStyle, logo),
       ];
@@ -163,8 +172,9 @@ const avatarSize = 72,
         fullName,
         jobTitle,
       ]),
-      [avatar, fonts, icon] = await Promise.all([
+      [avatar, backdrop, fonts, icon] = await Promise.all([
         loadAvatar(),
+        loadBackdrop(),
         loadFonts([...titles, ...profiles]),
         loadIcon(),
       ]);
@@ -172,14 +182,14 @@ const avatarSize = 72,
       const svg = await satori(
         box(
           {
-            backgroundColor: colors.page,
+            backgroundImage: `url(${backdrop})`,
             boxSizing: "border-box",
             color: colors.foreground,
             display: "flex",
             flexDirection: "column",
             height: cardHeight,
             justifyContent: "space-between",
-            padding: "64px",
+            padding: "96px",
             width: cardWidth,
           },
           ...partsOf(card, { avatar, icon }),

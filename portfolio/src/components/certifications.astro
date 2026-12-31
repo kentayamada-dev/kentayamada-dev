@@ -37,30 +37,32 @@ const certifications: readonly Certification[] = [
   ],
   headingId = "certifications",
   headings: Readonly<Record<Locale, string>> = { en: "Certifications", ja: "資格" },
-  styles = {
-    heading: "font-semibold",
-    link: "block rounded-md",
-    list: "flex flex-wrap gap-3",
-    // 上のページへのリンクは文字の下にも余白を持つため、線の上には残りの分だけを空ける。
-    // 下の余白は、画面が低く、src/components/links.astro とのあいだが空かないときに、バッジが線に付かないようにする
-    root: "mbs-nav-rest mbe-line flex flex-col gap-3 border-bs border-line pbs-line",
-  },
   {
     props: { locale },
   } = Astro,
   { [locale]: heading } = headings;
 ---
 
-<div class:list={[drawerOnly, styles.root]} data-testid="drawer-certifications">
+{/*
+  上のページへのリンクは文字の下にも余白を持つため、線の上には残りの分だけを空ける。
+  下の余白は、画面が低く、src/components/links.astro とのあいだが空かないときに、バッジが線に付かないようにする
+*/}
+<div
+  class:list={[
+    drawerOnly,
+    "mbs-nav-rest mbe-line flex flex-col gap-3 border-bs border-line pbs-line",
+  ]}
+  data-testid="drawer-certifications"
+>
   {/* トップページのほかは、見出し 1 が本文にある。見出し 1 より前に見出し 2 が来ないよう、見出しにせず、一覧の名前にする */}
-  <div class={styles.heading} id={headingId}>
+  <div class="font-semibold" id={headingId}>
     {heading}
   </div>
-  <ul class={styles.list} aria-labelledby={headingId}>
+  <ul aria-labelledby={headingId} class="flex flex-wrap gap-3">
     {certifications.map(({ badge, href, name }) => (
       <li>
-        <a class={styles.link} href={href}>
-          <AstroImage src={badge} alt={name} width={64} height={64} densities={[1, 2]} />
+        <a class="block rounded-md" href={href}>
+          <AstroImage alt={name} densities={[1, 2]} height={64} src={badge} width={64} />
         </a>
       </li>
     ))}

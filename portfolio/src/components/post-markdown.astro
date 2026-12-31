@@ -24,34 +24,6 @@ const {
       post: { locale, slug, source },
     },
   } = Astro,
-  styles = {
-    action: `
-      flex items-center gap-1.5 rounded-md p-icon-button text-action text-muted
-      hover:bg-hover hover:text-foreground
-    `,
-    after: `
-      col-start-1 row-start-1 opacity-0
-      group-data-copied:opacity-100
-    `,
-    before: `
-      col-start-1 row-start-1
-      group-data-copied:opacity-0
-    `,
-    divider: "bg-line block-3 inline-px",
-    // マークの色は黒なので、ダークの背景でも見えるよう、塗りと枠の線を文字の色にする。枠の中まで塗ると文字が隠れるため、図形ごとの塗りは変えない
-    mark: `
-      fill-current block-3 inline-auto
-      [&>rect]:stroke-current
-    `,
-    // アイコンの左端が、タイトルや目次の枠の左端にそろうよう、ボタンの余白の分だけ左右に出す。
-    // 日本語では目次の幅にほぼいっぱいに並ぶため、文字や間を広げるときは、折り返さないかを確かめる
-    root: "group -mx-icon-button flex flex-wrap items-center gap-0.5",
-    // コピーの前とあとの表示を重ねて置き、文字の幅が変わっても、隣のリンクが動いて誤って押されないようにする
-    stack: "grid",
-    // コピーしたことを、フォーカスを動かさずに読み上げさせる
-    // https://www.w3.org/TR/WCAG22/#status-messages
-    status: "sr-only",
-  },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: { copy: "Copy for LLM", done: "Copied", view: "View Markdown" },
     ja: { copy: "LLM 用にコピー", done: "コピーしました", view: "Markdown を表示" },
@@ -61,30 +33,58 @@ const {
   } = wordings;
 ---
 
+{/*
+  アイコンの左端が、タイトルや目次の枠の左端にそろうよう、ボタンの余白の分だけ左右に出す。
+  日本語では目次の幅にほぼいっぱいに並ぶため、文字や間を広げるときは、折り返さないかを確かめる
+*/}
 <div
-  class:list={[styles.root, look]}
+  class:list={["group -mx-icon-button flex flex-wrap items-center gap-0.5", look]}
   data-copy={source}
   data-copy-done={done}
   data-testid="post-markdown"
 >
-  <button class={styles.action} type="button">
-    <span class={styles.stack}>
-      <Copy class={styles.before} size={14} />
-      <Check class={styles.after} size={14} />
-    </span>
-    <span class={styles.stack}>
-      <span class={styles.before}>{copy}</span>
-      <span class={styles.after} aria-hidden="true" data-testid="post-markdown-done">
+  <button
+    class="flex items-center gap-1.5 rounded-md p-icon-button text-action text-muted
+      hover:bg-hover hover:text-foreground"
+    type="button"
+  >
+    {/* コピーの前とあとの表示を重ねて置き、文字の幅が変わっても、隣のリンクが動いて誤って押されないようにする */}
+    <span
+      class="grid
+        *:col-start-1 *:row-start-1 *:grid *:grid-cols-[auto_1fr] *:items-center *:gap-1.5"
+    >
+      <span class="group-data-copied:opacity-0">
+        <Copy size={14} />
+        {copy}
+      </span>
+      <span
+        aria-hidden="true"
+        class="opacity-0 group-data-copied:opacity-100"
+        data-testid="post-markdown-done"
+      >
+        <Check size={14} />
         {done}
       </span>
     </span>
   </button>
-  <span class={styles.divider}></span>
-  <a class={styles.action} href={markdownPath(locale, slug)}>
-    <MarkdownMark class={styles.mark} aria-hidden="true" />
+  <span class="bg-line block-3 inline-px"></span>
+  <a
+    class="flex items-center gap-1.5 rounded-md p-icon-button text-action text-muted
+      hover:bg-hover hover:text-foreground"
+    href={markdownPath(locale, slug)}
+  >
+    {/* マークの色は黒なので、ダークの背景でも見えるよう、塗りと枠の線を文字の色にする。枠の中まで塗ると文字が隠れるため、図形ごとの塗りは変えない */}
+    <MarkdownMark
+      aria-hidden="true"
+      class="fill-current block-3 inline-auto [&>rect]:stroke-current"
+    />
     {view}
   </a>
-  <span class={styles.status} role="status"></span>
+  {/*
+    コピーしたことを、フォーカスを動かさずに読み上げさせる
+    https://www.w3.org/TR/WCAG22/#status-messages
+  */}
+  <output class="sr-only"></output>
 </div>
 
 <script src="./post-markdown.ts"></script>

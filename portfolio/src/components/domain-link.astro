@@ -7,15 +7,12 @@ interface Props {
   locale: Locale;
 }
 
-const styles = {
-    link: "text-heading font-semibold",
-  },
-  {
+const {
     props: { locale },
   } = Astro,
   { hostname } = new URL("/", Astro.site);
 ---
 
-<a class={styles.link} href={getRelativeLocaleUrl(locale)}>
+<a class="text-heading font-semibold" href={getRelativeLocaleUrl(locale)}>
   {hostname}
 </a>

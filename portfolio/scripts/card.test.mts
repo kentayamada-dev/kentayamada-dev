@@ -39,12 +39,12 @@ describe("画像の描画", (): void => {
     expect(found).toStrictEqual(["png 1200x630", "png 1200x630"]);
   });
 
-  test("右下のアイコンを、黒い背景で見える白で描く", async (): Promise<void> => {
+  test("右下のアイコンを、黒いカードの上で見える白で描く", async (): Promise<void> => {
     const drawCard = await prepareCards([]),
       image = await drawCard({ locale: "ja", title: "" }),
       // 切り出しに続けて stats を呼ぶと、切り出す前の画像を集計するため、切り出した画像を読み直させる
       // https://github.com/lovell/sharp/blob/v0.35.6/docs/src/content/docs/api-input.md?plain=1#L111-L112
-      logo = await sharp(image).extract({ height: 64, left: 1043, top: 502, width: 93 }).toBuffer(),
+      logo = await sharp(image).extract({ height: 64, left: 1011, top: 470, width: 93 }).toBuffer(),
       { channels } = await sharp(logo).stats();
 
     expect(channels.map(({ max }: Channel): number => max)).toStrictEqual([255, 255, 255]);
@@ -56,11 +56,11 @@ describe("画像の描画", (): void => {
       image = await drawCard({ locale: "ja", title: cardTitle }),
       // タイトルと、アバターと名前のあいだの余白
       margin = await sharp(image)
-        .extract({ height: 20, left: 0, top: 470, width: 1200 })
+        .extract({ height: 60, left: 96, top: 390, width: 1008 })
         .toBuffer(),
       { channels } = await sharp(margin).stats();
 
-    // 余白がすべて黒なら、赤・緑・青のどれも、最も明るい値が 0 になる
-    expect(channels.map(({ max }: Channel): number => max)).toStrictEqual([0, 0, 0]);
+    // 余白にカードの色（#1c1c1e）しかなければ、最も明るい値は、赤と緑が 28、青が 30 になる
+    expect(channels.map(({ max }: Channel): number => max)).toStrictEqual([28, 28, 30]);
   });
 });

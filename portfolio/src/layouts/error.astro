@@ -14,24 +14,22 @@ const homeLabels: Readonly<Record<Locale, string>> = {
     en: "Go to the homepage",
     ja: "トップページへ",
   },
-  styles = {
-    body: "flex flex-col items-center justify-center",
-    link: "font-semibold underline underline-offset-4",
-    main: "flex flex-col items-center gap-4 px-4 py-8",
-    message: "text-muted",
-    status: "text-display font-semibold",
-  },
   {
     props: { code, description, home, locale, title },
   } = Astro,
   { [locale]: homeLabel } = homeLabels;
 ---
 
-<Base class={styles.body} description={description} locale={locale} title={`${code} ${title}`}>
-  <main class={styles.main}>
-    <h1 class={styles.status}>{code}</h1>
-    <p class={styles.message}>{title}</p>
-    <a class={styles.link} href={home}>
+<Base
+  class="flex flex-col items-center justify-center"
+  description={description}
+  locale={locale}
+  title={`${code} ${title}`}
+>
+  <main class="flex flex-col items-center gap-4 px-4 py-8">
+    <h1 class="text-display font-semibold">{code}</h1>
+    <p class="text-muted">{title}</p>
+    <a class="font-semibold underline underline-offset-4" href={home}>
       {homeLabel}
     </a>
   </main>

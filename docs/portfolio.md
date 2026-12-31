@@ -158,15 +158,16 @@ updated: 2026-12-25
 
 ## OG 画像のデザインを変える
 
-どの OG 画像も、黒い背景の右下にアイコンが入る。
+どの OG 画像も、黒い背景に色の縁が付いたカードを重ね、カードの右下にアイコンが入る。
 記事の画像には、記事のタイトルを書く。左下には、アバターと名前を小さく添える。
 ほかのページで使う共通の画像には、タイトルの代わりに名前と職種を書く。
+背景とカードは [`portfolio/src/assets/card-backdrop.svg`](../portfolio/src/assets/card-backdrop.svg) に描いてある。
 アイコンのファイルは [`portfolio/src/assets/ky.svg`](../portfolio/src/assets/ky.svg) で、黒い絵を白に反転して使う。
 デザインは [`portfolio/scripts/card.mts`](../portfolio/scripts/card.mts) にあり、[Satori](https://github.com/vercel/satori) で描く。
 
 - 描いた画像は `portfolio/.astro/og/` にできる。 Git では管理しない。デザインの変更は、`pnpm dev` を起動し直すと、この画像に反映される
 - Satori が使える CSS は一部だけで、Tailwind のクラスは使えない
-- 日本語のタイトルは、[BudouX](https://github.com/google/budoux) で文節に分け、文節の境目で折り返す。4 行に入らない分は省く
+- 日本語のタイトルは、[BudouX](https://github.com/google/budoux) で文節に分け、文節の境目で折り返す。3 行に入らない分は省く
 - 画像の URL には、中身から決まるハッシュが入る。タイトルやデザインを変えると URL も変わる
 - PR のプレビューでも、OG のタグは本番のドメインにある画像を指す。そのため、新しい画像はマージするまで SNS で確認できない
 
@@ -255,8 +256,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ブラウザで動く JS が、対象のブラウザで使えない機能を使っていないかは、`lint` のなかで ESLint が検査する。
 検査に使うプラグインは、分割代入で取り出した機能を見逃すため、オブジェクトの分割代入も禁止する。
 理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
-ページの CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
-理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
+ページの CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートも、oxlint が読まないので、ESLint で検査する。属性の並び順やアクセシビリティも見る。クラスは、テンプレートの `class`・`class:list` に直接書く。`styles` などの変数に書くと、lint で止まる。複数の部品で使うクラスだけは、[`portfolio/src/styles/`](../portfolio/src/styles/) の `.ts` に書いて読み込む。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
+理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
 クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
 デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
 影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。

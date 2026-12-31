@@ -21,13 +21,6 @@ interface Props {
 const {
     props: { locale },
   } = Astro,
-  styles = {
-    list: "flex flex-col gap-4",
-    // 期間の文言を長くするときは、src/styles/global.css で決めた列の幅に収まるか確かめる
-    milestone: "grid grid-cols-milestone gap-x-4",
-    period: "font-mono text-caption/6 text-muted",
-    title: "font-semibold",
-  },
   // 学歴と仕事の経歴を変えるときは、src/layouts/home.astro の description の文と、src/components/structured-data.astro の説明・学校・技術も合わせる
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
@@ -83,12 +76,13 @@ const {
 ---
 
 <Section heading={wording.heading} tag="h2">
-  <dl class={styles.list}>
+  <dl class="flex flex-col gap-4">
+    {/* 期間の文言を長くするときは、src/styles/global.css で決めた列の幅に収まるか確かめる */}
     {wording.milestones.map(({ description, period, title }) => (
-      <div class={styles.milestone}>
-        <dt class={styles.period}>{period}</dt>
+      <div class="grid grid-cols-milestone gap-x-4">
+        <dt class="font-mono text-caption/6 text-muted">{period}</dt>
         <dd>
-          <span class={styles.title}>{title}</span>
+          <span class="font-semibold">{title}</span>
           {wording.separator}
           {description}
         </dd>

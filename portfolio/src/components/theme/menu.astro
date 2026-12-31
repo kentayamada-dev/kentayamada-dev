@@ -21,23 +21,13 @@ const {
     { checked: false, text: light, value: "light" },
     { checked: false, text: dark, value: "dark" },
     { checked: false, text: system, value: "system" },
-  ],
-  styles = {
-    moon: `
-      hidden
-      dark:block
-    `,
-    sun: `
-      block
-      dark:hidden
-    `,
-  };
+  ];
 ---
 
 <Menu items={choices} kind="theme" label={label}>
   <Fragment slot="icon">
-    <Sun class={styles.sun} data-testid="theme-light-icon" />
-    <Moon class={styles.moon} data-testid="theme-dark-icon" />
+    <Sun class="block dark:hidden" data-testid="theme-light-icon" />
+    <Moon class="hidden dark:block" data-testid="theme-dark-icon" />
   </Fragment>
 </Menu>
 <script src="./menu.ts"></script>

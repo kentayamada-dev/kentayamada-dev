@@ -18,21 +18,7 @@ interface Props {
   title: string;
 }
 
-const styles = {
-    // 画面が xl 以上のときは、サイドバー・本文・記事の目次が並ぶ幅を上限にして、まとめて中央に寄せる。
-    // ページを移ってもサイドバーが動かないよう、目次のないページも同じ幅にする
-    body: `
-      flex flex-col
-      md:flex-row md:gap-12 md:px-6
-      xl:mx-auto xl:max-inline-7xl
-    `,
-    // 幅の下限をなくさないと、画面が md 以上のときに、折り返さないコードの幅まで広がり、ページが横にはみ出す
-    main: `
-      flex-1 px-gutter py-main min-inline-0
-      md:px-0
-    `,
-  },
-  {
+const {
     props: { description, locale, path, slug = "", title },
   } = Astro,
   { href: url } = new URL(Astro.url.pathname, Astro.site),
@@ -41,35 +27,45 @@ const styles = {
   } = indexSummary;
 ---
 
-<Base class={styles.body} description={description} locale={locale} title={title}>
+{/*
+  画面が xl 以上のときは、サイドバー・本文・記事の目次が並ぶ幅を上限にして、まとめて中央に寄せる。
+  ページを移ってもサイドバーが動かないよう、目次のないページも同じ幅にする
+*/}
+<Base
+  class="flex flex-col md:flex-row md:gap-12 md:px-6 xl:mx-auto xl:max-inline-7xl"
+  description={description}
+  locale={locale}
+  title={title}
+>
   <Fragment slot="head">
     {/*
       どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため
       https://developers.google.com/search/docs/specialty/international/localized-versions
     */}
     {locales.map((alternate) => (
-      <link rel="alternate" hreflang={alternate} href={getAbsoluteLocaleUrl(alternate, path)} />
+      <link href={getAbsoluteLocaleUrl(alternate, path)} hreflang={alternate} rel="alternate" />
     ))}
     {/*
       /ja のようにスラッシュのない URL は、Cloudflare が 307 で /ja/ に移すが、Google は一時的なリダイレクトを正規の URL を選ぶ手がかりにしないため、ページ自身の URL を正規の URL として書く
       https://github.com/cloudflare/cloudflare-docs/blob/c628f389363ee5a755120ff25c1c901b34bfc270/src/content/docs/workers/static-assets/routing/advanced/html-handling.mdx?plain=1#L60 https://developers.google.com/search/docs/crawling-indexing/301-redirects
     */}
-    <link rel="canonical" href={url} />
+    <link href={url} rel="canonical" />
     {/*
       サイトの URL を渡された RSS リーダーが、フィードを見つけられるようにする
       https://www.rssboard.org/rss-autodiscovery
     */}
     <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={feedTitle}
       href={new URL(feedPath(locale), Astro.site).href}
+      rel="alternate"
+      title={feedTitle}
+      type="application/rss+xml"
     />
     <OpenGraph description={description} locale={locale} slug={slug} title={title} url={url} />
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />
-  <main class={styles.main}>
+  {/* 幅の下限をなくさないと、画面が md 以上のときに、折り返さないコードの幅まで広がり、ページが横にはみ出す */}
+  <main class="flex-1 px-gutter py-main min-inline-0 md:px-0">
     <slot />
   </main>
 </Base>
