@@ -5,7 +5,7 @@ paths:
 
 ## Tailwind のクラスを書くとき
 
-クラスは、`.astro` のテンプレートの `class` に、いつも直接書く。
+クラスは、`.astro` のテンプレートで、`class` にいつも直接書く。
 変数（`styles` や `classes` など）に書くと、lint で止まる。
 クラスは ESLint が検査する。設定と理由は [`portfolio/eslint.config.ts`](../../portfolio/eslint.config.ts) にある。
 
@@ -94,10 +94,10 @@ const {
 <a class:list={[iconButton, { "ps-4": isTop, "ps-8": !isTop }]} href={href}>…</a>
 ```
 
-次の書き方は、Tailwind の規則で検査されないため、lint で止まる。
+次の書き方は、Tailwind の規則が検査しないため、lint で止まる。
 
 - `{}` で囲まないテンプレート文字列: ``class=`flex` ``
-- `class:list` のオブジェクトの、引用符のないキー: `{ flex: isActive }`。`isActive && "flex"` と書く
+- `class:list` に渡すオブジェクトで、引用符を付けないキー: `{ flex: isActive }`。`isActive && "flex"` と書く
 
 ## スタイルを書くとき
 
@@ -106,7 +106,7 @@ const {
 
 次の書き方は使わない。
 
-- `.astro` の `<style>`: Tailwind の規則は CSS を検査しないので、直接書いた色や長さが止まらない。`is:global` や `define:vars` を付けても同じ。書くと、lint で止まる
+- `.astro` の `<style>`: CSS は Tailwind の規則で検査されないので、直接書いた色や長さが止まらない。`is:global` や `define:vars` を付けても同じ。書くと、lint で止まる
 - `style` 属性: lint で検査されない。書くと、lint で止まる
 - `public/` の CSS を `<link>` で読むこと: Astro の処理を通らないので、ベンダープレフィックスが付かず、縮小されない。Knip も使われていないファイルと報告する
 - Sass・Less などのプリプロセッサ: Tailwind と Vite による CSS の処理で足りている

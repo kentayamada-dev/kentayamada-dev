@@ -65,7 +65,7 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
       },
     },
     {
-      // oxlint はテンプレートを読まないため、クラスは、.ts に書くものも含めて ESLint で検査する
+      // テンプレートを oxlint が読まないため、クラスは、.ts に書くものも含めて ESLint で検査する
       extends: [{ rules: allRules("better-tailwindcss", Object.keys(betterTailwindcss.rules)) }],
       files: ["**/*.{astro,ts}"],
       plugins: { "better-tailwindcss": { rules: betterTailwindcss.rules } },
@@ -92,7 +92,7 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
                 pattern: String.raw`(?i:(?<![\da-z.#=&'-])(?:accentcolor|accentcolortext|activetext|aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|buttonborder|buttonface|buttontext|cadetblue|canvas|canvastext|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|field|fieldtext|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|graytext|green|greenyellow|grey|highlight|highlighttext|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|linktext|magenta|mark|marktext|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|selecteditem|selecteditemtext|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|visitedtext|wheat|white|whitesmoke|yellow|yellowgreen)(?![\da-z.('=-]))(?!.*\][^\[]*:)`,
               },
               // 既定のサイズも global.css で消してあるが、値に直接書いたサイズと、プラグインが独自のサイズを決める prose-lg などは、no-unknown-classes が止めないため。
-              // text- に続く [ と ( のうち、Tailwind が色として扱う color: と変数は除く
+              // クラスの text- に続く [ と ( のうち、Tailwind が色として扱う color: と変数は除く
               // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5290-L5335
               {
                 message:
@@ -105,7 +105,7 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
                   "フォーカスの枠の太さとすき間を直接書かず、src/styles/global.css で決めた名前で書く",
                 pattern: String.raw`(?:^|[!:])-?outline(?:!?$|-(?:offset-)?(?:\d|\[|\())`,
               },
-              // p-[13px] のように長さを直接書いたクラスは、no-unknown-classes が止めないため。画面の大きさで決まる dvh や % と、変数だけの calc() は除く。
+              // 長さを p-[13px] のように直接書いたクラスは、no-unknown-classes が止めないため。画面の大きさで決まる dvh や % と、変数だけの calc() は除く。
               // 最後の否定先読みで、min-[600px]:p-4 のように条件に書いた長さを除く
               {
                 message:
@@ -153,7 +153,7 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
         "astro/prefer-class-list-directive": "off",
         // 非推奨の規則のため
         "astro/valid-compile": "off",
-        // class="" のなかを折り返すと、引用符のすぐ内側の改行を oxfmt が消し、直し合いになるため
+        // クラスを "" のなかで折り返すと、引用符のすぐ内側の改行を oxfmt が消し、直し合いになるため
         // https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/parser.ts#L134 https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/printer/utils.ts#L82-L89
         "better-tailwindcss/enforce-consistent-line-wrapping": "off",
         "no-restricted-syntax": [

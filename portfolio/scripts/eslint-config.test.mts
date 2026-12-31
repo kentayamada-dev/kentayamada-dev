@@ -53,7 +53,7 @@ describe("テンプレートのクラス", (): void => {
     ).resolves.toStrictEqual(["2:7", "3:7", "4:7"]);
   });
 
-  test("Tailwind のプラグインが読まない書き方を報告する", async (): Promise<void> => {
+  test("プラグインが読まない書き方を報告する", async (): Promise<void> => {
     await expect(
       placesOf(
         classOrStyle,
@@ -67,7 +67,7 @@ describe("テンプレートのクラス", (): void => {
   });
 });
 
-describe("Tailwind の規則", (): void => {
+describe("クラスの規則", (): void => {
   test("存在しないクラスを、コンポーネントや式、class:list のなかでも報告する", async (): Promise<void> => {
     await expect(
       placesOf(
