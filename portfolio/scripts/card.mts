@@ -61,7 +61,6 @@ const avatarSize = 72,
     ja: { fontSize: "168px", fontWeight: boldFontWeight, lineHeight: "184px" },
   },
   fontStyles = {
-    caption: { color: colors.muted, marginTop: "16px" },
     headline: {
       display: "block",
       fontSize: "72px",
@@ -83,8 +82,8 @@ const avatarSize = 72,
   japaneseParser = loadDefaultJapaneseParser(),
   // 同じ大きさにそろえると、日本語の職種が英語より大きく見える
   jobTitleStyles: Readonly<Record<Locale, Style>> = {
-    en: { fontSize: "56px", lineHeight: "76px" },
-    ja: { fontSize: "48px", lineHeight: "64px" },
+    en: { color: colors.muted, fontSize: "56px", lineHeight: "76px", marginTop: "16px" },
+    ja: { color: colors.muted, fontSize: "48px", lineHeight: "64px", marginTop: "16px" },
   },
   // 文節の途中で折り返させないよう、文節のなかの日本語の文字の前後に、改行を禁じる幅のない文字（U+2060）を挟む。英単語のあいだの空白では折り返せる。
   // Satori の word-break は、auto-phrase が normal と同じで、keep-all でも「ビル」と「ド」のように語の途中で折り返すため
@@ -152,7 +151,7 @@ const avatarSize = 72,
         box(
           { marginBottom: "auto", marginTop: "auto" },
           box(displayStyle, fullName),
-          box({ ...fontStyles.caption, ...jobTitleStyle }, jobTitle),
+          box(jobTitleStyle, jobTitle),
         ),
         box(footerStyle, logo),
       ];
