@@ -32,17 +32,14 @@ const {
       text,
       value: choice,
     };
-  }),
-  styles = {
-    // アイコンのファイルは塗りの色を書いておらず、黒で描かれるため、文字の色で塗る
-    icon: "fill-current",
-  };
+  });
 ---
 
 <Menu items={options} kind="locale" label={label}>
   {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
   <Fragment slot="icon">
-    <Icon aria-hidden="true" class={styles.icon} />
+    {/* アイコンのファイルは塗りの色を書いておらず、黒で描かれるため、文字の色で塗る */}
+    <Icon aria-hidden="true" class="fill-current" />
   </Fragment>
 </Menu>
 <script src="./menu.ts"></script>

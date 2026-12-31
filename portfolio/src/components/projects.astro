@@ -23,10 +23,6 @@ const {
     props: { locale },
   } = Astro,
   repository = "https://github.com/kentayamada-dev/kentayamada-dev",
-  styles = {
-    link: "font-semibold underline underline-offset-4",
-    list: "flex flex-col gap-4",
-  },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       heading: "Personal projects",
@@ -69,10 +65,10 @@ const {
 ---
 
 <Section heading={wording.heading} tag="h2">
-  <ul class={styles.list}>
+  <ul class="flex flex-col gap-4">
     {wording.projects.map(({ description, href, title }) => (
       <li>
-        <a class={styles.link} href={href}>
+        <a class="font-semibold underline underline-offset-4" href={href}>
           {title}
         </a>
         {wording.separator}

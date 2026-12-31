@@ -17,30 +17,6 @@ interface Props {
 
 const deepest = 3,
   shallowest = 2,
-  styles = {
-    // 画面が md より狭いときは、見出しと下の線のあいだに、Markdown のボタンの余白を引いた残りだけを空ける
-    article: `
-      flex flex-col gap-icon-rest
-      md:gap-section
-    `,
-    // 目次のない記事では、右に空きを残さないよう幅いっぱいに広げる。幅の下限をなくさないと、折り返さないコードの幅まで広がり、目次が横にはみ出す
-    body: `
-      border-y border-line py-box
-      md:rounded-md md:border-x md:px-box
-      xl:flex-1 xl:p-box-wide xl:min-inline-0
-    `,
-    columns: "xl:flex xl:gap-6",
-    details: "text-caption wrap-anywhere text-muted",
-    // 見出しの上の空きと、説明文と Markdown のボタンの文字のあいだが section の広さになるよう、main の上の余白とボタンの余白に足りない分を空ける
-    header: `
-      flex flex-col gap-[calc(var(--spacing-section)-var(--spacing-icon-button))]
-      pbs-[calc(var(--spacing-section)-var(--spacing-main))]
-    `,
-    // 画面が xl 以上のときは、代わりに目次の下に出す
-    markdown: "md:hidden",
-    summary: "flex flex-col gap-4",
-    title: "text-headline font-semibold wrap-anywhere",
-  },
   {
     props: {
       post: { entry, locale, slug },
@@ -64,17 +40,34 @@ const deepest = 3,
   <Fragment slot="head">
     <PostStructuredData post={Astro.props.post} />
   </Fragment>
-  <article class={styles.article}>
-    <header class={styles.header} data-testid="post-header">
-      <div class={styles.summary}>
-        <PostDate class={styles.details} date={data.date} locale={locale} updated={data.updated} />
-        <h1 class={styles.title}>{data.title}</h1>
-        <p class={styles.details}>{data.description}</p>
+  {/* 画面が md より狭いときは、見出しと下の線のあいだに、Markdown のボタンの余白を引いた残りだけを空ける */}
+  <article class="flex flex-col gap-icon-rest md:gap-section">
+    {/* 見出しの上の空きと、説明文と Markdown のボタンの文字のあいだが section の広さになるよう、main の上の余白とボタンの余白に足りない分を空ける */}
+    <header
+      class="flex flex-col gap-[calc(var(--spacing-section)-var(--spacing-icon-button))]
+        pbs-[calc(var(--spacing-section)-var(--spacing-main))]"
+      data-testid="post-header"
+    >
+      <div class="flex flex-col gap-4">
+        <PostDate
+          class="text-caption wrap-anywhere text-muted"
+          date={data.date}
+          locale={locale}
+          updated={data.updated}
+        />
+        <h1 class="text-headline font-semibold wrap-anywhere">{data.title}</h1>
+        <p class="text-caption wrap-anywhere text-muted">{data.description}</p>
       </div>
-      <PostMarkdown class={styles.markdown} post={Astro.props.post} />
+      {/* 画面が xl 以上のときは、代わりに目次の下に出す */}
+      <PostMarkdown class="md:hidden" post={Astro.props.post} />
     </header>
-    <div class={styles.columns}>
-      <div class={styles.body}>
+    <div class="xl:flex xl:gap-6">
+      {/* 目次のない記事では、右に空きを残さないよう幅いっぱいに広げる。幅の下限をなくさないと、折り返さないコードの幅まで広がり、目次が横にはみ出す */}
+      <div
+        class="border-y border-line py-box
+          md:rounded-md md:border-x md:px-box
+          xl:flex-1 xl:p-box-wide xl:min-inline-0"
+      >
         <Prose>
           <Content />
         </Prose>

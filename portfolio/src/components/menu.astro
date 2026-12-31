@@ -12,6 +12,7 @@ interface Item {
 }
 
 interface Entry {
+  readonly Tag: "a" | "button";
   readonly attributes: {
     readonly "aria-checked": boolean;
     readonly "data-value": string;
@@ -32,10 +33,17 @@ interface Props {
 const {
     props: { items, kind, label },
   } = Astro,
-  // 項目は、リンクなら a、そうでなければ button にし、どちらにも同じ属性を付ける。
+  // 項目は、リンクなら a、そうでなければ button にする
+  elementOf = (href?: string): Entry["Tag"] => {
+    if (typeof href === "string") {
+      return "a";
+    }
+    return "button";
+  },
   // 真偽値の属性と違って、aria-checked は false も省かずに "false" と書き出される
   // https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L122-L133 https://github.com/withastro/astro/blob/astro%407.4.14/packages/runtime/src/internal/server/render/util.ts#L204-L209
   entries = items.map(({ checked, href, lang, text, value }): Entry => ({
+    Tag: elementOf(href),
     attributes: {
       "aria-checked": checked,
       "data-value": value,
@@ -46,29 +54,7 @@ const {
     href,
     text,
   })),
-  id = `${kind}-menu`,
-  styles = {
-    button: iconButton,
-    check: `
-      invisible
-      group-aria-checked:visible
-    `,
-    // 項目どうしは隙間なく並び、メニューの縁との余白も狭いため、フォーカスの枠を外側に描くと、となりの項目に重なり、縁に接する。内側に描く
-    item: `
-      group flex items-center justify-between gap-6 rounded-sm px-4 py-2
-      hover:bg-hover
-      focus-visible:outline-offset-inside
-    `,
-    label: "sr-only",
-    // 開いていないときは、ブラウザの既定の display: none で隠れるため、display は開いたときだけ変える。
-    // 既定の inset: 0 で左も決まったままだと、左から右に書くページでは右の位置が無視されるため、左を auto に戻す
-    // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L155671-L155682
-    menu: `
-      absolute inset-s-auto inset-e-(--menu-x) inset-bs-(--menu-y) mbs-2 flex-col rounded-md border
-      border-line bg-page p-1 whitespace-nowrap text-foreground shadow-menu
-      open:flex
-    `,
-  };
+  id = `${kind}-menu`;
 ---
 
 <div data-menu={kind}>
@@ -78,24 +64,38 @@ const {
     https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L95040-L95055
     https://github.com/w3c/html-aam/blob/b0b0913f994f87fa95a13fca94d6ce137dc3f614/index.html#L13970-L13983 https://github.com/validator/validator/blob/26.11.20/src/nu/validator/checker/schematronequiv/Assertions.java#L5220-L5225
   */}
-  <button aria-haspopup="menu" class={styles.button} popovertarget={id} type="button">
+  <button aria-haspopup="menu" class={iconButton} popovertarget={id} type="button">
     <slot name="icon" />
-    <span class={styles.label}>{label}</span>
+    <span class="sr-only">{label}</span>
   </button>
-  <div aria-label={label} class={styles.menu} id={id} popover="auto" role="menu">
-    {entries.map(({ attributes, href, text }) =>
-      href === undefined ? (
-        <button class={styles.item} type="button" {...attributes}>
-          {text}
-          <Check class={styles.check} size={16} />
-        </button>
-      ) : (
-        <a class={styles.item} href={href} {...attributes}>
-          {text}
-          <Check class={styles.check} size={16} />
-        </a>
-      ),
-    )}
+  {/*
+    開いていないときは、ブラウザの既定の display: none で隠れるため、display は開いたときだけ変える。
+    既定の inset: 0 で左も決まったままだと、左から右に書くページでは右の位置が無視されるため、左を auto に戻す
+    https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L155671-L155682
+  */}
+  <div
+    aria-label={label}
+    class="absolute inset-s-auto inset-e-(--menu-x) inset-bs-(--menu-y) mbs-2 flex-col rounded-md
+      border border-line bg-page p-1 whitespace-nowrap text-foreground shadow-menu
+      open:flex"
+    id={id}
+    popover="auto"
+    role="menu"
+  >
+    {/* 項目どうしは隙間なく並び、メニューの縁との余白も狭いため、フォーカスの枠を外側に描くと、となりの項目に重なり、縁に接する。内側に描く */}
+    {entries.map(({ Tag, attributes, href, text }) => (
+      <Tag
+        class="group flex items-center justify-between gap-6 rounded-sm px-4 py-2
+          hover:bg-hover
+          focus-visible:outline-offset-inside"
+        href={href}
+        type={Tag === "button" ? "button" : undefined}
+        {...attributes}
+      >
+        {text}
+        <Check class="invisible group-aria-checked:visible" size={16} />
+      </Tag>
+    ))}
   </div>
 </div>
 <script src="./menu.ts"></script>

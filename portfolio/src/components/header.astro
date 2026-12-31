@@ -24,27 +24,6 @@ interface Wording {
 }
 
 const drawerId = "profile",
-  styles = {
-    // 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める
-    actions: `
-      ms-auto flex items-center gap-1
-      md:gap-2
-    `,
-    bar: "gap-1",
-    // 画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
-    // ドメインかボタンを変えるときは、この幅に収まるか確かめる
-    header: `
-      px-gutter pbs-edge
-      md:shrink-0 md:px-0 md:pbs-0 md:inline-72
-    `,
-    label: "sr-only",
-    open: `
-      -ms-icon-button
-      md:hidden
-    `,
-    // 高さを画面と同じにし、中身の末尾のリンクを画面の下端に置く。低い画面では、src/components/profile.astro の drawer のなかをスクロールさせる
-    sidebar: "md:sticky md:inset-bs-0 md:flex md:flex-col md:py-edge md:block-dvh",
-  },
   wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       language: "Language",
@@ -68,15 +47,25 @@ const drawerId = "profile",
   { [locale]: wording } = wordings;
 ---
 
-<header class={styles.header}>
-  <div class={styles.sidebar}>
-    <div class:list={[bar, styles.bar]}>
-      <button class:list={[iconButton, styles.open]} popovertarget={drawerId} type="button">
+{/*
+  画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
+  ドメインかボタンを変えるときは、この幅に収まるか確かめる
+*/}
+<header class="px-gutter pbs-edge md:shrink-0 md:px-0 md:pbs-0 md:inline-72">
+  {/* 高さを画面と同じにし、中身の末尾のリンクを画面の下端に置く。低い画面では、src/components/profile.astro のドロワーのなかをスクロールさせる */}
+  <div class="md:sticky md:inset-bs-0 md:flex md:flex-col md:py-edge md:block-dvh">
+    <div class:list={[bar, "gap-1"]}>
+      <button
+        class:list={[iconButton, "-ms-icon-button md:hidden"]}
+        popovertarget={drawerId}
+        type="button"
+      >
         <MenuIcon />
-        <span class={styles.label}>{wording.profile}</span>
+        <span class="sr-only">{wording.profile}</span>
       </button>
       <DomainLink locale={locale} />
-      <div class={styles.actions}>
+      {/* 画面が md より狭いときは、開くボタン・ドメイン・右のボタンを 1 行に収めるため、間を詰める */}
+      <div class="ms-auto flex items-center gap-1 md:gap-2">
         <ThemeMenu {...wording.theme} />
         <LocaleMenu label={wording.language} locale={locale} path={path} />
       </div>

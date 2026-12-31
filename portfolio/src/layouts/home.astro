@@ -14,10 +14,7 @@ interface Wording {
   description: string;
 }
 
-const styles = {
-    root: "flex flex-col gap-10",
-  },
-  wordings: Readonly<Record<Locale, Wording>> = {
+const wordings: Readonly<Record<Locale, Wording>> = {
     en: {
       description:
         "Portfolio of Kenta Yamada, a software engineer in Tokyo building an AI data analysis service. Studied computer science at the University of Toronto and built apps with React, Next.js, and TypeScript at a North American proptech company.",
@@ -45,7 +42,7 @@ const styles = {
     <link href={new URL("/", Astro.site).href} hreflang="x-default" rel="alternate" />
     <StructuredData locale={locale} />
   </Fragment>
-  <div class={styles.root}>
+  <div class="flex flex-col gap-10">
     <Timeline locale={locale} />
     <Projects locale={locale} />
   </div>

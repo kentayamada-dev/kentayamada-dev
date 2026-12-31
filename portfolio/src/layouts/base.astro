@@ -13,17 +13,14 @@ interface Props {
   title: string;
 }
 
-const styles = {
-    body: "font-sans text-body text-foreground min-block-full",
-    // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
-    html: "bg-page antialiased block-full",
-  },
-  {
-    props: { class: layout, description, locale, title },
-  } = Astro;
+const {
+  props: { class: layout, description, locale, title },
+} = Astro;
+
+// 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
 ---
 
-<html class={styles.html} lang={locale}>
+<html class="bg-page antialiased block-full" lang={locale}>
   <head>
     <meta charset="utf-8" />
     <link href="/favicon.ico" rel="icon" />
@@ -36,7 +33,7 @@ const styles = {
     <Font cssVariable={fontVariable} />
     <ThemeScript />
   </head>
-  <body class:list={[styles.body, layout]}>
+  <body class:list={["font-sans text-body text-foreground min-block-full", layout]}>
     <slot />
   </body>
 </html>

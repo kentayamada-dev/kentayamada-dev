@@ -12,28 +12,30 @@ interface Props {
   locale: Locale;
 }
 
-const styles = {
-    label: "sr-only",
-    // フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く
-    link: "focus-visible:outline-offset-inside",
-    // GitHub のマークは図形の塗りを黒と書いているため、ダークの背景でも見えるよう、中の図形まで文字の色で塗る
-    mark: "**:fill-current",
-    // 上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
-    // 位置の基準にする relative を外すと、label（sr-only は absolute）がドロワーのスクロールに付いてこず、サイドバーの外にはみ出してページを伸ばす
-    root: "relative mbs-auto flex items-center gap-1 border-bs border-line pbs-icon-rest",
-  },
-  {
-    props: { locale },
-  } = Astro;
+const {
+  props: { locale },
+} = Astro;
 ---
 
-<div class:list={[drawerOnly, styles.root]} data-testid="drawer-links">
-  <a class:list={[iconButton, styles.link]} href={feedPath(locale)}>
+{/*
+  上の余白を auto にして、資格の欄とのあいだを空け、ドロワーとサイドバーの下端に寄せる。
+  位置の基準にする relative を外すと、読み上げの文字（sr-only は absolute）がドロワーのスクロールに付いてこず、サイドバーの外にはみ出してページを伸ばす
+*/}
+<div
+  class:list={[
+    drawerOnly,
+    "relative mbs-auto flex items-center gap-1 border-bs border-line pbs-icon-rest",
+  ]}
+  data-testid="drawer-links"
+>
+  {/* フォーカスの枠は、外側に描くと、スクロールを指定したドロワーの縁で切れるため、内側に描く */}
+  <a class:list={[iconButton, "focus-visible:outline-offset-inside"]} href={feedPath(locale)}>
     <FeedIcon />
-    <span class={styles.label}>RSS</span>
+    <span class="sr-only">RSS</span>
   </a>
-  <a class:list={[iconButton, styles.link]} href={githubUrl}>
-    <GitHubMark aria-hidden="true" class={styles.mark} />
-    <span class={styles.label}>GitHub</span>
+  <a class:list={[iconButton, "focus-visible:outline-offset-inside"]} href={githubUrl}>
+    {/* GitHub のマークは図形の塗りを黒と書いているため、ダークの背景でも見えるよう、中の図形まで文字の色で塗る */}
+    <GitHubMark aria-hidden="true" class="**:fill-current" />
+    <span class="sr-only">GitHub</span>
   </a>
 </div>

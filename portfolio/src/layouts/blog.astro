@@ -16,9 +16,6 @@ const allPosts = await getPosts(),
     props: { locale },
   } = Astro,
   posts = allPosts.filter((post): boolean => post.locale === locale),
-  styles = {
-    empty: "text-muted",
-  },
   wordings: Readonly<Record<Locale, string>> = {
     en: "No posts yet.",
     ja: "まだ記事がありません。",
@@ -33,7 +30,7 @@ const allPosts = await getPosts(),
 <Page description={description} locale={locale} path={blogPath} title={title}>
   <Section heading={heading} tag="h1">
     {posts.length === 0 ? (
-      <p class={styles.empty}>{empty}</p>
+      <p class="text-muted">{empty}</p>
     ) : (
       <ul class={card.list}>
         {posts.map((post) => (

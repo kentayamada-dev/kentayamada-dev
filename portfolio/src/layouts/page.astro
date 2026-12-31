@@ -18,21 +18,7 @@ interface Props {
   title: string;
 }
 
-const styles = {
-    // 画面が xl 以上のときは、サイドバー・本文・記事の目次が並ぶ幅を上限にして、まとめて中央に寄せる。
-    // ページを移ってもサイドバーが動かないよう、目次のないページも同じ幅にする
-    body: `
-      flex flex-col
-      md:flex-row md:gap-12 md:px-6
-      xl:mx-auto xl:max-inline-7xl
-    `,
-    // 幅の下限をなくさないと、画面が md 以上のときに、折り返さないコードの幅まで広がり、ページが横にはみ出す
-    main: `
-      flex-1 px-gutter py-main min-inline-0
-      md:px-0
-    `,
-  },
-  {
+const {
     props: { description, locale, path, slug = "", title },
   } = Astro,
   { href: url } = new URL(Astro.url.pathname, Astro.site),
@@ -41,7 +27,16 @@ const styles = {
   } = indexSummary;
 ---
 
-<Base class={styles.body} description={description} locale={locale} title={title}>
+{/*
+  画面が xl 以上のときは、サイドバー・本文・記事の目次が並ぶ幅を上限にして、まとめて中央に寄せる。
+  ページを移ってもサイドバーが動かないよう、目次のないページも同じ幅にする
+*/}
+<Base
+  class="flex flex-col md:flex-row md:gap-12 md:px-6 xl:mx-auto xl:max-inline-7xl"
+  description={description}
+  locale={locale}
+  title={title}
+>
   <Fragment slot="head">
     {/*
       どの言語のページにも、自分を含めたすべての言語を書く。互いに指していないと、Google は使わないため
@@ -69,7 +64,8 @@ const styles = {
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />
-  <main class={styles.main}>
+  {/* 幅の下限をなくさないと、画面が md 以上のときに、折り返さないコードの幅まで広がり、ページが横にはみ出す */}
+  <main class="flex-1 px-gutter py-main min-inline-0 md:px-0">
     <slot />
   </main>
 </Base>

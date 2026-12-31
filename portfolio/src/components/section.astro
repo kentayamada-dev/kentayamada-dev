@@ -6,15 +6,11 @@ interface Props {
 }
 
 const {
-    props: { heading, tag: Heading },
-  } = Astro,
-  styles = {
-    heading: "text-title font-semibold",
-    root: "flex flex-col gap-4",
-  };
+  props: { heading, tag: Heading },
+} = Astro;
 ---
 
-<section class={styles.root}>
-  <Heading class={styles.heading}>{heading}</Heading>
+<section class="flex flex-col gap-4">
+  <Heading class="text-title font-semibold">{heading}</Heading>
   <slot />
 </section>

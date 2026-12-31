@@ -19,44 +19,83 @@ const classOrStyle = "no-restricted-syntax",
   };
 
 describe("テンプレートのクラス", (): void => {
-  test("変数や props で渡したクラスと、ほかの属性は報告しない", async (): Promise<void> => {
+  test("直接書いたクラスと、読み込んだクラスや props は報告しない", async (): Promise<void> => {
     await expect(
       placesOf(
         classOrStyle,
         [
           "---",
+          'import { classes as button } from "@/styles/icon-button.ts";',
           "const { class: className } = Astro.props;",
-          'const styles = { row: "flex" };',
           "---",
-          "<div class={styles.row}></div>",
+          '<div class="flex"></div>',
           "<div class={className}></div>",
-          "<div class:list={[styles.row, { [styles.row]: isActive }]}></div>",
-          "<div class:list={[items.length === 0 && styles.row]}></div>",
+          '<div class:list={[button, isActive && "flex", { "ps-4": isActive }]}></div>',
           '<a data-style="compact" href="/" {...attributes}>リンク</a>',
         ].join("\n"),
       ),
     ).resolves.toStrictEqual([]);
   });
 
-  test("class に文字列で書いたクラスを、コンポーネントや式のなかでも報告する", async (): Promise<void> => {
+  test("変数に書いたクラスを報告する", async (): Promise<void> => {
     await expect(
       placesOf(
         classOrStyle,
         [
-          '<div class="flex"></div>',
-          '<div class={active ? "flex" : styles.row}></div>',
-          "<div class=`flex`></div>",
-          '<Toggle class="flex" />',
-          '{items.map((item) => <li class="flex">{item}</li>)}',
+          "---",
+          'const styles = { row: "flex" };',
+          'const classes = "flex";',
+          'const className = "flex";',
+          "---",
+          "<div class={styles.row}></div>",
         ].join("\n"),
       ),
-    ).resolves.toStrictEqual(["1:12", "2:22", "3:12", "4:15", "5:32"]);
+    ).resolves.toStrictEqual(["2:7", "3:7", "4:7"]);
   });
 
-  test("class:list では、配列の文字列とオブジェクトのキーを報告する", async (): Promise<void> => {
+  test("Tailwind のプラグインが読まない書き方を報告する", async (): Promise<void> => {
     await expect(
-      placesOf(classOrStyle, '<div class:list={["flex", { active: isActive }]}></div>'),
-    ).resolves.toStrictEqual(["1:19", "1:29"]);
+      placesOf(
+        classOrStyle,
+        [
+          "<div class=`flex`></div>",
+          "<div class:list=`flex`></div>",
+          "<div class:list={[{ flex: isActive }]}></div>",
+        ].join("\n"),
+      ),
+    ).resolves.toStrictEqual(["1:6", "2:6", "3:21"]);
+  });
+});
+
+describe("Tailwind の規則", (): void => {
+  test("存在しないクラスを、コンポーネントや式、class:list のなかでも報告する", async (): Promise<void> => {
+    await expect(
+      placesOf(
+        "better-tailwindcss/no-unknown-classes",
+        [
+          '<div class="flex unknown-a"></div>',
+          '<Toggle class="unknown-b" />',
+          '{items.map((item) => <li class="unknown-c">{item}</li>)}',
+          '<div class:list={["unknown-d", { "unknown-e": isActive }]}></div>',
+        ].join("\n"),
+      ),
+    ).resolves.toStrictEqual(["1:18", "2:16", "3:33", "4:20", "4:35"]);
+  });
+
+  test("値を直接書いた色・文字サイズ・フォーカスの枠・長さだけを報告する", async (): Promise<void> => {
+    await expect(
+      placesOf(
+        "better-tailwindcss/no-restricted-classes",
+        [
+          '<p class="bg-[#fff]"></p>',
+          '<p class="bg-[red]"></p>',
+          '<p class="text-[13px]"></p>',
+          '<p class="outline-2"></p>',
+          '<p class="p-[13px]"></p>',
+          '<p class="bg-page text-caption block-dvh min-[600px]:p-4"></p>',
+        ].join("\n"),
+      ),
+    ).resolves.toStrictEqual(["1:11", "2:11", "3:11", "4:11", "5:11"]);
   });
 });
 

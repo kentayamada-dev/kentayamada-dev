@@ -15,22 +15,16 @@ const {
       post: { entry, locale, slug },
     },
   } = Astro,
-  { data } = entry,
-  styles = {
-    date: "text-caption",
-    // タイトルの行数がカードごとに違っても説明の位置がそろうよう、カードの下に寄せる
-    description: "mbs-auto line-clamp-3 text-caption wrap-anywhere text-muted",
-    root: "min-block-72",
-    title: "text-title wrap-anywhere",
-  };
+  { data } = entry;
 ---
 
-<li class:list={[card.root, styles.root]} data-testid="card">
-  <PostDate class={styles.date} date={data.date} locale={locale} />
-  <h2 class={styles.title}>
+<li class:list={[card.root, "min-block-72"]} data-testid="card">
+  <PostDate class="text-caption" date={data.date} locale={locale} />
+  <h2 class="text-title wrap-anywhere">
     <a class={card.link} href={getRelativeLocaleUrl(locale, `${blogPath}/${slug}`)}>
       {data.title}
     </a>
   </h2>
-  <p class={styles.description}>{data.description}</p>
+  {/* タイトルの行数がカードごとに違っても説明の位置がそろうよう、カードの下に寄せる */}
+  <p class="mbs-auto line-clamp-3 text-caption wrap-anywhere text-muted">{data.description}</p>
 </li>

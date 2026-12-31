@@ -3,12 +3,21 @@ import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
 import { meta as astroMeta, parseForESLint as parseAstro } from "astro-eslint-parser";
 import { rules as astroRules } from "eslint-plugin-astro";
 import baselineJs from "eslint-plugin-baseline-js";
+import betterTailwindcss from "eslint-plugin-better-tailwindcss";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
 import { tailwind4 } from "tailwind-csstree";
 
-// 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
-const baselineYear = 2025,
+// プラグインの規則を、すべて有効にする。名前を並べずに作り、プラグインを上げて増えた規則も有効にする
+const allRules = (prefix: string, names: readonly string[]): Record<string, "error"> =>
+    Object.fromEntries(names.map((name): [string, "error"] => [`${prefix}/${name}`, "error"])),
+  // 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
+  baselineYear = 2025,
+  // ブラウザの既定の文字サイズ（px）
+  browserFontSize = 16,
+  // クラスを折り返す幅。oxfmt の既定に合わせるため、.oxfmtrc.jsonc で printWidth を変えるときは、ここも合わせる
+  // https://github.com/oxc-project/oxc/blob/oxfmt_v0.79.0/apps/oxfmt/src-js/config.generated.ts#L225-L228
+  classWidth = 100,
   codeParser = { meta, parse, parseForESLint },
   config: Config[] = defineConfig(
     {
@@ -56,18 +65,80 @@ const baselineYear = 2025,
       },
     },
     {
+      // oxlint はテンプレートを読まないため、クラスは、.ts に書くものも含めて ESLint で検査する
+      extends: [{ rules: allRules("better-tailwindcss", Object.keys(betterTailwindcss.rules)) }],
+      files: ["**/*.{astro,ts}"],
+      plugins: { "better-tailwindcss": { rules: betterTailwindcss.rules } },
+      rules: {
+        "better-tailwindcss/enforce-consistent-class-order": ["error", { order: "strict" }],
+        "better-tailwindcss/enforce-consistent-line-wrapping": [
+          "error",
+          { printWidth: classWidth },
+        ],
+        // Tailwind の既定の色は、src/styles/global.css で消してあり no-unknown-classes が止めるが、bg-[#fff] や shadow-[0_0_4px_red] のように値に直接書いた色は止めないため。
+        // 色の 2 つの pattern は、最後の否定先読みで、[&_mark]:bg-hover のように条件に書いた要素名や id を除く
+        "better-tailwindcss/no-restricted-classes": [
+          "error",
+          {
+            restrict: [
+              {
+                message: "色の値を直接書かず、src/styles/global.css で決めた色の名前で書く",
+                pattern: String.raw`(?i:(?<!url\()(?<!')#[\da-f]{3,8}(?![\da-z-])|(?<![\da-z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\()(?!.*\][^\[]*:)`,
+              },
+              // Tailwind が色とみなす名前を並べる。決めた色と一緒に使う transparent と currentcolor は除く
+              // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utils/is-color.ts#L3-L196
+              {
+                message: "CSS の色の名前を直接書かず、src/styles/global.css で決めた色の名前で書く",
+                pattern: String.raw`(?i:(?<![\da-z.#=&'-])(?:accentcolor|accentcolortext|activetext|aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|buttonborder|buttonface|buttontext|cadetblue|canvas|canvastext|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|field|fieldtext|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|graytext|green|greenyellow|grey|highlight|highlighttext|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|linktext|magenta|mark|marktext|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|selecteditem|selecteditemtext|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|visitedtext|wheat|white|whitesmoke|yellow|yellowgreen)(?![\da-z.('=-]))(?!.*\][^\[]*:)`,
+              },
+              // 既定のサイズも global.css で消してあるが、値に直接書いたサイズと、プラグインが独自のサイズを決める prose-lg などは、no-unknown-classes が止めないため。
+              // text- に続く [ と ( のうち、Tailwind が色として扱う color: と変数は除く
+              // https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5290-L5335
+              {
+                message:
+                  "文字サイズの値を直接書かず、src/styles/global.css で決めたサイズの名前で書く",
+                pattern: String.raw`(?:^|[!:])(?:text-(?:\[(?!color:|var\()|\((?!color:|--))|\[font(?:-size)?:|prose-(?:sm|base|lg|xl|2xl)(?!-))`,
+              },
+              // 枠の太さとすき間は、outline-2 のように Tailwind の数字のクラスでも書けて、no-unknown-classes が止めないため
+              {
+                message:
+                  "フォーカスの枠の太さとすき間を直接書かず、src/styles/global.css で決めた名前で書く",
+                pattern: String.raw`(?:^|[!:])-?outline(?:!?$|-(?:offset-)?(?:\d|\[|\())`,
+              },
+              // p-[13px] のように長さを直接書いたクラスは、no-unknown-classes が止めないため。画面の大きさで決まる dvh や % と、変数だけの calc() は除く。
+              // 最後の否定先読みで、min-[600px]:p-4 のように条件に書いた長さを除く
+              {
+                message:
+                  "余白や大きさなどの長さを直接書かず、src/styles/global.css で決めた名前で書く",
+                pattern: String.raw`(?:^|[!:])(?!-?(?:text|outline(?:-offset)?)-\[)(?:-?[a-z][a-z-]*-)?\[[^\]]*\d(?i:px|r?em|r?lh|r?ch|r?ex|r?cap|r?ic|cm|mm|in|pt|pc|q)(?![\da-z-])(?!.*\][^\[]*:)`,
+              },
+            ],
+          },
+        ],
+        // 複数行に分けたクラスの改行を、不要な空白と報告させないため
+        // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/no-unnecessary-whitespace.md?plain=1#L12
+        "better-tailwindcss/no-unnecessary-whitespace": ["error", { allowMultiline: true }],
+      },
+      settings: {
+        "better-tailwindcss": {
+          entryPoint: "src/styles/global.css",
+          // 指定しないと、h-[14px] を h-3.5 のように px から目盛りの値へ置き換えないため
+          // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/enforce-canonical-classes.md?plain=1#L33
+          rootFontSize: browserFontSize,
+          // 既定では変数のオブジェクトの値を検査しないため、src/styles/ で styles のオブジェクトにまとめたクラスも検査させる
+          // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/configuration/advanced.md?plain=1#L169-L171
+          selectors: {
+            extends: [{ kind: "variable", match: [{ type: "objectValues" }], name: "^styles?$" }],
+          },
+        },
+      },
+    },
+    {
       // テンプレートと <style> は、oxlint が読まないため、ESLint で検査する
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
-      // プラグインの規則を、すべてかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする。
       // アクセシビリティの規則は、プラグインが eslint-plugin-jsx-a11y-x を読み込んで動かすため、依存から外さない
       // https://github.com/ota-meshi/eslint-plugin-astro/blob/v3.2.3/src/a11y/load.ts#L54-L73
-      extends: [
-        {
-          rules: Object.fromEntries(
-            Object.keys(astroRules).map((name): [string, "error"] => [`astro/${name}`, "error"]),
-          ),
-        },
-      ],
+      extends: [{ rules: allRules("astro", Object.keys(astroRules)) }],
       files: ["**/*.astro"],
       languageOptions: {
         parser: { meta: astroMeta, parseForESLint: parseAstro },
@@ -82,16 +153,29 @@ const baselineYear = 2025,
         "astro/prefer-class-list-directive": "off",
         // 非推奨の規則のため
         "astro/valid-compile": "off",
-        // クラスを Tailwind の規則で検査するのは oxlint だけのため、oxlint が読まない場所に、クラスとスタイルを書かせない
+        // class="" のなかを折り返すと、引用符のすぐ内側の改行を oxfmt が消し、直し合いになるため
+        // https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/parser.ts#L134 https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/printer/utils.ts#L82-L89
+        "better-tailwindcss/enforce-consistent-line-wrapping": "off",
         "no-restricted-syntax": [
           "error",
           {
             message:
-              "テンプレートの class・class:list に、クラスを文字列で書かない。frontmatter の styles か classes に書き、その値を渡す",
-            // オブジェクトを渡した class:list では、[] で囲まないキーもクラス名になるため、文字列と一緒に止める
-            // https://docs.astro.build/en/reference/directives-reference/#classlist
+              "クラスを変数に書かず、テンプレートの class か class:list に直接書く。複数の部品で使うクラスだけを、src/styles/ の .ts に書いて読み込む",
+            selector: "VariableDeclarator[id.name=/^(?:classes|classNames?|styles?)$/]",
+          },
+          // Tailwind のプラグインは、この書き方の属性を読まず、クラスを検査しないため
+          // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.12.0/src/parsers/jsx.ts#L163-L165
+          {
+            message: 'クラスを、{} で囲まないテンプレート文字列で書かず、"" で囲む',
             selector:
-              ':matches([name.name="class"], [name.namespace.name="class"][name.name.name="list"]) :matches(Literal[value=/^/], TemplateLiteral, Property[computed=false] > .key)',
+              'AstroTemplateLiteralAttribute:matches([name.name="class"], [name.namespace.name="class"][name.name.name="list"])',
+          },
+          // 引用符のないキーも、Tailwind のプラグインが読まないため。引用符で囲んでも、要らなければ oxfmt が外すので、&& で書かせる
+          {
+            message:
+              'class:list のオブジェクトに、引用符で囲まないキーを書かない。{ flex: 条件 } は、条件 && "flex" と書く',
+            selector:
+              '[name.namespace.name="class"][name.name.name="list"] Property[computed=false] > Identifier.key',
           },
           {
             message:
@@ -103,14 +187,8 @@ const baselineYear = 2025,
       },
     },
     {
-      // 自分で書いた CSS には、すべての規則をかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする
-      extends: [
-        {
-          rules: Object.fromEntries(
-            Object.keys(css.rules).map((name): [string, "error"] => [`css/${name}`, "error"]),
-          ),
-        },
-      ],
+      // 自分で書いた CSS には、すべての規則をかける
+      extends: [{ rules: allRules("css", Object.keys(css.rules)) }],
       files: ["src/**/*.css"],
       language: "css/css",
       // @theme などの Tailwind の構文を、構文の誤りと報告させないため

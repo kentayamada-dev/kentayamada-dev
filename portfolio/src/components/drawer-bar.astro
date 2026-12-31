@@ -13,23 +13,17 @@ interface Props {
 }
 
 const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じる" },
-  styles = {
-    close: iconButton,
-    label: "sr-only",
-    // 閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
-    // 画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
-    root: `
-      justify-between
-      md:hidden
-    `,
-  },
   {
     props: { drawerId, locale },
   } = Astro,
   { [locale]: closeLabel } = closeLabels;
 ---
 
-<div class:list={[drawerOnly, bar, styles.root]} data-testid="drawer-bar">
+{/*
+  閉じたドロワーでも display: none にしない。閉じ始めたときに行がなくなり、名前が上にずれるため。
+  画面が md 以上ではドロワーを開かないため、サイドバーにドメインが 2 つ並ばないよう隠す
+*/}
+<div class:list={[drawerOnly, bar, "justify-between md:hidden"]} data-testid="drawer-bar">
   <DomainLink locale={locale} />
   {/*
     ドロワーを開いたときに、フォーカスを閉じるボタンに移すため。ポップオーバーは、開くときに autofocus の付いた要素にフォーカスを移す
@@ -38,13 +32,13 @@ const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じ
   {/* eslint-disable astro/jsx-a11y/no-autofocus */}
   <button
     autofocus
-    class={styles.close}
+    class={iconButton}
     popovertarget={drawerId}
     popovertargetaction="hide"
     type="button"
   >
     <CloseIcon />
-    <span class={styles.label}>{closeLabel}</span>
+    <span class="sr-only">{closeLabel}</span>
   </button>
   {/* eslint-enable astro/jsx-a11y/no-autofocus */}
 </div>

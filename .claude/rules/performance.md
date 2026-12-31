@@ -17,26 +17,28 @@ JS と、ブラウザによるレイアウトや描画の計算を、できる�
 
 画面の外から滑り込む要素は、次のように書く。閉じた位置は固定し、開くときだけ `translate` で動かす。
 
-```ts
-const styles = {
-  drawer: `
-    fixed -inset-s-88 inline-76
-    motion-safe:transition-[translate]
-    open:translate-x-88
-  `,
-};
+```astro
+<div
+  class="fixed -inset-s-80 inline-80
+    open:translate-x-80
+    motion-safe:transition-[translate]"
+  popover
+>
+  …
+</div>
 ```
 
 次のようには書かない。位置を動かすので、フレームごとにレイアウトの計算が走る。
 
-```ts
-const styles = {
-  drawer: `
-    fixed -inset-s-88 inline-76
-    motion-safe:transition-[inset-inline-start]
+```astro
+<div
+  class="fixed -inset-s-80 inline-80
     open:inset-s-0
-  `,
-};
+    motion-safe:transition-[inset-inline-start]"
+  popover
+>
+  …
+</div>
 ```
 
 JS で位置を渡すときは、次のように、すべて読んでから書く。
