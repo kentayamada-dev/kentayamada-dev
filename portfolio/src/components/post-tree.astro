@@ -60,17 +60,17 @@ const allPosts = await getPosts(),
 
 {items.length > 0 && (
   <details class={styles.root} open={section === blogPath}>
-    <summary class={styles.toggle} aria-label={label} data-testid="post-tree-toggle">
+    <summary aria-label={label} class={styles.toggle} data-testid="post-tree-toggle">
       <ChevronIcon class={styles.chevron} size={16} />
     </summary>
     <ul class={styles.list} data-testid="post-tree">
       {items.map(({ target, title }) => (
         <li>
           <a
+            aria-current={path === target ? "page" : undefined}
             class={styles.link}
             href={getRelativeLocaleUrl(locale, target)}
             title={title}
-            aria-current={path === target ? "page" : undefined}
           >
             {title}
           </a>

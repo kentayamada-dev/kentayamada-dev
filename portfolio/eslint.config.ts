@@ -1,5 +1,7 @@
 import css from "@eslint/css";
 import { meta, parse, parseForESLint } from "@typescript-eslint/parser";
+import { meta as astroMeta, parseForESLint as parseAstro } from "astro-eslint-parser";
+import { rules as astroRules } from "eslint-plugin-astro";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { Config } from "eslint/config";
 import { defineConfig } from "eslint/config";
@@ -7,6 +9,7 @@ import { tailwind4 } from "tailwind-csstree";
 
 // 対象のブラウザがそろって対応している機能だけを許す。.browserslistrc の年を変えるときは、ここも同じ年に合わせる
 const baselineYear = 2025,
+  codeParser = { meta, parse, parseForESLint },
   config: Config[] = defineConfig(
     {
       // 既定では、使われていない eslint-disable などのコメントは、警告が出るか何も出ないかで、終了コードが 0 のため
@@ -18,7 +21,7 @@ const baselineYear = 2025,
       // https://github.com/oxc-project/oxc/blob/oxlint_v1.97.0/apps/oxlint/src-js/plugins/source_code.ts#L234
       files: ["**/*.ts"],
       languageOptions: {
-        parser: { meta, parse, parseForESLint },
+        parser: codeParser,
         parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
       },
       plugins: { "baseline-js": { rules: baselineJs.rules } },
@@ -48,6 +51,50 @@ const baselineYear = 2025,
             message:
               "オブジェクトの分割代入を使わず、object.property の形で書く。分割代入では、対象のブラウザが対応していない機能を使っても、検査で見逃すため",
             selector: "ObjectPattern",
+          },
+        ],
+      },
+    },
+    {
+      // oxlint は .astro のテンプレートと <style> を読まないため、ESLint で検査する
+      // https://github.com/oxc-project/oxc/blob/oxlint_v1.96.0/crates/oxc_linter/src/loader/partial_loader/astro.rs#L23-L32
+      // プラグインの規則は、非推奨のものを除いてすべてかける。名前を並べずに作り、プラグインを上げて増えた規則も有効にする。
+      // jsx-a11y の付く規則は、プラグインが eslint-plugin-jsx-a11y-x を読み込んで動かすため、依存から外さない
+      // https://github.com/ota-meshi/eslint-plugin-astro/blob/v3.2.3/src/a11y/load.ts#L54-L73
+      extends: [
+        {
+          rules: Object.fromEntries(
+            Object.keys(astroRules)
+              .filter((name): boolean => !Object.hasOwn(astroRules[name]?.meta ?? {}, "deprecated"))
+              .map((name): [string, "error"] => [`astro/${name}`, "error"]),
+          ),
+        },
+      ],
+      files: ["**/*.astro"],
+      languageOptions: {
+        parser: { meta: astroMeta, parseForESLint: parseAstro },
+        parserOptions: { parser: codeParser },
+      },
+      plugins: { astro: { rules: astroRules } },
+      rules: {
+        // つなぐクラスがなく、値を 1 つ渡すだけの class も、class:list に書き換えさせるため
+        "astro/prefer-class-list-directive": "off",
+        // クラスを Tailwind の規則で検査するのは oxlint だけのため、oxlint が読まない場所に、クラスとスタイルを書かせない
+        "no-restricted-syntax": [
+          "error",
+          {
+            message:
+              "テンプレートの class・class:list に、クラスを文字列で書かない。frontmatter の styles か classes に書き、その値を渡す",
+            // class:list のオブジェクトでは、[] で囲まないキーもクラス名になるため、文字列と一緒に止める
+            // https://docs.astro.build/en/reference/directives-reference/#classlist
+            selector:
+              ':matches([name.name="class"], [name.namespace.name="class"][name.name.name="list"]) :matches(Literal[value=/^/], TemplateLiteral, Property[computed=false] > .key)',
+          },
+          {
+            message:
+              "テンプレートに <style> と style 属性を書かない。スタイルは Tailwind のクラスで書く",
+            selector:
+              ':matches(JSXOpeningElement, JSXAttribute, AstroShorthandAttribute, AstroTemplateLiteralAttribute)[name.name="style"]',
           },
         ],
       },

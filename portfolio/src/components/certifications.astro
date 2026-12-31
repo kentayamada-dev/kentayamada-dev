@@ -56,11 +56,11 @@ const certifications: readonly Certification[] = [
   <div class={styles.heading} id={headingId}>
     {heading}
   </div>
-  <ul class={styles.list} aria-labelledby={headingId}>
+  <ul aria-labelledby={headingId} class={styles.list}>
     {certifications.map(({ badge, href, name }) => (
       <li>
         <a class={styles.link} href={href}>
-          <AstroImage src={badge} alt={name} width={64} height={64} densities={[1, 2]} />
+          <AstroImage alt={name} densities={[1, 2]} height={64} src={badge} width={64} />
         </a>
       </li>
     ))}

@@ -23,15 +23,15 @@ const styles = {
   } = Astro;
 ---
 
-<html lang={locale} class={styles.html}>
+<html class={styles.html} lang={locale}>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} />
+    <link href="/favicon.ico" rel="icon" />
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
+    <meta content="width=device-width" name="viewport" />
+    <meta content={description} name="description" />
     <slot name="head" />
-    <meta name="generator" content={Astro.generator} />
+    <meta content={Astro.generator} name="generator" />
     <title>{title}</title>
     <Font cssVariable={fontVariable} />
     <ThemeScript />

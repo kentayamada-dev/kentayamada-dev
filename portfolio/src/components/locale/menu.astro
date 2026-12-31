@@ -42,7 +42,7 @@ const {
 <Menu items={options} kind="locale" label={label}>
   {/* アイコンの部品に slot を付けると、svg にも slot 属性が書き出され、HTML の検査で止まるため、Fragment で渡す */}
   <Fragment slot="icon">
-    <Icon class={styles.icon} aria-hidden="true" />
+    <Icon aria-hidden="true" class={styles.icon} />
   </Fragment>
 </Menu>
 <script src="./menu.ts"></script>

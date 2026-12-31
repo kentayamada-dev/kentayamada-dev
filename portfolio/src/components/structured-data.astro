@@ -60,4 +60,6 @@ const wordings: Readonly<Record<Locale, Wording>> = {
   };
 ---
 
-<script type="application/ld+json" set:html={writeProfile()} />
+{/* <script> のなかには式を書けず、作った JSON は set:html で渡すしかないため */}
+{/* eslint-disable-next-line astro/no-set-html-directive */}
+<script set:html={writeProfile()} type="application/ld+json" />

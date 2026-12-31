@@ -42,7 +42,7 @@ const styles = {
       / は言語ごとのトップページに振り分けるだけのページなので、どの言語にも合わない人の行き先（x-default）にする
       https://developers.google.com/search/docs/specialty/international/localized-versions
     */}
-    <link rel="alternate" hreflang="x-default" href={new URL("/", Astro.site).href} />
+    <link href={new URL("/", Astro.site).href} hreflang="x-default" rel="alternate" />
     <StructuredData locale={locale} />
   </Fragment>
   <div class={styles.root}>

@@ -74,17 +74,17 @@ const {
     </span>
     <span class={styles.stack}>
       <span class={styles.before}>{copy}</span>
-      <span class={styles.after} aria-hidden="true" data-testid="post-markdown-done">
+      <span aria-hidden="true" class={styles.after} data-testid="post-markdown-done">
         {done}
       </span>
     </span>
   </button>
   <span class={styles.divider}></span>
   <a class={styles.action} href={markdownPath(locale, slug)}>
-    <MarkdownMark class={styles.mark} aria-hidden="true" />
+    <MarkdownMark aria-hidden="true" class={styles.mark} />
     {view}
   </a>
-  <span class={styles.status} role="status"></span>
+  <output class={styles.status}></output>
 </div>
 
 <script src="./post-markdown.ts"></script>

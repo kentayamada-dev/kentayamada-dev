@@ -1,6 +1,6 @@
 for (const root of document.querySelectorAll<HTMLElement>("[data-copy]")) {
   const button = root.querySelector("button"),
-    message = root.querySelector("[role=status]");
+    message = root.querySelector("output");
   if (button instanceof HTMLElement && message instanceof HTMLElement) {
     // コピーしたことを見せておく長さ（ミリ秒）
     const period = 2000,

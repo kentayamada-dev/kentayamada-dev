@@ -255,8 +255,8 @@ Playwright のテストは、ページをデスクトップとスマートフォ
 ブラウザで動く JS が、対象のブラウザで使えない機能を使っていないかは、`lint` のなかで ESLint が検査する。
 検査に使うプラグインは、分割代入で取り出した機能を見逃すため、オブジェクトの分割代入も禁止する。
 理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
-ページの CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
-理由は [`portfolio/scripts/templates.mts`](../portfolio/scripts/templates.mts) のコメントにある。
+ページの CSS は、oxlint が読まないので、ESLint で検査する。`lint` は自分で書いたファイルを、`lint:css` はビルドした CSS を検査する。 `.astro` のテンプレートも、oxlint が読まないので、ESLint で検査する。属性の並び順やアクセシビリティも見る。テンプレートで `class`・`class:list` の値にクラスを文字列で書くと、lint で止まる。 `<style>` と `style` 属性を書いても、lint で止まる。 `<script>` に JS を直接書いても止まるため、`.ts` のファイルに書いて `src` で読む。
+理由は [`portfolio/eslint.config.ts`](../portfolio/eslint.config.ts) のコメントにある。
 クラスの色は、[`portfolio/src/styles/global.css`](../portfolio/src/styles/global.css) で決めた名前だけを使える。
 デフォルトで Tailwind にある色と影のクラスや、`#fff`・`red` のような色を直接書いたクラスは、lint で止まる。
 影なら `shadow-[0_0_4px_#000]` など、値の途中にある色も止まる。

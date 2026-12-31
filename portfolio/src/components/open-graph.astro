@@ -21,17 +21,17 @@ const {
   image = openGraphImage(locale, slug);
 ---
 
-<meta property="og:type" content={slug === "" ? "website" : "article"} />
-<meta property="og:url" content={url} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
+<meta content={slug === "" ? "website" : "article"} property="og:type" />
+<meta content={url} property="og:url" />
+<meta content={title} property="og:title" />
+<meta content={description} property="og:description" />
 {typeof image === "object" && (
   <Fragment>
-    <meta property="og:image" content={new URL(image.src, Astro.site).href} />
-    <meta property="og:image:width" content={String(image.width)} />
-    <meta property="og:image:height" content={String(image.height)} />
+    <meta content={new URL(image.src, Astro.site).href} property="og:image" />
+    <meta content={String(image.width)} property="og:image:width" />
+    <meta content={String(image.height)} property="og:image:height" />
     {/* 記事でないページの画像は共通で、ページのタイトルではなく、名前と職種を描いているため */}
-    <meta property="og:image:alt" content={slug === "" ? `${fullName} | ${jobTitle}` : title} />
+    <meta content={slug === "" ? `${fullName} | ${jobTitle}` : title} property="og:image:alt" />
   </Fragment>
 )}
-<meta name="twitter:card" content="summary_large_image" />
+<meta content="summary_large_image" name="twitter:card" />

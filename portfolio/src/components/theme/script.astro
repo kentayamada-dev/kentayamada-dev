@@ -12,4 +12,5 @@ const restoreArguments = JSON.stringify([themeStorageKey, darkTheme, lightTheme]
   is:inline の script は TypeScript から変換されずに配信されるため、TypeScript で書いた関数を、ビルドで変換したあとの文字列にして埋め込む
   https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L58-L67
 */}
+{/* eslint-disable-next-line astro/no-set-html-directive, astro/no-unsafe-inline-scripts */}
 <script is:inline set:html={script} />

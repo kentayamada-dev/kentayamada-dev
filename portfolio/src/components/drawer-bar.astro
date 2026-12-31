@@ -31,14 +31,20 @@ const closeLabels: Readonly<Record<Locale, string>> = { en: "Close", ja: "閉じ
 
 <div class:list={[drawerOnly, bar, styles.root]} data-testid="drawer-bar">
   <DomainLink locale={locale} />
+  {/*
+    ドロワーを開いたときに、フォーカスを閉じるボタンに移すため。ポップオーバーは、開くときに autofocus の付いた要素にフォーカスを移す
+    https://html.spec.whatwg.org/multipage/popover.html#popover-focusing-steps
+  */}
+  {/* eslint-disable astro/jsx-a11y/no-autofocus */}
   <button
+    autofocus
     class={styles.close}
-    type="button"
     popovertarget={drawerId}
     popovertargetaction="hide"
-    autofocus
+    type="button"
   >
     <CloseIcon />
     <span class={styles.label}>{closeLabel}</span>
   </button>
+  {/* eslint-enable astro/jsx-a11y/no-autofocus */}
 </div>
