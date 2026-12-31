@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { joinPhrases, prepareCards } from "./card.mts";
 
 interface Channel {
-  readonly min: number;
+  readonly max: number;
 }
 
 describe("タイトルの折り返し", (): void => {
@@ -27,7 +27,7 @@ describe("タイトルの折り返し", (): void => {
 
 describe("画像の描画", (): void => {
   test("記事の画像も、タイトルのない共通の画像も、1200×630 の PNG で描く", async (): Promise<void> => {
-    const drawCard = await prepareCards("example.com", ["記事のタイトル"]),
+    const drawCard = await prepareCards(["記事のタイトル"]),
       found = await Promise.all(
         ["記事のタイトル", ""].map(async (title): Promise<string> => {
           const image = await drawCard({ locale: "ja", title }),
@@ -39,16 +39,28 @@ describe("画像の描画", (): void => {
     expect(found).toStrictEqual(["png 1200x630", "png 1200x630"]);
   });
 
-  test("入りきらない長さのタイトルでも、下の余白にはみ出さない", async (): Promise<void> => {
+  test("右下のアイコンを、黒い背景で見える白で描く", async (): Promise<void> => {
+    const drawCard = await prepareCards([]),
+      image = await drawCard({ locale: "ja", title: "" }),
+      // stats は、続けて呼ぶと切り出す前の画像を集計するため、切り出した画像を読み直させる
+      // https://github.com/lovell/sharp/blob/v0.35.6/docs/src/content/docs/api-input.md?plain=1#L111-L112
+      logo = await sharp(image).extract({ height: 64, left: 1043, top: 502, width: 93 }).toBuffer(),
+      { channels } = await sharp(logo).stats();
+
+    expect(channels.map(({ max }: Channel): number => max)).toStrictEqual([255, 255, 255]);
+  });
+
+  test("入りきらない長さのタイトルでも、下のアバターと名前に重ならない", async (): Promise<void> => {
     const cardTitle = "とても長い記事のタイトル".repeat(20),
-      drawCard = await prepareCards("example.com", [cardTitle]),
+      drawCard = await prepareCards([cardTitle]),
       image = await drawCard({ locale: "ja", title: cardTitle }),
+      // タイトルと、アバターと名前のあいだの余白
       margin = await sharp(image)
-        .extract({ height: 80, left: 0, top: 550, width: 1200 })
+        .extract({ height: 20, left: 0, top: 470, width: 1200 })
         .toBuffer(),
       { channels } = await sharp(margin).stats();
 
-    // 余白がすべて白なら、赤・緑・青のどれも、最も暗い値が 255 になる
-    expect(channels.map(({ min }: Channel): number => min)).toStrictEqual([255, 255, 255]);
+    // 余白がすべて黒なら、赤・緑・青のどれも、最も明るい値が 0 になる
+    expect(channels.map(({ max }: Channel): number => max)).toStrictEqual([0, 0, 0]);
   });
 });

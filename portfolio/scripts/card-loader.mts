@@ -43,11 +43,7 @@ const cardDirectory = ".astro/og",
           const { title } = postSchema.parse(data);
           return { id, title };
         }),
-        { hostname } = new URL("/", context.config.site),
-        drawCard = await prepareCards(
-          hostname,
-          blogPosts.map(({ title }): string => title),
-        );
+        drawCard = await prepareCards(blogPosts.map(({ title }): string => title));
       // 消した記事や名前を変えた記事の画像を、サイトに残さないため
       await promises.rm(cardDirectory, { force: true, recursive: true });
       await Promise.all(

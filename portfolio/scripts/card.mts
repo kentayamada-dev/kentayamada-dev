@@ -26,11 +26,6 @@ interface Card {
   readonly title: string;
 }
 
-interface CardParts extends Card {
-  readonly avatar: string;
-  readonly hostname: string;
-}
-
 interface Font {
   readonly data: Buffer;
   readonly name: string;
@@ -43,56 +38,44 @@ interface FontFile {
   readonly unicodeRange: readonly string[];
 }
 
+interface Images {
+  readonly avatar: string;
+  readonly icon: string;
+}
+
 type DrawCard = (card: Card) => Promise<Buffer>;
 
-const avatarSize = 64,
+const avatarSize = 72,
   box = (style: Style, ...children: readonly (Box | string)[]): Box => ({
     props: { children, style },
     type: "div",
   }),
-  cardHeight = 315,
-  cardWidth = 600,
+  cardHeight = 630,
+  cardWidth = 1200,
   clampedLines = 4,
-  // サイトのライトの配色。Satori は Tailwind の @theme を読めないため、値は src/styles/global.css に合わせる
-  colors = { foreground: "#1f2328", line: "#d1d9e0", muted: "#4d565f", page: "#fff" },
-  createAvatar = (src: string): Box => ({
-    props: {
-      height: avatarSize,
-      src,
-      style: { border: `1px solid ${colors.line}`, borderRadius: "50%", boxSizing: "border-box" },
-      width: avatarSize,
-    },
-    type: "img",
-  }),
-  // SVG の 1px を、画像の 1px にする密度
-  // https://github.com/lovell/sharp/blob/v0.35.6/docs/src/content/docs/api-constructor.md?plain=1#L44
-  density = 72,
-  // サイトの文字の大きさのまま大きく写すため、1200×630 の画像を、半分の大きさで組んで 2 倍に描く
-  deviceScale = 2,
-  // サイトの文字の大きさのうち、画面が md より狭いときの値。src/styles/global.css に合わせる
+  colors = { foreground: "#fff", muted: "#a1a1a1", page: "#000" },
+  dataUrlPrefix = "data:image/png;base64,",
   fontStyles = {
-    body: { color: colors.muted, fontSize: "16px", lineHeight: "24px" },
-    display: { fontSize: "60px", fontWeight: boldFontWeight, lineHeight: "60px" },
-    heading: { fontSize: "18px", fontWeight: boldFontWeight, lineHeight: "28px" },
+    caption: { color: colors.muted, fontSize: "64px", lineHeight: "88px", marginTop: "16px" },
+    display: { fontSize: "144px", fontWeight: boldFontWeight, lineHeight: "160px" },
     headline: {
       display: "block",
-      fontSize: "30px",
+      fontSize: "72px",
       fontWeight: boldFontWeight,
       lineClamp: clampedLines,
-      lineHeight: "40px",
+      lineHeight: "90px",
       overflowWrap: "anywhere",
       textWrap: "balance",
     },
-    title: { color: colors.muted, fontSize: "24px", lineHeight: "32px" },
+    signature: { fontSize: "40px", fontWeight: boldFontWeight, lineHeight: "56px" },
   },
   fontWeights: readonly FontWeight[] = [bodyFontWeight, boldFontWeight],
-  headerOf = ({ avatar, hostname }: CardParts, ...children: readonly Box[]): Box =>
-    box(
-      { alignItems: "center", display: "flex", gap: "16px" },
-      createAvatar(avatar),
-      ...children,
-      box({ marginLeft: "auto" }, box(fontStyles.heading, hostname)),
-    ),
+  footerStyle = { alignItems: "center", display: "flex", gap: "16px" },
+  iconHeight = 64,
+  imageOf = (src: string, height: number, style: Style): Box => ({
+    props: { height, src, style },
+    type: "img",
+  }),
   japaneseParser = loadDefaultJapaneseParser(),
   // 文節の途中で折り返させないよう、文節のなかの日本語の文字の前後に、改行を禁じる幅のない文字（U+2060）を挟む。英単語のあいだの空白では折り返せる。
   // Satori の word-break は、auto-phrase が normal と同じで、keep-all でも「ビル」と「ド」のように語の途中で折り返すため
@@ -111,11 +94,8 @@ const avatarSize = 64,
     return title;
   },
   loadAvatar = async (): Promise<string> => {
-    const image = await sharp("src/assets/avatar.png")
-      .resize(avatarSize * deviceScale)
-      .png()
-      .toBuffer();
-    return `data:image/png;base64,${image.toString("base64")}`;
+    const image = await sharp("src/assets/avatar.png").resize(avatarSize).png().toBuffer();
+    return `${dataUrlPrefix}${image.toString("base64")}`;
   },
   loadFonts = async (texts: readonly string[]): Promise<Font[]> => {
     const fonts = await Promise.all(
@@ -136,37 +116,54 @@ const avatarSize = 64,
     );
     return fonts;
   },
-  partsOf = (parts: CardParts): Box[] => {
-    const { locale, title } = parts,
+  loadIcon = async (): Promise<string> => {
+    // アイコンは黒で描かれていて、黒い背景では見えないため、白に反転する
+    const image = await sharp("src/assets/ky.svg")
+      .resize({ height: iconHeight })
+      .negate({ alpha: false })
+      .png()
+      .toBuffer();
+    return `${dataUrlPrefix}${image.toString("base64")}`;
+  },
+  partsOf = (card: Card, { avatar, icon }: Images): Box[] => {
+    const { locale, title } = card,
       {
         [locale]: { fullName, jobTitle },
-      } = person;
+      } = person,
+      logo = imageOf(icon, iconHeight, { marginLeft: "auto" });
     if (title === "") {
       return [
-        headerOf(parts),
+        // 下の段を除いた範囲の、縦の中央に置く
         box(
-          { display: "flex", flexDirection: "column", gap: "16px" },
+          { marginBottom: "auto", marginTop: "auto" },
           box(fontStyles.display, fullName),
-          box(fontStyles.title, jobTitle),
+          box(fontStyles.caption, jobTitle),
         ),
+        box(footerStyle, logo),
       ];
     }
     return [
-      headerOf(parts, box({}, box(fontStyles.heading, fullName), box(fontStyles.body, jobTitle))),
-      box(fontStyles.headline, joinTitle(parts)),
+      box(fontStyles.headline, joinTitle(card)),
+      box(
+        footerStyle,
+        imageOf(avatar, avatarSize, { borderRadius: "50%" }),
+        box(fontStyles.signature, fullName),
+        logo,
+      ),
     ];
   },
   // OG 画像を PNG で描く関数を返す。titles には、描く記事のタイトルをすべて渡す。渡していない文字は、フォントを読み込まないため描けない
-  prepareCards = async (hostname: string, titles: readonly string[]): Promise<DrawCard> => {
+  prepareCards = async (titles: readonly string[]): Promise<DrawCard> => {
     const profiles = Object.values(person).flatMap(({ fullName, jobTitle }): string[] => [
         fullName,
         jobTitle,
       ]),
-      [avatar, fonts] = await Promise.all([
+      [avatar, fonts, icon] = await Promise.all([
         loadAvatar(),
-        loadFonts([hostname, ...titles, ...profiles]),
+        loadFonts([...titles, ...profiles]),
+        loadIcon(),
       ]);
-    return async ({ locale, title }): Promise<Buffer> => {
+    return async (card): Promise<Buffer> => {
       const svg = await satori(
         box(
           {
@@ -177,17 +174,14 @@ const avatarSize = 64,
             flexDirection: "column",
             height: cardHeight,
             justifyContent: "space-between",
-            padding: "40px",
+            padding: "64px",
             width: cardWidth,
           },
-          ...partsOf({ avatar, hostname, locale, title }),
+          ...partsOf(card, { avatar, icon }),
         ),
-        { fonts, height: cardHeight, pointScaleFactor: deviceScale, width: cardWidth },
+        { fonts, height: cardHeight, width: cardWidth },
       );
-      return sharp(Buffer.from(svg), { density: density * deviceScale })
-        .removeAlpha()
-        .png()
-        .toBuffer();
+      return sharp(Buffer.from(svg)).removeAlpha().png().toBuffer();
     };
   };
 
