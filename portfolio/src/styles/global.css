@@ -121,7 +121,7 @@
 
 /*
  * サイトで使う色を、役割ごとにここだけで決める。ほかの色で書けないように、Tailwind の既定の色を消す。
- * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover と selected の上で見えるかと、枠の focus が page と hover と selected の上で見えるかと、hover と card-hover と selected が page と見分けられるかと、selected と hover が見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは e2e/theme-menu.spec.ts の値も、focus を変えるときは e2e/focus.spec.ts の値も合わせる
+ * CI で調べるのは文字のコントラストだけなので、値を変えるときは、アイコンの muted が hover と selected の上で見えるかと、枠の focus が page と hover と selected の上で見えるかと、hover と card-hover と selected が page と見分けられるかと、selected と hover が見分けられるかを、ライトとダークの両方で確かめる。ダークの page を変えるときは e2e/theme-menu.spec.ts の値も、focus を変えるときは e2e/focus.spec.ts の値も合わせる。ライトの foreground・line・muted・page を変えるときは、OG 画像を描く scripts/card.mts の値も合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/colors.mdx?plain=1#L576-L593
  */
 @theme {
@@ -160,7 +160,8 @@
  * 名前は、上で決めた色と重ねない。text- のクラスは、同じ名前の色があると、サイズではなく色になるため。
  * 記事の本文は、プラグインが独自にサイズを決めていて、ここで消しても残るため、src/styles/prose.ts で要素ごとに割り当てる。
  * action は、記事の見出しと目次に添えるボタンとリンク。日付や説明文より目立たないよう、caption より小さくする。
- * headline は、記事のタイトル。行の高さは文字サイズに対する倍率なので、画面が md 以上のときは、文字サイズだけを変える
+ * headline は、記事のタイトル。行の高さは文字サイズに対する倍率なので、画面が md 以上のときは、文字サイズだけを変える。
+ * action と caption のほかの値を変えるときは、OG 画像を描く scripts/card.mts の値も合わせる
  * https://github.com/tailwindlabs/tailwindcss.com/blob/7f92c2213315c195dae583d68752da4042da3ade/src/docs/theme.mdx?plain=1#L405
  * https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L5337-L5352
  */

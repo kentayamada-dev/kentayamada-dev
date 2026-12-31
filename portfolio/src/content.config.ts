@@ -3,6 +3,7 @@ import type { ZodDate, ZodNumber, ZodObject, ZodOptional, ZodString } from "astr
 import { date, number, object, string } from "astro/zod";
 import { defineCollection } from "astro:content";
 
+import { withCards } from "../scripts/card-loader.mts";
 import { requestPins } from "../scripts/pins.mts";
 
 // 記事の先頭に書く項目。項目を変えるときは、docs/portfolio.md の例も合わせる
@@ -27,7 +28,7 @@ interface Collections {
 
 export const collections: Collections = {
   blog: defineCollection({
-    loader: glob({ base: "src/content/blog", pattern: "**/*.md" }),
+    loader: withCards(glob({ base: "src/content/blog", pattern: "**/*.md" })),
     schema: object({
       date: date(),
       description: string(),
