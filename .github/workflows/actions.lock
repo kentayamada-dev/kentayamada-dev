@@ -18,7 +18,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
     '.github/workflows/osv-scanner.yml':
         - 'actions/checkout@v7.0.1'
-        - 'google/osv-scanner-action@v2.7.1'
+        - 'google/osv-scanner-action@v2.8.0'
     '.github/workflows/portfolio-check.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@v7.0.1'
@@ -88,9 +88,9 @@ dependencies:
         commit: 'sha1-3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7'
         owner_id: 1828270
         repo_id: 329203602
-    'google/osv-scanner-action@v2.7.1':
-        ref: 'v2.7.1'
-        commit: 'sha1-32d3cd482bdadfb38b186c0ad1b031902d55d932'
+    'google/osv-scanner-action@v2.8.0':
+        ref: 'v2.8.0'
+        commit: 'sha1-a2b667c3c1f146327c5e3ec33cc24173895ae77e'
         owner_id: 1342004
         repo_id: 736073144
     'jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01':

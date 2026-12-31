@@ -18,7 +18,7 @@ jobs:
       security-events: "write" # 再利用ワークフローが SARIF を code scanning に上げるため
     # with で runs-on を渡すと Renovate の github-actions マネージャーが検出せず、ランナーの版が古いまま残るため、両方のジョブで再利用ワークフローの既定の ubuntu-latest を使う
     # https://github.com/renovatebot/renovate/blob/44.151.1/lib/modules/manager/github-actions/extract.ts#L311-L316
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
+    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e" # v2.8.0
     # 非推奨（deprecated）の版の依存も見つけて失敗させる。scan-args を渡すと既定の -r ./ が置き換わるため、--recursive ./ も渡す
     # https://github.com/google/osv-scanner/blob/v2.7.1/cmd/osv-scanner/internal/helper/flags.go#L194-L197 https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable-pr.yml#L23-L28 https://github.com/google/osv-scanner-action/blob/32d3cd482bdadfb38b186c0ad1b031902d55d932/.github/workflows/osv-scanner-reusable.yml#L23-L28
     with:
@@ -32,7 +32,7 @@ jobs:
       actions: "read" # 再利用ワークフローが SARIF を code scanning に上げるのに要る https://github.com/github/codeql-action/issues/2117
       contents: "read"
       security-events: "write" # 再利用ワークフローが SARIF を code scanning に上げるため
-    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932" # v2.7.1
+    uses: "google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e" # v2.8.0
     with:
       scan-args: *scan-args
   # main に後から公開された脆弱性では PR の検査が落ちず、失敗の通知も起動した人（定期実行ならワークフローを作った人）にしか届かないため、issue で知らせる
@@ -129,7 +129,7 @@ jobs:
           # 後のステップで git の認証を使わないため、資格情報をディスクに残さない https://docs.zizmor.sh/audits/#artipacked
           persist-credentials: false
       # --config で渡す設定は、ディレクトリごとの osv-scanner.toml の代わりに使われる https://google.github.io/osv-scanner/configuration/
-      - uses: "google/osv-scanner-action/osv-scanner-action@v2.7.1"
+      - uses: "google/osv-scanner-action/osv-scanner-action@v2.8.0"
         with:
           scan-args: |-
             --config=.github/osv-scanner-licenses.toml
