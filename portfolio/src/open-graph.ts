@@ -14,12 +14,13 @@ const files = import.meta.glob<ImageMetadata>("/.astro/og/**/*.png", {
       throw new TypeError(`OG 画像 ${path} がありません`);
     }
     return image;
+  },
+  // ページの OG 画像を返す。slug は記事の名前で、記事でないページでは空にする
+  openGraphImage = (locale: Locale, slug: string): ImageMetadata | undefined => {
+    if (slug === "") {
+      return findImage(`.astro/og/${locale}.png`);
+    }
+    return findImage(`.astro/og/${slug}/${locale}.png`);
   };
 
-// ページの OG 画像を返す。slug は記事の名前で、記事でないページでは空にする
-export const openGraphImage = (locale: Locale, slug: string): ImageMetadata | undefined => {
-  if (slug === "") {
-    return findImage(`.astro/og/${locale}.png`);
-  }
-  return findImage(`.astro/og/${slug}/${locale}.png`);
-};
+export { openGraphImage };

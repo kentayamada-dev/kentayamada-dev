@@ -9,8 +9,6 @@ import type { Locale } from "../src/locales.ts";
 import { person } from "../src/person.ts";
 import { bodyFontWeight, boldFontWeight, notoSansJpVariants } from "./font-variants.mts";
 
-type Child = Box | string;
-
 type FontWeight = typeof bodyFontWeight | typeof boldFontWeight;
 
 type Style = Readonly<Record<string, number | string>>;
@@ -18,7 +16,7 @@ type Style = Readonly<Record<string, number | string>>;
 // Satori は、React の要素と同じ形のオブジェクトを、React なしで描ける
 // https://github.com/vercel/satori/blob/0.67.1/README.md?plain=1#L83-L85
 interface Box {
-  readonly props: Readonly<Record<string, number | string | Style | readonly Child[]>>;
+  readonly props: Readonly<Record<string, number | string | Style | readonly (Box | string)[]>>;
   readonly type: string;
 }
 
@@ -48,12 +46,13 @@ interface FontFile {
 type DrawCard = (card: Card) => Promise<Buffer>;
 
 const avatarSize = 64,
-  box = (style: Style, ...children: readonly Child[]): Box => ({
+  box = (style: Style, ...children: readonly (Box | string)[]): Box => ({
     props: { children, style },
     type: "div",
   }),
   cardHeight = 315,
   cardWidth = 600,
+  clampedLines = 4,
   // サイトのライトの配色。Satori は Tailwind の @theme を読めないため、値は src/styles/global.css に合わせる
   colors = { foreground: "#1f2328", line: "#d1d9e0", muted: "#4d565f", page: "#fff" },
   createAvatar = (src: string): Box => ({
@@ -75,7 +74,15 @@ const avatarSize = 64,
     body: { color: colors.muted, fontSize: "16px", lineHeight: "24px" },
     display: { fontSize: "60px", fontWeight: boldFontWeight, lineHeight: "60px" },
     heading: { fontSize: "18px", fontWeight: boldFontWeight, lineHeight: "28px" },
-    headline: { fontSize: "30px", fontWeight: boldFontWeight, lineHeight: "40px" },
+    headline: {
+      display: "block",
+      fontSize: "30px",
+      fontWeight: boldFontWeight,
+      lineClamp: clampedLines,
+      lineHeight: "40px",
+      overflowWrap: "anywhere",
+      textWrap: "balance",
+    },
     title: { color: colors.muted, fontSize: "24px", lineHeight: "32px" },
   },
   fontWeights: readonly FontWeight[] = [bodyFontWeight, boldFontWeight],
@@ -84,7 +91,7 @@ const avatarSize = 64,
       { alignItems: "center", display: "flex", gap: "16px" },
       createAvatar(avatar),
       ...children,
-      box({ ...fontStyles.heading, marginLeft: "auto" }, hostname),
+      box({ marginLeft: "auto" }, box(fontStyles.heading, hostname)),
     ),
   japaneseParser = loadDefaultJapaneseParser(),
   // 文節の途中で折り返させないよう、文節のなかの日本語の文字の前後に、改行を禁じる幅のない文字（U+2060）を挟む。英単語のあいだの空白では折り返せる。
@@ -103,7 +110,6 @@ const avatarSize = 64,
     }
     return title;
   },
-  lineLimit = 4,
   loadAvatar = async (): Promise<string> => {
     const image = await sharp("src/assets/avatar.png")
       .resize(avatarSize * deviceScale)
@@ -147,16 +153,7 @@ const avatarSize = 64,
     }
     return [
       headerOf(parts, box({}, box(fontStyles.heading, fullName), box(fontStyles.body, jobTitle))),
-      box(
-        {
-          ...fontStyles.headline,
-          display: "block",
-          lineClamp: lineLimit,
-          overflowWrap: "anywhere",
-          textWrap: "balance",
-        },
-        joinTitle(parts),
-      ),
+      box(fontStyles.headline, joinTitle(parts)),
     ];
   },
   // OG 画像を PNG で描く関数を返す。titles には、描く記事のタイトルをすべて渡す。渡していない文字は、フォントを読み込まないため描けない
@@ -169,7 +166,7 @@ const avatarSize = 64,
         loadAvatar(),
         loadFonts([hostname, ...titles, ...profiles]),
       ]);
-    return async (card): Promise<Buffer> => {
+    return async ({ locale, title }): Promise<Buffer> => {
       const svg = await satori(
         box(
           {
@@ -183,7 +180,7 @@ const avatarSize = 64,
             padding: "40px",
             width: cardWidth,
           },
-          ...partsOf({ ...card, avatar, hostname }),
+          ...partsOf({ avatar, hostname, locale, title }),
         ),
         { fonts, height: cardHeight, pointScaleFactor: deviceScale, width: cardWidth },
       );

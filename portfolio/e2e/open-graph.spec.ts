@@ -15,10 +15,10 @@ interface Found extends OpenGraph {
   readonly title: string;
 }
 
-// 言語ごとの、記事でないページで使う共通の画像に描いた文字と、画像の URL
+// 言語ごとの、記事でないページで使う共通の画像に描いた文字と、画像の URL が満たす条件
 interface Site {
   readonly alt: string;
-  readonly image: RegExp;
+  readonly image: unknown;
   readonly language: string;
 }
 
@@ -58,13 +58,13 @@ const isPost = (path: string): boolean => /^\/[^\/]+\/blog\/./v.test(path),
         element.content,
       ]),
       { "og:image": url = "" } = Object.fromEntries(tags),
-      image = Object.assign(doc.createElement("img"), { src: new Address(url).pathname });
-    await image.decode();
+      thumbnail = Object.assign(doc.createElement("img"), { src: new Address(url).pathname });
+    await thumbnail.decode();
     return {
       descriptions: [...doc.querySelectorAll<HTMLMetaElement>("meta[name=description]")].map(
         ({ content }): string => content,
       ),
-      size: `${String(image.naturalWidth)}x${String(image.naturalHeight)}`,
+      size: `${String(thumbnail.naturalWidth)}x${String(thumbnail.naturalHeight)}`,
       tags: tags.toSorted(([left], [right]): number => left.localeCompare(right)),
       title: doc.title,
     };
@@ -73,12 +73,12 @@ const isPost = (path: string): boolean => /^\/[^\/]+\/blog\/./v.test(path),
   sites: readonly Site[] = [
     {
       alt: "山田健太 | ソフトウェアエンジニア",
-      image: /^https:\/\/kentayamada\.dev\/_astro\/ja\.[^.]+\.png$/v,
+      image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/_astro\/ja\.[^.]+\.png$/v),
       language: "ja",
     },
     {
       alt: "Kenta Yamada | Software Engineer",
-      image: /^https:\/\/kentayamada\.dev\/_astro\/en\.[^.]+\.png$/v,
+      image: expect.stringMatching(/^https:\/\/kentayamada\.dev\/_astro\/en\.[^.]+\.png$/v),
       language: "en",
     },
   ],
@@ -101,7 +101,7 @@ const isPost = (path: string): boolean => /^\/[^\/]+\/blog\/./v.test(path),
         size: "1200x630",
         tags: [
           ["og:description", description],
-          ["og:image", expect.stringMatching(site.image)],
+          ["og:image", site.image],
           ["og:image:alt", alt],
           ["og:image:height", "630"],
           ["og:image:width", "1200"],
@@ -115,13 +115,13 @@ const isPost = (path: string): boolean => /^\/[^\/]+\/blog\/./v.test(path),
     };
   },
   visitPages = async (context: Readonly<Pick<BrowserContext, "newPage">>): Promise<PageFound[]> => {
-    const sitePages = sites.flatMap((site): SitePage[] =>
+    const entries = sites.flatMap((site): SitePage[] =>
         searchablePages
           .filter(({ path }): boolean => path.startsWith(`/${site.language}/`))
           .map(({ path }): SitePage => ({ path, site })),
       ),
       reports = await Promise.all(
-        sitePages.map(async ({ path, site }): Promise<PageFound> => {
+        entries.map(async ({ path, site }): Promise<PageFound> => {
           const tab = await context.newPage();
           await tab.goto(path);
           return { found: await tab.evaluate(readOpenGraph), path, site };
@@ -148,11 +148,11 @@ test.describe("ページの OG のタグ", { tag: "@pages" }, (): void => {
 
   // 記事でないページは言語ごとに 1 つの画像を使い、記事はそれぞれ別の画像を使うため、画像の数は、言語と記事の数の合計になる
   test("どの記事も、ほかのページと違う画像を指す", async ({ context }): Promise<void> => {
-    const reports = await visitPages(context),
-      images = reports.flatMap(({ found: { tags } }): string[] =>
+    const found = await visitPages(context),
+      images = found.flatMap(({ found: { tags } }): string[] =>
         tags.filter(([name]): boolean => name === "og:image").map(([, content]): string => content),
       ),
-      posts = reports.filter(({ path }): boolean => isPost(path));
+      posts = found.filter(({ path }): boolean => isPost(path));
 
     expect.soft([...new Set(images)]).toHaveLength(posts.length + sites.length);
   });
