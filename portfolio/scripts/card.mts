@@ -55,9 +55,13 @@ const avatarSize = 72,
   clampedLines = 4,
   colors = { foreground: "#fff", muted: "#a1a1a1", page: "#000" },
   dataUrlPrefix = "data:image/png;base64,",
+  // 英語の大きさにそろえると、文字数の少ない日本語の名前が職種より短くなる。日本語の大きさにそろえると、英語の名前が 1 行に入らない
+  displayStyles: Readonly<Record<Locale, Style>> = {
+    en: { fontSize: "144px", fontWeight: boldFontWeight, lineHeight: "160px" },
+    ja: { fontSize: "200px", fontWeight: boldFontWeight, lineHeight: "220px" },
+  },
   fontStyles = {
     caption: { color: colors.muted, fontSize: "64px", lineHeight: "88px", marginTop: "16px" },
-    display: { fontSize: "144px", fontWeight: boldFontWeight, lineHeight: "160px" },
     headline: {
       display: "block",
       fontSize: "72px",
@@ -127,6 +131,7 @@ const avatarSize = 72,
   },
   partsOf = (card: Card, { avatar, icon }: Images): Box[] => {
     const { locale, title } = card,
+      { [locale]: displayStyle } = displayStyles,
       {
         [locale]: { fullName, jobTitle },
       } = person,
@@ -136,7 +141,7 @@ const avatarSize = 72,
         // 下の段を除いた範囲の、縦の中央に置く
         box(
           { marginBottom: "auto", marginTop: "auto" },
-          box(fontStyles.display, fullName),
+          box(displayStyle, fullName),
           box(fontStyles.caption, jobTitle),
         ),
         box(footerStyle, logo),
