@@ -158,15 +158,16 @@ updated: 2026-12-25
 
 ## OG 画像のデザインを変える
 
-どの OG 画像も、黒い背景の右下にアイコンが入る。
+どの OG 画像も、黒い背景に色の縁が付いたカードを重ね、カードの右下にアイコンが入る。
 記事の画像には、記事のタイトルを書く。左下には、アバターと名前を小さく添える。
 ほかのページで使う共通の画像には、タイトルの代わりに名前と職種を書く。
+背景とカードは [`portfolio/src/assets/card-backdrop.svg`](../portfolio/src/assets/card-backdrop.svg) に描いてある。
 アイコンのファイルは [`portfolio/src/assets/ky.svg`](../portfolio/src/assets/ky.svg) で、黒い絵を白に反転して使う。
 デザインは [`portfolio/scripts/card.mts`](../portfolio/scripts/card.mts) にあり、[Satori](https://github.com/vercel/satori) で描く。
 
 - 描いた画像は `portfolio/.astro/og/` にできる。 Git では管理しない。デザインの変更は、`pnpm dev` を起動し直すと、この画像に反映される
 - Satori が使える CSS は一部だけで、Tailwind のクラスは使えない
-- 日本語のタイトルは、[BudouX](https://github.com/google/budoux) で文節に分け、文節の境目で折り返す。4 行に入らない分は省く
+- 日本語のタイトルは、[BudouX](https://github.com/google/budoux) で文節に分け、文節の境目で折り返す。3 行に入らない分は省く
 - 画像の URL には、中身から決まるハッシュが入る。タイトルやデザインを変えると URL も変わる
 - PR のプレビューでも、OG のタグは本番のドメインにある画像を指す。そのため、新しい画像はマージするまで SNS で確認できない
 

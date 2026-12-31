@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1029" y2="840">
+    <stop stop-color="#38bdf8" />
+    <stop offset="0.5" stop-color="#6366f1" />
+    <stop offset="1" stop-color="#c084fc" />
+  </linearGradient>
+  <rect width="1200" height="630" fill="#0d0d0d" />
+  <!-- カードの位置や大きさを変えるときは、scripts/card.mts の padding も合わせる -->
+  <rect x="40" y="40" width="1120" height="550" rx="32" fill="#1c1c1e" stroke="url(#rim)" stroke-width="3" />
+</svg>
