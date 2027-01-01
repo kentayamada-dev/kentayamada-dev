@@ -16,6 +16,9 @@
     "test:visual": "playwright test --grep @visual --project chromium --update-snapshots=all && playwright test --grep @visual --update-snapshots=none",
     "typecheck": "wrangler types && tsc --noEmit"
   },
+  "dependencies": {
+    "suncalc": "2.1.4"
+  },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.0",
     "@msw/cloudflare": "0.2.0",

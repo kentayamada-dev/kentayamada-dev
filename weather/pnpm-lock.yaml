@@ -188,6 +188,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      suncalc:
+        specifier: 2.1.4
+        version: 2.1.4
     devDependencies:
       '@cloudflare/vitest-plugin':
         specifier: 1.13.0
@@ -2414,6 +2418,9 @@ packages:
     resolution: {integrity: sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ==}
     engines: {node: '>=22'}
 
+  suncalc@2.1.4:
+    resolution: {integrity: sha512-V7oSdbSezigEpbqnNWKujDlZaE/QA/0w5IbP/vXX+eIF+EtiE8e9BkSapsOFZc84jJkI3QlklYTWtMqzj9tZQg==}
+
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
@@ -4464,6 +4471,8 @@ snapshots:
       ansi-regex: 6.6.0
 
   strip-json-comments@5.1.0: {}
+
+  suncalc@2.1.4: {}
 
   supports-color@10.2.2: {}
 

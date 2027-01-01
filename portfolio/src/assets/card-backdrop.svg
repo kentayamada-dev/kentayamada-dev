@@ -5,6 +5,6 @@
     <stop offset="1" stop-color="#c084fc" />
   </linearGradient>
   <rect width="1200" height="630" fill="#0d0d0d" />
-  <!-- カードの位置や大きさを変えるときは、scripts/card.mts の padding も合わせる -->
+  <!-- カードの位置や大きさを変えるときは scripts/card.mts の padding も、色を変えるときは src/styles/global.css のダークの page も合わせる -->
   <rect x="40" y="40" width="1120" height="550" rx="32" fill="#1c1c1e" stroke="url(#rim)" stroke-width="3" />
 </svg>

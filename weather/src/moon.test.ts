@@ -6,28 +6,32 @@ import { moonPhase, moonlight } from "./moon.ts";
 const litPath = /<path d="(?<path>[^"]+)" fill="#f6f1dc"\/>/gv,
   // 位相が phase の月を描いた SVG から、光っている部分のパスを返す
   pathsAt = (phase: number): string[] =>
-    [...moonlight(phase).matchAll(litPath)].map(({ groups: { path = "" } = {} }): string => path);
+    [...moonlight(phase).matchAll(litPath)].map(({ groups: { path = "" } = {} }): string => path),
+  // 位相を 4 つに分け、新月から上弦までを 0、上弦から満月までを 1、満月から下弦までを 2、下弦から次の新月までを 3 で返す
+  quarterAt = (at: number): number => Math.floor(moonPhase(at) * 4);
 
 describe("時刻から求める月の位相", (): void => {
-  test("国立天文台の暦要項にある朔弦望の時刻で、新月・上弦・満月・下弦の位相を返す", (): void => {
+  test("国立天文台の暦要項にある朔弦望の、1 時間前と 1 時間後のあいだに、新月・上弦・満月・下弦を迎える", (): void => {
     // https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html の朔・上弦・望・下弦の時刻
-    const phases = [
+    const quarters = [
       "2026-01-19T04:52:00+09:00",
       "2026-01-26T13:47:00+09:00",
       "2026-02-02T07:09:00+09:00",
       "2026-02-09T21:43:00+09:00",
       "2026-12-17T14:43:00+09:00",
       "2026-12-24T10:28:00+09:00",
-    ].map((time): number => moonPhase(Date.parse(time)));
+    ].map((time): readonly [number, number] => {
+      const at = Date.parse(time);
+      return [quarterAt(at - 3_600_000), quarterAt(at + 3_600_000)];
+    });
 
-    // 平均の周期で数えるため、位相で 0.05（1 日半ほど）未満のずれを許す
-    expect(phases).toStrictEqual([
-      expect.closeTo(0, 1),
-      expect.closeTo(0.25, 1),
-      expect.closeTo(0.5, 1),
-      expect.closeTo(0.75, 1),
-      expect.closeTo(0.25, 1),
-      expect.closeTo(0.5, 1),
+    expect(quarters).toStrictEqual([
+      [3, 0],
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [0, 1],
+      [1, 2],
     ]);
   });
 });

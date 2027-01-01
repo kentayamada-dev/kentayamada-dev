@@ -1,3 +1,5 @@
+import { getMoonIllumination } from "suncalc";
+
 // SVG に書く、月の座標と光の不透明度の、小数点以下の桁数
 const digits = 2,
   fixed = (value: number): string => String(Number(value.toFixed(digits))),
@@ -5,19 +7,12 @@ const digits = 2,
   fullMoon = 0.5,
   // 満月の夜の、月のまわりの光の中心の不透明度。光っている面が狭いほど弱める
   glowOpacity = 0.35,
-  // 国立天文台の暦要項にある朔（新月）の時刻。2026 年の朔のうち、その年の朔弦望とのずれが最も小さくなるもの
-  // https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html
-  knownNewMoon = Date.parse("2026-06-15T11:54:00+09:00"),
-  // 新月から次の新月までの、平均の長さ（ミリ秒）。国立天文台の暦 Wiki にある平均の 29.53 日
-  // https://eco.mtk.nao.ac.jp/koyomi/wiki/B7EEA4CECBFEA4C1B7E7A4B12FBCFEB4FCA4CECAD1C6B0.html
-  lunation = 2_551_392_000,
   moonCenterX = 690,
   moonCenterY = 46,
-  // 引数の at は UNIX 時間のミリ秒。その時刻の月の位相を、0 以上 1 未満で返す。
-  // 平均の長さで数えるため、2026 年の朔弦望の時刻と比べると、最大で 16 時間ほどずれる
+  // 引数の at は UNIX 時間のミリ秒。その時刻の月の位相を、0 以上 1 未満で返す
   moonPhase = (at: number): number => {
-    const lunations = (at - knownNewMoon) / lunation;
-    return lunations - Math.floor(lunations);
+    const { phase } = getMoonIllumination(new Date(at));
+    return phase;
   },
   moonRadius = 16,
   // 光っている部分が、中心を通る横の線で、どこからどこまでかを x 座標で返す。
