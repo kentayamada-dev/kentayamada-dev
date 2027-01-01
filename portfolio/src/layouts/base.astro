@@ -2,7 +2,6 @@
 import "@/styles/global.css";
 import { Font } from "astro:assets";
 
-import KeepTopScript from "@/components/keep-top-script.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import { fontVariable } from "@/font.ts";
 import type { Locale } from "@/locales.ts";
@@ -41,7 +40,6 @@ const {
     <title>{title}</title>
     <Font cssVariable={fontVariable} />
     <ThemeScript />
-    <KeepTopScript />
   </head>
   <body class:list={["font-sans text-body text-foreground min-block-full", layout]}>
     <slot />
