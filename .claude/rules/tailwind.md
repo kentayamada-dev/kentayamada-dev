@@ -80,7 +80,7 @@ const {
 
 <!-- oxfmt は、コードブロックのなかでも class の改行を消して 1 行にまとめるため、整形させない -->
 
-<!-- oxfmt-ignore -->
+<!-- oxfmt-ignore-start -->
 
 ```astro
 <summary
@@ -91,6 +91,8 @@ const {
   …
 </summary>
 ```
+
+<!-- oxfmt-ignore-end -->
 
 読み込んだクラスにつなぐときや、条件でクラスを変えるときは、`class:list` を使う。
 
