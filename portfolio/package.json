@@ -36,7 +36,7 @@
     "@cloudflare/vite-plugin": "2.2.3",
     "@eslint/css": "2.0.1",
     "@fontsource/noto-sans-jp": "5.3.2",
-    "@lhci/cli": "0.17.0",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
