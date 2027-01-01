@@ -83,7 +83,7 @@ gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<ブランチ名>"
 ブランチ名は、Renovate のように使い回されることがある。
 マージした PR や開いている PR があるブランチ名は、それらの実行まで消さないよう、1 つ目から外す。
 
-1 つ目は、次の 2 つのコマンドで取る。まず、マージせずに閉じた PR のうち、実行が残っているもののブランチ名を取る。
+1 つ目は、コマンドを 2 つ使って取る。まず、マージせずに閉じた PR のうち、実行が残っているもののブランチ名を取る。
 
 ```bash
 gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -f query='
@@ -105,7 +105,7 @@ gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -f query='
 
 実行が残っているかは、PR の先端コミットにひも付いた実行で見分ける。削除した実行は、ここに出なくなるため。 CodeQL の実行は、ブランチ名で絞った一覧に出ず、ここでは削除しないので、残っていても数えない。
 
-`gh pr list` の `statusCheckRollup` では取らない。 `unexpected end of JSON input` で失敗することがあるため。検査を 1 件ずつ読み、一度に取る量が多いことが原因とみられる（推測）。
+`gh pr list` の `statusCheckRollup` では取らない。 `unexpected end of JSON input` で失敗することがあるため。検査を 1 件ずつ読み、一度に取る量が多いためとみられる（推測）。
 上のコマンドが同じエラーで失敗したら、`first: 50` を小さくしてやり直す。
 
 次に、取ったブランチ名ごとに、そのブランチ名で作った PR の状態を調べる。同じブランチ名が複数出たら、1 回でよい。
