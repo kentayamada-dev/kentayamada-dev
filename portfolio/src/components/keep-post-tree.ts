@@ -1,7 +1,7 @@
 // 記事のツリーの開け閉めを、同じタブで移った先のページに引き継ぐ。src/components/post-tree-script.astro がこの関数だけを文字列にして埋め込むため、関数の外の変数や import した値は使わない
 export const keepPostTree = (): void => {
   const storageKey = "post-tree-open",
-    // head で動くときは、まだツリーがないため、入るのを待つ。知らせは次の描画より前に届くため、既定の開け閉めでは表示されない
+    // ツリーを読み込む前に head で動くため、ツリーが入るのを待つ。知らせは次の描画より前に届くため、既定の開け閉めでは表示されない
     // https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model
     watcher = new MutationObserver((): void => {
       const tree = document.querySelector("[data-post-tree]");
