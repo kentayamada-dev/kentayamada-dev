@@ -4,26 +4,11 @@ export const keepPostTree = (): void => {
     tree = document.querySelector("[data-post-tree]");
 
   if (tree instanceof HTMLDetailsElement) {
-    const opensByDefault = tree.open,
-      // 戻る・進むで来たときは、閉じたことを引き継がず、はじめから開いておくページなら開く
-      restore = (isTraversal: boolean): void => {
-        tree.open =
-          (isTraversal && opensByDefault) ||
-          (sessionStorage.getItem(storageKey) ?? String(opensByDefault)) === "true";
-        // 閉じているときも残すと、はじめは閉じておくページを見ただけで、はじめから開いておくページまで閉じてしまうため、開いているときだけ残す
-        if (tree.open) {
-          sessionStorage.setItem(storageKey, "true");
-        }
-      };
-
-    restore(
-      performance
-        .getEntriesByType("navigation")
-        .some(
-          (entry): boolean =>
-            entry instanceof PerformanceNavigationTiming && entry.type === "back_forward",
-        ),
-    );
+    tree.open = (sessionStorage.getItem(storageKey) ?? String(tree.open)) === "true";
+    // 閉じているときも残すと、はじめは閉じておくページを見ただけで、はじめから開いておくページまで閉じてしまうため、開いているときだけ残す
+    if (tree.open) {
+      sessionStorage.setItem(storageKey, "true");
+    }
     tree.addEventListener("toggle", (): void => {
       sessionStorage.setItem(storageKey, String(tree.open));
     });
@@ -31,7 +16,7 @@ export const keepPostTree = (): void => {
     // https://web.dev/articles/bfcache
     globalThis.addEventListener("pageshow", (shown): void => {
       if (shown.persisted) {
-        restore(true);
+        tree.open = sessionStorage.getItem(storageKey) === "true";
       }
     });
   }
