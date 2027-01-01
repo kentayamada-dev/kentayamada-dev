@@ -81,17 +81,39 @@ gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<ブランチ名>"
 - 手順 1 で「消す: PR がない」になったブランチ名
 
 ブランチ名は、Renovate のように使い回されることがある。
-マージした PR や開いている PR があるブランチ名は、それらの実行まで消さないよう、1 つ目から外す。 1 つ目は、次のコマンドで取る。
+マージした PR や開いている PR があるブランチ名は、それらの実行まで消さないよう、1 つ目から外す。
+
+1 つ目は、次の 2 つのコマンドで取る。まず、マージせずに閉じた PR のうち、実行が残っているもののブランチ名を取る。
 
 ```bash
-gh pr list --state all --limit 1000 --json headRefName,state,statusCheckRollup --jq '
-  group_by(.headRefName)[]
-  | select(all(.state == "CLOSED"))
-  | select(any(.[].statusCheckRollup[]?; .workflowName // "" | IN("", "CodeQL") | not))
-  | .[0].headRefName'
+gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -f query='
+  query($owner: String!, $name: String!, $endCursor: String) {
+    repository(owner: $owner, name: $name) {
+      pullRequests(states: CLOSED, first: 50, after: $endCursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          headRefName
+          commits(last: 1) { nodes { commit { checkSuites(first: 100) { nodes { workflowRun { workflow { name } } } } } } }
+        }
+      }
+    }
+  }' --jq '
+  .data.repository.pullRequests.nodes[]
+  | select(any(.commits.nodes[].commit.checkSuites.nodes[].workflowRun.workflow.name; . != null and . != "CodeQL"))
+  | .headRefName'
 ```
 
-実行が残っているかは、PR の先端コミットに付いた検査の結果で見分ける。実行を削除すると、その検査の結果も消えるため。 CodeQL の実行は、ブランチ名で絞った一覧に出ず、ここでは削除しないので、残っていても数えない。
+実行が残っているかは、PR の先端コミットにひも付いた実行で見分ける。削除した実行は、ここに出なくなるため。 CodeQL の実行は、ブランチ名で絞った一覧に出ず、ここでは削除しないので、残っていても数えない。
+
+`gh pr list` の `statusCheckRollup` では取らない。 `unexpected end of JSON input` で失敗することがあるため。検査を 1 件ずつ読み、一度に取る量が多いことが原因とみられる（推測）。
+上のコマンドが同じエラーで失敗したら、`first: 50` を小さくしてやり直す。
+
+次に、取ったブランチ名ごとに、そのブランチ名で作った PR の状態を調べる。同じブランチ名が複数出たら、1 回でよい。
+出力が `CLOSED` だけのブランチ名を対象にし、`MERGED` か `OPEN` を含むものは外す。
+
+```bash
+gh pr list --head "<ブランチ名>" --state all --limit 1000 --json state --jq 'map(.state) | unique | join(",")'
+```
 
 手順 1 のコマンドで得た最新の出力にあるブランチ名は、ブランチが残っているので外す。開いている PR の base として残したものや、削除に失敗したものが当たる。
 
