@@ -59,14 +59,14 @@ jobs:
         if: "${{ !cancelled() }}"
         name: "actions-lock"
         run: "gh actions-lock --verify"
-      # 既定の git log は --all でほかのブランチも読み、別の PR の検出でこの PR まで落ちるため、HEAD からたどれる履歴に絞る（--all 以外は既定と同じ）
-      # https://github.com/betterleaks/betterleaks/blob/v1.10.1/sources/git_history.go#L109-L111
+      # --revision を省くとほかのブランチの履歴も読み、別の PR の検出でこの PR まで落ちるため、HEAD からたどれる履歴に絞る
+      # https://github.com/betterleaks/betterleaks/blob/v2.0.3/docs/scanning.md?plain=1#L656
       # 公開リポジトリの実行ログは GitHub にログインすれば誰でも読めるため、--redact で値を伏せる https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs
       - if: "${{ !cancelled() }}"
         name: "betterleaks"
         run: >-
-          betterleaks git --no-banner --redact --verbose --ignore-gitleaks-allow
-          --log-opts="--full-history --diff-filter=tuxdb HEAD" .
+          betterleaks git --config=.github/betterleaks.toml --no-banner --redact
+          --no-allow-signatures --revision=HEAD .
       # devcontainer.json はコメントを含むため、JSON5 として読ませる。
       # devContainer.schema.json は VS Code のスキーマをブランチの最新で参照し、版を固定できないため、ベースのスキーマで検査する
       # https://github.com/devcontainers/spec/blob/c95ffeed1d059abfe9ffbe79762dc2fa4e7c2421/schemas/devContainer.schema.json
