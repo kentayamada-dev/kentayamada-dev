@@ -119,6 +119,35 @@ test.describe("サイドバーの記事へのリンクの開け閉めの引き�
     await expect.soft(tree).toBeHidden();
   });
 
+  test("ブログの一覧で閉じて移っても、「戻る」では開いておく", async ({ page }): Promise<void> => {
+    const tree = page.getByTestId("post-tree");
+    await page.goto("/ja/blog/");
+    await page.getByTestId("post-tree-toggle").click();
+    await page.getByRole("link", { exact: true, name: "プロジェクト" }).click();
+
+    await expect.soft(page).toHaveURL("/ja/projects/");
+    await expect.soft(tree).toBeHidden();
+
+    await page.goBack();
+
+    await expect.soft(page).toHaveURL("/ja/blog/");
+    await expect.soft(tree).toBeVisible();
+  });
+
+  // 「戻る」で既定の開け閉めに戻すと、既定で閉じておくページでは、自分で開いたツリーが閉じてしまう
+  test("トップページで開いて移れば、「戻る」でも開いておく", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByTestId("post-tree-toggle").click();
+    await page.getByRole("link", { exact: true, name: "プロジェクト" }).click();
+
+    await expect.soft(page).toHaveURL("/ja/projects/");
+
+    await page.goBack();
+
+    await expect.soft(page).toHaveURL("/ja/");
+    await expect.soft(page.getByTestId("post-tree")).toBeVisible();
+  });
+
   // トップページで閉じているのは既定で、選んで閉じたのではないため、引き継がない
   test("トップページを見ただけなら、ブログの一覧は開いておく", async ({ page }): Promise<void> => {
     await page.goto("/ja/");
