@@ -50,8 +50,15 @@ const drawerId = "profile",
 {/*
   画面が md 以上のときは、幅を中身で決めると、ドメインの文字幅がブラウザごとにわずかに違い、隣の年表の位置もブラウザごとにずれるため、幅を決め、年表に押されても縮ませない。
   ドメインかボタンを変えるときは、この幅に収まるか確かめる
+  画面が md より狭いときは、画面の上に貼り付ける。あとに並ぶ記事のカード（relative）も、閉じて滑っているあいだのドロワーも、ヘッダーと重なるため、z-index でどちらもカードの手前に描く。
+  閉じ始めたドロワーは、すぐに最上位のレイヤーから外れ、ヘッダーのなかの要素として描かれる
+  https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
 */}
-<header class="px-gutter pbs-edge md:shrink-0 md:px-0 md:pbs-0 md:inline-72">
+<header
+  class="px-gutter pbs-edge
+    max-md:sticky max-md:inset-bs-0 max-md:z-10 max-md:bg-page
+    md:shrink-0 md:px-0 md:pbs-0 md:inline-72"
+>
   {/* 高さを画面と同じにし、中身の末尾のリンクを画面の下端に置く。低い画面では、src/components/profile.astro のドロワーのなかをスクロールさせる */}
   <div class="md:sticky md:inset-bs-0 md:flex md:flex-col md:py-edge md:block-dvh">
     <div class:list={[bar, "gap-1"]}>

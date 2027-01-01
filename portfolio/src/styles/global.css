@@ -33,6 +33,7 @@
  * edge は、画面の上下の端からの余白。ドメインの行と年表の見出しの上の端がそろう。目次と、目次から移った見出しは、この位置で止まる。
  * ドロワーを開いたときも、開いたまま md 以上に広げたときも、ドメインの行と下端のリンクが上下にずれない。
  * gutter は、画面が md より狭いときの左右の余白。ヘッダーと年表の端をそろえる。
+ * header は、画面が md より狭いときに、画面の上に貼り付けるヘッダーの高さ。上の余白・ボタン・線までの残り・線の太さ（1px）を足す。リンクで移った先が、ヘッダーの裏に隠れないように使う。
  * icon は、アイコンのボタンのなかのアイコンの大きさ。icon-button は、そのボタンの余白。ヘッダーの左端のボタンをこの分だけ左に出し、アイコンを年表の文字の左端にそろえる。
  * line は、ヘッダー・ドロワー・サイドバー・記事の見出しの下に引く線や、目次の枠と、中身のあいだの幅。中身がボタンのときは、ボタンの余白を引いた残りの icon-rest だけを空ける。
  * box は、カード・目次・記事の本文の枠の内側の余白。box-wide は、目次を横に並べるときの、記事の本文の枠の内側の余白。
@@ -44,6 +45,10 @@
   --spacing-box-wide: 2rem;
   --spacing-edge: 1rem;
   --spacing-gutter: 1rem;
+  --spacing-header: calc(
+    var(--spacing-edge) + var(--spacing-icon) + 2 * var(--spacing-icon-button) +
+      var(--spacing-icon-rest) + 1px
+  );
   --spacing-icon: 1.5rem;
   --spacing-icon-button: 0.5rem;
   --spacing-icon-rest: calc(var(--spacing-line) - var(--spacing-icon-button));

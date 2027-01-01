@@ -17,10 +17,18 @@ const {
   props: { class: layout, description, locale, title },
 } = Astro;
 
-// 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため
+// 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため。
+// 画面が md より狭いときは、リンクやキーボードで移った先とフォーカスの枠が、画面の上に貼り付けたヘッダーに隠れないよう、その分だけ手前でスクロールを止める。
+// ドロワーを開いているあいだは、後ろのページをスクロールさせない。そのときスクロールバーが消えても、後ろの中身が横にずれないよう、スクロールバーの幅はいつも空けておく
 ---
 
-<html class="bg-page antialiased block-full" lang={locale}>
+<html
+  class="bg-page antialiased block-full
+    max-md:scroll-pbs-[calc(var(--spacing-header)+var(--spacing-focus))]
+    max-md:scrollbar-gutter-stable
+    max-md:has-[[data-drawer]:popover-open]:overflow-hidden"
+  lang={locale}
+>
   <head>
     <meta charset="utf-8" />
     <link href="/favicon.ico" rel="icon" />

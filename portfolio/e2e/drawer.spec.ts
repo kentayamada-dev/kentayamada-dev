@@ -3,14 +3,26 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 
+interface Backdrop {
+  readonly color: string;
+  readonly image: string;
+}
+
 interface Position {
   readonly left: number;
   readonly top: number;
 }
 
 // どれもページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
-// 要素の中心の、画面のなかでの位置を返す
-const readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): Position => {
+// ドロワーの後ろを暗くする幕の、背景色と背景画像を返す
+const readBackdrop = (): Backdrop => {
+    const { document: doc } = globalThis,
+      drawer = doc.querySelector("#profile") ?? doc.documentElement,
+      { backgroundColor, backgroundImage } = globalThis.getComputedStyle(drawer, "::backdrop");
+    return { color: backgroundColor, image: backgroundImage };
+  },
+  // 要素の中心の、画面のなかでの位置を返す
+  readCenter = (element: Readonly<Pick<Element, "getBoundingClientRect">>): Position => {
     const half = 0.5,
       { height, left, top, width } = element.getBoundingClientRect();
     return { left: left + width * half, top: top + height * half };
@@ -74,6 +86,20 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await expect.soft(name).toBeInViewport();
   });
 
+  // 枠を見えるまま画面の外に残すと、iOS の Safari が、閉じたあともツールバーの裏を塗りつぶし続ける
+  test("閉じると、枠は隠し、名前は読み上げに残す", async ({ page }): Promise<void> => {
+    const drawer = page.getByTestId("drawer");
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+
+    await expect.soft(drawer).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect.soft(drawer).toBeHidden();
+    await expect.soft(page.getByRole("heading", { name: "山田健太" })).toBeVisible();
+  });
+
   test("開いたまま画面を md 以上に広げると閉じる", async ({ page }): Promise<void> => {
     const close = page.getByRole("button", { name: "閉じる" });
     await page.goto("/ja/");
@@ -116,6 +142,14 @@ test.describe("閉じて滑っているドロワー", { tag: "@pages" }, (): voi
     await expect.soft(page.getByTestId("drawer-certifications")).toBeVisible();
     await expect.soft(page.getByTestId("drawer-links")).toBeVisible();
   });
+
+  test("枠を先に消さない", async ({ page }): Promise<void> => {
+    await page.goto("/ja/blog/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    await page.evaluate(stopWhileClosing);
+
+    await expect.soft(page.getByTestId("drawer")).toBeVisible();
+  });
 });
 
 // 開いたドロワーは、背景を暗くしてページに重ねる。後ろを操作できると、見えにくいところにフォーカスが移るか、閉じるつもりで押した場所のボタンが動く
@@ -148,6 +182,30 @@ test.describe("開いたドロワーの後ろ", { tag: "@pages" }, (): void => {
 
     await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeHidden();
     await expect.soft(page.getByRole("menu")).toBeHidden();
+  });
+
+  // ホイールを回す操作は、スマートフォンをまねる WebKit では使えないため、スクロールを止める指定があるかで見る
+  // https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/src/server/webkit/wkInput.ts#L155-L157
+  test("開いているあいだだけ、ページをスクロールさせない", async ({ page }): Promise<void> => {
+    const html = page.getByRole("document");
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+
+    await expect.soft(html).toHaveCSS("overflow-y", "hidden");
+
+    await page.keyboard.press("Escape");
+
+    await expect.soft(html).toHaveCSS("overflow-y", "visible");
+  });
+
+  // 幕に背景色があると、iOS の Safari が、画面の下端だけを幕の色で塗り、上端と色がずれる
+  test("暗くする幕を、背景色を使わずに描く", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+    const { color, image } = await page.evaluate(readBackdrop);
+
+    expect.soft(color).toBe("rgba(0, 0, 0, 0)");
+    expect.soft(image).toContain("linear-gradient");
   });
 
   // 後ろを止めたまま閉じると、フォーカスを戻せず、ページのどこも操作できなくなる
@@ -186,16 +244,15 @@ test.describe("資格のバッジと下端のリンク", { tag: "@pages" }, (): 
   });
 });
 
-// 開くボタンは広い画面で、ドメインと閉じるボタンの行とブログ・記事・プロジェクトへのリンクと資格の欄と RSS フィードと GitHub へのリンクは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
-// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンと行と資格の欄とリンクを検査から外すのもやめる
+// 開くボタンは広い画面で、ドロワーは閉じているあいだ隠れていて、ページ全体の検査では調べられないため、それぞれが見える状態で検査する。
+// 開いたドロワーは開くボタンに重なるため、開くボタンは閉じているあいだに検査する。このテストをやめるときは、e2e/pages.spec.ts でボタンとドロワーを検査から外すのもやめる
 test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Pixel 10"].viewport });
 
-  test("開くボタンと、開くと出る行と資格の欄とリンクは、ライトとダークの配色で、違反がない", async ({
+  test("開くボタンと開いたドロワーは、ライトとダークの配色で、違反がない", async ({
     page,
   }): Promise<void> => {
-    const drawerOnly =
-        "[data-testid=drawer-bar], [data-testid=drawer-nav], [data-testid=drawer-certifications], [data-testid=drawer-links]",
+    const drawer = "[data-testid=drawer]",
       inspect = async (
         selector: string,
         colorScheme: "dark" | "light",
@@ -225,10 +282,10 @@ test.describe("ドロワーで隠す要素のアクセシビリティ", { tag: "
       .toStrictEqual([]);
 
     expect
-      .soft(await inspect(drawerOnly, "light"), "行と資格の欄とリンク・ライト")
+      .soft(await inspect(drawer, "light"), "ドロワー・ライト")
       .toMatchObject({ incomplete: [], violations: [] });
     expect
-      .soft(await inspect(drawerOnly, "dark"), "行と資格の欄とリンク・ダーク")
+      .soft(await inspect(drawer, "dark"), "ドロワー・ダーク")
       .toMatchObject({ incomplete: [], violations: [] });
   });
 });
