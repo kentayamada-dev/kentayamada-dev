@@ -24,7 +24,7 @@ const canHover = (): boolean => globalThis.matchMedia("(hover: hover)").matches,
   targets: readonly Target[] = [
     { path: "/ja/blog/", testId: "card", title: "ブログのカード" },
     { path: "/ja/projects/", testId: "card", title: "プロジェクトのカード" },
-    { path: "/ja/projects/", testId: "drawer-nav", title: "名前の下のリンク" },
+    { path: "/ja/projects/", testId: "drawer-nav", title: "ブログとプロジェクトへのリンク" },
     { path: "/ja/blog/", testId: "post-tree", title: "サイドバーの記事へのリンク" },
     { path: article, testId: "toc", title: "記事の目次" },
   ];

@@ -31,9 +31,12 @@ const {
   ];
 ---
 
-{/* リンクは文字の上にも余白を持つため、線の下には残りの分だけを空ける */}
+{/*
+  リンクは文字の上下にも余白を持つため、線とのあいだには残りの分だけを空ける。
+  下の余白は、画面が低く、src/components/links.astro とのあいだが空かないときに、リンクが線に近づきすぎないようにする
+*/}
 <nav
-  class:list={[drawerOnly, "mbs-line border-bs border-line pbs-nav-rest"]}
+  class:list={[drawerOnly, "mbs-line mbe-nav-rest border-bs border-line pbs-nav-rest"]}
   data-testid="drawer-nav"
 >
   {/* 記事を開け閉めする矢印は、負の余白でリンクの右に引き上げる（src/components/post-tree.astro の summary）。flex を外すと、その余白が details の外に出て、記事の一覧まで引き上がる */}

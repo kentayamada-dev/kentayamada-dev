@@ -22,7 +22,7 @@ const destinations: readonly Destination[] = [
   },
 ];
 
-test.describe("名前の下のリンク", { tag: "@pages" }, (): void => {
+test.describe("ブログとプロジェクトへのリンク", { tag: "@pages" }, (): void => {
   for (const { name, narrowTitle, path, wideTitle } of destinations) {
     test(wideTitle, async ({ page }): Promise<void> => {
       const link = page.getByRole("link", { exact: true, name });

@@ -8,6 +8,12 @@ interface PageLinks {
   readonly path: string;
 }
 
+interface ReturnedPage {
+  readonly isOpenWhenLeaving: boolean;
+  readonly path: string;
+  readonly title: string;
+}
+
 // 記事を足すか消すか書き換えても直さずに済むよう、記事はビルドしたページから集め、記事の名前や文をテストに書かない
 const articles = pages
     .map(({ path }): string => path)
@@ -18,7 +24,20 @@ const articles = pages
   ): (string | null)[] =>
     elements
       .filter(({ ariaCurrent }): boolean => ariaCurrent === "page")
-      .map((element): string | null => element.getAttribute("href"));
+      .map((element): string | null => element.getAttribute("href")),
+  returnedPages: readonly ReturnedPage[] = [
+    {
+      isOpenWhenLeaving: false,
+      path: "/ja/blog/",
+      title: "ブログの一覧で閉じて移っても、「戻る」では開いておく",
+    },
+    // 「戻る」で既定の開け閉めに戻すと、既定で閉じておくページでは、自分で開いたツリーが閉じてしまう
+    {
+      isOpenWhenLeaving: true,
+      path: "/ja/",
+      title: "トップページで開いて移れば、「戻る」でも開いておく",
+    },
+  ];
 
 test.describe("サイドバーの記事へのリンク", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Desktop Chrome"].viewport });
@@ -126,6 +145,27 @@ test.describe("サイドバーの記事へのリンクの開け閉めの引き�
 
     await expect.soft(page.getByTestId("post-tree")).toBeVisible();
   });
+});
+
+test.describe("「戻る」で戻ったときの、記事へのリンクの開け閉め", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Desktop Chrome"].viewport });
+
+  for (const { isOpenWhenLeaving, path, title } of returnedPages) {
+    test(title, async ({ page }): Promise<void> => {
+      const tree = page.getByTestId("post-tree");
+      await page.goto(path);
+      await page.getByTestId("post-tree-toggle").click();
+      await page.getByRole("link", { exact: true, name: "プロジェクト" }).click();
+
+      await expect.soft(page).toHaveURL("/ja/projects/");
+      await expect.soft(tree).toBeVisible({ visible: isOpenWhenLeaving });
+
+      await page.goBack();
+
+      await expect.soft(page).toHaveURL(path);
+      await expect.soft(tree).toBeVisible();
+    });
+  }
 });
 
 test.describe("ドロワーの記事へのリンク", { tag: "@pages" }, (): void => {
