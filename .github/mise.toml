@@ -18,7 +18,7 @@ editorconfig-checker = "4.1.0"
 # mise のレジストリでは aqua バックエンドだが、aqua レジストリの定義に attestation の設定がなく、ハッシュしか照合されないため、github バックエンドで入れる
 # https://github.com/aquaproj/aqua-registry/blob/90794b6d37696cd1ade0eee95bbc24db0d9ebcb2/pkgs/vale-cli/vale/registry.yaml
 "github:vale-cli/vale" = "v3.32.0"
-hadolint = "2.16.1"
+hadolint = "2.17.0"
 jq = "1.8.2"
 lychee = "0.24.2"
 shellcheck = "0.12.0"
