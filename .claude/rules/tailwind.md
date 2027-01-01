@@ -27,10 +27,7 @@ paths:
 
 ```astro
 ---
-const styles = {
-  heading: "text-title font-semibold",
-  root: "flex flex-col gap-4",
-};
+const styles = { heading: "text-title font-semibold", root: "flex flex-col gap-4" };
 ---
 
 <section class={styles.root}>
@@ -52,7 +49,9 @@ const {
 } = Astro;
 ---
 
-<Heading class="text-title font-semibold"><slot /></Heading>
+<Heading class="text-title font-semibold">
+  <slot />
+</Heading>
 ```
 
 次のようには書かない。片方の大きさだけを変えると、もう片方が古いまま残る。
@@ -69,14 +68,22 @@ const {
 ---
 
 {tag === "h1" ? (
-  <h1 class="text-title font-semibold"><slot /></h1>
+  <h1 class="text-title font-semibold">
+    <slot />
+  </h1>
 ) : (
-  <h2 class="text-title font-semibold"><slot /></h2>
+  <h2 class="text-title font-semibold">
+    <slot />
+  </h2>
 )}
 ```
 
 1 行が 100 字を超えるときは、`""` のなかで改行し、`hover:` や `md:` などの条件ごとに行を分ける。
 改行の位置は lint で検査されない。整形も、すでにある改行を残すだけで、足しはしない。
+
+<!-- oxfmt は、コードブロックのなかでも class の改行を消して 1 行にまとめるため、整形させない -->
+
+<!-- oxfmt-ignore-start -->
 
 ```astro
 <summary
@@ -88,10 +95,14 @@ const {
 </summary>
 ```
 
+<!-- oxfmt-ignore-end -->
+
 読み込んだクラスにつなぐときや、条件でクラスを変えるときは、`class:list` を使う。
 
 ```astro
-<a class:list={[iconButton, { "ps-4": isTop, "ps-8": !isTop }]} href={href}>…</a>
+<a class:list={[iconButton, { "ps-4": isTop, "ps-8": !isTop }]} href={href}>
+  …
+</a>
 ```
 
 次の書き方は、Tailwind の規則が検査しないため、lint で止まる。

@@ -121,6 +121,7 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
       },
       settings: {
         "better-tailwindcss": {
+          // 変えるときは、.oxfmtrc.jsonc の stylesheet も合わせる
           entryPoint: "src/styles/global.css",
           // 指定しないと、h-[14px] を h-3.5 のように px から目盛りの値へ置き換えないため
           // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.11.0/docs/rules/enforce-canonical-classes.md?plain=1#L33
@@ -153,8 +154,10 @@ const allRules = (prefix: string, names: readonly string[]): Record<string, "err
         "astro/prefer-class-list-directive": "off",
         // 非推奨の規則のため
         "astro/valid-compile": "off",
-        // クラスを "" のなかで折り返すと、引用符のすぐ内側の改行を oxfmt が消し、直し合いになるため
-        // https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/parser.ts#L134 https://github.com/withastro/prettier-plugin-astro/blob/v1.1.2/src/printer/utils.ts#L82-L89
+        // .astro のクラスは oxfmt が Tailwind の公式の順に並べ、この規則にも並べさせると直し合いになるため
+        "better-tailwindcss/enforce-consistent-class-order": "off",
+        // 引用符のすぐ内側でも改行する書き方を求め、"" のなかで条件ごとに改行したクラスを、すべて書き直させるため
+        // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/v4.12.0/docs/rules/enforce-consistent-line-wrapping.md?plain=1#L178-L185
         "better-tailwindcss/enforce-consistent-line-wrapping": "off",
         "no-restricted-syntax": [
           "error",
