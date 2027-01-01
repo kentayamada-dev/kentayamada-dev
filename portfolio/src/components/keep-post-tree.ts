@@ -9,7 +9,8 @@ export const keepPostTree = (): void => {
       restore = (isTraversal: boolean): void => {
         tree.open =
           (isTraversal && opensByDefault) ||
-          (sessionStorage.getItem(storageKey) ?? String(opensByDefault)) === "true";
+          (!isTraversal &&
+            (sessionStorage.getItem(storageKey) ?? String(opensByDefault)) === "true");
         // 閉じているときも残すと、はじめは閉じておくページを見ただけで、はじめから開いておくページまで閉じてしまうため、開いているときだけ残す
         if (tree.open) {
           sessionStorage.setItem(storageKey, "true");
