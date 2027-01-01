@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { readHrefs } from "./read-hrefs.ts";
+
 interface CardList {
   readonly path: string;
   readonly title: string;
@@ -9,9 +11,7 @@ const lists: readonly CardList[] = [
     { path: "/ja/blog/", title: "ブログ" },
     { path: "/ja/projects/", title: "プロジェクト" },
   ],
-  none = 0,
-  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
-    elements.map((element): string | null => element.getAttribute("href"));
+  none = 0;
 
 test.describe("カードの余白も、カードのリンクになる", { tag: "@pages" }, (): void => {
   for (const { path, title } of lists) {

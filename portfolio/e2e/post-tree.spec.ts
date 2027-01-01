@@ -1,6 +1,7 @@
 import { devices, expect, test } from "@playwright/test";
 
 import { pages } from "./built-pages.ts";
+import { readHrefs } from "./read-hrefs.ts";
 
 interface PageLinks {
   readonly links: readonly (string | null)[];
@@ -17,9 +18,7 @@ const articles = pages
   ): (string | null)[] =>
     elements
       .filter(({ ariaCurrent }): boolean => ariaCurrent === "page")
-      .map((element): string | null => element.getAttribute("href")),
-  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
-    elements.map((element): string | null => element.getAttribute("href"));
+      .map((element): string | null => element.getAttribute("href"));
 
 test.describe("サイドバーの記事へのリンク", { tag: "@pages" }, (): void => {
   test.use({ viewport: devices["Desktop Chrome"].viewport });

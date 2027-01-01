@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const readHrefs = (
-  elements: readonly Readonly<Pick<Element, "getAttribute">>[],
-): (string | null)[] => elements.map((element): string | null => element.getAttribute("href"));
+import { readHrefs } from "./read-hrefs.ts";
 
 // ピンは GitHub で変わるため、リポジトリの名前や数をテストに書かない
 test.describe("プロジェクトの一覧", { tag: "@pages" }, (): void => {
