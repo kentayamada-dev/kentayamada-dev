@@ -23,7 +23,7 @@ const {
 ---
 
 <html
-  class="bg-page antialiased block-full
+  class="bg-page antialiased
     max-md:scroll-pbs-[calc(var(--spacing-header)+var(--spacing-focus))]
     max-md:has-[[data-drawer]:popover-open]:scrollbar-gutter-stable
     max-md:has-[[data-drawer]:popover-open]:overflow-hidden"
@@ -41,7 +41,7 @@ const {
     <Font cssVariable={fontVariable} />
     <ThemeScript />
   </head>
-  <body class:list={["font-sans text-body text-foreground min-block-full", layout]}>
+  <body class:list={["font-sans text-body text-foreground min-block-svh", layout]}>
     <slot />
   </body>
 </html>
