@@ -148,8 +148,10 @@ test.describe("サイドバーの縁で見る枠", { tag: "@pages" }, (): void =
       ring = { cut: false, focusVisible: true };
     await page.setViewportSize({ height, width: devices["Desktop Chrome"].viewport.width });
     await page.goto("/ja/");
-    await page.getByRole("button", { name: "言語" }).focus();
-    await page.keyboard.press("Tab");
+    // Firefox は、スクロールできる要素そのものにも Tab で止まり、サイドバーの外からはバッジにすぐ移れないため、なかのバッジから移り始める
+    // https://github.com/mozilla-firefox/firefox/blob/FIREFOX_149_0_RELEASE/layout/generic/nsIFrame.cpp#L11528-L11541
+    await page.getByRole("link", { name: "Claude Certified Associate - Foundations" }).focus();
+    await page.keyboard.press("Shift+Tab");
 
     expect
       .soft(await page.evaluate(readBadge))
