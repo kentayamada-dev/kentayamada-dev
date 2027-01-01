@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // ダークの背景の計算値。ダークかどうかを、この値で見分ける。src/styles/global.css の --color-page のダークの値を変えるときは、ここも合わせる。
 // 背景は html に付けるので、html を指す getByRole("document") で見る（Playwright は html の暗黙のロールを document にする）
 // https://github.com/microsoft/playwright/blob/v1.65.2/packages/injected/src/roleUtils.ts#L122
-const darkBackground = "rgb(21, 27, 35)",
+const darkBackground = "rgb(28, 28, 30)",
   // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていることがあるため、メニューの外はページの左上の角を押す
   pageCorner = 0,
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
