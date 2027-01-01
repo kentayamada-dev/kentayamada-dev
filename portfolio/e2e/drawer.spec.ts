@@ -86,20 +86,6 @@ test.describe("プロフィールのドロワー", { tag: "@pages" }, (): void =
     await expect.soft(name).toBeInViewport();
   });
 
-  // 枠を見えるまま画面の外に残すと、iOS の Safari が、閉じたあともツールバーの裏を塗りつぶし続ける
-  test("閉じると、枠は隠し、名前は読み上げに残す", async ({ page }): Promise<void> => {
-    const drawer = page.getByTestId("drawer");
-    await page.goto("/ja/");
-    await page.getByRole("button", { name: "プロフィール" }).click();
-
-    await expect.soft(drawer).toBeVisible();
-
-    await page.keyboard.press("Escape");
-
-    await expect.soft(drawer).toBeHidden();
-    await expect.soft(page.getByRole("heading", { name: "山田健太" })).toBeVisible();
-  });
-
   test("開いたまま画面を md 以上に広げると閉じる", async ({ page }): Promise<void> => {
     const close = page.getByRole("button", { name: "閉じる" });
     await page.goto("/ja/");
@@ -142,8 +128,26 @@ test.describe("閉じて滑っているドロワー", { tag: "@pages" }, (): voi
     await expect.soft(page.getByTestId("drawer-certifications")).toBeVisible();
     await expect.soft(page.getByTestId("drawer-links")).toBeVisible();
   });
+});
 
-  test("枠を先に消さない", async ({ page }): Promise<void> => {
+test.describe("ドロワーの枠", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
+  // 枠を見えるまま画面の外に残すと、iOS の Safari が、閉じたあともツールバーの裏を塗りつぶし続ける
+  test("閉じると、枠は隠し、名前は読み上げに残す", async ({ page }): Promise<void> => {
+    const drawer = page.getByTestId("drawer");
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "プロフィール" }).click();
+
+    await expect.soft(drawer).toBeVisible();
+
+    await page.keyboard.press("Escape");
+
+    await expect.soft(drawer).toBeHidden();
+    await expect.soft(page.getByRole("heading", { name: "山田健太" })).toBeVisible();
+  });
+
+  test("閉じて滑っているあいだは、枠を先に消さない", async ({ page }): Promise<void> => {
     await page.goto("/ja/blog/");
     await page.getByRole("button", { name: "プロフィール" }).click();
     await page.evaluate(stopWhileClosing);
@@ -184,6 +188,26 @@ test.describe("開いたドロワーの後ろ", { tag: "@pages" }, (): void => {
     await expect.soft(page.getByRole("menu")).toBeHidden();
   });
 
+  // 後ろを止めたまま閉じると、フォーカスを戻せず、ページのどこも操作できなくなる
+  test("キーボードで開いて閉じると、開くボタンにフォーカスを戻す", async ({
+    page,
+  }): Promise<void> => {
+    const opener = page.getByRole("button", { name: "プロフィール" });
+    await page.goto("/ja/");
+    await opener.focus();
+    await page.keyboard.press("Enter");
+
+    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+
+    await expect.soft(opener).toBeFocused();
+  });
+});
+
+test.describe("開いたドロワーの後ろの見た目", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Pixel 10"].viewport });
+
   // ホイールを回す操作は、スマートフォンをまねる WebKit では使えないため、スクロールを止める指定があるかで見る
   // https://github.com/microsoft/playwright/blob/v1.66.0/packages/playwright-core/src/server/webkit/wkInput.ts#L155-L157
   test("開いているあいだだけ、ページをスクロールさせない", async ({ page }): Promise<void> => {
@@ -206,22 +230,6 @@ test.describe("開いたドロワーの後ろ", { tag: "@pages" }, (): void => {
 
     expect.soft(color).toBe("rgba(0, 0, 0, 0)");
     expect.soft(image).toContain("linear-gradient");
-  });
-
-  // 後ろを止めたまま閉じると、フォーカスを戻せず、ページのどこも操作できなくなる
-  test("キーボードで開いて閉じると、開くボタンにフォーカスを戻す", async ({
-    page,
-  }): Promise<void> => {
-    const opener = page.getByRole("button", { name: "プロフィール" });
-    await page.goto("/ja/");
-    await opener.focus();
-    await page.keyboard.press("Enter");
-
-    await expect.soft(page.getByRole("button", { name: "閉じる" })).toBeFocused();
-
-    await page.keyboard.press("Escape");
-
-    await expect.soft(opener).toBeFocused();
   });
 });
 

@@ -19,13 +19,13 @@ const {
 
 // 背景は html に付ける。main に付けると、ページの外（Safari のツールバーの下やスクロールではみ出した部分）が既定の白のままになるため。
 // 画面が md より狭いときは、リンクやキーボードで移った先とフォーカスの枠が、画面の上に貼り付けたヘッダーに隠れないよう、その分だけ手前でスクロールを止める。
-// ドロワーを開いているあいだは、後ろのページをスクロールさせない。そのときスクロールバーが消えても、後ろの中身が横にずれないよう、スクロールバーの幅はいつも空けておく
+// ドロワーを開いているあいだは、後ろのページをスクロールさせない。そのときスクロールバーが消えても、後ろの中身が横にずれないよう、開いているあいだだけ、その幅を空けておく
 ---
 
 <html
   class="bg-page antialiased block-full
     max-md:scroll-pbs-[calc(var(--spacing-header)+var(--spacing-focus))]
-    max-md:scrollbar-gutter-stable
+    max-md:has-[[data-drawer]:popover-open]:scrollbar-gutter-stable
     max-md:has-[[data-drawer]:popover-open]:overflow-hidden"
   lang={locale}
 >
