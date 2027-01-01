@@ -39,10 +39,3 @@ for (const item of items) {
     showChoice();
   });
 }
-// 戻る・進むでは、ブラウザが離れたときのままのページを出し、script を動かし直さないことがあるため、ほかのページで選び直した配色にここで合わせる
-// https://web.dev/articles/bfcache
-globalThis.addEventListener("pageshow", (shown): void => {
-  if (shown.persisted) {
-    showChoice();
-  }
-});
