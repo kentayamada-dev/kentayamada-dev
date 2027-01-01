@@ -5,10 +5,7 @@ export const keepPostTree = (): void => {
 
   if (tree instanceof HTMLDetailsElement) {
     tree.open = (sessionStorage.getItem(storageKey) ?? String(tree.open)) === "true";
-    // 閉じているときも残すと、はじめは閉じておくページを見ただけで、はじめから開いておくページまで閉じてしまうため、開いているときだけ残す
-    if (tree.open) {
-      sessionStorage.setItem(storageKey, "true");
-    }
+    sessionStorage.setItem(storageKey, String(tree.open));
     tree.addEventListener("toggle", (): void => {
       sessionStorage.setItem(storageKey, String(tree.open));
     });
