@@ -1,3 +1,4 @@
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 // ダークの背景の計算値。ダークかどうかを、この値で見分ける。src/styles/global.css の --color-page のダークの値を変えるときは、ここも合わせる。
@@ -6,6 +7,18 @@ import { expect, test } from "@playwright/test";
 const darkBackground = "rgb(28, 28, 30)",
   // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていることがあるため、メニューの外はページの左上の角を押す
   pageCorner = 0,
+  pickTheme = async (page: Readonly<Pick<Page, "getByRole">>, theme: string): Promise<void> => {
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+  },
+  pickThemeElsewhere = async (
+    context: Readonly<Pick<BrowserContext, "newPage">>,
+    theme: string,
+  ): Promise<void> => {
+    const tab = await context.newPage();
+    await tab.goto("/ja/blog/");
+    await pickTheme(tab, theme);
+  },
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
   // ページの html に初めてクラスが付いた時点で、body がまだないかを記録する。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
@@ -18,6 +31,12 @@ const darkBackground = "rgb(28, 28, 30)",
         Reflect.set(globalThis, "beforeBody", !doc.contains(doc.body));
       }
     }).observe(doc, { attributeFilter: ["class"], subtree: true });
+  },
+  // ブラウザが離れたときのままのページ（bfcache）を出したときに届くイベントを送る。Playwright の Chromium は bfcache を使わず、page.goBack() では読み込み直すため
+  // https://github.com/microsoft/playwright/blob/v1.66.1/packages/playwright-core/src/server/chromium/chromiumSwitches.ts#L72
+  sendRestored = (): boolean => {
+    const { PageTransitionEvent: Transition } = globalThis;
+    return globalThis.dispatchEvent(new Transition("pageshow", { persisted: true }));
   };
 
 test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }, (): void => {
@@ -152,6 +171,38 @@ test.describe("選んだ配色を覚える（OS はライト）", { tag: "@theme
     await page.reload();
 
     await expect.soft(root).not.toHaveCSS("background-color", darkBackground);
+  });
+});
+
+// 離れたときのままのページは、ほかのページで選び直した配色と食い違うため、ほかのタブで選び直して同じ状態を作る
+test.describe("選び直して「戻る」で出したページ（OS はライト）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "light" });
+
+  test("ほかのページで選んだダークに合わせる", async ({ context, page }): Promise<void> => {
+    const checked = page.getByRole("menuitemradio", { checked: true });
+    await page.goto("/ja/");
+    await pickThemeElsewhere(context, "ダークテーマ");
+    await page.evaluate(sendRestored);
+
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
+
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    await expect.soft(checked).toHaveAccessibleName("ダークテーマ");
+  });
+
+  test("ほかのページでシステムに戻したら、OS に従う", async ({ context, page }): Promise<void> => {
+    const checked = page.getByRole("menuitemradio", { checked: true });
+    await page.goto("/ja/");
+    await pickTheme(page, "ダークテーマ");
+    await pickThemeElsewhere(context, "システムテーマ");
+    await page.evaluate(sendRestored);
+
+    await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", darkBackground);
+
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    await expect.soft(checked).toHaveAccessibleName("システムテーマ");
   });
 });
 
