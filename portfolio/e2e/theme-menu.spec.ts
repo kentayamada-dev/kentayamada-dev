@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 // ダークの背景の計算値。ダークかどうかを、この値で見分ける。src/styles/global.css の --color-page のダークの値を変えるときは、ここも合わせる。
@@ -6,6 +7,10 @@ import { expect, test } from "@playwright/test";
 const darkBackground = "rgb(28, 28, 30)",
   // 開いたメニューはページの中身に重なり、見出しなどを押そうとしても覆われていることがあるため、メニューの外はページの左上の角を押す
   pageCorner = 0,
+  pickTheme = async (page: Readonly<Pick<Page, "getByRole">>, theme: string): Promise<void> => {
+    await page.getByRole("button", { name: "テーマ" }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+  },
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
   // ページの html に初めてクラスが付いた時点で、body がまだないかを記録する。
   // ページのなかで動く関数だが、e2e は Node の環境で lint するので、ブラウザのグローバル変数は globalThis から取る
@@ -21,9 +26,9 @@ const darkBackground = "rgb(28, 28, 30)",
   },
   // ブラウザが離れたときのままのページ（bfcache）を出したときに届くイベントを送る。Playwright の Chromium は bfcache を使わず、page.goBack() では読み込み直すため
   // https://github.com/microsoft/playwright/blob/v1.66.1/packages/playwright-core/src/server/chromium/chromiumSwitches.ts#L72
-  sendRestored = (): void => {
+  sendRestored = (): boolean => {
     const { PageTransitionEvent: Transition } = globalThis;
-    globalThis.dispatchEvent(new Transition("pageshow", { persisted: true }));
+    return globalThis.dispatchEvent(new Transition("pageshow", { persisted: true }));
   };
 
 test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }, (): void => {
@@ -170,8 +175,7 @@ test.describe("選び直して「戻る」で出したページ（OS はライ�
       tab = await context.newPage();
     await page.goto("/ja/");
     await tab.goto("/ja/blog/");
-    await tab.getByRole("button", { name: "テーマ" }).click();
-    await tab.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await pickTheme(tab, "ダークテーマ");
     await page.evaluate(sendRestored);
 
     await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
@@ -182,20 +186,17 @@ test.describe("選び直して「戻る」で出したページ（OS はライ�
   });
 
   test("ほかのページでシステムに戻したら、OS に従う", async ({ context, page }): Promise<void> => {
-    const button = page.getByRole("button", { name: "テーマ" }),
-      checked = page.getByRole("menuitemradio", { checked: true }),
+    const checked = page.getByRole("menuitemradio", { checked: true }),
       tab = await context.newPage();
     await page.goto("/ja/");
-    await button.click();
-    await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await pickTheme(page, "ダークテーマ");
     await tab.goto("/ja/blog/");
-    await tab.getByRole("button", { name: "テーマ" }).click();
-    await tab.getByRole("menuitemradio", { name: "システムテーマ" }).click();
+    await pickTheme(tab, "システムテーマ");
     await page.evaluate(sendRestored);
 
     await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", darkBackground);
 
-    await button.click();
+    await page.getByRole("button", { name: "テーマ" }).click();
 
     await expect.soft(checked).toHaveAccessibleName("システムテーマ");
   });
