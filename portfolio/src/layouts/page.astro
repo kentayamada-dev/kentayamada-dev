@@ -4,6 +4,7 @@ import { getAbsoluteLocaleUrl } from "astro:i18n";
 import { feedPath, indexSummary } from "@/blog.ts";
 import Header from "@/components/header.astro";
 import OpenGraph from "@/components/open-graph.astro";
+import PostTreeScript from "@/components/post-tree-script.astro";
 import Base from "@/layouts/base.astro";
 import type { Locale } from "@/locales.ts";
 import { locales } from "@/locales.ts";
@@ -61,6 +62,7 @@ const {
       type="application/rss+xml"
     />
     <OpenGraph description={description} locale={locale} slug={slug} title={title} url={url} />
+    <PostTreeScript />
     <slot name="head" />
   </Fragment>
   <Header locale={locale} path={path} />

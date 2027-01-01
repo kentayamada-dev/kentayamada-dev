@@ -3,7 +3,6 @@ import ChevronIcon from "@lucide/astro/icons/chevron-right";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
 import { blogPath } from "@/blog.ts";
-import { keepPostTree } from "@/components/keep-post-tree.ts";
 import type { Locale } from "@/locales.ts";
 import { getPosts } from "@/posts.ts";
 
@@ -29,11 +28,11 @@ const allPosts = await getPosts(),
     })),
   // 読み上げる名前は aria-label で付ける。sr-only の文字にすると、absolute なので、ドロワーのスクロールに付いてこない
   labels: Readonly<Record<Locale, string>> = { en: "Blog posts", ja: "ブログの記事" },
-  script = `(${keepPostTree.toString()})();`,
   [section] = path.split("/"),
   { [locale]: label } = labels;
 ---
 
+{/* 開け閉めは src/components/post-tree-script.astro が引き継ぐため、このツリーを使うページでは、それも head に置く */}
 {items.length > 0 && (
   <details class="group/tree" data-post-tree open={section === blogPath}>
     {/*
@@ -73,11 +72,5 @@ const allPosts = await getPosts(),
         </li>
       ))}
     </ul>
-    {/*
-      Astro が type="module" にする script は、ページを読み終えるまで動かず、そのあいだにツリーが既定の開け閉めで表示されるため、処理させずに、ここですぐに動かす
-      https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
-    */}
-    {/* eslint-disable-next-line astro/no-set-html-directive, astro/no-unsafe-inline-scripts */}
-    <script is:inline set:html={script} />
   </details>
 )}
