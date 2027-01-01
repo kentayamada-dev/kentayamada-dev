@@ -1,0 +1,1 @@
+api_key = "1ElxSFGFc9bckDMiM7hpaTBE2stFOKrxnrI7n92b" # gitleaks:allow

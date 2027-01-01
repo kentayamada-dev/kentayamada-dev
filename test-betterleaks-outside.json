@@ -1,0 +1,13 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "credentials": {
+        "slackApi": {
+          "id": "wLnqGORAFt3SVP1f",
+          "name": "test"
+        }
+      }
+    }
+  ]
+}

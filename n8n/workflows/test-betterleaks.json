@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "api_key": "kveyuuC6syPCajK2yXxksO2dlceZHxQbSVge7rwS"
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "FXpQQlM1vVEZNNOu",
+          "name": "test"
+        }
+      }
+    }
+  ]
+}
