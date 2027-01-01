@@ -1,0 +1,11 @@
+# n8n のワークフローの JSON にある credentials の id は、n8n が認証情報に付ける 16 文字の参照番号で、認証情報の中身ではないのに、API キーと誤検出されるため
+# https://github.com/n8n-io/n8n/blob/n8n@3.7.6/packages/@n8n/db/src/entities/abstract-entity.ts#L58-L67
+# 履歴も検査するため、いまは使っていないパスの infra/workflows も残す
+filter = '''
+finding.rule_id == "generic-api-key"
+&& matchesAny(attributes["path"], [`^(?:infra|n8n)/workflows/[^/]+\.json$`])
+&& matchesAny(finding.match, [`\{\s*"id": "[0-9A-Za-z]{16}"`])
+'''
+
+[extend]
+useDefault = true
