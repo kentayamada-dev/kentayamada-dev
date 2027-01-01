@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 // ダークの背景の計算値。ダークかどうかを、この値で見分ける。src/styles/global.css の --color-page のダークの値を変えるときは、ここも合わせる。
@@ -10,6 +10,14 @@ const darkBackground = "rgb(28, 28, 30)",
   pickTheme = async (page: Readonly<Pick<Page, "getByRole">>, theme: string): Promise<void> => {
     await page.getByRole("button", { name: "テーマ" }).click();
     await page.getByRole("menuitemradio", { name: theme }).click();
+  },
+  pickThemeElsewhere = async (
+    context: Readonly<Pick<BrowserContext, "newPage">>,
+    theme: string,
+  ): Promise<void> => {
+    const tab = await context.newPage();
+    await tab.goto("/ja/blog/");
+    await pickTheme(tab, theme);
   },
   readBeforeBody = (): boolean => Reflect.get(globalThis, "beforeBody") === true,
   // ページの html に初めてクラスが付いた時点で、body がまだないかを記録する。
@@ -171,11 +179,9 @@ test.describe("選び直して「戻る」で出したページ（OS はライ�
   test.use({ colorScheme: "light" });
 
   test("ほかのページで選んだダークに合わせる", async ({ context, page }): Promise<void> => {
-    const checked = page.getByRole("menuitemradio", { checked: true }),
-      tab = await context.newPage();
+    const checked = page.getByRole("menuitemradio", { checked: true });
     await page.goto("/ja/");
-    await tab.goto("/ja/blog/");
-    await pickTheme(tab, "ダークテーマ");
+    await pickThemeElsewhere(context, "ダークテーマ");
     await page.evaluate(sendRestored);
 
     await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
@@ -186,12 +192,10 @@ test.describe("選び直して「戻る」で出したページ（OS はライ�
   });
 
   test("ほかのページでシステムに戻したら、OS に従う", async ({ context, page }): Promise<void> => {
-    const checked = page.getByRole("menuitemradio", { checked: true }),
-      tab = await context.newPage();
+    const checked = page.getByRole("menuitemradio", { checked: true });
     await page.goto("/ja/");
     await pickTheme(page, "ダークテーマ");
-    await tab.goto("/ja/blog/");
-    await pickTheme(tab, "システムテーマ");
+    await pickThemeElsewhere(context, "システムテーマ");
     await page.evaluate(sendRestored);
 
     await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", darkBackground);
