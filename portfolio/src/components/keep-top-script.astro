@@ -1,0 +1,13 @@
+---
+import { keepTop } from "@/components/keep-top.ts";
+
+const script = `(${keepTop.toString()})();`;
+---
+
+{/*
+  iOS の Google アプリのアプリ内ブラウザでは、ページの上の端が、ツールバーの裏に隠れたままになる。ページを描いたあとに、ツールバーの分の余白が足されるためとみられる（推測）。
+  Astro が type="module" にする script は、ページを読み終えるまで動かず、そのあいだに余白が足されると気づけないため、処理させずに head に置く
+  https://github.com/withastro/docs/blob/ca1ae0c1883582b7e9bf99835b6e1871f44a37f9/src/content/docs/en/guides/client-side-scripts.mdx?plain=1#L46 https://html.spec.whatwg.org/multipage/scripting.html#attr-script-async
+*/}
+{/* eslint-disable-next-line astro/no-set-html-directive, astro/no-unsafe-inline-scripts */}
+<script is:inline set:html={script} />

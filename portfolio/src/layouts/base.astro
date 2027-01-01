@@ -2,6 +2,7 @@
 import "@/styles/global.css";
 import { Font } from "astro:assets";
 
+import KeepTopScript from "@/components/keep-top-script.astro";
 import ThemeScript from "@/components/theme/script.astro";
 import { fontVariable } from "@/font.ts";
 import type { Locale } from "@/locales.ts";
@@ -23,7 +24,7 @@ const {
 ---
 
 <html
-  class="bg-page antialiased
+  class="bg-page antialiased block-full
     max-md:scroll-pbs-[calc(var(--spacing-header)+var(--spacing-focus))]
     max-md:has-[[data-drawer]:popover-open]:scrollbar-gutter-stable
     max-md:has-[[data-drawer]:popover-open]:overflow-hidden"
@@ -40,8 +41,9 @@ const {
     <title>{title}</title>
     <Font cssVariable={fontVariable} />
     <ThemeScript />
+    <KeepTopScript />
   </head>
-  <body class:list={["font-sans text-body text-foreground min-block-svh", layout]}>
+  <body class:list={["font-sans text-body text-foreground min-block-full", layout]}>
     <slot />
   </body>
 </html>
