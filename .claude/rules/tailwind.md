@@ -78,6 +78,10 @@ const {
 1 行が 100 字を超えるときは、`""` のなかで改行し、`hover:` や `md:` などの条件ごとに行を分ける。
 改行の位置は lint で検査されない。整形も、すでにある改行を残すだけで、足しはしない。
 
+<!-- oxfmt は、コードブロックのなかでも class の改行を消して 1 行にまとめるため、整形させない -->
+
+<!-- oxfmt-ignore -->
+
 ```astro
 <summary
   class="ms-auto grid cursor-pointer place-items-center rounded-md text-muted
