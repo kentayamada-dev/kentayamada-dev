@@ -5,3 +5,23 @@ ecosystem = "npm"
 ignore = true
 effectiveUntil = 2027-02-01
 reason = "非推奨（deprecated）で、wrangler 4.171.0 → cloudflare 5.2.0 → formdata-node 4.4.1 の間接依存のため、こちらでは外せない。非推奨の扱いだけを外す設定はなく、パッケージごと検査から外すので、脆弱性も見なくなる。期限が来たら、依存の側で外れたかを確かめる https://github.com/google/osv-scanner/blob/v2.7.1/internal/config/overrides.go#L13-L27"
+
+[[IgnoredVulns]]
+id = "GHSA-25qv-j4h4-x525"
+effectiveUntil = 2027-02-01
+reason = "ws の修正版 8.23.4 は、miniflare 5.20261217.1 が依存を 8.23.1 に固定しているため入らず、8.23.1 より新しい ws を使う miniflare の版はまだない。細切れのデータを大量に受けると、イベントループが長く止まる問題で、ws 8.23.1 を使うのは wrangler と @cloudflare/vitest-plugin が入れる miniflare だけ。手元の開発サーバーと CI のテスト・ビルドなど、開発用のツールとして動くだけで、デプロイする Worker には入らない。外部の相手と WebSocket でつなぐ設定もなく、起きても止まるのは手元のツールか CI のジョブだけ。Worker で WebSocket を使うときと、wrangler.jsonc でリモートのリソースにつなぐときは、この除外を見直す。期限が来たら、miniflare が ws を上げたかを https://registry.npmjs.org/miniflare/latest で確かめる https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/pnpm-workspace.yaml#L165 https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/packages/miniflare/package.json#L54"
+
+[[IgnoredVulns]]
+id = "GHSA-8862-65x6-997w"
+effectiveUntil = 2027-02-01
+reason = "ws の修正版 8.23.4 は、miniflare 5.20261217.1 が依存を 8.23.1 に固定しているため入らず、8.23.1 より新しい ws を使う miniflare の版はまだない。圧縮したメッセージが大きさの上限を超えても展開を続け、CPU を使い続ける問題で、ws 8.23.1 を使うのは wrangler と @cloudflare/vitest-plugin が入れる miniflare だけ。手元の開発サーバーと CI のテスト・ビルドなど、開発用のツールとして動くだけで、デプロイする Worker には入らない。外部の相手と WebSocket でつなぐ設定もなく、起きても止まるのは手元のツールか CI のジョブだけ。Worker で WebSocket を使うときと、wrangler.jsonc でリモートのリソースにつなぐときは、この除外を見直す。期限が来たら、miniflare が ws を上げたかを https://registry.npmjs.org/miniflare/latest で確かめる https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/pnpm-workspace.yaml#L165 https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/packages/miniflare/package.json#L54"
+
+[[IgnoredVulns]]
+id = "GHSA-w7p6-25gg-jppr"
+effectiveUntil = 2027-02-01
+reason = "ws の修正版 8.23.2 は、miniflare 5.20261217.1 が依存を 8.23.1 に固定しているため入らず、8.23.1 より新しい ws を使う miniflare の版はまだない。不正なフレームを受けたあとに続きのデータを受けると、例外でプロセスが落ちる問題で、ws 8.23.1 を使うのは wrangler と @cloudflare/vitest-plugin が入れる miniflare だけ。手元の開発サーバーと CI のテスト・ビルドなど、開発用のツールとして動くだけで、デプロイする Worker には入らない。外部の相手と WebSocket でつなぐ設定もなく、起きても止まるのは手元のツールか CI のジョブだけ。Worker で WebSocket を使うときと、wrangler.jsonc でリモートのリソースにつなぐときは、この除外を見直す。期限が来たら、miniflare が ws を上げたかを https://registry.npmjs.org/miniflare/latest で確かめる https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/pnpm-workspace.yaml#L165 https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/packages/miniflare/package.json#L54"
+
+[[IgnoredVulns]]
+id = "GHSA-rx28-c24h-x234"
+effectiveUntil = 2027-02-01
+reason = "ws の修正版 8.23.2 は、miniflare 5.20261217.1 が依存を 8.23.1 に固定しているため入らず、8.23.1 より新しい ws を使う miniflare の版はまだない。細かく分割したメッセージを受けると、大きなバッファを抱え続け、メモリを使い果たす問題で、ws 8.23.1 を使うのは wrangler と @cloudflare/vitest-plugin が入れる miniflare だけ。手元の開発サーバーと CI のテスト・ビルドなど、開発用のツールとして動くだけで、デプロイする Worker には入らない。外部の相手と WebSocket でつなぐ設定もなく、起きても止まるのは手元のツールか CI のジョブだけ。Worker で WebSocket を使うときと、wrangler.jsonc でリモートのリソースにつなぐときは、この除外を見直す。期限が来たら、miniflare が ws を上げたかを https://registry.npmjs.org/miniflare/latest で確かめる https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/pnpm-workspace.yaml#L165 https://github.com/cloudflare/workers-sdk/blob/miniflare%405.20261217.1/packages/miniflare/package.json#L54"
