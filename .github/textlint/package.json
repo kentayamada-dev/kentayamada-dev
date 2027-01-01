@@ -20,7 +20,7 @@
     "textlint-rule-ja-space-around-strong": "3.1.0",
     "textlint-rule-ja-space-between-half-and-full-width": "3.1.0",
     "textlint-rule-no-mixed-zenkaku-and-hankaku-alphabet": "1.0.1",
-    "textlint-rule-period-in-list-item": "1.0.1",
+    "textlint-rule-period-in-list-item": "2.0.0",
     "textlint-rule-preset-ja-technical-writing": "12.1.0",
     "textlint-rule-prh": "6.1.1"
   },
