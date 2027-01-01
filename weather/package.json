@@ -22,7 +22,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.0",
     "@msw/cloudflare": "0.2.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.8.6",
