@@ -18,6 +18,12 @@ const darkBackground = "rgb(28, 28, 30)",
         Reflect.set(globalThis, "beforeBody", !doc.contains(doc.body));
       }
     }).observe(doc, { attributeFilter: ["class"], subtree: true });
+  },
+  // ブラウザが離れたときのままのページ（bfcache）を出したときに届くイベントを送る。Playwright の Chromium は bfcache を使わず、page.goBack() では読み込み直すため
+  // https://github.com/microsoft/playwright/blob/v1.66.1/packages/playwright-core/src/server/chromium/chromiumSwitches.ts#L72
+  sendRestored = (): void => {
+    const { PageTransitionEvent: Transition } = globalThis;
+    globalThis.dispatchEvent(new Transition("pageshow", { persisted: true }));
   };
 
 test.describe("キーボードで選ぶ（OS はライト）", { tag: "@theme" }, (): void => {
@@ -152,6 +158,46 @@ test.describe("選んだ配色を覚える（OS はライト）", { tag: "@theme
     await page.reload();
 
     await expect.soft(root).not.toHaveCSS("background-color", darkBackground);
+  });
+});
+
+// 離れたときのままのページは、ほかのページで選び直した配色と食い違うため、ほかのタブで選び直して同じ状態を作る
+test.describe("選び直して「戻る」で出したページ（OS はライト）", { tag: "@theme" }, (): void => {
+  test.use({ colorScheme: "light" });
+
+  test("ほかのページで選んだダークに合わせる", async ({ context, page }): Promise<void> => {
+    const checked = page.getByRole("menuitemradio", { checked: true }),
+      tab = await context.newPage();
+    await page.goto("/ja/");
+    await tab.goto("/ja/blog/");
+    await tab.getByRole("button", { name: "テーマ" }).click();
+    await tab.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await page.evaluate(sendRestored);
+
+    await expect.soft(page.getByRole("document")).toHaveCSS("background-color", darkBackground);
+
+    await page.getByRole("button", { name: "テーマ" }).click();
+
+    await expect.soft(checked).toHaveAccessibleName("ダークテーマ");
+  });
+
+  test("ほかのページでシステムに戻したら、OS に従う", async ({ context, page }): Promise<void> => {
+    const button = page.getByRole("button", { name: "テーマ" }),
+      checked = page.getByRole("menuitemradio", { checked: true }),
+      tab = await context.newPage();
+    await page.goto("/ja/");
+    await button.click();
+    await page.getByRole("menuitemradio", { name: "ダークテーマ" }).click();
+    await tab.goto("/ja/blog/");
+    await tab.getByRole("button", { name: "テーマ" }).click();
+    await tab.getByRole("menuitemradio", { name: "システムテーマ" }).click();
+    await page.evaluate(sendRestored);
+
+    await expect.soft(page.getByRole("document")).not.toHaveCSS("background-color", darkBackground);
+
+    await button.click();
+
+    await expect.soft(checked).toHaveAccessibleName("システムテーマ");
   });
 });
 
