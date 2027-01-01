@@ -43,15 +43,8 @@ const certifications: readonly Certification[] = [
   { [locale]: heading } = headings;
 ---
 
-{/*
-  上のページへのリンクは文字の下にも余白を持つため、線の上には残りの分だけを空ける。
-  下の余白は、画面が低く、src/components/links.astro とのあいだが空かないときに、バッジが線に付かないようにする
-*/}
 <div
-  class:list={[
-    drawerOnly,
-    "mbs-nav-rest mbe-line flex flex-col gap-3 border-bs border-line pbs-line",
-  ]}
+  class:list={[drawerOnly, "mbs-line flex flex-col gap-3 border-bs border-line pbs-line"]}
   data-testid="drawer-certifications"
 >
   {/* トップページのほかは、見出し 1 が本文にある。見出し 1 より前に見出し 2 が来ないよう、見出しにせず、一覧の名前にする */}
@@ -62,7 +55,7 @@ const certifications: readonly Certification[] = [
     {certifications.map(({ badge, href, name }) => (
       <li>
         <a class="block rounded-md" href={href}>
-          <AstroImage alt={name} densities={[1, 2]} height={64} src={badge} width={64} />
+          <AstroImage alt={name} densities={[1, 2]} height={56} src={badge} width={56} />
         </a>
       </li>
     ))}

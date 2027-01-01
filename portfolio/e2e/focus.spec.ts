@@ -142,15 +142,13 @@ test.describe("ダークの配色で見る枠", { tag: "@pages" }, (): void => {
 
 test.describe("サイドバーの縁で見る枠", { tag: "@pages" }, (): void => {
   // 枠の色と太さが合っていても、縁で切れると、どこにいるのかがわかりにくくなるため。
-  // 低い画面では、移ったときのスクロールが縁で止まって上下も切れやすいため、サイドバーが出る幅で、高さを横向きのスマートフォンにそろえる
+  // 上下は、移ったときのスクロールが縁で止まると切れやすい。スクロールせずにバッジが見える高さでは気づけないため、サイドバーが出る幅で、それより低くする
   test("低い画面で資格のバッジに移っても、枠が切れない", async ({ page }): Promise<void> => {
-    const ring = { cut: false, focusVisible: true };
-    await page.setViewportSize({
-      height: devices["iPhone 17 landscape"].viewport.height,
-      width: devices["Desktop Chrome"].viewport.width,
-    });
+    const height = 240,
+      ring = { cut: false, focusVisible: true };
+    await page.setViewportSize({ height, width: devices["Desktop Chrome"].viewport.width });
     await page.goto("/ja/");
-    await page.getByRole("link", { exact: true, name: "プロジェクト" }).focus();
+    await page.getByRole("button", { name: "言語" }).focus();
     await page.keyboard.press("Tab");
 
     expect
