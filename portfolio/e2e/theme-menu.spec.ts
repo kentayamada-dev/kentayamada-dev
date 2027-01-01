@@ -70,17 +70,15 @@ test.describe("メニューのなかの移動", { tag: "@theme" }, (): void => {
   });
 
   test("キーの Home と End で最初と最後に移る", async ({ page }): Promise<void> => {
-    const light = page.getByRole("menuitemradio", { name: "ライトテーマ" }),
-      system = page.getByRole("menuitemradio", { name: "システムテーマ" });
     await page.goto("/ja/");
     await page.getByRole("button", { name: "テーマ" }).click();
     await page.keyboard.press("End");
 
-    await expect.soft(system).toBeFocused();
+    await expect.soft(page.getByRole("menuitemradio", { name: "システムテーマ" })).toBeFocused();
 
     await page.keyboard.press("Home");
 
-    await expect.soft(light).toBeFocused();
+    await expect.soft(page.getByRole("menuitemradio", { name: "ライトテーマ" })).toBeFocused();
   });
 });
 

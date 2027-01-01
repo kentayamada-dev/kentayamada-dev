@@ -3,6 +3,7 @@ import { devices, expect, test } from "@playwright/test";
 
 import { axeRules } from "./axe-rules.ts";
 import { pages } from "./built-pages.ts";
+import { readHrefs } from "./read-hrefs.ts";
 
 type Entry = readonly [href: string | null, text: string];
 
@@ -37,8 +38,6 @@ const articlesUnder = (blog: string): string[] =>
     elements
       .filter(({ tagName }): boolean => tagName === "H2" || tagName === "H3")
       .map(({ id, textContent }): Entry => [`#${id}`, textContent.trim()]),
-  readHrefs = (elements: readonly Readonly<Pick<Element, "getAttribute">>[]): (string | null)[] =>
-    elements.map((element): string | null => element.getAttribute("href")),
   readTexts = (elements: readonly Readonly<Pick<Element, "textContent">>[]): string[] =>
     elements.map(({ textContent }): string => textContent.trim()),
   readTocLinks = (

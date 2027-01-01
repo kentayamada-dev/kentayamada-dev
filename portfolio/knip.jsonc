@@ -27,6 +27,7 @@
     "!scripts/**!",
     "!e2e/axe-rules.ts!",
     "!e2e/built-pages.ts!",
+    "!e2e/read-hrefs.ts!",
     "!src/content.config.ts!",
     "!vite.preview.config.ts!"
   ],
