@@ -214,9 +214,6 @@ importers:
       '@astrojs/cloudflare':
         specifier: 15.0.0
         version: 15.0.0(@types/node@26.6.12)(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(workerd@1.20261217.1)(yaml@2.9.1)
-      '@astrojs/compiler-rs':
-        specifier: 0.5.3
-        version: 0.5.3
       '@astrojs/markdown-satteri':
         specifier: 0.5.1
         version: 0.5.1
@@ -297,7 +294,7 @@ importers:
         version: 6.56.2(@clack/prompts@1.9.0)
       oxfmt:
         specifier: 0.83.0
-        version: 0.83.0(@astrojs/compiler-rs@0.5.3)
+        version: 0.83.0
       oxlint:
         specifier: 1.98.0
         version: 1.98.0
@@ -8035,11 +8032,10 @@ snapshots:
       '@oxc-resolver/binding-win32-arm64-msvc': 11.25.0
       '@oxc-resolver/binding-win32-x64-msvc': 11.25.0
 
-  oxfmt@0.83.0(@astrojs/compiler-rs@0.5.3):
+  oxfmt@0.83.0:
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
-      '@astrojs/compiler-rs': 0.5.3
       '@oxfmt/binding-android-arm-eabi': 0.83.0
       '@oxfmt/binding-android-arm64': 0.83.0
       '@oxfmt/binding-darwin-arm64': 0.83.0
