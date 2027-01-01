@@ -29,7 +29,6 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/cloudflare": "15.0.0",
-    "@astrojs/compiler-rs": "0.5.3",
     "@astrojs/markdown-satteri": "0.5.1",
     "@astrojs/sitemap": "3.7.8",
     "@axe-core/playwright": "4.14.1",
@@ -56,7 +55,7 @@
     "eslint-plugin-security": "4.2.1",
     "jiti": "2.7.0",
     "knip": "6.56.2",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "playwright-core": "1.66.1",
     "satori": "0.67.1",

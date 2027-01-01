@@ -47,9 +47,9 @@ const {
       <a
         aria-current={path === target ? "page" : undefined}
         class="flex items-center gap-nav-item rounded-md p-nav-item
+          group-has-[details]/item:me-nav-row
           hover:bg-hover
           focus-visible:outline-offset-inside
-          group-has-[details]/item:me-nav-row
           aria-[current=page]:bg-selected aria-[current=page]:font-semibold"
         href={getRelativeLocaleUrl(locale, target)}
       >
