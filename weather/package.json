@@ -20,7 +20,7 @@
     "suncalc": "2.1.4"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.12.1",
+    "@cloudflare/vitest-plugin": "1.13.0",
     "@msw/cloudflare": "0.2.0",
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
