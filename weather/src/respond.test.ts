@@ -54,13 +54,13 @@ describe("画像の配信", (): void => {
 
     // エラーの本文の Content-Type は Workers のランタイムが決めるため、比べない
     expect(replies).toMatchObject([
-      // jscpd:ignore-start 同じ応答が続く期待値も、まとめずにそのまま書く
+      // 同じ応答が続く期待値も、まとめずにそのまま書くため、重複の検査から外す jscpd:ignore-start
       { allow: "", cache: "", status: 404 },
       { allow: "", cache: "", status: 404 },
       { allow: "", cache: "", status: 404 },
       { allow: "", cache: "", status: 404 },
       { allow: "", cache: "", status: 404 },
-      // jscpd:ignore-end
+      // 重複の検査に戻す jscpd:ignore-end
       { allow: "GET, HEAD", cache: "", status: 405 },
     ]);
   });
