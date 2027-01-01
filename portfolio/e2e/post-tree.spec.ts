@@ -94,6 +94,40 @@ test.describe("サイドバーの記事へのリンクの開け閉め", { tag: "
   });
 });
 
+test.describe("サイドバーの記事へのリンクの開け閉めの引き継ぎ", { tag: "@pages" }, (): void => {
+  test.use({ viewport: devices["Desktop Chrome"].viewport });
+
+  test("ブログの一覧で開いていれば、プロジェクトに移っても開いておく", async ({
+    page,
+  }): Promise<void> => {
+    await page.goto("/ja/blog/");
+    await page.getByRole("link", { exact: true, name: "プロジェクト" }).click();
+
+    await expect.soft(page).toHaveURL("/ja/projects/");
+    await expect.soft(page.getByTestId("post-tree")).toBeVisible();
+  });
+
+  test("ブログの一覧で閉じると、開き直しても閉じておく", async ({ page }): Promise<void> => {
+    const tree = page.getByTestId("post-tree");
+    await page.goto("/ja/blog/");
+    await page.getByTestId("post-tree-toggle").click();
+
+    await expect.soft(tree).toBeHidden();
+
+    await page.reload();
+
+    await expect.soft(tree).toBeHidden();
+  });
+
+  // トップページで閉じているのは既定で、選んで閉じたのではないため、引き継がない
+  test("トップページを見ただけなら、ブログの一覧は開いておく", async ({ page }): Promise<void> => {
+    await page.goto("/ja/");
+    await page.goto("/ja/blog/");
+
+    await expect.soft(page.getByTestId("post-tree")).toBeVisible();
+  });
+});
+
 test.describe("ドロワーの記事へのリンク", { tag: "@pages" }, (): void => {
   // 閉じたドロワーは画面の外に残るため、開いたままの記事へのリンクと矢印も隠さないと、キーボードで画面の外に移ってしまう
   test("狭い画面では、ドロワーを閉じているあいだは矢印と一緒に隠し、開くと見せる", async ({
