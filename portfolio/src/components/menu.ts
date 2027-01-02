@@ -21,16 +21,17 @@ for (const container of document.querySelectorAll("[data-menu]")) {
         menu.hidePopover();
         button.focus();
       },
-      // 開いたメニューは最上位のレイヤーに出て、ページ全体を包むブロックを基準に置かれ、CSS のアンカー配置に対応していないブラウザも対象に含むため、ボタンの位置をページの座標で渡す。
-      // ページは左から右に書く。ボタンが画面の右に寄っていてもはみ出さないよう、メニューの右端をボタンの右端にそろえ、ブロックの右端からの距離を渡す
+      // ボタンは、ページを動かしても画面の同じ位置に残る。メニューも離れないよう、画面を基準に置く（fixed）。
+      // CSS のアンカー配置に対応していないブラウザも対象に含むため、ボタンの位置を画面の座標で渡す。
+      // ページは左から右に書く。ボタンが画面の右に寄っていてもはみ出さないよう、メニューの右端をボタンの右端にそろえ、画面の右端からの距離を渡す
       // https://github.com/w3c/csswg-drafts/blob/92c192800aaff9c463721970f360d6cdc0867b7e/css-position-4/Overview.bs#L206-L208
       // https://github.com/web-platform-dx/web-features/blob/v3.51.0/features/anchor-positioning.yml.dist#L4-L6
       place = (): void => {
         // 書いたあとに読むと、ブラウザがレイアウトをその場で計算し直すため、すべて読んでから書く
         // https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing
         const box = button.getBoundingClientRect(),
-          menuX = document.documentElement.clientWidth - box.right - globalThis.scrollX,
-          menuY = box.bottom + globalThis.scrollY;
+          menuX = document.documentElement.clientWidth - box.right,
+          menuY = box.bottom;
         menu.style.setProperty("--menu-x", `${String(menuX)}px`);
         menu.style.setProperty("--menu-y", `${String(menuY)}px`);
       };

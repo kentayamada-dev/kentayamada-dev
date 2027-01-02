@@ -38,34 +38,38 @@ const {
 
 {/*
   閉じたドロワーも、ブラウザの既定の display: none で隠さずに画面の左の外に置き、名前を読み上げに残す。画面が md 以上のときは、ポップオーバーの既定の見た目を打ち消し、サイドバーのなかにそのまま並べる
+  iOS の Safari は、画面の下端に出した要素が画面の外に移っても、見えるままなら、ツールバーの裏を塗りつぶし続け、後ろの記事が透けなくなる。滑り終わったら枠を隠し、名前だけを見えるままにする
+  https://github.com/WebKit/WebKit/blob/5360d84013569cf8cc24eab8e41dceb09b6dcb3f/Source/WebCore/page/Page.cpp#L6017-L6035
+  後ろを暗くする幕は、背景色ではなく、両端が同じ色のグラデーションで描く。背景色で描くと、iOS の Safari が画面の下端だけを幕の色で塗り、ヘッダーの色で塗る上端と色がずれる。背景色がなければ、ページの背景の色で塗る
+  https://github.com/WebKit/WebKit/blob/5360d84013569cf8cc24eab8e41dceb09b6dcb3f/Source/WebCore/page/LocalFrameView.cpp#L2677-L2679
+  グラデーションは、Tailwind のクラス（bg-linear-to-b など）でなく値で書く。クラスが一緒に出す @supports の in lab を、CI の Nu Html Checker が読めず、誤りとするため
+  https://github.com/tailwindlabs/tailwindcss/blob/v4.3.5/packages/tailwindcss/src/utilities.ts#L2804-L2812
   閉じたドロワーは、translate ではなく左端の位置で画面の外に置く。translate の値がサイドバーと違うと、画面の幅が md をまたいだときも、その差の分だけ滑って見えるため。左端の位置は static のサイドバーに効かない
   左端の位置を動かすと、フレームごとにレイアウトの計算が要るため、開け閉めで動かすのは translate だけにする https://web.dev/articles/animations-guide
   JS が動かないと、開いたまま md 以上に広げても閉じず、static にしても最上位のレイヤーで absolute になる。画面の外に出ないよう、md 以上では左端の位置を戻し、translate も付けない https://www.w3.org/TR/2025/WD-css-position-4-20251007/#top-styling
   影は、開け閉めに合わせて濃さを変えると、フレームごとに描き直しになるため、閉じたドロワーにも付けたままにする https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas
   開いたまま md 以上に広げると translate が none に戻るため、サイドバーが横に滑って見えないよう、md:transition-none で止める
-  閉じ始めるとすぐ最上位のレイヤーから外れるため、滑っているあいだも記事のカード（relative）の手前に描かれるよう、z-index を付ける
-  https://www.w3.org/TR/2025/WD-css-position-4-20251007/#process-top-layer-removals
-  画面が md 以上でも残すと、axe が、サイドバーが開いたメニューに重なると読み違えるため、md:z-auto で戻す
   画面が md 以上のときは、下端に寄せるリンクがサイドバーの下端に来るよう、サイドバーの残りの高さいっぱいに広げる。
   資格のバッジの外側に描くフォーカスの枠が、スクロールを指定した縁で切れないよう、枠がはみ出す分だけ左右に広げ、同じ幅の余白で中身の位置を保つ。
   低い画面でも、移ったときのスクロールが、枠のはみ出す分だけ手前で止まるようにする
 */}
 <div
-  class="group fixed -inset-s-drawer-offset inset-bs-0 z-10 flex scroll-py-focus flex-col
+  class="group fixed -inset-s-drawer-offset inset-bs-0 flex scroll-py-focus flex-col
     overflow-y-auto rounded-e-xl border-e border-line bg-page px-6 py-edge text-foreground
     block-dvh inline-drawer
-    backdrop:bg-backdrop
-    motion-safe:transition-[translate] motion-safe:duration-drawer
-    max-md:shadow-drawer
-    max-md:open:translate-x-drawer-offset
-    md:static md:inset-s-0 md:z-auto md:-mx-focus md:flex-1 md:rounded-none md:border-0
+    backdrop:bg-[linear-gradient(var(--color-backdrop),var(--color-backdrop))]
+    motion-safe:transition-[translate,visibility] motion-safe:duration-drawer
+    max-md:invisible max-md:shadow-drawer
+    max-md:open:visible max-md:open:translate-x-drawer-offset
+    md:static md:inset-s-0 md:-mx-focus md:flex-1 md:rounded-none md:border-0
     md:px-focus md:py-0 md:transition-none md:block-auto md:inline-auto"
   data-drawer
+  data-testid="drawer"
   id={id}
   popover="auto"
 >
   <DrawerBar drawerId={id} locale={locale} />
-  <div class="flex items-center gap-4 pbs-line">
+  <div class="visible flex items-center gap-4 pbs-line">
     {/*
       画素密度の高い画面でぼやけないよう、密度ごとの画像を出す。Lighthouse は密度で出し分けた画像の解像度を検査しないため、
       画像を差し替えるときは、表示する幅に densities の最大の倍率を掛けた大きさ以上にする

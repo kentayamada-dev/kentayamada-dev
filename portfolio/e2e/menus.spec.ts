@@ -79,17 +79,25 @@ test.describe("開いたメニューの位置", { tag: "@pages" }, (): void => {
     expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
   });
 
-  test("ページを動かしたあとで窓の大きさが変わっても、ボタンについていく", async ({
-    page,
-  }): Promise<void> => {
+  // ボタンのあるヘッダーは、ページを動かしても画面の上に残る
+  test("ページを動かしても、ボタンから離れない", async ({ page }): Promise<void> => {
     await page.setViewportSize(devices["iPhone SE landscape"].viewport);
     await page.goto("/ja/");
     await page.getByRole("button", { name: "言語" }).click();
     await page.evaluate(scrollToEnd);
-    // 窓を広げると、年表の折り返しが減ってページが短くなり、動かした位置が戻ってしまうため、狭める
-    await page.setViewportSize(devices["Nokia Lumia 520 landscape"].viewport);
 
-    await expect.soft(page.getByRole("link", { name: "kentayamada.dev" })).not.toBeInViewport();
+    await expect.soft(page.getByRole("heading", { name: "略歴" })).not.toBeInViewport();
+
+    expect.soft(await page.evaluate(readPlacement)).toStrictEqual({ below: "8px", right: "0px" });
+  });
+
+  // 画面が md より狭いときは、ボタンが画面の右端から動かず、位置を直さなくても合うため、サイドバーの出る幅で見る
+  test("窓の大きさが変わっても、ボタンについていく", async ({ page }): Promise<void> => {
+    await page.setViewportSize(devices["Desktop Chrome"].viewport);
+    await page.goto("/ja/");
+    await page.getByRole("button", { name: "言語" }).click();
+    await page.setViewportSize(devices["iPad Mini landscape"].viewport);
+
     // 窓の大きさが変わると、メニューの位置は resize のイベントで直す。そのイベントは次に描くときに送られるため、合うまで読み直す
     // https://github.com/whatwg/html/blob/da2035843288f2058aadf19d7b9bba80e7bc2502/source#L125126-L125181
     await expect
