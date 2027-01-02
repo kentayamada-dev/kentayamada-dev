@@ -29,7 +29,7 @@
     "eslint-plugin-playwright": "2.12.3",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.56.2",
-    "msw": "3.0.11",
+    "msw": "3.0.12",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "tsrs": "7.1.0",
