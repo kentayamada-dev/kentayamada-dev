@@ -290,8 +290,8 @@ importers:
         specifier: 2.7.0
         version: 2.7.0
       knip:
-        specifier: 6.56.2
-        version: 6.56.2(@clack/prompts@1.9.0)
+        specifier: 6.57.0
+        version: 6.57.0(@clack/prompts@1.9.0)
       oxfmt:
         specifier: 0.83.0
         version: 0.83.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.77.0))
@@ -3355,8 +3355,8 @@ packages:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
-  knip@6.56.2:
-    resolution: {integrity: sha512-N20BDG8LLMj8x6KdNuEmzvXvYyJO/iEeCjNwcbt4SZ4Elx3ziWPrwqwtVpoXCssAi5sqdoM+8GD3FRZyPqLjJw==}
+  knip@6.57.0:
+    resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -7647,7 +7647,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knip@6.56.2(@clack/prompts@1.9.0):
+  knip@6.57.0(@clack/prompts@1.9.0):
     dependencies:
       formatly: 0.12.3(@clack/prompts@1.9.0)
       get-tsconfig: 4.14.7
